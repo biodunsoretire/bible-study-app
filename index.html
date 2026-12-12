@@ -164,7 +164,6 @@
     .verse-p:hover { background: rgba(226, 177, 60, 0.08); }
     .verse-num { color: var(--gold-glow); font-weight: 800; font-size: 0.8rem; margin-right: 7px; }
 
-    /* Hyperlinked Strong's Concordance Badges */
     .strong-link {
       display: inline-block;
       color: var(--blue-accent);
@@ -390,7 +389,7 @@
     <div id="readScripture" class="scripture">Loading...</div>
   </div>
 
-  <!-- VIEW 5: STUDY TOOLS (COMMENTARIES, DICTIONARIES & ISBE) -->
+  <!-- VIEW 5: STUDY TOOLS (COMMENTARIES, DICTIONARIES & ENCYCLOPEDIA) -->
   <div id="view-tools" class="card" style="display:none;">
     <h2>📚 Ministry Study Tools</h2>
     <div class="tools-nav">
@@ -398,16 +397,26 @@
       <div class="tool-tab" id="tab-jg" onclick="switchTool('jg')">John Gill</div>
       <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Dict.</div>
       <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
-      <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">ISBE Encycl.</div>
+      <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
     </div>
 
-    <div class="row" id="tool-book-row">
-      <select id="toolBook" onchange="updateToolChapters()"></select>
-      <select id="toolChap" style="max-width:120px;" onchange="loadCurrentTool()"></select>
+    <!-- Commentary Book / Chapter / Direct Verse or Paragraph Selectors -->
+    <div id="tool-commentary-controls">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="toolBook" onchange="updateToolChapters()"></select>
+        <select id="toolChap" onchange="loadCurrentTool()"></select>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <select id="toolSectionSelect" onchange="filterCommentarySection()">
+          <option value="ALL">All Sections / Verses</option>
+        </select>
+        <input type="text" id="toolCommFilter" placeholder="Filter within chapter..." oninput="filterCommentarySection()">
+      </div>
     </div>
 
+    <!-- Dictionary / Encyclopedia Search Bar -->
     <div class="row" id="tool-search-row" style="display:none;">
-      <input type="text" id="toolQuery" placeholder="Enter Strong's # (G26, H430) or word (grace, Jerusalem)" onkeydown="if(event.key==='Enter')runToolSearch()">
+      <input type="text" id="toolQuery" placeholder="Enter Strong's # (G26, H430) or topic (Melchizedek, Tabernacle)" onkeydown="if(event.key==='Enter')runToolSearch()">
       <button onclick="runToolSearch()">Look Up</button>
     </div>
 
@@ -570,6 +579,7 @@ let verseHidden = false;
 let currentTool = "mh";
 let currentLoadedVerses = [];
 let strongsCache = null;
+let currentCommentarySections = [];
 
 function getVersion() { return document.getElementById("versionSelect").value; }
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
@@ -580,7 +590,6 @@ function stripTags(html) {
   return tmp.textContent || tmp.innerText || "";
 }
 
-// Converts KJV Strong's tags (<S>430</S>) into clickable H430 / G26 links
 function formatVerseHtml(rawHtml, bookId, ver) {
   if (ver === "KJV") {
     const prefix = bookId <= 39 ? "H" : "G";
@@ -653,7 +662,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   return null;
 }
 
-// Jump straight from a KJV Strong's link into Tools -> Strong's Concordance
 function openStrongEntry(code) {
   switchTab("tools");
   switchTool("strong");
@@ -971,11 +979,11 @@ async function jumpToPassage(book, chap, verse) {
   document.getElementById("readScripture").scrollIntoView({ behavior: "smooth" });
 }
 
-// --- TAB 5: REAL COMMENTARIES, STRONG'S, WEBSTER & ISBE ---
+// --- TAB 5: REAL COMMENTARIES (WITH VERSE/PARAGRAPH PICKER), STRONG'S, WEBSTER & ENCYCLOPEDIA ---
 function updateToolChapters(reload = true) {
   const b = document.getElementById("toolBook").value;
   const count = getBookMeta(b)[2];
-  document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
+  document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
   if (reload) loadCurrentTool();
 }
 
@@ -984,11 +992,41 @@ function switchTool(tool) {
   document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
   document.getElementById(`tab-${tool}`).classList.add("active");
   const isCommentary = (tool === "mh" || tool === "jg");
-  document.getElementById("tool-book-row").style.display = isCommentary ? "flex" : "none";
+  document.getElementById("tool-commentary-controls").style.display = isCommentary ? "block" : "none";
   document.getElementById("tool-search-row").style.display = isCommentary ? "none" : "flex";
   if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
     loadCurrentTool();
   }
+}
+
+function renderCommentarySections() {
+  const box = document.getElementById("toolContent");
+  const sel = document.getElementById("toolSectionSelect").value;
+  const q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
+
+  let list = currentCommentarySections;
+  if (sel !== "ALL") {
+    list = list.filter(s => s.id === sel);
+  }
+  if (q) {
+    list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
+  }
+
+  if (list.length === 0) {
+    box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>";
+    return;
+  }
+
+  box.innerHTML = list.map(s => `
+    <div class="tool-entry">
+      <strong style="color:var(--gold-glow);">${s.label}</strong>
+      <div style="margin-top:4px;white-space:pre-line;">${s.text}</div>
+    </div>
+  `).join("");
+}
+
+function filterCommentarySection() {
+  renderCommentarySections();
 }
 
 async function loadCurrentTool() {
@@ -1000,30 +1038,52 @@ async function loadCurrentTool() {
 
   if (currentTool === "mh" || currentTool === "jg") {
     const slug = currentTool === "mh" ? "matthew-henry" : "john-gill";
-    const title = currentTool === "mh" ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition of the Entire Bible";
+    const isMH = currentTool === "mh";
+    const title = isMH ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition (Verse-by-Verse)";
     hdr.textContent = `${title} — ${b} ${c}`;
     box.innerHTML = `<p style='color:var(--text-muted);'>Loading ${title} for ${b} ${c}...</p>`;
+    document.getElementById("toolCommFilter").value = "";
 
     try {
       const res = await fetch(`https://bible.helloao.org/api/c/${slug}/${usfm}/${c}.json`);
       const data = await res.json();
-      if (data && data.chapter && Array.isArray(data.chapter.content) && data.chapter.content.length > 0) {
-        let html = "";
+      currentCommentarySections = [];
+
+      if (data && data.chapter) {
         if (data.chapter.introduction) {
-          html += `<div class="tool-entry"><strong style="color:var(--gold-glow);">Chapter Overview</strong><p>${data.chapter.introduction}</p></div>`;
+          currentCommentarySections.push({
+            id: "INTRO",
+            label: "Chapter Introduction / Overview",
+            text: data.chapter.introduction.trim()
+          });
         }
-        data.chapter.content.forEach(item => {
-          if (item.type === "verse") {
-            const txt = extractHelloAoText(item.content);
-            if (txt) {
-              html += `<div class="tool-entry"><strong style="color:var(--gold-glow);">Verse ${item.number}:</strong><br>${txt}</div>`;
+        if (Array.isArray(data.chapter.content)) {
+          let paraIdx = 1;
+          data.chapter.content.forEach(item => {
+            if (item.type === "verse") {
+              const txt = extractHelloAoText(item.content);
+              if (txt) {
+                const vNum = item.number;
+                const label = isMH
+                  ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})`
+                  : `Verse ${vNum} (${b} ${c}:${vNum})`;
+                currentCommentarySections.push({
+                  id: `SEC_${vNum}_${paraIdx}`,
+                  label,
+                  text: txt
+                });
+              }
             }
-          }
-        });
-        box.innerHTML = html || "<p>No commentary notes returned for this chapter.</p>";
-      } else {
-        box.innerHTML = "<p>Commentary not available for this chapter.</p>";
+          });
+        }
       }
+
+      const secSelect = document.getElementById("toolSectionSelect");
+      const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
+      secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
+        currentCommentarySections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+
+      renderCommentarySections();
     } catch (e) {
       box.innerHTML = "<p>Could not load commentary. Check your internet connection.</p>";
     }
@@ -1034,8 +1094,8 @@ async function loadCurrentTool() {
     hdr.textContent = "Noah Webster's 1828 Dictionary";
     box.innerHTML = "<p style='color:var(--text-muted);'>Type any English or KJV word (e.g. <strong>sanctify</strong>, <strong>propitiation</strong>, <strong>grace</strong>) above and tap <strong>Look Up</strong>.</p>";
   } else if (currentTool === "isbe") {
-    hdr.textContent = "International Standard Bible Encyclopedia (ISBE)";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Type a biblical person, place, or doctrine (e.g. <strong>Melchizedek</strong>, <strong>Tabernacle</strong>, <strong>Covenant</strong>) above and tap <strong>Look Up</strong>.</p>";
+    hdr.textContent = "Bible Encyclopedia (Easton's & Biblical Reference)";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Search any biblical person, place, or doctrine (e.g. <strong>Melchizedek</strong>, <strong>Tabernacle</strong>, <strong>Covenant</strong>, <strong>Jerusalem</strong>) above and tap <strong>Look Up</strong>.</p>";
   }
 }
 
@@ -1118,24 +1178,45 @@ async function runToolSearch() {
       box.innerHTML = "<p>Dictionary lookup failed. Check your internet connection.</p>";
     }
   } else if (currentTool === "isbe") {
-    box.innerHTML = `<p style='color:var(--text-muted);'>Searching ISBE Encyclopedia for "${q}"...</p>`;
+    document.getElementById("toolHeader").textContent = `Bible Encyclopedia — ${q}`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Searching Bible Encyclopedia for "${q}"...</p>`;
     try {
-      const isbeRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"International Standard Bible Encyclopaedia" ${q}`)}&format=json&origin=*`);
-      const isbeData = await isbeRes.json();
-      if (isbeData?.query?.search?.length > 0) {
-        const top = isbeData.query.search[0];
-        const pageRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${top.pageid}&format=json&origin=*`);
-        const pageData = await pageRes.json();
-        const extract = pageData?.query?.pages?.[top.pageid]?.extract || stripTags(top.snippet);
-        box.innerHTML = `
+      // 1. Search Easton's Bible Encyclopedia (1897) on Wikisource
+      const eastonRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`);
+      const eastonData = await eastonRes.json();
+
+      // 2. Also fetch full biblical encyclopedia summary from Wikipedia
+      const wikiRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${q} Bible`)}&format=json&origin=*`);
+      const wikiData = await wikiRes.json();
+
+      let html = "";
+      if (eastonData?.query?.search?.length > 0) {
+        const topE = eastonData.query.search[0];
+        const ePageRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${topE.pageid}&format=json&origin=*`);
+        const ePageData = await ePageRes.json();
+        const eExtract = ePageData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
+        html += `
           <div class="tool-entry">
-            <strong style="color:var(--gold-glow);">${top.title}</strong>
-            <p style="white-space:pre-line;margin-top:8px;">${extract}</p>
+            <strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong>
+            <p style="white-space:pre-line;margin-top:6px;">${eExtract}</p>
           </div>
         `;
-      } else {
-        box.innerHTML = `<p>No ISBE Encyclopedia article found for "${q}".</p>`;
       }
+
+      if (wikiData?.query?.search?.length > 0) {
+        const topW = wikiData.query.search[0];
+        const wPageRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1600&pageids=${topW.pageid}&format=json&origin=*`);
+        const wPageData = await wPageRes.json();
+        const wExtract = wPageData?.query?.pages?.[topW.pageid]?.extract || stripTags(topW.snippet);
+        html += `
+          <div class="tool-entry">
+            <strong style="color:var(--blue-accent);">Biblical & Historical Reference — ${topW.title}</strong>
+            <p style="white-space:pre-line;margin-top:6px;">${wExtract}</p>
+          </div>
+        `;
+      }
+
+      box.innerHTML = html || `<p>No encyclopedia article found for "${q}". Try a biblical name, place, or topic.</p>`;
     } catch (e) {
       box.innerHTML = "<p>Encyclopedia lookup failed. Check your internet connection.</p>";
     }
