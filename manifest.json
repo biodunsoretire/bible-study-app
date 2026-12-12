@@ -1,21 +1,19 @@
 {
   "id": "/bible-study-app/",
-  "name": "Daily Word — 365 Bible Study",
-  "short_name": "Daily Word",
-  "description": "365-day 5-chapter Bible reading plan, daily ministry deep study, and Sunday-anchored memory verses in Yoruba, NLT, AMP, MSG, BSB, and KJV.",
+  "name": "Daily Word 365 — Bible Study",
+  "short_name": "Daily Word 365",
+  "description": "365-day Bible reading plan, deep ministry study, Yoruba Bíbélì Mímọ́, Strong's Concordance, Matthew Henry & John Gill commentaries by Soretire.",
   "start_url": "/bible-study-app/index.html",
   "scope": "/bible-study-app/",
   "display": "standalone",
   "display_override": [
+    "window-controls-overlay",
     "standalone",
-    "minimal-ui",
-    "window-controls-overlay"
+    "minimal-ui"
   ],
   "orientation": "portrait",
-  "dir": "ltr",
-  "lang": "en",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
   "categories": [
     "books",
     "education",
@@ -23,16 +21,34 @@
   ],
   "icons": [
     {
-      "src": "https://biodunsoretire.github.io/bible-study-app/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://biodunsoretire.github.io/bible-study-app/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "screenshots": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Daily Word 365 Ministry & Bible Study Companion"
+    }
+  ],
+  "share_target": {
+    "action": "/bible-study-app/index.html",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }
