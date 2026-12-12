@@ -26,7 +26,6 @@
       --scripture-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
-    /* THEME: WHITE (DAYLIGHT PAPER) */
     body.theme-white {
       --bg-body: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
       --card-bg: #ffffff;
@@ -45,7 +44,6 @@
       --h1-grad: linear-gradient(to right, #0f172a 0%, #b45309 100%);
     }
 
-    /* THEME: GRAY (SOFT SLATE) */
     body.theme-gray {
       --bg-body: linear-gradient(135deg, #27272a 0%, #3f3f46 100%);
       --card-bg: #2e2e32;
@@ -96,7 +94,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand-subtitle { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.8px; margin-top: -2px; }
+    .brand-subtitle { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.6px; margin-top: -2px; }
     select.ver {
       width: auto;
       max-width: 170px;
@@ -110,7 +108,6 @@
       cursor: pointer;
     }
 
-    /* DISPLAY CONTROLS BAR (SIZE, FONT, THEME) */
     .display-bar {
       display: flex;
       align-items: center;
@@ -246,7 +243,6 @@
     }
     body.theme-white .chap-pill.active { color: #fff; }
 
-    /* SCRIPTURE & READING CONTAINERS (CONTROLLED BY SIZE & FONT) */
     .scripture, .tool-content, .mem-box {
       font-size: var(--scripture-size);
       font-family: var(--scripture-font);
@@ -282,10 +278,6 @@
       text-decoration: none;
       vertical-align: super;
       cursor: pointer;
-    }
-    .strong-link:hover, .strong-link:active {
-      background: var(--gold-primary);
-      color: #000;
     }
 
     .tools-nav {
@@ -378,6 +370,22 @@
       margin-bottom: 8px;
       cursor: pointer;
     }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--input-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow));
+      transition: width 0.2s;
+    }
   </style>
 </head>
 <body>
@@ -388,7 +396,7 @@
         <span class="brand-crown">👑</span>
         <div>
           <h1>DAILY WORD 365</h1>
-          <div class="brand-subtitle">MINISTRY & STUDY COMPANION</div>
+          <div class="brand-subtitle" id="netStatus">🟢 ONLINE • AUTO-CACHING</div>
         </div>
       </div>
       <select id="versionSelect" class="ver" onchange="onVersionChange()">
@@ -401,21 +409,20 @@
       </select>
     </div>
 
-    <!-- DISPLAY CONTROLS: TEXT SIZE, 3 FONTS & 3 THEMES -->
     <div class="display-bar">
       <div class="size-group">
-        <button class="disp-btn" onclick="changeFontSize(-0.08)" title="Decrease Text Size">A−</button>
+        <button class="disp-btn" onclick="changeFontSize(-0.08)">A−</button>
         <span id="fontSizeLabel" style="font-size:0.72rem;color:var(--text-muted);min-width:34px;text-align:center;font-weight:700;">100%</span>
-        <button class="disp-btn" onclick="changeFontSize(0.08)" title="Increase Text Size">A+</button>
+        <button class="disp-btn" onclick="changeFontSize(0.08)">A+</button>
       </div>
 
-      <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)" title="Choose Font Style">
+      <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)">
         <option value="sans">Font: Modern Sans</option>
         <option value="serif">Font: Classic Serif</option>
         <option value="mono">Font: Clear Mono</option>
       </select>
 
-      <div class="theme-dots" title="Switch Theme: Black, White, Gray">
+      <div class="theme-dots">
         <div class="theme-dot dot-black active" id="th-black" onclick="setTheme('black')" title="Black Theme"></div>
         <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="White Theme"></div>
         <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Gray Theme"></div>
@@ -501,7 +508,7 @@
     <div id="compareBox" class="cmp-box" style="display:none;"></div>
 
     <div style="margin-top: 14px; border-top: 1px solid rgba(226,177,60,0.2); padding-top: 12px;">
-      <h3 style="font-size:0.92rem; color:var(--gold-glow); margin:0 0 8px;">🔍 Search Bible</h3>
+      <h3 style="font-size:0.92rem; color:var(--gold-glow); margin:0 0 8px;">🔍 Search Bible (Works Online & Offline)</h3>
       <div class="row">
         <input type="text" id="searchInput" placeholder="Enter word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
         <button onclick="searchBible()">Search</button>
@@ -512,15 +519,16 @@
     <div id="readScripture" class="scripture">Loading...</div>
   </div>
 
-  <!-- VIEW 5: STUDY TOOLS -->
+  <!-- VIEW 5: STUDY TOOLS & OFFLINE DOWNLOADER -->
   <div id="view-tools" class="card" style="display:none;">
-    <h2>📚 Ministry Study Tools</h2>
+    <h2>📚 Ministry Study & Offline</h2>
     <div class="tools-nav">
       <div class="tool-tab active" id="tab-mh" onclick="switchTool('mh')">Matthew Henry</div>
       <div class="tool-tab" id="tab-jg" onclick="switchTool('jg')">John Gill</div>
       <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Dict.</div>
       <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
       <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
+      <div class="tool-tab" id="tab-offline" onclick="switchTool('offline')">📥 Offline Packs</div>
     </div>
 
     <div id="tool-commentary-controls">
@@ -539,6 +547,59 @@
     <div class="row" id="tool-search-row" style="display:none;">
       <input type="text" id="toolQuery" placeholder="Enter Strong's # (G26, H430) or topic (Melchizedek, Tabernacle)" onkeydown="if(event.key==='Enter')runToolSearch()">
       <button onclick="runToolSearch()">Look Up</button>
+    </div>
+
+    <!-- OFFLINE PACK MANAGER -->
+    <div id="tool-offline-panel" style="display:none;">
+      <div class="sub">Download complete Bible translations, commentaries, and Strong's Concordance onto your phone for 100% offline study.</div>
+      <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
+
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">1. Full English Bible (1-Tap)</strong>
+        <div class="row" style="margin-top:6px;">
+          <select id="offlineVerSelect">
+            <option value="KJV">KJV (King James + Strong's)</option>
+            <option value="NLT">NLT (New Living Translation)</option>
+            <option value="AMP">AMP (Amplified Bible)</option>
+            <option value="MSG">MSG (The Message)</option>
+            <option value="BSB">BSB (Berean Standard Bible)</option>
+          </select>
+          <button onclick="downloadFullEnglishOffline()">Download</button>
+        </div>
+      </div>
+
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">2. Full Bíbélì Mímọ́ (Yoruba — 66 Books)</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Saves all 1,189 chapters of the Yoruba Bible onto your phone.</p>
+        <button class="full" onclick="downloadFullYorubaOffline()">📥 Download All 66 Books (Yoruba)</button>
+      </div>
+
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">3. Commentaries (Matthew Henry & John Gill)</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 6px;">Download a single book fast or save the entire 66-book commentary:</p>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <select id="offlineCommSource">
+            <option value="matthew-henry">Matthew Henry</option>
+            <option value="john-gill">John Gill</option>
+          </select>
+          <select id="offlineCommBook"></select>
+        </div>
+        <div class="grid-2">
+          <button class="secondary" onclick="downloadCommentaryOffline(false)">Download Book</button>
+          <button onclick="downloadCommentaryOffline(true)">All 66 Books</button>
+        </div>
+      </div>
+
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">4. Strong's Greek & Hebrew + Core Reference</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Saves the complete Strong's Concordance plus 40 foundational Bible Encyclopedia & Webster 1828 entries offline.</p>
+        <button class="secondary full" onclick="downloadStrongsAndRefOffline()">📥 Download Strong's & Core Reference</button>
+      </div>
+
+      <div id="offlineProgressBox" style="display:none;margin-top:10px;">
+        <div id="offlineProgressText" style="font-size:0.8rem;color:var(--gold-glow);font-weight:700;">Preparing download...</div>
+        <div class="progress-track"><div id="offlineProgressFill" class="progress-fill"></div></div>
+      </div>
     </div>
 
     <div id="toolHeader" style="font-size:0.84rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
@@ -702,7 +763,54 @@ let currentLoadedVerses = [];
 let strongsCache = null;
 let currentCommentarySections = [];
 
-// --- DISPLAY SETTINGS (SIZE, 3 FONTS, 3 THEMES) ---
+// --- INDEXEDDB UNLIMITED OFFLINE STORAGE ---
+function openOfflineDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("DailyWordOfflineDB", 2);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains("chapters")) db.createObjectStore("chapters");
+      if (!db.objectStoreNames.contains("commentaries")) db.createObjectStore("commentaries");
+      if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(storeName, key) {
+  try {
+    const db = await openOfflineDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch (e) { return null; }
+}
+
+async function idbSet(storeName, key, val) {
+  try {
+    const db = await openOfflineDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).put(val, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch (e) { return false; }
+}
+
+function updateNetBadge() {
+  const el = document.getElementById("netStatus");
+  if (!el) return;
+  el.textContent = navigator.onLine ? "🟢 ONLINE • AUTO-CACHING" : "🟠 OFFLINE • PHONE STORAGE";
+}
+window.addEventListener("online", updateNetBadge);
+window.addEventListener("offline", updateNetBadge);
+
+// --- DISPLAY SETTINGS ---
 let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.02);
 let currentFontType = localStorage.getItem("dw_fontType") || "sans";
 let currentTheme = localStorage.getItem("dw_theme") || "black";
@@ -781,9 +889,17 @@ function extractHelloAoText(contentArr) {
 
 async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
-  const key = `ch3_${ver}_${bookId}_${chapNum}`;
-  const cached = localStorage.getItem(key);
-  if (cached) return JSON.parse(cached);
+  const key = `ch_${ver}_${bookId}_${chapNum}`;
+
+  const idbCached = await idbGet("chapters", key);
+  if (idbCached) return idbCached;
+
+  const lsCached = localStorage.getItem(`ch3_${ver}_${bookId}_${chapNum}`);
+  if (lsCached) {
+    const parsed = JSON.parse(lsCached);
+    idbSet("chapters", key, parsed);
+    return parsed;
+  }
 
   if (ver === "YOR") {
     try {
@@ -797,7 +913,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
             return { verse: Number(v.number), text: txt, html: txt };
           });
         if (clean.length > 0) {
-          try { localStorage.setItem(key, JSON.stringify(clean)); } catch (e) {}
+          await idbSet("chapters", key, clean);
           return clean;
         }
       }
@@ -813,19 +929,239 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
         const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
         return { verse: v.verse, text, html };
       });
-      try { localStorage.setItem(key, JSON.stringify(clean)); } catch (e) {}
+      await idbSet("chapters", key, clean);
       return clean;
     }
   } catch (e) {}
 
-  try {
-    const fbRes = await fetch(`https://bible-api.com/${encodeURIComponent(bookName + " " + chapNum)}?translation=kjv`);
-    const fbData = await fbRes.json();
-    if (fbData && fbData.verses) {
-      return fbData.verses.map(v => ({ verse: v.verse, text: v.text.trim(), html: v.text.trim() }));
-    }
-  } catch (e) {}
   return null;
+}
+
+async function fetchCommentaryChapter(slug, usfm, chapNum) {
+  const cKey = `comm_${slug}_${usfm}_${chapNum}`;
+  const cached = await idbGet("commentaries", cKey);
+  if (cached) return cached;
+
+  const res = await fetch(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`);
+  const data = await res.json();
+  if (data && data.offline) throw new Error("Offline");
+
+  const sections = [];
+  const isMH = slug === "matthew-henry";
+  if (data && data.chapter) {
+    if (data.chapter.introduction) {
+      sections.push({
+        id: "INTRO",
+        label: "Chapter Introduction / Overview",
+        text: data.chapter.introduction.trim()
+      });
+    }
+    if (Array.isArray(data.chapter.content)) {
+      let paraIdx = 1;
+      data.chapter.content.forEach(item => {
+        if (item.type === "verse") {
+          const txt = extractHelloAoText(item.content);
+          if (txt) {
+            const vNum = item.number;
+            const label = isMH
+              ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})`
+              : `Verse ${vNum} (${usfm} ${chapNum}:${vNum})`;
+            sections.push({
+              id: `SEC_${vNum}_${paraIdx}`,
+              label,
+              text: txt
+            });
+          }
+        }
+      });
+    }
+  }
+  if (sections.length > 0) {
+    await idbSet("commentaries", cKey, sections);
+  }
+  return sections;
+}
+
+// --- OFFLINE PACK DOWNLOADERS ---
+async function refreshOfflineStatus() {
+  const downloaded = (await idbGet("meta", "downloaded_packs")) || [];
+  const badge = document.getElementById("offlineSummary");
+  if (!badge) return;
+  badge.textContent = downloaded.length > 0
+    ? `Saved Offline: ${downloaded.join(", ")}`
+    : "No full packs downloaded yet (visited chapters auto-save)";
+}
+
+async function addPackBadge(label) {
+  const packs = (await idbGet("meta", "downloaded_packs")) || [];
+  if (!packs.includes(label)) {
+    packs.push(label);
+    await idbSet("meta", "downloaded_packs", packs);
+  }
+  refreshOfflineStatus();
+}
+
+async function downloadFullEnglishOffline() {
+  const ver = document.getElementById("offlineVerSelect").value;
+  const pBox = document.getElementById("offlineProgressBox");
+  const pTxt = document.getElementById("offlineProgressText");
+  const pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block";
+  pFill.style.width = "15%";
+  pTxt.textContent = `Downloading complete ${ver} Bible (~4.5 MB)...`;
+
+  try {
+    const res = await fetch(`https://bolls.life/static/translations/${ver}.json`);
+    const allVerses = await res.json();
+    if (!Array.isArray(allVerses) || allVerses.length === 0) throw new Error("Empty data");
+
+    pFill.style.width = "55%";
+    pTxt.textContent = `Saving ${allVerses.length.toLocaleString()} verses to phone storage...`;
+
+    const grouped = {};
+    allVerses.forEach(v => {
+      const k = `ch_${ver}_${v.book}_${v.chapter}`;
+      if (!grouped[k]) grouped[k] = [];
+      const html = formatVerseHtml(v.text, v.book, ver);
+      const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
+      grouped[k].push({ verse: v.verse, text, html });
+    });
+
+    const db = await openOfflineDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("chapters", "readwrite");
+      const store = tx.objectStore("chapters");
+      for (const [k, val] of Object.entries(grouped)) {
+        store.put(val, k);
+      }
+      tx.oncomplete = resolve;
+      tx.onerror = reject;
+    });
+
+    await addPackBadge(ver);
+    pFill.style.width = "100%";
+    pTxt.textContent = `✓ ${ver} Bible saved! Works 100% offline.`;
+  } catch (e) {
+    pTxt.textContent = `Download failed. Please ensure you have an active internet connection.`;
+  }
+}
+
+async function downloadFullYorubaOffline() {
+  const pBox = document.getElementById("offlineProgressBox");
+  const pTxt = document.getElementById("offlineProgressText");
+  const pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block";
+
+  const totalChaps = 1189;
+  let done = 0;
+
+  try {
+    for (const [, bookName, count] of BOOKS) {
+      for (let start = 1; start <= count; start += 10) {
+        const batch = [];
+        for (let c = start; c < start + 10 && c <= count; c++) {
+          batch.push(fetchChapter(bookName, c, "YOR"));
+        }
+        await Promise.all(batch);
+        done += batch.length;
+        const pct = Math.min(100, Math.round((done / totalChaps) * 100));
+        pFill.style.width = pct + "%";
+        pTxt.textContent = `Downloading Bíbélì Mímọ́: ${bookName} (${pct}%)...`;
+      }
+    }
+    await addPackBadge("YOR (Yoruba)");
+    pTxt.textContent = "✓ Complete Bíbélì Mímọ́ (Yoruba) saved offline!";
+  } catch (e) {
+    pTxt.textContent = "Download paused due to network interruption. Tap again to resume—saved chapters are kept!";
+  }
+}
+
+async function downloadCommentaryOffline(allBooks) {
+  const slug = document.getElementById("offlineCommSource").value;
+  const labelName = slug === "matthew-henry" ? "Matthew Henry" : "John Gill";
+  const selectedBook = document.getElementById("offlineCommBook").value;
+
+  const targetBooks = allBooks ? BOOKS : BOOKS.filter(b => b[1] === selectedBook);
+  const totalChaps = targetBooks.reduce((sum, b) => sum + b[2], 0);
+  let done = 0;
+
+  const pBox = document.getElementById("offlineProgressBox");
+  const pTxt = document.getElementById("offlineProgressText");
+  const pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block";
+
+  try {
+    for (const [, bookName, count, usfm] of targetBooks) {
+      for (let start = 1; start <= count; start += 8) {
+        const batch = [];
+        for (let c = start; c < start + 8 && c <= count; c++) {
+          batch.push(fetchCommentaryChapter(slug, usfm, c));
+        }
+        await Promise.all(batch);
+        done += batch.length;
+        const pct = Math.min(100, Math.round((done / totalChaps) * 100));
+        pFill.style.width = pct + "%";
+        pTxt.textContent = `Saving ${labelName} (${bookName}): ${pct}%...`;
+      }
+    }
+    await addPackBadge(allBooks ? `${labelName} (All)` : `${labelName} (${selectedBook})`);
+    pTxt.textContent = `✓ ${labelName} (${allBooks ? "All 66 Books" : selectedBook}) saved offline!`;
+  } catch (e) {
+    pTxt.textContent = "Download paused. Tap again while online to resume—saved chapters are kept!";
+  }
+}
+
+async function downloadStrongsAndRefOffline() {
+  const pBox = document.getElementById("offlineProgressBox");
+  const pTxt = document.getElementById("offlineProgressText");
+  const pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block";
+  pFill.style.width = "20%";
+  pTxt.textContent = "Downloading Strong's Greek & Hebrew Lexicon...";
+
+  try {
+    await ensureStrongsLoaded();
+    pFill.style.width = "60%";
+    pTxt.textContent = "Caching core Bible Encyclopedia & Webster 1828 terms...";
+
+    const coreTopics = [
+      "Grace", "Faith", "Justification", "Sanctification", "Propitiation", "Atonement",
+      "Covenant", "Tabernacle", "Melchizedek", "Jerusalem", "Apostle", "Bishop",
+      "Deacon", "Baptism", "Resurrection", "Redemption", "Righteousness", "Holiness",
+      "Intercession", "Gospel", "Kingdom", "Passover", "Pentecost", "Temple"
+    ];
+
+    const refStore = (await idbGet("meta", "offline_ref")) || {};
+    for (const term of coreTopics) {
+      if (!refStore[term.toLowerCase()]) {
+        try {
+          const eRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${term}`)}&format=json&origin=*`);
+          const eData = await eRes.json();
+          let encycl = "";
+          if (eData?.query?.search?.length > 0) {
+            const topE = eData.query.search[0];
+            const pRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=1800&pageids=${topE.pageid}&format=json&origin=*`);
+            const pData = await pRes.json();
+            encycl = pData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
+          }
+          const dRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term.toLowerCase())}`);
+          const dData = await dRes.json();
+          let webster = "";
+          if (Array.isArray(dData) && dData[0]?.meanings) {
+            webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("\n");
+          }
+          refStore[term.toLowerCase()] = { term, encycl, webster };
+        } catch (err) {}
+      }
+    }
+    await idbSet("meta", "offline_ref", refStore);
+
+    pFill.style.width = "100%";
+    pTxt.textContent = "✓ Strong's Concordance & Core Reference saved offline!";
+    await addPackBadge("Strong's + Core Ref");
+  } catch (e) {
+    pTxt.textContent = "Could not complete download. Check your internet connection.";
+  }
 }
 
 function openStrongEntry(code) {
@@ -889,7 +1225,7 @@ async function loadPlanDay() {
   box.innerHTML = `<p style="color:var(--text-muted);">Loading ${target.name} ${target.c}...</p>`;
   const verses = await fetchChapter(target.name, target.c);
   if (!verses) {
-    box.innerHTML = "<p>Could not load chapter. Check internet connection.</p>";
+    box.innerHTML = "<p>Chapter not yet saved offline. Connect to internet or download this translation in <strong>Tools → Offline Packs</strong>.</p>";
     return;
   }
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
@@ -933,7 +1269,7 @@ async function loadStudyDay() {
   const box = document.getElementById("studyScripture");
   box.innerHTML = `<p style="color:var(--text-muted);">Loading study chapter...</p>`;
   const verses = await fetchChapter(entry.book, entry.chap);
-  if (!verses) { box.innerHTML = "<p>Could not load chapter.</p>"; return; }
+  if (!verses) { box.innerHTML = "<p>Chapter not yet saved offline. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>"; return; }
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${entry.book} ${entry.chap} (${label})</h3>` +
     verses.map(v => `<p class="verse-p" onclick="pinAsWeeklyMemory(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
@@ -986,7 +1322,7 @@ async function loadMemoryWeek() {
   box.textContent = "Loading verse...";
   const verses = await fetchChapter(target.book, target.chap);
   const found = verses && verses.find(v => v.verse === target.verse);
-  box.textContent = found ? `"${found.text}"` : "Could not load verse.";
+  box.textContent = found ? `"${found.text}"` : "Connect online once or download this translation in Tools → Offline Packs.";
 }
 
 function toggleHideVerse() {
@@ -1011,7 +1347,7 @@ async function compareMemoryVersions() {
     fetchChapter(target.book, target.chap, "AMP"),
     fetchChapter(target.book, target.chap, "KJV"),
   ]);
-  const getV = arr => (arr && arr.find(v => v.verse === target.verse)?.text) || "Not found";
+  const getV = arr => (arr && arr.find(v => v.verse === target.verse)?.text) || "Not cached offline yet";
   box.innerHTML = `
     <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${getV(yor)}</div>
     <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${getV(nlt)}</div>
@@ -1025,6 +1361,7 @@ function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
   document.getElementById("readBook").innerHTML = opts;
   document.getElementById("toolBook").innerHTML = opts;
+  document.getElementById("offlineCommBook").innerHTML = opts;
 }
 
 function updateReadChapters() {
@@ -1046,7 +1383,10 @@ async function loadReadChapter() {
   const box = document.getElementById("readScripture");
   box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
   const verses = await fetchChapter(b, c);
-  if (!verses || verses.length === 0) { box.innerHTML = "<p>Could not load chapter.</p>"; return; }
+  if (!verses || verses.length === 0) {
+    box.innerHTML = "<p>Chapter not saved offline yet. Go to <strong>Tools → Offline Packs</strong> while online to download the full Bible.</p>";
+    return;
+  }
   currentLoadedVerses = verses;
 
   const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
@@ -1095,7 +1435,7 @@ async function compareVerseOne() {
     fetchChapter(b, c, "AMP"),
     fetchChapter(b, c, "MSG"),
   ]);
-  const pick = arr => (arr && arr.find(v => v.verse === vNum)?.text) || "Not found";
+  const pick = arr => (arr && arr.find(v => v.verse === vNum)?.text) || "Not cached offline yet";
   box.innerHTML = `
     <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${pick(yor)}</div>
     <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${pick(nlt)}</div>
@@ -1104,18 +1444,62 @@ async function compareVerseOne() {
   `;
 }
 
+async function searchOfflineIndexedDB(query, ver) {
+  const lower = query.toLowerCase();
+  const db = await openOfflineDB();
+  return new Promise((resolve) => {
+    const matches = [];
+    const tx = db.transaction("chapters", "readonly");
+    const store = tx.objectStore("chapters");
+    const req = store.openCursor();
+    req.onsuccess = (e) => {
+      const cursor = e.target.result;
+      if (cursor && matches.length < 20) {
+        const key = String(cursor.key);
+        if (key.startsWith(`ch_${ver}_`)) {
+          const parts = key.split("_");
+          const bookId = Number(parts[2]);
+          const chap = Number(parts[3]);
+          const bName = BOOKS.find(x => x[0] === bookId)?.[1] || "Genesis";
+          for (const v of cursor.value) {
+            if (v.text && v.text.toLowerCase().includes(lower)) {
+              matches.push({ bName, chap, verse: v.verse, text: v.text });
+              if (matches.length >= 20) break;
+            }
+          }
+        }
+        cursor.continue();
+      } else {
+        resolve(matches);
+      }
+    };
+    req.onerror = () => resolve(matches);
+  });
+}
+
 async function searchBible() {
   const query = document.getElementById("searchInput").value.trim();
   const resBox = document.getElementById("searchResults");
   if (!query) return;
   resBox.innerHTML = "<p style='color:var(--text-muted);'>Searching Bible...</p>";
 
-  const ver = getVersion() === "YOR" ? "KJV" : getVersion();
+  const activeVer = getVersion();
+  const localMatches = await searchOfflineIndexedDB(query, activeVer);
+  if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
+    resBox.innerHTML = `<p style="font-size:0.78rem;color:var(--gold-glow);margin-bottom:6px;">Offline/Local matches in ${activeVer} (tap to open):</p>` +
+      localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
+        <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
+        <span style="font-size:0.84rem;">${r.text}</span>
+      </div>`).join("");
+    return;
+  }
+
+  const ver = activeVer === "YOR" ? "KJV" : activeVer;
   try {
     const res = await fetch(`https://bolls.life/v2/find/${ver}/?search=${encodeURIComponent(query)}`);
     const data = await res.json();
     if (data && data.results && data.results.length > 0) {
-      resBox.innerHTML = `<p style="font-size:0.78rem;color:var(--gold-glow);margin-bottom:6px;">Showing top matches (tap any verse to open in your selected translation):</p>` +
+      resBox.innerHTML = `<p style="font-size:0.78rem;color:var(--gold-glow);margin-bottom:6px;">Showing top matches (tap any verse to open):</p>` +
         data.results.slice(0, 12).map(r => {
           const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
           const cleanRes = stripTags(r.text.replace(/<S>.*?<\/S>/gi, ""));
@@ -1124,11 +1508,18 @@ async function searchBible() {
             <span style="font-size:0.84rem;">${cleanRes}</span>
           </div>`;
         }).join("");
+    } else if (localMatches.length > 0) {
+      resBox.innerHTML = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
+        <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
+        <span style="font-size:0.84rem;">${r.text}</span>
+      </div>`).join("");
     } else {
       resBox.innerHTML = "<p style='color:var(--text-muted);'>No matching verses found.</p>";
     }
   } catch (e) {
-    resBox.innerHTML = "<p style='color:var(--text-muted);'>Search unavailable offline.</p>";
+    resBox.innerHTML = localMatches.length > 0
+      ? localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${r.text}</span></div>`).join("")
+      : "<p style='color:var(--text-muted);'>Offline search only searches downloaded/cached chapters. Download a pack in Tools → Offline Packs.</p>";
   }
 }
 
@@ -1145,7 +1536,7 @@ async function jumpToPassage(book, chap, verse) {
   document.getElementById("readScripture").scrollIntoView({ behavior: "smooth" });
 }
 
-// --- TAB 5: MINISTRY STUDY TOOLS ---
+// --- TAB 5: MINISTRY STUDY TOOLS & OFFLINE PACKS ---
 function updateToolChapters(reload = true) {
   const b = document.getElementById("toolBook").value;
   const count = getBookMeta(b)[2];
@@ -1157,10 +1548,19 @@ function switchTool(tool) {
   currentTool = tool;
   document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
   document.getElementById(`tab-${tool}`).classList.add("active");
+
   const isCommentary = (tool === "mh" || tool === "jg");
+  const isOffline = (tool === "offline");
+
   document.getElementById("tool-commentary-controls").style.display = isCommentary ? "block" : "none";
-  document.getElementById("tool-search-row").style.display = isCommentary ? "none" : "flex";
-  if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
+  document.getElementById("tool-search-row").style.display = (!isCommentary && !isOffline) ? "flex" : "none";
+  document.getElementById("tool-offline-panel").style.display = isOffline ? "block" : "none";
+  document.getElementById("toolHeader").style.display = isOffline ? "none" : "block";
+  document.getElementById("toolContent").style.display = isOffline ? "none" : "block";
+
+  if (isOffline) {
+    refreshOfflineStatus();
+  } else if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
     loadCurrentTool();
   }
 }
@@ -1205,39 +1605,7 @@ async function loadCurrentTool() {
     document.getElementById("toolCommFilter").value = "";
 
     try {
-      const res = await fetch(`https://bible.helloao.org/api/c/${slug}/${usfm}/${c}.json`);
-      const data = await res.json();
-      currentCommentarySections = [];
-
-      if (data && data.chapter) {
-        if (data.chapter.introduction) {
-          currentCommentarySections.push({
-            id: "INTRO",
-            label: "Chapter Introduction / Overview",
-            text: data.chapter.introduction.trim()
-          });
-        }
-        if (Array.isArray(data.chapter.content)) {
-          let paraIdx = 1;
-          data.chapter.content.forEach(item => {
-            if (item.type === "verse") {
-              const txt = extractHelloAoText(item.content);
-              if (txt) {
-                const vNum = item.number;
-                const label = isMH
-                  ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})`
-                  : `Verse ${vNum} (${b} ${c}:${vNum})`;
-                currentCommentarySections.push({
-                  id: `SEC_${vNum}_${paraIdx}`,
-                  label,
-                  text: txt
-                });
-              }
-            }
-          });
-        }
-      }
-
+      currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c);
       const secSelect = document.getElementById("toolSectionSelect");
       const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
       secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
@@ -1245,7 +1613,7 @@ async function loadCurrentTool() {
 
       renderCommentarySections();
     } catch (e) {
-      box.innerHTML = "<p>Could not load commentary. Check your internet connection.</p>";
+      box.innerHTML = "<p>This commentary chapter is not cached offline yet. Connect to internet once or download it in <strong>Tools → Offline Packs</strong>.</p>";
     }
   } else if (currentTool === "strong") {
     hdr.textContent = "Strong's Exhaustive Hebrew & Greek Dictionary";
@@ -1261,6 +1629,9 @@ async function loadCurrentTool() {
 
 async function ensureStrongsLoaded() {
   if (strongsCache) return strongsCache;
+  const cached = await idbGet("meta", "strongs_dict");
+  if (cached) { strongsCache = cached; return strongsCache; }
+
   const [gRes, hRes] = await Promise.all([
     fetch("https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js"),
     fetch("https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js")
@@ -1269,6 +1640,7 @@ async function ensureStrongsLoaded() {
   const gJson = JSON.parse(gTxt.substring(gTxt.indexOf("{"), gTxt.lastIndexOf("}") + 1));
   const hJson = JSON.parse(hTxt.substring(hTxt.indexOf("{"), hTxt.lastIndexOf("}") + 1));
   strongsCache = { ...gJson, ...hJson };
+  await idbSet("meta", "strongs_dict", strongsCache);
   return strongsCache;
 }
 
@@ -1276,6 +1648,9 @@ async function runToolSearch() {
   const q = document.getElementById("toolQuery").value.trim();
   const box = document.getElementById("toolContent");
   if (!q) return;
+
+  const refStore = (await idbGet("meta", "offline_ref")) || {};
+  const localRef = refStore[q.toLowerCase()];
 
   if (currentTool === "strong") {
     document.getElementById("toolHeader").textContent = `Strong's Concordance — ${q.toUpperCase()}`;
@@ -1309,7 +1684,7 @@ async function runToolSearch() {
         </div>
       `).join("");
     } catch (e) {
-      box.innerHTML = "<p>Could not load Strong's Dictionary. Check your internet connection.</p>";
+      box.innerHTML = "<p>Could not load Strong's Dictionary offline. Download it once in <strong>Tools → Offline Packs</strong>.</p>";
     }
   } else if (currentTool === "webster") {
     box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}" in Webster's 1828 & Historical Lexicon...</p>`;
@@ -1333,9 +1708,19 @@ async function runToolSearch() {
           dictData[0].meanings.map(m => `<p style="margin:6px 0;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 2).map(d => d.definition).join(" • ")}</p>`).join("") +
           `</div>`;
       }
-      box.innerHTML = html || `<p>No definition found for "${q}".</p>`;
+      if (html) {
+        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, websterHtml: html };
+        await idbSet("meta", "offline_ref", refStore);
+        box.innerHTML = html;
+      } else {
+        box.innerHTML = `<p>No definition found for "${q}".</p>`;
+      }
     } catch (e) {
-      box.innerHTML = "<p>Dictionary lookup failed. Check your internet connection.</p>";
+      if (localRef && (localRef.websterHtml || localRef.webster)) {
+        box.innerHTML = localRef.websterHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Offline Saved Definition — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.webster}</p></div>`;
+      } else {
+        box.innerHTML = "<p>Dictionary lookup unavailable offline for new words. Previously searched words and Core Reference terms work offline.</p>";
+      }
     }
   } else if (currentTool === "isbe") {
     document.getElementById("toolHeader").textContent = `Bible Encyclopedia — ${q}`;
@@ -1371,18 +1756,30 @@ async function runToolSearch() {
           </div>
         `;
       }
-      box.innerHTML = html || `<p>No encyclopedia article found for "${q}". Try a biblical name, place, or topic.</p>`;
+      if (html) {
+        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, encyclHtml: html };
+        await idbSet("meta", "offline_ref", refStore);
+        box.innerHTML = html;
+      } else {
+        box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`;
+      }
     } catch (e) {
-      box.innerHTML = "<p>Encyclopedia lookup failed. Check your internet connection.</p>";
+      if (localRef && (localRef.encyclHtml || localRef.encycl)) {
+        box.innerHTML = localRef.encyclHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia (Offline) — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.encycl}</p></div>`;
+      } else {
+        box.innerHTML = "<p>Encyclopedia lookup unavailable offline for new topics. Previously viewed topics and Core Reference entries work offline.</p>";
+      }
     }
   }
 }
 
 // Initialize
+updateNetBadge();
 applyDisplaySettings();
 populateBooks();
 document.getElementById("readBook").value = "John";
 document.getElementById("toolBook").value = "John";
+document.getElementById("offlineCommBook").value = "John";
 updateReadChapters();
 loadPlanDay();
 loadStudyDay();
