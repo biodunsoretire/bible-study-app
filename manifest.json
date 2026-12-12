@@ -6,13 +6,21 @@
   "start_url": "/bible-study-app/index.html",
   "scope": "/bible-study-app/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "window-controls-overlay"
+  ],
   "orientation": "portrait",
   "dir": "ltr",
   "lang": "en",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "categories": ["books", "education", "lifestyle"],
+  "categories": [
+    "books",
+    "education",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "https://biodunsoretire.github.io/bible-study-app/icon-512.png",
