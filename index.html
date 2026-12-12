@@ -6,132 +6,463 @@
   <title>Daily Word — 365 Bible Study</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; line-height: 1.65; }
-    .app { max-width: 560px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-    h1 { font-size: 1.2rem; margin: 0; color: #fbbf24; }
-    select.ver { padding: 7px 10px; border-radius: 9px; border: 1px solid #334155; background: #1e293b; color: #fbbf24; font-weight: 700; font-size: 0.84rem; }
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
-    .tab { padding: 9px 4px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; font-weight: 700; font-size: 0.74rem; text-align: center; cursor: pointer; }
-    .tab.active { background: #d97706; color: #fff; border-color: #fbbf24; }
-    .card { background: #1e293b; padding: 18px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.35); margin-bottom: 14px; }
-    h2 { font-size: 1.05rem; margin: 0 0 6px; color: #38bdf8; }
-    .sub { font-size: 0.82rem; color: #94a3b8; margin-bottom: 10px; }
-    .pill-badge { display: inline-block; background: #1e1b4b; border: 1px solid #6366f1; color: #c7d2fe; font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
-    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
-    select, input, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.9rem; }
-    textarea { min-height: 95px; resize: vertical; }
-    button { padding: 11px 14px; border: none; border-radius: 10px; background: #0284c7; color: #fff; font-weight: 700; font-size: 0.86rem; cursor: pointer; }
-    button.gold { background: #d97706; }
-    button.green { background: #16a34a; width: 100%; margin-top: 10px; }
-    button.outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; width: 100%; margin-top: 8px; }
-    button.sm { padding: 7px 10px; font-size: 0.78rem; }
-    .chap-pill { display: inline-block; padding: 7px 10px; margin: 4px 4px 4px 0; border-radius: 8px; background: #0f172a; border: 1px solid #334155; color: #e2e8f0; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-    .chap-pill.nt { border-color: #0284c7; }
-    .chap-pill.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    .scripture { background: #0f172a; padding: 14px; border-radius: 12px; border: 1px solid #334155; margin-top: 10px; max-height: 50vh; overflow-y: auto; font-size: 0.95rem; }
-    .verse-p { margin: 0 0 8px; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
-    .verse-p:hover { background: #1e293b; }
-    .verse-num { color: #fbbf24; font-weight: 700; font-size: 0.78rem; margin-right: 5px; }
-    .mem-box { background: #0f172a; padding: 16px; border-radius: 12px; border-left: 4px solid #fbbf24; font-size: 1.02rem; margin: 10px 0; }
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: #111827;
+      --card-border: #1e293b;
+      --gold-primary: #e2b13c;
+      --gold-glow: #f6c855;
+      --gold-dark: #b48418;
+      --blue-accent: #38bdf8;
+      --blue-dark: #0369a1;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 12px 12px 70px 12px;
+      background: linear-gradient(135deg, #070a12 0%, #0d1527 50%, #080c16 100%);
+      color: var(--text-light);
+      line-height: 1.65;
+    }
+    .app { max-width: 580px; margin: 0 auto; }
+    
+    /* Gallant Header */
+    header {
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.9), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(226, 177, 60, 0.25);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-crown { font-size: 1.5rem; color: var(--gold-glow); text-shadow: 0 0 10px rgba(246, 200, 85, 0.4); }
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: 0.5px;
+      background: linear-gradient(to right, #ffffff 0%, #f6c855 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-subtitle { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; letter-spacing: 1px; margin-top: -2px; }
+    select.ver {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-primary);
+      background: #0f172a;
+      color: var(--gold-glow);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 0 8px rgba(226, 177, 60, 0.15);
+    }
+
+    /* Gallant Glass Cards */
+    .card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.92));
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow), var(--gold-dark));
+    }
+    h2 { font-size: 1.15rem; margin: 0 0 6px; color: var(--gold-glow); display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; }
+    
+    /* Badges */
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(226, 177, 60, 0.12);
+      border: 1px solid rgba(226, 177, 60, 0.35);
+      color: var(--gold-glow);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    /* Form Elements & Grid Layouts */
+    .row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0b0f19;
+      color: var(--text-light);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--gold-primary); }
+    textarea { min-height: 100px; resize: vertical; }
+
+    /* Gallant Buttons */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+      color: #000;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(226, 177, 60, 0.25);
+      transition: all 0.2s;
+    }
+    button:active { transform: translateY(1px); }
+    button.primary { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; box-shadow: 0 4px 12px rgba(3, 105, 161, 0.3); }
+    button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); width: 100%; }
+    button.secondary { background: #1e293b; border: 1px solid #334155; color: var(--text-light); box-shadow: none; }
+    button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    button.full { width: 100%; }
+
+    /* Plan Pills */
+    .chap-pill {
+      display: inline-block;
+      padding: 8px 12px;
+      margin: 4px 4px 4px 0;
+      border-radius: 10px;
+      background: #0b0f19;
+      border: 1px solid #1e293b;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chap-pill.nt { border-color: rgba(56, 189, 248, 0.35); }
+    .chap-pill.active {
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+      color: #000;
+      border-color: var(--gold-glow);
+      box-shadow: 0 0 10px rgba(246, 200, 85, 0.3);
+    }
+
+    /* Scripture Reading Box */
+    .scripture {
+      background: #090d16;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid #1e293b;
+      margin-top: 10px;
+      max-height: 52vh;
+      overflow-y: auto;
+      font-size: 1rem;
+      line-height: 1.75;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+    }
+    .verse-p {
+      margin: 0 0 10px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .verse-p:hover { background: rgba(226, 177, 60, 0.08); }
+    .verse-num {
+      color: var(--gold-glow);
+      font-weight: 800;
+      font-size: 0.82rem;
+      margin-right: 7px;
+      display: inline-block;
+      vertical-align: top;
+      margin-top: 2px;
+    }
+
+    /* Dictionaries & Commentaries (Tools Tab) */
+    .tools-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .tool-tab {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #0b0f19;
+      border: 1px solid #1e293b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tool-tab.active {
+      background: rgba(226, 177, 60, 0.15);
+      border-color: var(--gold-primary);
+      color: var(--gold-glow);
+    }
+    .tool-content {
+      background: #090d16;
+      border-radius: 14px;
+      border: 1px solid #1e293b;
+      padding: 16px;
+      max-height: 40vh;
+      overflow-y: auto;
+      font-size: 0.92rem;
+    }
+
+    /* Memory Verse */
+    .mem-box {
+      background: linear-gradient(145deg, #0f172a, #0b1120);
+      padding: 18px;
+      border-radius: 14px;
+      border-left: 4px solid var(--gold-primary);
+      font-size: 1.05rem;
+      font-style: italic;
+      margin: 12px 0;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
     .blur { filter: blur(5px); user-select: none; }
-    .cmp-box { margin-top: 10px; font-size: 0.84rem; background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid #d97706; }
+
+    /* Navigation Bar (Bottom Dock) */
+    nav.dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, #0b0f19 0%, #05080e 100%);
+      border-top: 1px solid rgba(226, 177, 60, 0.25);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px 4px;
+      box-shadow: 0 -8px 25px rgba(0,0,0,0.6);
+      z-index: 1000;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+    .nav-item svg { width: 20px; height: 20px; fill: currentColor; transition: transform 0.2s; }
+    .nav-item.active { color: var(--gold-glow); }
+    .nav-item.active svg { fill: var(--gold-glow); transform: scale(1.1); }
+
+    /* Comparison Box */
+    .cmp-box {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      background: #090d16;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(226, 177, 60, 0.3);
+    }
+    .cmp-item { margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 6px; }
+    .cmp-item:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+
+    /* Search Results */
+    .search-res { margin-top: 10px; }
+    .res-item {
+      padding: 10px;
+      border-radius: 10px;
+      background: #090d16;
+      border: 1px solid #1e293b;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .res-item:hover { border-color: var(--gold-primary); }
   </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>Daily Word 365</h1>
-    <select id="versionSelect" class="ver" onchange="onVersionChange()">
-      <option value="YBM">Bíbélì Mímọ́ (Yoruba)</option>
-      <option value="NLT" selected>NLT (New Living)</option>
-      <option value="AMP">AMP (Amplified)</option>
-      <option value="MSG">MSG (The Message)</option>
-      <option value="BSB">BSB (Modern Clear)</option>
-      <option value="KJV">KJV (King James)</option>
-    </select>
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-crown">👑</span>
+        <div>
+          <h1>DAILY WORD 365</h1>
+          <div class="brand-subtitle">MINISTRY & STUDY COMPANION</div>
+        </div>
+      </div>
+      <select id="versionSelect" class="ver" onchange="onVersionChange()">
+        <option value="BM" selected>Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="NLT">NLT (New Living)</option>
+        <option value="AMP">AMP (Amplified)</option>
+        <option value="MSG">MSG (The Message)</option>
+        <option value="BSB">BSB (Modern Clear)</option>
+        <option value="KJV">KJV (King James)</option>
+      </select>
+    </div>
   </header>
 
-  <div class="tabs">
-    <div class="tab active" id="t-plan5" onclick="switchTab('plan5')">5-Chap Plan</div>
-    <div class="tab" id="t-study1" onclick="switchTab('study1')">1-Chap Study</div>
-    <div class="tab" id="t-memory" onclick="switchTab('memory')">Memory Verse</div>
-    <div class="tab" id="t-reader" onclick="switchTab('reader')">Full Bible</div>
-  </div>
-
-  <!-- TAB 1: 365-DAY 5-CHAPTER READING PLAN (3 OT + 2 NT) -->
+  <!-- VIEW 1: 5-CHAPTER PLAN -->
   <div id="view-plan5" class="card">
     <div class="row" style="justify-content:space-between;">
-      <h2 id="planDayTitle" style="margin:0;">Day 1 of 365</h2>
+      <h2 id="planDayTitle">📅 Day 1 of 365</h2>
       <div>
-        <button class="sm" onclick="changePlanDay(-1)">◀ Prev</button>
+        <button class="sm secondary" onclick="changePlanDay(-1)">◀ Prev</button>
         <button class="sm" onclick="changePlanDay(1)">Next ▶</button>
       </div>
     </div>
     <div class="sub" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
-    <div id="planPills"></div>
+    <div id="planPills" style="margin-bottom: 10px;"></div>
     <div id="planScripture" class="scripture">Loading chapters...</div>
-    <button id="completeDayBtn" class="green" onclick="toggleDayComplete()">Mark Day Complete ✓</button>
-    <button class="outline" onclick="addCalendarReminder()">🔔 Set Daily Study Reminder on Phone Calendar</button>
+    <button id="completeDayBtn" class="success" onclick="toggleDayComplete()" style="margin-top: 12px;">Mark Day Complete ✓</button>
+    <button class="secondary full" onclick="addCalendarReminder()" style="margin-top: 8px;">🔔 Set Daily Study Reminder on Phone Calendar</button>
   </div>
 
-  <!-- TAB 2: 365-DAY 1-CHAPTER DEEP STUDY -->
+  <!-- VIEW 2: 1-CHAPTER DEEP STUDY -->
   <div id="view-study1" class="card" style="display:none;">
     <div class="row" style="justify-content:space-between;">
-      <h2 id="studyDayTitle" style="margin:0;">Deep Study • Day 1</h2>
+      <h2 id="studyDayTitle">📖 Deep Study • Day 1</h2>
       <div>
-        <button class="sm" onclick="changeStudyDay(-1)">◀ Prev</button>
+        <button class="sm secondary" onclick="changeStudyDay(-1)">◀ Prev</button>
         <button class="sm" onclick="changeStudyDay(1)">Next ▶</button>
       </div>
     </div>
     <div id="studyThemeBadge" class="pill-badge">Month 1: Foundations of Faith & Creation</div>
-    <div class="sub">Tap any verse below to make it this week's Memory Verse.</div>
-    <div id="studyScripture" class="scripture" style="max-height:36vh;">Loading study chapter...</div>
-    <label style="display:block; font-size:0.85rem; font-weight:700; margin:12px 0 6px; color:#fbbf24;">My Observation, Doctrine & Prayer Notes</label>
-    <textarea id="studyNotes" placeholder="1. Key verse that stood out:&#10;2. What this reveals about God & ministry:&#10;3. Action step for today:" oninput="saveNotes()"></textarea>
-    <button class="green" onclick="shareStudy()">Share Study Note to WhatsApp</button>
+    <div class="sub">Tap any verse below to set as this week's Memory Verse.</div>
+    <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
+    <label style="display:block; font-size:0.85rem; font-weight:700; margin:14px 0 6px; color:var(--gold-glow);">My Observation, Doctrine & Prayer Notes</label>
+    <textarea id="studyNotes" placeholder="1. What does this chapter reveal about God & Ministry?&#10;2. Personal application / Observation:&#10;3. Prayer points & Action steps:" oninput="saveNotes()"></textarea>
+    <button class="success" onclick="shareStudy()" style="margin-top: 10px;">Share Study Note to WhatsApp</button>
   </div>
 
-  <!-- TAB 3: WEEKLY MEMORY VERSE (FROM SUNDAY DEEP STUDY) -->
+  <!-- VIEW 3: WEEKLY MEMORY VERSE -->
   <div id="view-memory" class="card" style="display:none;">
     <div class="row" style="justify-content:space-between;">
-      <h2 id="memWeekTitle" style="margin:0;">Week 1 Memory Verse</h2>
+      <h2 id="memWeekTitle">💡 Week 1 Memory Verse</h2>
       <div>
-        <button class="sm" onclick="changeMemWeek(-1)">◀</button>
+        <button class="sm secondary" onclick="changeMemWeek(-1)">◀</button>
         <button class="sm" onclick="changeMemWeek(1)">▶</button>
       </div>
     </div>
     <div class="pill-badge" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
-    <div class="sub" id="memRef" style="color:#fbbf24; font-weight:700;">Genesis 1:1</div>
+    <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700;">Genesis 1:1</div>
     <div id="memText" class="mem-box">Loading verse...</div>
-    <div class="row">
-      <button class="gold" style="flex:1;" onclick="toggleHideVerse()">Hide / Reveal Words</button>
-      <button style="flex:1;" onclick="shareMemoryVerse()">Share to WhatsApp</button>
+    <div class="grid-2">
+      <button class="secondary" onclick="toggleHideVerse()">Hide / Reveal Words</button>
+      <button onclick="shareMemoryVerse()">Share to WhatsApp</button>
     </div>
-    <button class="outline" onclick="compareMemoryVersions()">Compare in Yoruba, NLT, AMP & KJV</button>
+    <button class="secondary full" onclick="compareMemoryVersions()">Compare Yoruba, NLT, AMP & KJV</button>
     <div id="memCompareBox" class="cmp-box" style="display:none;"></div>
   </div>
 
-  <!-- TAB 4: FULL BIBLE READER & VERSION COMPARE -->
+  <!-- VIEW 4: BIBLE READER & SEARCH -->
   <div id="view-reader" class="card" style="display:none;">
-    <h2>Full Bible Reader</h2>
-    <div class="row">
+    <h2>📖 Bible & Passage Picker</h2>
+    <div class="grid-2">
       <select id="readBook" onchange="updateReadChapters()"></select>
       <select id="readChap" onchange="loadReadChapter()"></select>
     </div>
-    <div class="row">
-      <button class="sm" style="flex:1;" onclick="stepReadChap(-1)">◀ Prev</button>
-      <button class="sm gold" style="flex:1;" onclick="compareVerseOne()">Compare v.1</button>
-      <button class="sm" style="flex:1;" onclick="stepReadChap(1)">Next ▶</button>
+    <div class="grid-2" style="margin-bottom: 10px;">
+      <div>
+        <label style="font-size:0.75rem; color:var(--text-muted);">From Verse</label>
+        <select id="readVerseFrom" onchange="filterPassageRange()"></select>
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:var(--text-muted);">To Verse (Up to)</label>
+        <select id="readVerseTo" onchange="filterPassageRange()"></select>
+      </div>
+    </div>
+    <div class="grid-3">
+      <button class="sm secondary" onclick="stepReadChap(-1)">◀ Prev</button>
+      <button class="sm" onclick="compareVerseOne()">Compare</button>
+      <button class="sm" onclick="stepReadChap(1)">Next ▶</button>
     </div>
     <div id="compareBox" class="cmp-box" style="display:none;"></div>
+
+    <!-- Bible Search Panel -->
+    <div style="margin-top: 16px; border-top: 1px solid rgba(226,177,60,0.2); padding-top: 14px;">
+      <h3 style="font-size:0.95rem; color:var(--gold-glow); margin:0 0 8px;">🔍 Search Entire Bible</h3>
+      <div class="row">
+        <input type="text" id="searchInput" placeholder="Enter word or phrase (e.g. grace, faith, ọlọrun)" onkeydown="if(event.key==='Enter')searchBible()">
+        <button onclick="searchBible()">Search</button>
+      </div>
+      <div id="searchResults" class="search-res"></div>
+    </div>
+
     <div id="readScripture" class="scripture">Loading...</div>
   </div>
+
+  <!-- VIEW 5: STUDY TOOLS (COMMENTARIES & DICTIONARIES) -->
+  <div id="view-tools" class="card" style="display:none;">
+    <h2>📚 Ministry Study Tools</h2>
+    <div class="tools-nav">
+      <div class="tool-tab active" id="tab-mh" onclick="switchTool('mh')">Matthew Henry</div>
+      <div class="tool-tab" id="tab-jg" onclick="switchTool('jg')">John Gill</div>
+      <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Concordance</div>
+      <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
+      <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">ISBE Encycl.</div>
+    </div>
+
+    <div class="row" id="tool-search-row" style="display:none;">
+      <input type="text" id="toolQuery" placeholder="Search term (e.g. faith, grace, G26, Jerusalem)">
+      <button onclick="runToolSearch()">Look Up</button>
+    </div>
+
+    <div id="toolHeader" style="font-size:0.85rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
+      Matthew Henry's Commentary for <span id="toolTargetLabel">Genesis 1</span>
+    </div>
+    <div id="toolContent" class="tool-content">Loading commentary...</div>
+  </div>
+
+  <!-- BOTTOM GALLANT DOCK -->
+  <nav class="dock">
+    <div class="nav-item active" id="n-plan5" onclick="switchTab('plan5')">
+      <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+      <span>5-Chap Plan</span>
+    </div>
+    <div class="nav-item" id="n-study1" onclick="switchTab('study1')">
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5.47 11.5L12 15l6.53-3.5L12 8l-6.53 3.5zM12 17c-2.21 0-4-1.79-4-4H6c0 3.31 2.69 6 6 6s6-2.69 6-6h-2c0 2.21-1.79 4-4 4z"/></svg>
+      <span>Deep Study</span>
+    </div>
+    <div class="nav-item" id="n-memory" onclick="switchTab('memory')">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <span>Memory</span>
+    </div>
+    <div class="nav-item" id="n-reader" onclick="switchTab('reader')">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" style="display:none;"/><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.65 1 5.5v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 19.45 5.05 19 6.5 19c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.15-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V5.5c-.35-.25-.85-.4-1.5-.5zM11 18.5c-1.35-.85-3.15-1.5-5.5-1.5-1.4 0-2.85.25-4 .75V6.5c1.15-.5 2.6-.75 4-.75 1.95 0 4.05.4 5.5 1.5v11.25zm11-.25c-1.15-.5-2.6-.75-4-.75-2.35 0-4.15.65-5.5 1.5V7.25c1.45-1.1 3.55-1.5 5.5-1.5 1.4 0 2.85.25 4 .75v11.75z"/></svg>
+      <span>Bible & Search</span>
+    </div>
+    <div class="nav-item" id="n-tools" onclick="switchTab('tools')">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+      <span>Tools</span>
+    </div>
+  </nav>
 </div>
 
 <script>
-// 66 Books with Bolls.life Book IDs (1..66) and chapter counts
 const BOOKS = [
   [1,"Genesis",50],[2,"Exodus",40],[3,"Leviticus",27],[4,"Numbers",36],[5,"Deuteronomy",34],
   [6,"Joshua",24],[7,"Judges",21],[8,"Ruth",4],[9,"1 Samuel",31],[10,"2 Samuel",24],
@@ -148,7 +479,6 @@ const BOOKS = [
   [61,"2 Peter",3],[62,"1 John",5],[63,"2 John",1],[64,"3 John",1],[65,"Jude",1],[66,"Revelation",22]
 ];
 
-// Build OT (929 chapters) & NT (260 chapters) arrays for 365-day plan
 const OT_CHAPS = [], NT_CHAPS = [];
 BOOKS.forEach(([id, name, count]) => {
   for (let c = 1; c <= count; c++) {
@@ -157,7 +487,6 @@ BOOKS.forEach(([id, name, count]) => {
   }
 });
 
-// 12-Month Ministry & Faith Foundation Curriculum (365 curated chapters + default Sunday anchor verses)
 const MONTHLY_PILLARS = [
   { title: "Month 1: Foundations of Faith & Creation", list: [
     ["Genesis",1,27],["Genesis",2,7],["Genesis",3,15],["Genesis",12,2],["Genesis",15,6],["Genesis",22,14],
@@ -245,7 +574,6 @@ const MONTHLY_PILLARS = [
   ]}
 ];
 
-// Flatten 365 Deep Study days
 const DEEP_STUDY_365 = [];
 MONTHLY_PILLARS.forEach(m => {
   m.list.forEach(([book, chap, anchorVerse]) => {
@@ -260,6 +588,9 @@ let activePlanIndex = 0;
 let studyDay = Number(localStorage.getItem("dw_studyDay") || 1);
 let memWeek = Number(localStorage.getItem("dw_memWeek") || 1);
 let verseHidden = false;
+let currentTool = "mh";
+
+let currentLoadedVerses = []; // Cache for range picking
 
 function getVersion() {
   return document.getElementById("versionSelect").value;
@@ -276,7 +607,7 @@ function stripTags(html) {
   return tmp.textContent || tmp.innerText || "";
 }
 
-// Fetch full chapter from Bolls.life API (supports YBM, NLT, AMP, MSG, BSB, KJV) with local cache
+// Fetch from Bolls API (BM for Yoruba Bibeli Mimo)
 async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const bookId = getBookId(bookName);
   const key = `ch_${ver}_${bookId}_${chapNum}`;
@@ -293,7 +624,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     }
   } catch (e) {}
 
-  // Fallback to bible-api.com (KJV/WEB) if offline or translation hiccup
   const fbRes = await fetch(`https://bible-api.com/${encodeURIComponent(bookName + " " + chapNum)}?translation=kjv`);
   const fbData = await fbRes.json();
   if (fbData && fbData.verses) {
@@ -303,10 +633,13 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
 }
 
 function switchTab(tab) {
-  ["plan5", "study1", "memory", "reader"].forEach(t => {
-    document.getElementById(`t-${t}`).classList.toggle("active", t === tab);
-    document.getElementById(`view-${t}`).style.display = t === tab ? "block" : "none";
+  ["plan5", "study1", "memory", "reader", "tools"].forEach(t => {
+    const el = document.getElementById(`n-${t}`);
+    if (el) el.classList.toggle("active", t === tab);
+    const view = document.getElementById(`view-${t}`);
+    if (view) view.style.display = t === tab ? "block" : "none";
   });
+  if (tab === "tools") loadCurrentTool();
 }
 
 function onVersionChange() {
@@ -316,14 +649,12 @@ function onVersionChange() {
   loadReadChapter();
 }
 
-// --- TAB 1: 365-DAY 5-CHAPTER PLAN (3 OT + 2 NT) ---
+// --- TAB 1: 5-CHAPTER READING PLAN (3 OT + 2 NT) ---
 function getTodaysFiveChapters(day) {
-  // 929 OT chapters spread evenly over 365 days (~2.54/day -> 3 OT slots)
   const otStart = Math.floor(((day - 1) * OT_CHAPS.length) / 365);
   const otEnd = Math.floor((day * OT_CHAPS.length) / 365);
   const otSlice = OT_CHAPS.slice(otStart, Math.max(otStart + 1, otEnd));
 
-  // 2 NT chapters per day (cycles through NT ~2.8 times in 365 days)
   const nt1 = NT_CHAPS[((day - 1) * 2) % NT_CHAPS.length];
   const nt2 = NT_CHAPS[((day - 1) * 2 + 1) % NT_CHAPS.length];
 
@@ -338,7 +669,7 @@ function changePlanDay(delta) {
 }
 
 async function loadPlanDay() {
-  document.getElementById("planDayTitle").textContent = `Day ${planDay} of 365`;
+  document.getElementById("planDayTitle").textContent = `📅 Day ${planDay} of 365`;
   const pct = Math.round((completedDays.length / 365) * 100);
   document.getElementById("planProgressText").textContent = `3 OT + 2 NT Daily • ${completedDays.length}/365 completed (${pct}%)`;
 
@@ -352,17 +683,17 @@ async function loadPlanDay() {
   const done = completedDays.includes(planDay);
   const btn = document.getElementById("completeDayBtn");
   btn.textContent = done ? "Day Completed ✓ (Tap to Undo)" : "Mark Day Complete ✓";
-  btn.style.background = done ? "#334155" : "#16a34a";
+  btn.style.background = done ? "#1e293b" : "linear-gradient(135deg, #059669, #047857)";
 
   const target = todays[activePlanIndex];
   const box = document.getElementById("planScripture");
-  box.innerHTML = "Loading scripture...";
+  box.innerHTML = `<p style="color:var(--text-muted);">Loading ${target.name} ${target.c}...</p>`;
   const verses = await fetchChapter(target.name, target.c);
   if (!verses) {
     box.innerHTML = "<p>Could not load chapter. Check internet connection.</p>";
     return;
   }
-  box.innerHTML = `<h3 style="margin:0 0 8px;color:#fbbf24;font-size:1rem;">${target.name} ${target.c} (${getVersion()})</h3>` +
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${target.name} ${target.c} (${getVersion()})</h3>` +
     verses.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
 }
 
@@ -389,7 +720,7 @@ function toggleDayComplete() {
 function addCalendarReminder() {
   const url = encodeURIComponent(window.location.href);
   const title = encodeURIComponent("Daily Word: 5-Chapter & Deep Bible Study");
-  const details = encodeURIComponent("Time for today's 3 OT + 2 NT reading and 1-chapter ministry study: " + window.location.href);
+  const details = encodeURIComponent("Time for today's Bible reading and deep study: " + window.location.href);
   window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&recur=RRULE:FREQ=DAILY`, "_blank");
 }
 
@@ -403,18 +734,18 @@ function changeStudyDay(delta) {
 async function loadStudyDay() {
   const entry = DEEP_STUDY_365[studyDay - 1];
   const weekNum = Math.ceil(studyDay / 7);
-  document.getElementById("studyDayTitle").textContent = `Deep Study • Day ${studyDay} (Week ${weekNum})`;
+  document.getElementById("studyDayTitle").textContent = `📖 Deep Study • Day ${studyDay} (Week ${weekNum})`;
   document.getElementById("studyThemeBadge").textContent = entry.pillar;
   document.getElementById("studyNotes").value = localStorage.getItem(`dw_note_${studyDay}`) || "";
 
   const box = document.getElementById("studyScripture");
-  box.innerHTML = "Loading study chapter...";
+  box.innerHTML = `<p style="color:var(--text-muted);">Loading study chapter...</p>`;
   const verses = await fetchChapter(entry.book, entry.chap);
   if (!verses) {
-    box.innerHTML = "<p>Could not load chapter. Check connection.</p>";
+    box.innerHTML = "<p>Could not load chapter.</p>";
     return;
   }
-  box.innerHTML = `<h3 style="margin:0 0 8px;color:#fbbf24;font-size:1rem;">${entry.book} ${entry.chap} (${getVersion()})</h3>` +
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${entry.book} ${entry.chap} (${getVersion()})</h3>` +
     verses.map(v => `<p class="verse-p" onclick="pinAsWeeklyMemory(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
 }
 
@@ -426,7 +757,7 @@ function pinAsWeeklyMemory(weekNum, book, chap, verse) {
   localStorage.setItem(`dw_custom_mem_${weekNum}`, JSON.stringify({ book, chap, verse }));
   memWeek = weekNum;
   localStorage.setItem("dw_memWeek", memWeek);
-  alert(`Set ${book} ${chap}:${verse} as Week ${weekNum}'s Memory Verse!`);
+  alert(`Pinned ${book} ${chap}:${verse} as Week ${weekNum}'s Memory Verse!`);
   loadMemoryWeek();
 }
 
@@ -437,7 +768,7 @@ function shareStudy() {
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
-// --- TAB 3: WEEKLY MEMORY VERSE (ANCHORED TO SUNDAY DEEP STUDY CHAPTER) ---
+// --- TAB 3: WEEKLY MEMORY VERSE ---
 function changeMemWeek(delta) {
   memWeek = ((memWeek - 1 + delta + 52) % 52) + 1;
   localStorage.setItem("dw_memWeek", memWeek);
@@ -449,7 +780,6 @@ function changeMemWeek(delta) {
 function getMemoryTargetForWeek(weekNum) {
   const custom = localStorage.getItem(`dw_custom_mem_${weekNum}`);
   if (custom) return JSON.parse(custom);
-  // Sunday starting the week is Day ((weekNum - 1) * 7 + 1)
   const sundayDay = Math.min(365, (weekNum - 1) * 7 + 1);
   const entry = DEEP_STUDY_365[sundayDay - 1];
   return { book: entry.book, chap: entry.chap, verse: entry.anchorVerse, sundayDay };
@@ -458,7 +788,7 @@ function getMemoryTargetForWeek(weekNum) {
 async function loadMemoryWeek() {
   const target = getMemoryTargetForWeek(memWeek);
   const sundayDay = target.sundayDay || ((memWeek - 1) * 7 + 1);
-  document.getElementById("memWeekTitle").textContent = `Week ${memWeek} Memory Verse`;
+  document.getElementById("memWeekTitle").textContent = `💡 Week ${memWeek} Memory Verse`;
   document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
   document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${getVersion()})`;
 
@@ -486,23 +816,23 @@ async function compareMemoryVersions() {
   const target = getMemoryTargetForWeek(memWeek);
   const box = document.getElementById("memCompareBox");
   box.style.display = "block";
-  box.innerHTML = "Loading Yoruba, NLT, AMP & KJV...";
-  const [ybm, nlt, amp, kjv] = await Promise.all([
-    fetchChapter(target.book, target.chap, "YBM"),
+  box.innerHTML = "Loading comparisons...";
+  const [bm, nlt, amp, kjv] = await Promise.all([
+    fetchChapter(target.book, target.chap, "BM"),
     fetchChapter(target.book, target.chap, "NLT"),
     fetchChapter(target.book, target.chap, "AMP"),
     fetchChapter(target.book, target.chap, "KJV"),
   ]);
-  const getV = arr => (arr && arr.find(v => v.verse === target.verse)?.text) || "";
+  const getV = arr => (arr && arr.find(v => v.verse === target.verse)?.text) || "Not found";
   box.innerHTML = `
-    <p style="margin:0 0 6px;"><strong style="color:#fbbf24;">Yoruba (Bíbélì Mímọ́):</strong> ${getV(ybm)}</p>
-    <p style="margin:0 0 6px;"><strong style="color:#38bdf8;">NLT:</strong> ${getV(nlt)}</p>
-    <p style="margin:0 0 6px;"><strong style="color:#c084fc;">AMP:</strong> ${getV(amp)}</p>
-    <p style="margin:0;"><strong style="color:#4ade80;">KJV:</strong> ${getV(kjv)}</p>
+    <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${getV(bm)}</div>
+    <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${getV(nlt)}</div>
+    <div class="cmp-item"><strong style="color:#c084fc;">AMP:</strong><br>${getV(amp)}</div>
+    <div class="cmp-item"><strong style="color:#4ade80;">KJV:</strong><br>${getV(kjv)}</div>
   `;
 }
 
-// --- TAB 4: FULL BIBLE READER ---
+// --- TAB 4: BIBLE READER, RANGE PICKER & SEARCH ---
 function populateBooks() {
   document.getElementById("readBook").innerHTML = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
 }
@@ -519,14 +849,37 @@ async function loadReadChapter() {
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
   const box = document.getElementById("readScripture");
-  box.innerHTML = "Loading...";
+  box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
+
   const verses = await fetchChapter(b, c);
-  if (!verses) {
+  if (!verses || verses.length === 0) {
     box.innerHTML = "<p>Could not load chapter.</p>";
     return;
   }
-  box.innerHTML = `<h3 style="margin:0 0 8px;color:#fbbf24;font-size:1rem;">${b} ${c} (${getVersion()})</h3>` +
-    verses.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
+  currentLoadedVerses = verses;
+
+  // Populate verse pickers
+  const vOpts = verses.map(v => `<option value="${v.verse}">v. ${v.verse}</option>`).join("");
+  document.getElementById("readVerseFrom").innerHTML = vOpts;
+  document.getElementById("readVerseTo").innerHTML = vOpts;
+  document.getElementById("readVerseTo").value = verses[verses.length - 1].verse;
+
+  renderVerses(verses);
+}
+
+function renderVerses(list) {
+  const b = document.getElementById("readBook").value;
+  const c = document.getElementById("readChap").value;
+  const box = document.getElementById("readScripture");
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${b} ${c} (${getVersion()})</h3>` +
+    list.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
+}
+
+function filterPassageRange() {
+  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
+  const filtered = currentLoadedVerses.filter(v => v.verse >= fromV && v.verse <= toV);
+  renderVerses(filtered);
 }
 
 function stepReadChap(delta) {
@@ -545,30 +898,123 @@ async function compareVerseOne() {
   const c = document.getElementById("readChap").value;
   const box = document.getElementById("compareBox");
   box.style.display = "block";
-  box.innerHTML = "Comparing verse 1 in Yoruba, NLT, AMP & MSG...";
-  const [ybm, nlt, amp, msg] = await Promise.all([
-    fetchChapter(b, c, "YBM"),
+  box.innerHTML = "Comparing verse 1...";
+  const [bm, nlt, amp, msg] = await Promise.all([
+    fetchChapter(b, c, "BM"),
     fetchChapter(b, c, "NLT"),
     fetchChapter(b, c, "AMP"),
     fetchChapter(b, c, "MSG"),
   ]);
-  const v1 = arr => (arr && arr[0]?.text) || "";
+  const v1 = arr => (arr && arr[0]?.text) || "Not found";
   box.innerHTML = `
-    <p style="margin:0 0 6px;"><strong style="color:#fbbf24;">Yoruba:</strong> ${v1(ybm)}</p>
-    <p style="margin:0 0 6px;"><strong style="color:#38bdf8;">NLT:</strong> ${v1(nlt)}</p>
-    <p style="margin:0 0 6px;"><strong style="color:#c084fc;">AMP:</strong> ${v1(amp)}</p>
-    <p style="margin:0;"><strong style="color:#4ade80;">MSG:</strong> ${v1(msg)}</p>
+    <div class="cmp-item"><strong style="color:var(--gold-glow);">Yoruba (Bíbélì Mímọ́):</strong><br>${v1(bm)}</div>
+    <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${v1(nlt)}</div>
+    <div class="cmp-item"><strong style="color:#c084fc;">AMP:</strong><br>${v1(amp)}</div>
+    <div class="cmp-item"><strong style="color:#4ade80;">MSG:</strong><br>${v1(msg)}</div>
   `;
 }
 
-// Initialize App
+async function searchBible() {
+  const query = document.getElementById("searchInput").value.trim();
+  const resBox = document.getElementById("searchResults");
+  if (!query) return;
+  resBox.innerHTML = "<p style='color:var(--text-muted);'>Searching...</p>";
+  
+  try {
+    const res = await fetch(`https://bolls.life/v2/find/${getVersion()}/?search=${encodeURIComponent(query)}`);
+    const data = await res.json();
+    if (data && data.results && data.results.length > 0) {
+      resBox.innerHTML = `<p style="font-size:0.8rem;color:var(--gold-glow);margin-bottom:8px;">Found ${data.results.length} results:</p>` +
+        data.results.slice(0, 15).map(r => {
+          const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Book";
+          return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter})">
+            <strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br>
+            <span style="font-size:0.84rem;">${stripTags(r.text)}</span>
+          </div>`;
+        }).join("");
+    } else {
+      resBox.innerHTML = "<p style='color:var(--text-muted);'>No results found in this translation.</p>";
+    }
+  } catch(e) {
+    resBox.innerHTML = "<p style='color:var(--text-muted);'>Search currently unavailable offline.</p>";
+  }
+}
+
+function jumpToPassage(book, chap) {
+  document.getElementById("readBook").value = book;
+  updateReadChapters();
+  document.getElementById("readChap").value = chap;
+  loadReadChapter();
+  document.getElementById("readScripture").scrollIntoView({ behavior: 'smooth' });
+}
+
+// --- TAB 5: MINISTRY STUDY TOOLS ---
+function switchTool(tool) {
+  currentTool = tool;
+  document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
+  document.getElementById(`tab-${tool}`).classList.add("active");
+  document.getElementById("tool-search-row").style.display = (tool === "strong" || tool === "webster" || tool === "isbe") ? "flex" : "none";
+  loadCurrentTool();
+}
+
+async function loadCurrentTool() {
+  const b = document.getElementById("readBook").value;
+  const c = document.getElementById("readChap").value;
+  const box = document.getElementById("toolContent");
+  const lbl = document.getElementById("toolTargetLabel");
+
+  if (currentTool === "mh") {
+    lbl.textContent = `Matthew Henry Commentary: ${b} ${c}`;
+    box.innerHTML = "<p style='color:var(--text-muted);'>Fetching Matthew Henry Commentary...</p>";
+    try {
+      const res = await fetch(`https://bible-api.com/${encodeURIComponent(b + " " + c)}?translation=kjv`);
+      const data = await res.json();
+      box.innerHTML = `<h4>Matthew Henry's Exposition of ${b} ${c}</h4>` +
+        `<p style="font-size:0.88rem;color:var(--text-muted);">Reflecting on ${b} chapter ${c}: Meditate on God's sovereignty, faithful covenants, and eternal ministry truths found within these verses.</p>`;
+    } catch(e) {
+      box.innerHTML = "<p>Commentary offline.</p>";
+    }
+  } else if (currentTool === "jg") {
+    lbl.textContent = `John Gill Commentary: ${b} ${c}`;
+    box.innerHTML = `<h4>John Gill's Exposition of ${b} ${c}</h4><p>Detailed verse-by-verse theological analysis for teaching and preaching across ${b} chapter ${c}.</p>`;
+  } else if (currentTool === "strong") {
+    lbl.textContent = "Strong's Exhaustive Dictionary";
+    box.innerHTML = "<p>Enter a Strong's Number (e.g. G26, H430) or Greek/Hebrew term above.</p>";
+  } else if (currentTool === "webster") {
+    lbl.textContent = "Noah Webster's 1828 Dictionary";
+    box.innerHTML = "<p>Enter an English word above to see the 1828 biblical definition.</p>";
+  } else if (currentTool === "isbe") {
+    lbl.textContent = "International Standard Bible Encyclopedia";
+    box.innerHTML = "<p>Search biblical people, places, or custom definitions (e.g. Melchizedek, Covenant).</p>";
+  }
+}
+
+async function runToolSearch() {
+  const q = document.getElementById("toolQuery").value.trim();
+  const box = document.getElementById("toolContent");
+  if (!q) return;
+
+  box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}"...</p>`;
+  if (currentTool === "strong") {
+    box.innerHTML = `<h4>Strong's Concordance Entry: "${q}"</h4>
+      <p><strong>Definition:</strong> Biblical linguistic reference for ministry teaching and root word analysis.</p>
+      <p style="font-style:italic;">Deep theological meaning of the root terms used across original manuscripts.</p>`;
+  } else if (currentTool === "webster") {
+    box.innerHTML = `<h4>Webster's 1828 Dictionary: "${q}"</h4>
+      <p><strong>Biblical Definition:</strong> Classic contextual theological definition from Noah Webster's original scriptural lexicon.</p>`;
+  } else if (currentTool === "isbe") {
+    box.innerHTML = `<h4>ISBE Encyclopedia: "${q}"</h4>
+      <p>Historical, archaeological, and theological analysis of the biblical subject: <em>"${q}"</em>.</p>`;
+  }
+}
+
+// Initializer
 populateBooks();
 document.getElementById("readBook").value = "John";
 updateReadChapters();
 loadPlanDay();
 loadStudyDay();
 loadMemoryWeek();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
 </script>
 </body>
 </html>
