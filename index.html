@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Word — 365 Bible Study</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; line-height: 1.65; }
+    .app { max-width: 560px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    h1 { font-size: 1.2rem; margin: 0; color: #fbbf24; }
+    select.ver { padding: 7px 10px; border-radius: 9px; border: 1px solid #334155; background: #1e293b; color: #fbbf24; font-weight: 700; font-size: 0.84rem; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab { padding: 9px 4px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; font-weight: 700; font-size: 0.74rem; text-align: center; cursor: pointer; }
+    .tab.active { background: #d97706; color: #fff; border-color: #fbbf24; }
+    .card { background: #1e293b; padding: 18px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.35); margin-bottom: 14px; }
+    h2 { font-size: 1.05rem; margin: 0 0 6px; color: #38bdf8; }
+    .sub { font-size: 0.82rem; color: #94a3b8; margin-bottom: 10px; }
+    .pill-badge { display: inline-block; background: #1e1b4b; border: 1px solid #6366f1; color: #c7d2fe; font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    select, input, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.9rem; }
+    textarea { min-height: 95px; resize: vertical; }
+    button { padding: 11px 14px; border: none; border-radius: 10px; background: #0284c7; color: #fff; font-weight: 700; font-size: 0.86rem; cursor: pointer; }
+    button.gold { background: #d97706; }
+    button.green { background: #16a34a; width: 100%; margin-top: 10px; }
+    button.outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; width: 100%; margin-top: 8px; }
+    button.sm { padding: 7px 10px; font-size: 0.78rem; }
+    .chap-pill { display: inline-block; padding: 7px 10px; margin: 4px 4px 4px 0; border-radius: 8px; background: #0f172a; border: 1px solid #334155; color: #e2e8f0; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .chap-pill.nt { border-color: #0284c7; }
+    .chap-pill.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .scripture { background: #0f172a; padding: 14px; border-radius: 12px; border: 1px solid #334155; margin-top: 10px; max-height: 50vh; overflow-y: auto; font-size: 0.95rem; }
+    .verse-p { margin: 0 0 8px; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+    .verse-p:hover { background: #1e293b; }
+    .verse-num { color: #fbbf24; font-weight: 700; font-size: 0.78rem; margin-right: 5px; }
+    .mem-box { background: #0f172a; padding: 16px; border-radius: 12px; border-left: 4px solid #fbbf24; font-size: 1.02rem; margin: 10px 0; }
+    .blur { filter: blur(5px); user-select: none; }
+    .cmp-box { margin-top: 10px; font-size: 0.84rem; background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid #d97706; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Daily Word 365</h1>
+    <select id="versionSelect" class="ver" onchange="onVersionChange()">
+      <option value="YBM">Bíbélì Mímọ́ (Yoruba)</option>
+      <option value="NLT" selected>NLT (New Living)</option>
+      <option value="AMP">AMP (Amplified)</option>
+      <option value="MSG">MSG (The Message)</option>
+      <option value="BSB">BSB (Modern Clear)</option>
+      <option value="KJV">KJV (King James)</option>
+    </select>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" id="t-plan5" onclick="switchTab('plan5')">5-Chap Plan</div>
+    <div class="tab" id="t-study1" onclick="switchTab('study1')">1-Chap Study</div>
+    <div class="tab" id="t-memory" onclick="switchTab('memory')">Memory Verse</div>
+    <div class="tab" id="t-reader" onclick="switchTab('reader')">Full Bible</div>
+  </div>
+
+  <!-- TAB 1: 365-DAY 5-CHAPTER READING PLAN (3 OT + 2 NT) -->
+  <div id="view-plan5" class="card">
+    <div class="row" style="justify-content:space-between;">
+      <h2 id="planDayTitle" style="margin:0;">Day 1 of 365</h2>
+      <div>
+        <button class="sm" onclick="changePlanDay(-1)">◀ Prev</button>
+        <button class="sm" onclick="changePlanDay(1)">Next ▶</button>
+      </div>
+    </div>
+    <div class="sub" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
+    <div id="planPills"></div>
+    <div id="planScripture" class="scripture">Loading chapters...</div>
+    <button id="completeDayBtn" class="green" onclick="toggleDayComplete()">Mark Day Complete ✓</button>
+    <button class="outline" onclick="addCalendarReminder()">🔔 Set Daily Study Reminder on Phone Calendar</button>
+  </div>
+
+  <!-- TAB 2: 365-DAY 1-CHAPTER DEEP STUDY -->
+  <div id="view-study1" class="card" style="display:none;">
+    <div class="row" style="justify-content:space-between;">
+      <h2 id="studyDayTitle" style="margin:0;">Deep Study • Day 1</h2>
+      <div>
+        <button class="sm" onclick="changeStudyDay(-1)">◀ Prev</button>
+        <button class="sm" onclick="changeStudyDay(1)">Next ▶</button>
+      </div>
+    </div>
+    <div id="studyThemeBadge" class="pill-badge">Month 1: Foundations of Faith & Creation</div>
+    <div class="sub">Tap any verse below to make it this week's Memory Verse.</div>
+    <div id="studyScripture" class="scripture" style="max-height:36vh;">Loading study chapter...</div>
+    <label style="display:block; font-size:0.85rem; font-weight:700; margin:12px 0 6px; color:#fbbf24;">My Observation, Doctrine & Prayer Notes</label>
+    <textarea id="studyNotes" placeholder="1. Key verse that stood out:&#10;2. What this reveals about God & ministry:&#10;3. Action step for today:" oninput="saveNotes()"></textarea>
+    <button class="green" onclick="shareStudy()">Share Study Note to WhatsApp</button>
+  </div>
+
+  <!-- TAB 3: WEEKLY MEMORY VERSE (FROM SUNDAY DEEP STUDY) -->
+  <div id="view-memory" class="card" style="display:none;">
+    <div class="row" style="justify-content:space-between;">
+      <h2 id="memWeekTitle" style="margin:0;">Week 1 Memory Verse</h2>
+      <div>
+        <button class="sm" onclick="changeMemWeek(-1)">◀</button>
+        <button class="sm" onclick="changeMemWeek(1)">▶</button>
+      </div>
+    </div>
+    <div class="pill-badge" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
+    <div class="sub" id="memRef" style="color:#fbbf24; font-weight:700;">Genesis 1:1</div>
+    <div id="memText" class="mem-box">Loading verse...</div>
+    <div class="row">
+      <button class="gold" style="flex:1;" onclick="toggleHideVerse()">Hide / Reveal Words</button>
+      <button style="flex:1;" onclick="shareMemoryVerse()">Share to WhatsApp</button>
+    </div>
+    <button class="outline" onclick="compareMemoryVersions()">Compare in Yoruba, NLT, AMP & KJV</button>
+    <div id="memCompareBox" class="cmp-box" style="display:none;"></div>
+  </div>
+
+  <!-- TAB 4: FULL BIBLE READER & VERSION COMPARE -->
+  <div id="view-reader" class="card" style="display:none;">
+    <h2>Full Bible Reader</h2>
+    <div class="row">
+      <select id="readBook" onchange="updateReadChapters()"></select>
+      <select id="readChap" onchange="loadReadChapter()"></select>
+    </div>
+    <div class="row">
+      <button class="sm" style="flex:1;" onclick="stepReadChap(-1)">◀ Prev</button>
+      <button class="sm gold" style="flex:1;" onclick="compareVerseOne()">Compare v.1</button>
+      <button class="sm" style="flex:1;" onclick="stepReadChap(1)">Next ▶</button>
+    </div>
+    <div id="compareBox" class="cmp-box" style="display:none;"></div>
+    <div id="readScripture" class="scripture">Loading...</div>
+  </div>
+</div>
+
+<script>
+// 66 Books with Bolls.life Book IDs (1..66) and chapter counts
+const BOOKS = [
+  [1,"Genesis",50],[2,"Exodus",40],[3,"Leviticus",27],[4,"Numbers",36],[5,"Deuteronomy",34],
+  [6,"Joshua",24],[7,"Judges",21],[8,"Ruth",4],[9,"1 Samuel",31],[10,"2 Samuel",24],
+  [11,"1 Kings",22],[12,"2 Kings",25],[13,"1 Chronicles",29],[14,"2 Chronicles",36],[15,"Ezra",10],
+  [16,"Nehemiah",13],[17,"Esther",10],[18,"Job",42],[19,"Psalms",150],[20,"Proverbs",31],
+  [21,"Ecclesiastes",12],[22,"Song of Solomon",8],[23,"Isaiah",66],[24,"Jeremiah",52],[25,"Lamentations",5],
+  [26,"Ezekiel",48],[27,"Daniel",12],[28,"Hosea",14],[29,"Joel",3],[30,"Amos",9],
+  [31,"Obadiah",1],[32,"Jonah",4],[33,"Micah",7],[34,"Nahum",3],[35,"Habakkuk",3],
+  [36,"Zephaniah",3],[37,"Haggai",2],[38,"Zechariah",14],[39,"Malachi",4],[40,"Matthew",28],
+  [41,"Mark",16],[42,"Luke",24],[43,"John",21],[44,"Acts",28],[45,"Romans",16],
+  [46,"1 Corinthians",16],[47,"2 Corinthians",13],[48,"Galatians",6],[49,"Ephesians",6],[50,"Philippians",4],
+  [51,"Colossians",4],[52,"1 Thessalonians",5],[53,"2 Thessalonians",3],[54,"1 Timothy",6],[55,"2 Timothy",4],
+  [56,"Titus",3],[57,"Philemon",1],[58,"Hebrews",13],[59,"James",5],[60,"1 Peter",5],
+  [61,"2 Peter",3],[62,"1 John",5],[63,"2 John",1],[64,"3 John",1],[65,"Jude",1],[66,"Revelation",22]
+];
+
+// Build OT (929 chapters) & NT (260 chapters) arrays for 365-day plan
+const OT_CHAPS = [], NT_CHAPS = [];
+BOOKS.forEach(([id, name, count]) => {
+  for (let c = 1; c <= count; c++) {
+    if (id <= 39) OT_CHAPS.push({ id, name, c, tag: "OT" });
+    else NT_CHAPS.push({ id, name, c, tag: "NT" });
+  }
+});
+
+// 12-Month Ministry & Faith Foundation Curriculum (365 curated chapters + default Sunday anchor verses)
+const MONTHLY_PILLARS = [
+  { title: "Month 1: Foundations of Faith & Creation", list: [
+    ["Genesis",1,27],["Genesis",2,7],["Genesis",3,15],["Genesis",12,2],["Genesis",15,6],["Genesis",22,14],
+    ["Exodus",3,14],["Exodus",12,13],["Exodus",14,14],["Exodus",20,3],["Deuteronomy",6,5],["Deuteronomy",8,3],
+    ["Deuteronomy",28,1],["Deuteronomy",30,19],["John",1,1],["John",3,16],["John",14,6],["John",15,5],
+    ["John",17,3],["Romans",3,23],["Romans",4,20],["Romans",5,8],["Romans",6,23],["Romans",8,1],
+    ["Ephesians",1,3],["Ephesians",2,8],["Colossians",1,16],["Colossians",2,9],["Hebrews",1,3],["Hebrews",11,1],["Hebrews",12,2]
+  ]},
+  { title: "Month 2: Life, Character & Teaching of Jesus", list: [
+    ["Matthew",5,16],["Matthew",6,33],["Matthew",7,7],["Matthew",13,44],["Matthew",16,16],["Matthew",18,20],
+    ["Matthew",24,35],["Matthew",25,21],["Matthew",28,19],["Mark",1,17],["Mark",4,39],["Mark",10,45],
+    ["Luke",4,18],["Luke",9,23],["Luke",10,19],["Luke",15,20],["Luke",18,1],["Luke",24,49],
+    ["John",4,24],["John",6,35],["John",10,10],["John",11,25],["John",13,35],["John",16,33],
+    ["John",20,29],["John",21,17],["Philippians",2,5],["1 John",1,9]
+  ]},
+  { title: "Month 3: The Holy Spirit & Birth of the Church", list: [
+    ["Acts",1,8],["Acts",2,4],["Acts",3,6],["Acts",4,12],["Acts",5,29],["Acts",6,3],["Acts",8,29],
+    ["Acts",9,15],["Acts",10,38],["Acts",11,26],["Acts",13,2],["Acts",14,22],["Acts",15,11],["Acts",16,31],
+    ["Acts",17,28],["Acts",18,9],["Acts",19,2],["Acts",20,24],["Acts",26,18],["Acts",28,31],["Joel",2,28],
+    ["Ezekiel",36,26],["Ezekiel",37,5],["John",7,38],["Romans",8,14],["1 Corinthians",2,12],
+    ["1 Corinthians",12,7],["1 Corinthians",13,13],["1 Corinthians",14,1],["Galatians",5,22],["Ephesians",4,3]
+  ]},
+  { title: "Month 4: Prayer, Worship & Intimacy with God", list: [
+    ["Psalms",1,2],["Psalms",8,4],["Psalms",16,11],["Psalms",19,1],["Psalms",23,1],["Psalms",24,3],
+    ["Psalms",27,4],["Psalms",32,8],["Psalms",34,8],["Psalms",37,4],["Psalms",42,1],["Psalms",46,1],
+    ["Psalms",51,10],["Psalms",63,1],["Psalms",84,10],["Psalms",90,12],["Psalms",91,1],["Psalms",100,4],
+    ["Psalms",103,2],["Psalms",119,105],["Psalms",121,1],["Psalms",139,23],["Psalms",145,18],["Isaiah",6,8],
+    ["Isaiah",40,31],["Isaiah",55,6],["Isaiah",58,11],["Luke",11,9],["James",5,16],["Revelation",4,11]
+  ]},
+  { title: "Month 5: Wisdom for Life, Family & Decisions", list: [
+    ["Proverbs",1,7],["Proverbs",2,6],["Proverbs",3,5],["Proverbs",4,23],["Proverbs",5,21],["Proverbs",6,6],
+    ["Proverbs",8,11],["Proverbs",9,10],["Proverbs",10,22],["Proverbs",11,14],["Proverbs",12,15],["Proverbs",13,20],
+    ["Proverbs",14,12],["Proverbs",15,1],["Proverbs",16,3],["Proverbs",17,17],["Proverbs",18,10],["Proverbs",19,21],
+    ["Proverbs",20,7],["Proverbs",21,21],["Proverbs",22,6],["Proverbs",23,17],["Proverbs",24,16],["Proverbs",25,28],
+    ["Proverbs",27,17],["Proverbs",28,13],["Proverbs",29,18],["Proverbs",31,25],["Ecclesiastes",3,1],["Ecclesiastes",12,13],["James",1,5]
+  ]},
+  { title: "Month 6: Godly Leadership & Shepherding", list: [
+    ["Exodus",18,21],["Numbers",11,29],["Numbers",13,30],["Numbers",14,24],["Joshua",1,8],["Joshua",24,15],
+    ["1 Samuel",3,10],["1 Samuel",16,7],["1 Samuel",17,45],["2 Samuel",7,16],["2 Samuel",11,27],["2 Samuel",12,13],
+    ["1 Kings",3,9],["1 Kings",18,21],["1 Kings",19,12],["Nehemiah",1,4],["Nehemiah",2,17],["Nehemiah",4,14],
+    ["Nehemiah",6,3],["Ezekiel",34,15],["1 Timothy",3,1],["1 Timothy",4,12],["2 Timothy",2,15],["2 Timothy",4,2],
+    ["Titus",1,9],["Titus",2,7],["1 Peter",5,2],["3 John",1,4],["Jude",1,20],["Revelation",2,10]
+  ]},
+  { title: "Month 7: Sound Doctrine & Grace", list: [
+    ["Romans",1,16],["Romans",2,4],["Romans",7,25],["Romans",9,16],["Romans",10,9],["Romans",11,33],
+    ["Romans",12,2],["Romans",13,1],["Romans",14,17],["Romans",15,13],["Galatians",1,10],["Galatians",2,20],
+    ["Galatians",3,11],["Galatians",4,6],["Galatians",6,9],["Ephesians",3,20],["Ephesians",5,18],["Colossians",3,16],
+    ["Colossians",4,6],["Hebrews",2,18],["Hebrews",3,14],["Hebrews",4,16],["Hebrews",5,14],["Hebrews",6,1],
+    ["Hebrews",7,25],["Hebrews",8,10],["Hebrews",9,14],["Hebrews",10,23],["Hebrews",13,8],["1 John",2,15],["1 John",3,1]
+  ]},
+  { title: "Month 8: Holiness, Integrity & Maturity", list: [
+    ["Leviticus",19,2],["Job",1,21],["Job",2,10],["Job",38,4],["Job",42,5],["Psalms",15,1],
+    ["Psalms",25,4],["Psalms",112,1],["Daniel",1,8],["Daniel",3,17],["Daniel",6,10],["Micah",6,8],
+    ["Matthew",23,23],["1 Corinthians",3,16],["1 Corinthians",6,19],["1 Corinthians",9,24],["1 Corinthians",10,13],["1 Corinthians",11,26],
+    ["2 Corinthians",4,16],["2 Corinthians",5,17],["2 Corinthians",6,14],["2 Corinthians",7,1],["Philippians",1,6],["Philippians",3,14],
+    ["Philippians",4,8],["1 Thessalonians",4,3],["1 Thessalonians",5,16],["James",2,17],["James",3,17],["James",4,7],["1 Peter",2,9]
+  ]},
+  { title: "Month 9: Spiritual Warfare & Perseverance", list: [
+    ["Genesis",39,9],["Genesis",45,5],["Genesis",50,20],["2 Chronicles",20,15],["Esther",4,14],["Psalms",2,8],
+    ["Psalms",18,2],["Psalms",35,1],["Psalms",91,4],["Psalms",118,17],["Psalms",124,8],["Isaiah",41,10],
+    ["Isaiah",43,2],["Isaiah",54,17],["Jeremiah",1,8],["Jeremiah",29,11],["Zechariah",4,6],["Matthew",4,4],
+    ["Luke",22,32],["2 Corinthians",10,4],["2 Corinthians",11,30],["2 Corinthians",12,9],["Ephesians",6,11],["1 Peter",3,15],
+    ["1 Peter",4,12],["2 Peter",1,3],["2 Peter",2,9],["1 John",4,4],["1 John",5,4],["Revelation",12,11]
+  ]},
+  { title: "Month 10: Evangelism, Missions & Compassion", list: [
+    ["Genesis",18,19],["Jonah",1,17],["Jonah",2,9],["Jonah",3,10],["Jonah",4,11],["Isaiah",52,7],
+    ["Isaiah",53,5],["Isaiah",60,1],["Isaiah",61,1],["Jeremiah",20,9],["Ezekiel",3,17],["Ezekiel",33,11],
+    ["Matthew",9,37],["Matthew",10,8],["Matthew",22,37],["Mark",5,19],["Mark",16,15],["Luke",14,23],
+    ["Luke",19,10],["John",9,25],["John",12,32],["Romans",10,14],["Romans",16,20],["1 Corinthians",1,18],
+    ["1 Corinthians",15,58],["2 Corinthians",5,20],["2 Corinthians",8,9],["2 Corinthians",9,8],["Philemon",1,6],["2 Peter",3,9],["Revelation",7,9]
+  ]},
+  { title: "Month 11: Prophetic Hope, Justice & Revival", list: [
+    ["2 Chronicles",7,14],["Ezra",7,10],["Ezra",9,8],["Isaiah",1,18],["Isaiah",2,2],["Isaiah",9,6],
+    ["Isaiah",11,2],["Isaiah",35,4],["Isaiah",65,17],["Jeremiah",31,3],["Jeremiah",33,3],["Hosea",6,1],
+    ["Hosea",14,4],["Amos",5,24],["Habakkuk",2,14],["Habakkuk",3,17],["Haggai",1,8],["Haggai",2,9],
+    ["Zechariah",8,16],["Zechariah",12,10],["Malachi",3,10],["Malachi",4,2],["Matthew",24,14],["1 Thessalonians",4,16],
+    ["2 Thessalonians",1,7],["2 Thessalonians",2,15],["2 Thessalonians",3,3],["Revelation",1,8],["Revelation",19,16],["Revelation",20,6]
+  ]},
+  { title: "Month 12: Finishing Strong & Eternal Perspective", list: [
+    ["Genesis",28,15],["Deuteronomy",31,6],["Deuteronomy",34,9],["1 Chronicles",29,11],["Psalms",33,12],["Psalms",67,1],
+    ["Psalms",73,26],["Psalms",96,3],["Psalms",107,20],["Psalms",133,1],["Psalms",146,5],["Psalms",150,6],
+    ["Proverbs",30,5],["Isaiah",26,3],["Isaiah",49,16],["Daniel",9,19],["Daniel",12,3],["Luke",1,37],
+    ["Luke",2,14],["John",1,14],["John",17,20],["Acts",20,32],["1 Corinthians",16,13],["2 Timothy",1,7],
+    ["2 Timothy",3,16],["Hebrews",12,1],["Hebrews",13,20],["1 Peter",1,3],["2 Peter",1,10],["Revelation",21,4],["Revelation",22,20]
+  ]}
+];
+
+// Flatten 365 Deep Study days
+const DEEP_STUDY_365 = [];
+MONTHLY_PILLARS.forEach(m => {
+  m.list.forEach(([book, chap, anchorVerse]) => {
+    DEEP_STUDY_365.push({ pillar: m.title, book, chap, anchorVerse });
+  });
+});
+
+let planDay = Number(localStorage.getItem("dw_planDay") || 1);
+let completedDays = JSON.parse(localStorage.getItem("dw_completed") || "[]");
+let activePlanIndex = 0;
+
+let studyDay = Number(localStorage.getItem("dw_studyDay") || 1);
+let memWeek = Number(localStorage.getItem("dw_memWeek") || 1);
+let verseHidden = false;
+
+function getVersion() {
+  return document.getElementById("versionSelect").value;
+}
+
+function getBookId(name) {
+  const found = BOOKS.find(b => b[1] === name);
+  return found ? found[0] : 1;
+}
+
+function stripTags(html) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  return tmp.textContent || tmp.innerText || "";
+}
+
+// Fetch full chapter from Bolls.life API (supports YBM, NLT, AMP, MSG, BSB, KJV) with local cache
+async function fetchChapter(bookName, chapNum, ver = getVersion()) {
+  const bookId = getBookId(bookName);
+  const key = `ch_${ver}_${bookId}_${chapNum}`;
+  const cached = localStorage.getItem(key);
+  if (cached) return JSON.parse(cached);
+
+  try {
+    const res = await fetch(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`);
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      const clean = data.map(v => ({ verse: v.verse, text: stripTags(v.text).trim() }));
+      try { localStorage.setItem(key, JSON.stringify(clean)); } catch (e) {}
+      return clean;
+    }
+  } catch (e) {}
+
+  // Fallback to bible-api.com (KJV/WEB) if offline or translation hiccup
+  const fbRes = await fetch(`https://bible-api.com/${encodeURIComponent(bookName + " " + chapNum)}?translation=kjv`);
+  const fbData = await fbRes.json();
+  if (fbData && fbData.verses) {
+    return fbData.verses.map(v => ({ verse: v.verse, text: v.text.trim() }));
+  }
+  return null;
+}
+
+function switchTab(tab) {
+  ["plan5", "study1", "memory", "reader"].forEach(t => {
+    document.getElementById(`t-${t}`).classList.toggle("active", t === tab);
+    document.getElementById(`view-${t}`).style.display = t === tab ? "block" : "none";
+  });
+}
+
+function onVersionChange() {
+  loadPlanDay();
+  loadStudyDay();
+  loadMemoryWeek();
+  loadReadChapter();
+}
+
+// --- TAB 1: 365-DAY 5-CHAPTER PLAN (3 OT + 2 NT) ---
+function getTodaysFiveChapters(day) {
+  // 929 OT chapters spread evenly over 365 days (~2.54/day -> 3 OT slots)
+  const otStart = Math.floor(((day - 1) * OT_CHAPS.length) / 365);
+  const otEnd = Math.floor((day * OT_CHAPS.length) / 365);
+  const otSlice = OT_CHAPS.slice(otStart, Math.max(otStart + 1, otEnd));
+
+  // 2 NT chapters per day (cycles through NT ~2.8 times in 365 days)
+  const nt1 = NT_CHAPS[((day - 1) * 2) % NT_CHAPS.length];
+  const nt2 = NT_CHAPS[((day - 1) * 2 + 1) % NT_CHAPS.length];
+
+  return [...otSlice, nt1, nt2];
+}
+
+function changePlanDay(delta) {
+  planDay = Math.min(365, Math.max(1, planDay + delta));
+  localStorage.setItem("dw_planDay", planDay);
+  activePlanIndex = 0;
+  loadPlanDay();
+}
+
+async function loadPlanDay() {
+  document.getElementById("planDayTitle").textContent = `Day ${planDay} of 365`;
+  const pct = Math.round((completedDays.length / 365) * 100);
+  document.getElementById("planProgressText").textContent = `3 OT + 2 NT Daily • ${completedDays.length}/365 completed (${pct}%)`;
+
+  const todays = getTodaysFiveChapters(planDay);
+  if (activePlanIndex >= todays.length) activePlanIndex = 0;
+
+  document.getElementById("planPills").innerHTML = todays.map((item, idx) =>
+    `<span class="chap-pill ${item.tag === "NT" ? "nt" : ""} ${idx === activePlanIndex ? "active" : ""}" onclick="selectPlanChapter(${idx})">${item.name} ${item.c}</span>`
+  ).join("");
+
+  const done = completedDays.includes(planDay);
+  const btn = document.getElementById("completeDayBtn");
+  btn.textContent = done ? "Day Completed ✓ (Tap to Undo)" : "Mark Day Complete ✓";
+  btn.style.background = done ? "#334155" : "#16a34a";
+
+  const target = todays[activePlanIndex];
+  const box = document.getElementById("planScripture");
+  box.innerHTML = "Loading scripture...";
+  const verses = await fetchChapter(target.name, target.c);
+  if (!verses) {
+    box.innerHTML = "<p>Could not load chapter. Check internet connection.</p>";
+    return;
+  }
+  box.innerHTML = `<h3 style="margin:0 0 8px;color:#fbbf24;font-size:1rem;">${target.name} ${target.c} (${getVersion()})</h3>` +
+    verses.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
+}
+
+function selectPlanChapter(idx) {
+  activePlanIndex = idx;
+  loadPlanDay();
+}
+
+function toggleDayComplete() {
+  if (completedDays.includes(planDay)) {
+    completedDays = completedDays.filter(d => d !== planDay);
+  } else {
+    completedDays.push(planDay);
+    if (planDay < 365) {
+      planDay++;
+      localStorage.setItem("dw_planDay", planDay);
+      activePlanIndex = 0;
+    }
+  }
+  localStorage.setItem("dw_completed", JSON.stringify(completedDays));
+  loadPlanDay();
+}
+
+function addCalendarReminder() {
+  const url = encodeURIComponent(window.location.href);
+  const title = encodeURIComponent("Daily Word: 5-Chapter & Deep Bible Study");
+  const details = encodeURIComponent("Time for today's 3 OT + 2 NT reading and 1-chapter ministry study: " + window.location.href);
+  window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&recur=RRULE:FREQ=DAILY`, "_blank");
+}
+
+// --- TAB 2: 365-DAY 1-CHAPTER DEEP STUDY ---
+function changeStudyDay(delta) {
+  studyDay = Math.min(365, Math.max(1, studyDay + delta));
+  localStorage.setItem("dw_studyDay", studyDay);
+  loadStudyDay();
+}
+
+async function loadStudyDay() {
+  const entry = DEEP_STUDY_365[studyDay - 1];
+  const weekNum = Math.ceil(studyDay / 7);
+  document.getElementById("studyDayTitle").textContent = `Deep Study • Day ${studyDay} (Week ${weekNum})`;
+  document.getElementById("studyThemeBadge").textContent = entry.pillar;
+  document.getElementById("studyNotes").value = localStorage.getItem(`dw_note_${studyDay}`) || "";
+
+  const box = document.getElementById("studyScripture");
+  box.innerHTML = "Loading study chapter...";
+  const verses = await fetchChapter(entry.book, entry.chap);
+  if (!verses) {
+    box.innerHTML = "<p>Could not load chapter. Check connection.</p>";
+    return;
+  }
+  box.innerHTML = `<h3 style="margin:0 0 8px;color:#fbbf24;font-size:1rem;">${entry.book} ${entry.chap} (${getVersion()})</h3>` +
+    verses.map(v => `<p class="verse-p" onclick="pinAsWeeklyMemory(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
+}
+
+function saveNotes() {
+  localStorage.setItem(`dw_note_${studyDay}`, document.getElementById("studyNotes").value);
+}
+
+function pinAsWeeklyMemory(weekNum, book, chap, verse) {
+  localStorage.setItem(`dw_custom_mem_${weekNum}`, JSON.stringify({ book, chap, verse }));
+  memWeek = weekNum;
+  localStorage.setItem("dw_memWeek", memWeek);
+  alert(`Set ${book} ${chap}:${verse} as Week ${weekNum}'s Memory Verse!`);
+  loadMemoryWeek();
+}
+
+function shareStudy() {
+  const entry = DEEP_STUDY_365[studyDay - 1];
+  const note = document.getElementById("studyNotes").value.trim();
+  const msg = `*Daily Bible Deep Study — Day ${studyDay}*\n*${entry.book} ${entry.chap} (${getVersion()})*\n_${entry.pillar}_\n\n${note || "Meditating on God's Word today!"}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+// --- TAB 3: WEEKLY MEMORY VERSE (ANCHORED TO SUNDAY DEEP STUDY CHAPTER) ---
+function changeMemWeek(delta) {
+  memWeek = ((memWeek - 1 + delta + 52) % 52) + 1;
+  localStorage.setItem("dw_memWeek", memWeek);
+  verseHidden = false;
+  document.getElementById("memCompareBox").style.display = "none";
+  loadMemoryWeek();
+}
+
+function getMemoryTargetForWeek(weekNum) {
+  const custom = localStorage.getItem(`dw_custom_mem_${weekNum}`);
+  if (custom) return JSON.parse(custom);
+  // Sunday starting the week is Day ((weekNum - 1) * 7 + 1)
+  const sundayDay = Math.min(365, (weekNum - 1) * 7 + 1);
+  const entry = DEEP_STUDY_365[sundayDay - 1];
+  return { book: entry.book, chap: entry.chap, verse: entry.anchorVerse, sundayDay };
+}
+
+async function loadMemoryWeek() {
+  const target = getMemoryTargetForWeek(memWeek);
+  const sundayDay = target.sundayDay || ((memWeek - 1) * 7 + 1);
+  document.getElementById("memWeekTitle").textContent = `Week ${memWeek} Memory Verse`;
+  document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
+  document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${getVersion()})`;
+
+  const box = document.getElementById("memText");
+  box.classList.toggle("blur", verseHidden);
+  box.textContent = "Loading verse...";
+
+  const verses = await fetchChapter(target.book, target.chap);
+  const found = verses && verses.find(v => v.verse === target.verse);
+  box.textContent = found ? `"${found.text}"` : "Could not load verse.";
+}
+
+function toggleHideVerse() {
+  verseHidden = !verseHidden;
+  document.getElementById("memText").classList.toggle("blur", verseHidden);
+}
+
+function shareMemoryVerse() {
+  const ref = document.getElementById("memRef").textContent;
+  const txt = document.getElementById("memText").textContent;
+  window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${ref}\n${txt}`)}`, "_blank");
+}
+
+async function compareMemoryVersions() {
+  const target = getMemoryTargetForWeek(memWeek);
+  const box = document.getElementById("memCompareBox");
+  box.style.display = "block";
+  box.innerHTML = "Loading Yoruba, NLT, AMP & KJV...";
+  const [ybm, nlt, amp, kjv] = await Promise.all([
+    fetchChapter(target.book, target.chap, "YBM"),
+    fetchChapter(target.book, target.chap, "NLT"),
+    fetchChapter(target.book, target.chap, "AMP"),
+    fetchChapter(target.book, target.chap, "KJV"),
+  ]);
+  const getV = arr => (arr && arr.find(v => v.verse === target.verse)?.text) || "";
+  box.innerHTML = `
+    <p style="margin:0 0 6px;"><strong style="color:#fbbf24;">Yoruba (Bíbélì Mímọ́):</strong> ${getV(ybm)}</p>
+    <p style="margin:0 0 6px;"><strong style="color:#38bdf8;">NLT:</strong> ${getV(nlt)}</p>
+    <p style="margin:0 0 6px;"><strong style="color:#c084fc;">AMP:</strong> ${getV(amp)}</p>
+    <p style="margin:0;"><strong style="color:#4ade80;">KJV:</strong> ${getV(kjv)}</p>
+  `;
+}
+
+// --- TAB 4: FULL BIBLE READER ---
+function populateBooks() {
+  document.getElementById("readBook").innerHTML = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
+}
+
+function updateReadChapters() {
+  const b = document.getElementById("readBook").value;
+  const count = BOOKS.find(x => x[1] === b)[2];
+  document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  loadReadChapter();
+}
+
+async function loadReadChapter() {
+  document.getElementById("compareBox").style.display = "none";
+  const b = document.getElementById("readBook").value;
+  const c = document.getElementById("readChap").value;
+  const box = document.getElementById("readScripture");
+  box.innerHTML = "Loading...";
+  const verses = await fetchChapter(b, c);
+  if (!verses) {
+    box.innerHTML = "<p>Could not load chapter.</p>";
+    return;
+  }
+  box.innerHTML = `<h3 style="margin:0 0 8px;color:#fbbf24;font-size:1rem;">${b} ${c} (${getVersion()})</h3>` +
+    verses.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
+}
+
+function stepReadChap(delta) {
+  const bEl = document.getElementById("readBook");
+  const cEl = document.getElementById("readChap");
+  const max = BOOKS.find(x => x[1] === bEl.value)[2];
+  const next = Number(cEl.value) + delta;
+  if (next >= 1 && next <= max) {
+    cEl.value = next;
+    loadReadChapter();
+  }
+}
+
+async function compareVerseOne() {
+  const b = document.getElementById("readBook").value;
+  const c = document.getElementById("readChap").value;
+  const box = document.getElementById("compareBox");
+  box.style.display = "block";
+  box.innerHTML = "Comparing verse 1 in Yoruba, NLT, AMP & MSG...";
+  const [ybm, nlt, amp, msg] = await Promise.all([
+    fetchChapter(b, c, "YBM"),
+    fetchChapter(b, c, "NLT"),
+    fetchChapter(b, c, "AMP"),
+    fetchChapter(b, c, "MSG"),
+  ]);
+  const v1 = arr => (arr && arr[0]?.text) || "";
+  box.innerHTML = `
+    <p style="margin:0 0 6px;"><strong style="color:#fbbf24;">Yoruba:</strong> ${v1(ybm)}</p>
+    <p style="margin:0 0 6px;"><strong style="color:#38bdf8;">NLT:</strong> ${v1(nlt)}</p>
+    <p style="margin:0 0 6px;"><strong style="color:#c084fc;">AMP:</strong> ${v1(amp)}</p>
+    <p style="margin:0;"><strong style="color:#4ade80;">MSG:</strong> ${v1(msg)}</p>
+  `;
+}
+
+// Initialize App
+populateBooks();
+document.getElementById("readBook").value = "John";
+updateReadChapters();
+loadPlanDay();
+loadStudyDay();
+loadMemoryWeek();
+</script>
+</body>
+</html>
