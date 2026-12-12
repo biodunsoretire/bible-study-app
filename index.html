@@ -7,8 +7,10 @@
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
-      --bg-dark: #090d16;
-      --card-bg: #111827;
+      --bg-body: linear-gradient(135deg, #070a12 0%, #0d1527 50%, #080c16 100%);
+      --card-bg: linear-gradient(145deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.92));
+      --surface-bg: #090d16;
+      --input-bg: #0b0f19;
       --card-border: #1e293b;
       --gold-primary: #e2b13c;
       --gold-glow: #f6c855;
@@ -16,57 +18,150 @@
       --blue-accent: #38bdf8;
       --text-light: #f8fafc;
       --text-muted: #94a3b8;
+      --dock-bg: #060911;
+      --btn-sec-bg: #1e293b;
+      --btn-sec-border: #334155;
+      --h1-grad: linear-gradient(to right, #ffffff 0%, #f6c855 100%);
+      --scripture-size: 1.02rem;
+      --scripture-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
+
+    /* THEME: WHITE (DAYLIGHT PAPER) */
+    body.theme-white {
+      --bg-body: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
+      --card-bg: #ffffff;
+      --surface-bg: #f8fafc;
+      --input-bg: #f1f5f9;
+      --card-border: #cbd5e1;
+      --gold-primary: #b45309;
+      --gold-glow: #92400e;
+      --gold-dark: #d97706;
+      --blue-accent: #0284c7;
+      --text-light: #0f172a;
+      --text-muted: #475569;
+      --dock-bg: #ffffff;
+      --btn-sec-bg: #e2e8f0;
+      --btn-sec-border: #cbd5e1;
+      --h1-grad: linear-gradient(to right, #0f172a 0%, #b45309 100%);
+    }
+
+    /* THEME: GRAY (SOFT SLATE) */
+    body.theme-gray {
+      --bg-body: linear-gradient(135deg, #27272a 0%, #3f3f46 100%);
+      --card-bg: #2e2e32;
+      --surface-bg: #232326;
+      --input-bg: #1f1f22;
+      --card-border: #52525b;
+      --gold-primary: #eab308;
+      --gold-glow: #facc15;
+      --gold-dark: #ca8a04;
+      --blue-accent: #7dd3fc;
+      --text-light: #f4f4f5;
+      --text-muted: #d4d4d8;
+      --dock-bg: #18181b;
+      --btn-sec-bg: #3f3f46;
+      --btn-sec-border: #52525b;
+      --h1-grad: linear-gradient(to right, #ffffff 0%, #facc15 100%);
+    }
+
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       padding: 12px 12px 78px 12px;
-      background: linear-gradient(135deg, #070a12 0%, #0d1527 50%, #080c16 100%);
+      background: var(--bg-body);
       color: var(--text-light);
       line-height: 1.65;
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
     }
     .app { max-width: 580px; margin: 0 auto; }
 
     header {
-      background: linear-gradient(135deg, rgba(17, 24, 39, 0.92), rgba(15, 23, 42, 0.88));
-      border: 1px solid rgba(226, 177, 60, 0.28);
+      background: var(--card-bg);
+      border: 1px solid rgba(226, 177, 60, 0.35);
       border-radius: 18px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-crown { font-size: 1.45rem; color: var(--gold-glow); text-shadow: 0 0 10px rgba(246, 200, 85, 0.4); }
+    .brand-crown { font-size: 1.45rem; color: var(--gold-glow); }
     h1 {
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 800;
       margin: 0;
       letter-spacing: 0.4px;
-      background: linear-gradient(to right, #ffffff 0%, #f6c855 100%);
+      background: var(--h1-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand-subtitle { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.9px; margin-top: -2px; }
+    .brand-subtitle { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.8px; margin-top: -2px; }
     select.ver {
       width: auto;
-      max-width: 175px;
-      padding: 8px 10px;
+      max-width: 170px;
+      padding: 7px 10px;
       border-radius: 12px;
       border: 1px solid var(--gold-primary);
-      background: #0f172a;
+      background: var(--input-bg);
       color: var(--gold-glow);
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
     }
 
+    /* DISPLAY CONTROLS BAR (SIZE, FONT, THEME) */
+    .display-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--card-border);
+      flex-wrap: wrap;
+    }
+    .size-group { display: flex; align-items: center; gap: 4px; }
+    .disp-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--btn-sec-bg);
+      border: 1px solid var(--btn-sec-border);
+      color: var(--text-light);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    select.font-sel {
+      width: auto;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--input-bg);
+      color: var(--text-light);
+      border: 1px solid var(--btn-sec-border);
+    }
+    .theme-dots { display: flex; align-items: center; gap: 6px; }
+    .theme-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--btn-sec-border);
+      transition: transform 0.15s;
+    }
+    .theme-dot.active { border-color: var(--gold-glow); transform: scale(1.15); box-shadow: 0 0 6px var(--gold-primary); }
+    .dot-black { background: #090d16; }
+    .dot-white { background: #ffffff; }
+    .dot-gray { background: #52525b; }
+
     .card {
-      background: linear-gradient(145deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.92));
+      background: var(--card-bg);
       padding: 18px;
       border-radius: 20px;
       border: 1px solid var(--card-border);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
       margin-bottom: 16px;
       position: relative;
       overflow: hidden;
@@ -77,15 +172,15 @@
       top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow), var(--gold-dark));
     }
-    h2 { font-size: 1.1rem; margin: 0 0 6px; color: var(--gold-glow); display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    h2 { font-size: 1.08rem; margin: 0 0 6px; color: var(--gold-glow); display: flex; align-items: center; gap: 6px; font-weight: 700; }
     .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
 
     .pill-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: rgba(226, 177, 60, 0.12);
-      border: 1px solid rgba(226, 177, 60, 0.35);
+      background: rgba(226, 177, 60, 0.14);
+      border: 1px solid rgba(226, 177, 60, 0.4);
       color: var(--gold-glow);
       font-size: 0.75rem;
       font-weight: 700;
@@ -102,8 +197,8 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid #334155;
-      background: #0b0f19;
+      border: 1px solid var(--btn-sec-border);
+      background: var(--input-bg);
       color: var(--text-light);
       font-size: 0.88rem;
       outline: none;
@@ -125,8 +220,9 @@
       font-size: 0.84rem;
       cursor: pointer;
     }
+    body.theme-white button:not(.secondary):not(.success):not(.disp-btn) { color: #ffffff; }
     button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; width: 100%; }
-    button.secondary { background: #1e293b; border: 1px solid #334155; color: var(--text-light); }
+    button.secondary { background: var(--btn-sec-bg); border: 1px solid var(--btn-sec-border); color: var(--text-light); }
     button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     button.full { width: 100%; }
 
@@ -135,44 +231,53 @@
       padding: 7px 11px;
       margin: 3px 4px 3px 0;
       border-radius: 10px;
-      background: #0b0f19;
-      border: 1px solid #1e293b;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
       color: var(--text-muted);
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .chap-pill.nt { border-color: rgba(56, 189, 248, 0.35); }
+    .chap-pill.nt { border-color: rgba(56, 189, 248, 0.45); }
     .chap-pill.active {
       background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
       color: #000;
       border-color: var(--gold-glow);
     }
+    body.theme-white .chap-pill.active { color: #fff; }
+
+    /* SCRIPTURE & READING CONTAINERS (CONTROLLED BY SIZE & FONT) */
+    .scripture, .tool-content, .mem-box {
+      font-size: var(--scripture-size);
+      font-family: var(--scripture-font);
+    }
+    .scripture *, .tool-content *, .mem-box * {
+      font-family: var(--scripture-font);
+    }
 
     .scripture {
-      background: #090d16;
+      background: var(--surface-bg);
       padding: 15px;
       border-radius: 14px;
-      border: 1px solid #1e293b;
+      border: 1px solid var(--card-border);
       margin-top: 10px;
       max-height: 50vh;
       overflow-y: auto;
-      font-size: 0.98rem;
       line-height: 1.85;
     }
     .verse-p { margin: 0 0 10px; padding: 3px 5px; border-radius: 8px; cursor: pointer; }
-    .verse-p:hover { background: rgba(226, 177, 60, 0.08); }
-    .verse-num { color: var(--gold-glow); font-weight: 800; font-size: 0.8rem; margin-right: 7px; }
+    .verse-p:hover { background: rgba(226, 177, 60, 0.1); }
+    .verse-num { color: var(--gold-glow); font-weight: 800; font-size: 0.8em; margin-right: 7px; }
 
     .strong-link {
       display: inline-block;
       color: var(--blue-accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
       border-radius: 6px;
       padding: 0 5px;
       margin: 0 2px;
-      font-size: 0.72rem;
+      font-size: 0.72em;
       font-weight: 700;
       text-decoration: none;
       vertical-align: super;
@@ -181,7 +286,6 @@
     .strong-link:hover, .strong-link:active {
       background: var(--gold-primary);
       color: #000;
-      border-color: var(--gold-glow);
     }
 
     .tools-nav {
@@ -196,37 +300,35 @@
       flex-shrink: 0;
       padding: 7px 12px;
       border-radius: 10px;
-      background: #0b0f19;
-      border: 1px solid #1e293b;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
     }
     .tool-tab.active {
-      background: rgba(226, 177, 60, 0.16);
+      background: rgba(226, 177, 60, 0.18);
       border-color: var(--gold-primary);
       color: var(--gold-glow);
     }
     .tool-content {
-      background: #090d16;
+      background: var(--surface-bg);
       border-radius: 14px;
-      border: 1px solid #1e293b;
+      border: 1px solid var(--card-border);
       padding: 15px;
       max-height: 48vh;
       overflow-y: auto;
-      font-size: 0.9rem;
-      line-height: 1.65;
+      line-height: 1.7;
     }
-    .tool-entry { border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 10px; }
+    .tool-entry { border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 10px; }
     .tool-entry:last-child { border-bottom: none; margin-bottom: 0; }
 
     .mem-box {
-      background: linear-gradient(145deg, #0f172a, #0b1120);
+      background: var(--surface-bg);
       padding: 16px;
       border-radius: 14px;
       border-left: 4px solid var(--gold-primary);
-      font-size: 1.02rem;
       font-style: italic;
       margin: 12px 0;
     }
@@ -235,8 +337,8 @@
     nav.dock {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      background: #060911;
-      border-top: 1px solid rgba(226, 177, 60, 0.25);
+      background: var(--dock-bg);
+      border-top: 1px solid var(--card-border);
       display: flex;
       justify-content: space-around;
       padding: 8px 4px 11px 4px;
@@ -259,20 +361,20 @@
 
     .cmp-box {
       margin-top: 10px;
-      font-size: 0.85rem;
-      background: #090d16;
+      font-size: 0.88rem;
+      background: var(--surface-bg);
       padding: 12px;
       border-radius: 12px;
-      border: 1px solid rgba(226, 177, 60, 0.3);
+      border: 1px solid rgba(226, 177, 60, 0.35);
     }
-    .cmp-item { margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px; }
+    .cmp-item { margin-bottom: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 6px; }
     .cmp-item:last-child { margin-bottom: 0; border-bottom: none; }
 
     .res-item {
       padding: 10px;
       border-radius: 10px;
-      background: #090d16;
-      border: 1px solid #1e293b;
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border);
       margin-bottom: 8px;
       cursor: pointer;
     }
@@ -297,6 +399,27 @@
         <option value="BSB">BSB (Modern Clear)</option>
         <option value="KJV">KJV (King James + Strong's)</option>
       </select>
+    </div>
+
+    <!-- DISPLAY CONTROLS: TEXT SIZE, 3 FONTS & 3 THEMES -->
+    <div class="display-bar">
+      <div class="size-group">
+        <button class="disp-btn" onclick="changeFontSize(-0.08)" title="Decrease Text Size">A−</button>
+        <span id="fontSizeLabel" style="font-size:0.72rem;color:var(--text-muted);min-width:34px;text-align:center;font-weight:700;">100%</span>
+        <button class="disp-btn" onclick="changeFontSize(0.08)" title="Increase Text Size">A+</button>
+      </div>
+
+      <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)" title="Choose Font Style">
+        <option value="sans">Font: Modern Sans</option>
+        <option value="serif">Font: Classic Serif</option>
+        <option value="mono">Font: Clear Mono</option>
+      </select>
+
+      <div class="theme-dots" title="Switch Theme: Black, White, Gray">
+        <div class="theme-dot dot-black active" id="th-black" onclick="setTheme('black')" title="Black Theme"></div>
+        <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="White Theme"></div>
+        <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Gray Theme"></div>
+      </div>
     </div>
   </header>
 
@@ -389,7 +512,7 @@
     <div id="readScripture" class="scripture">Loading...</div>
   </div>
 
-  <!-- VIEW 5: STUDY TOOLS (COMMENTARIES, DICTIONARIES & ENCYCLOPEDIA) -->
+  <!-- VIEW 5: STUDY TOOLS -->
   <div id="view-tools" class="card" style="display:none;">
     <h2>📚 Ministry Study Tools</h2>
     <div class="tools-nav">
@@ -400,7 +523,6 @@
       <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
     </div>
 
-    <!-- Commentary Book / Chapter / Direct Verse or Paragraph Selectors -->
     <div id="tool-commentary-controls">
       <div class="grid-2" style="margin-bottom:8px;">
         <select id="toolBook" onchange="updateToolChapters()"></select>
@@ -414,7 +536,6 @@
       </div>
     </div>
 
-    <!-- Dictionary / Encyclopedia Search Bar -->
     <div class="row" id="tool-search-row" style="display:none;">
       <input type="text" id="toolQuery" placeholder="Enter Strong's # (G26, H430) or topic (Melchizedek, Tabernacle)" onkeydown="if(event.key==='Enter')runToolSearch()">
       <button onclick="runToolSearch()">Look Up</button>
@@ -581,6 +702,51 @@ let currentLoadedVerses = [];
 let strongsCache = null;
 let currentCommentarySections = [];
 
+// --- DISPLAY SETTINGS (SIZE, 3 FONTS, 3 THEMES) ---
+let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.02);
+let currentFontType = localStorage.getItem("dw_fontType") || "sans";
+let currentTheme = localStorage.getItem("dw_theme") || "black";
+
+function applyDisplaySettings() {
+  document.documentElement.style.setProperty("--scripture-size", currentFontSize.toFixed(2) + "rem");
+  document.getElementById("fontSizeLabel").textContent = Math.round((currentFontSize / 1.02) * 100) + "%";
+
+  const fontMap = {
+    sans: "'Segoe UI', system-ui, -apple-system, sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    mono: "'Courier New', Courier, monospace"
+  };
+  document.documentElement.style.setProperty("--scripture-font", fontMap[currentFontType] || fontMap.sans);
+  document.getElementById("fontSelect").value = currentFontType;
+
+  document.body.classList.remove("theme-white", "theme-gray");
+  if (currentTheme === "white") document.body.classList.add("theme-white");
+  if (currentTheme === "gray") document.body.classList.add("theme-gray");
+
+  ["black", "white", "gray"].forEach(t => {
+    const dot = document.getElementById(`th-${t}`);
+    if (dot) dot.classList.toggle("active", t === currentTheme);
+  });
+}
+
+function changeFontSize(delta) {
+  currentFontSize = Math.min(1.55, Math.max(0.82, currentFontSize + delta));
+  localStorage.setItem("dw_fontSize", currentFontSize);
+  applyDisplaySettings();
+}
+
+function changeFontFamily(val) {
+  currentFontType = val;
+  localStorage.setItem("dw_fontType", val);
+  applyDisplaySettings();
+}
+
+function setTheme(theme) {
+  currentTheme = theme;
+  localStorage.setItem("dw_theme", theme);
+  applyDisplaySettings();
+}
+
 function getVersion() { return document.getElementById("versionSelect").value; }
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
 
@@ -716,7 +882,7 @@ async function loadPlanDay() {
   const done = completedDays.includes(planDay);
   const btn = document.getElementById("completeDayBtn");
   btn.textContent = done ? "Day Completed ✓ (Tap to Undo)" : "Mark Day Complete ✓";
-  btn.style.background = done ? "#1e293b" : "linear-gradient(135deg, #059669, #047857)";
+  btn.style.background = done ? "#334155" : "linear-gradient(135deg, #059669, #047857)";
 
   const target = todays[activePlanIndex];
   const box = document.getElementById("planScripture");
@@ -727,7 +893,7 @@ async function loadPlanDay() {
     return;
   }
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${target.name} ${target.c} (${label})</h3>` +
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${target.name} ${target.c} (${label})</h3>` +
     verses.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 
@@ -769,7 +935,7 @@ async function loadStudyDay() {
   const verses = await fetchChapter(entry.book, entry.chap);
   if (!verses) { box.innerHTML = "<p>Could not load chapter.</p>"; return; }
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${entry.book} ${entry.chap} (${label})</h3>` +
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${entry.book} ${entry.chap} (${label})</h3>` +
     verses.map(v => `<p class="verse-p" onclick="pinAsWeeklyMemory(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 
@@ -850,7 +1016,7 @@ async function compareMemoryVersions() {
     <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${getV(yor)}</div>
     <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${getV(nlt)}</div>
     <div class="cmp-item"><strong style="color:#c084fc;">AMP:</strong><br>${getV(amp)}</div>
-    <div class="cmp-item"><strong style="color:#4ade80;">KJV:</strong><br>${getV(kjv)}</div>
+    <div class="cmp-item"><strong style="color:#10b981;">KJV:</strong><br>${getV(kjv)}</div>
   `;
 }
 
@@ -896,7 +1062,7 @@ function renderVerses(list) {
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const hint = getVersion() === "KJV" ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-bottom:8px;">Tip: Tap any blue Strong's tag (e.g. G26, H430) to open its Hebrew/Greek definition.</div>` : "";
   const box = document.getElementById("readScripture");
-  box.innerHTML = `<h3 style="margin:0 0 6px;color:var(--gold-glow);font-size:1.05rem;">${b} ${c} (${label})</h3>` + hint +
+  box.innerHTML = `<h3 style="margin:0 0 6px;color:var(--gold-glow);font-size:1.05em;">${b} ${c} (${label})</h3>` + hint +
     list.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 
@@ -934,7 +1100,7 @@ async function compareVerseOne() {
     <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${pick(yor)}</div>
     <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${pick(nlt)}</div>
     <div class="cmp-item"><strong style="color:#c084fc;">AMP:</strong><br>${pick(amp)}</div>
-    <div class="cmp-item"><strong style="color:#4ade80;">MSG:</strong><br>${pick(msg)}</div>
+    <div class="cmp-item"><strong style="color:#10b981;">MSG:</strong><br>${pick(msg)}</div>
   `;
 }
 
@@ -979,7 +1145,7 @@ async function jumpToPassage(book, chap, verse) {
   document.getElementById("readScripture").scrollIntoView({ behavior: "smooth" });
 }
 
-// --- TAB 5: REAL COMMENTARIES (WITH VERSE/PARAGRAPH PICKER), STRONG'S, WEBSTER & ENCYCLOPEDIA ---
+// --- TAB 5: MINISTRY STUDY TOOLS ---
 function updateToolChapters(reload = true) {
   const b = document.getElementById("toolBook").value;
   const count = getBookMeta(b)[2];
@@ -1005,12 +1171,8 @@ function renderCommentarySections() {
   const q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
 
   let list = currentCommentarySections;
-  if (sel !== "ALL") {
-    list = list.filter(s => s.id === sel);
-  }
-  if (q) {
-    list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
-  }
+  if (sel !== "ALL") list = list.filter(s => s.id === sel);
+  if (q) list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
 
   if (list.length === 0) {
     box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>";
@@ -1025,9 +1187,7 @@ function renderCommentarySections() {
   `).join("");
 }
 
-function filterCommentarySection() {
-  renderCommentarySections();
-}
+function filterCommentarySection() { renderCommentarySections(); }
 
 async function loadCurrentTool() {
   const b = document.getElementById("toolBook").value || "John";
@@ -1181,11 +1341,8 @@ async function runToolSearch() {
     document.getElementById("toolHeader").textContent = `Bible Encyclopedia — ${q}`;
     box.innerHTML = `<p style='color:var(--text-muted);'>Searching Bible Encyclopedia for "${q}"...</p>`;
     try {
-      // 1. Search Easton's Bible Encyclopedia (1897) on Wikisource
       const eastonRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`);
       const eastonData = await eastonRes.json();
-
-      // 2. Also fetch full biblical encyclopedia summary from Wikipedia
       const wikiRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${q} Bible`)}&format=json&origin=*`);
       const wikiData = await wikiRes.json();
 
@@ -1202,7 +1359,6 @@ async function runToolSearch() {
           </div>
         `;
       }
-
       if (wikiData?.query?.search?.length > 0) {
         const topW = wikiData.query.search[0];
         const wPageRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1600&pageids=${topW.pageid}&format=json&origin=*`);
@@ -1215,7 +1371,6 @@ async function runToolSearch() {
           </div>
         `;
       }
-
       box.innerHTML = html || `<p>No encyclopedia article found for "${q}". Try a biblical name, place, or topic.</p>`;
     } catch (e) {
       box.innerHTML = "<p>Encyclopedia lookup failed. Check your internet connection.</p>";
@@ -1224,6 +1379,7 @@ async function runToolSearch() {
 }
 
 // Initialize
+applyDisplaySettings();
 populateBooks();
 document.getElementById("readBook").value = "John";
 document.getElementById("toolBook").value = "John";
@@ -1232,11 +1388,6 @@ loadPlanDay();
 loadStudyDay();
 loadMemoryWeek();
 </script>
-</body>
-</html>
-loadMemoryWeek();
-</script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
 </body>
 </html>
-
