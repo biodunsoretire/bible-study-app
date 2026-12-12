@@ -14,63 +14,56 @@
       --gold-glow: #f6c855;
       --gold-dark: #b48418;
       --blue-accent: #38bdf8;
-      --blue-dark: #0369a1;
       --text-light: #f8fafc;
       --text-muted: #94a3b8;
-      --success: #10b981;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      padding: 12px 12px 70px 12px;
+      padding: 12px 12px 78px 12px;
       background: linear-gradient(135deg, #070a12 0%, #0d1527 50%, #080c16 100%);
       color: var(--text-light);
       line-height: 1.65;
     }
     .app { max-width: 580px; margin: 0 auto; }
-    
-    /* Gallant Header */
+
     header {
-      background: linear-gradient(135deg, rgba(17, 24, 39, 0.9), rgba(15, 23, 42, 0.85));
-      border: 1px solid rgba(226, 177, 60, 0.25);
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.92), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(226, 177, 60, 0.28);
       border-radius: 18px;
-      padding: 14px 18px;
+      padding: 14px 16px;
       margin-bottom: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-crown { font-size: 1.5rem; color: var(--gold-glow); text-shadow: 0 0 10px rgba(246, 200, 85, 0.4); }
+    .brand-crown { font-size: 1.45rem; color: var(--gold-glow); text-shadow: 0 0 10px rgba(246, 200, 85, 0.4); }
     h1 {
-      font-size: 1.25rem;
+      font-size: 1.18rem;
       font-weight: 800;
       margin: 0;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       background: linear-gradient(to right, #ffffff 0%, #f6c855 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand-subtitle { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; letter-spacing: 1px; margin-top: -2px; }
+    .brand-subtitle { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.9px; margin-top: -2px; }
     select.ver {
-      padding: 8px 12px;
+      width: auto;
+      max-width: 175px;
+      padding: 8px 10px;
       border-radius: 12px;
       border: 1px solid var(--gold-primary);
       background: #0f172a;
       color: var(--gold-glow);
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       cursor: pointer;
-      outline: none;
-      box-shadow: 0 0 8px rgba(226, 177, 60, 0.15);
     }
 
-    /* Gallant Glass Cards */
     .card {
       background: linear-gradient(145deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.92));
-      padding: 20px;
+      padding: 18px;
       border-radius: 20px;
       border: 1px solid var(--card-border);
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
@@ -84,10 +77,9 @@
       top: 0; left: 0; right: 0; height: 3px;
       background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow), var(--gold-dark));
     }
-    h2 { font-size: 1.15rem; margin: 0 0 6px; color: var(--gold-glow); display: flex; align-items: center; gap: 8px; font-weight: 700; }
-    .sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px; }
-    
-    /* Badges */
+    h2 { font-size: 1.1rem; margin: 0 0 6px; color: var(--gold-glow); display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
+
     .pill-badge {
       display: inline-flex;
       align-items: center;
@@ -95,19 +87,17 @@
       background: rgba(226, 177, 60, 0.12);
       border: 1px solid rgba(226, 177, 60, 0.35);
       color: var(--gold-glow);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       padding: 4px 11px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    /* Form Elements & Grid Layouts */
-    .row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+
     select, input, textarea {
       width: 100%;
       padding: 10px 12px;
@@ -117,100 +107,95 @@
       color: var(--text-light);
       font-size: 0.88rem;
       outline: none;
-      transition: border-color 0.2s;
     }
     select:focus, input:focus, textarea:focus { border-color: var(--gold-primary); }
-    textarea { min-height: 100px; resize: vertical; }
+    textarea { min-height: 95px; resize: vertical; }
 
-    /* Gallant Buttons */
     button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 11px 16px;
+      padding: 10px 14px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
       color: #000;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(226, 177, 60, 0.25);
-      transition: all 0.2s;
     }
-    button:active { transform: translateY(1px); }
-    button.primary { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; box-shadow: 0 4px 12px rgba(3, 105, 161, 0.3); }
-    button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); width: 100%; }
-    button.secondary { background: #1e293b; border: 1px solid #334155; color: var(--text-light); box-shadow: none; }
+    button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; width: 100%; }
+    button.secondary { background: #1e293b; border: 1px solid #334155; color: var(--text-light); }
     button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     button.full { width: 100%; }
 
-    /* Plan Pills */
     .chap-pill {
       display: inline-block;
-      padding: 8px 12px;
-      margin: 4px 4px 4px 0;
+      padding: 7px 11px;
+      margin: 3px 4px 3px 0;
       border-radius: 10px;
       background: #0b0f19;
       border: 1px solid #1e293b;
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
     }
     .chap-pill.nt { border-color: rgba(56, 189, 248, 0.35); }
     .chap-pill.active {
       background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
       color: #000;
       border-color: var(--gold-glow);
-      box-shadow: 0 0 10px rgba(246, 200, 85, 0.3);
     }
 
-    /* Scripture Reading Box */
     .scripture {
       background: #090d16;
-      padding: 16px;
+      padding: 15px;
       border-radius: 14px;
       border: 1px solid #1e293b;
       margin-top: 10px;
-      max-height: 52vh;
+      max-height: 50vh;
       overflow-y: auto;
-      font-size: 1rem;
-      line-height: 1.75;
-      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+      font-size: 0.98rem;
+      line-height: 1.85;
     }
-    .verse-p {
-      margin: 0 0 10px;
-      padding: 4px 6px;
-      border-radius: 8px;
-      transition: background 0.2s;
+    .verse-p { margin: 0 0 10px; padding: 3px 5px; border-radius: 8px; cursor: pointer; }
+    .verse-p:hover { background: rgba(226, 177, 60, 0.08); }
+    .verse-num { color: var(--gold-glow); font-weight: 800; font-size: 0.8rem; margin-right: 7px; }
+
+    /* Hyperlinked Strong's Concordance Badges */
+    .strong-link {
+      display: inline-block;
+      color: var(--blue-accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 0 5px;
+      margin: 0 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: none;
+      vertical-align: super;
       cursor: pointer;
     }
-    .verse-p:hover { background: rgba(226, 177, 60, 0.08); }
-    .verse-num {
-      color: var(--gold-glow);
-      font-weight: 800;
-      font-size: 0.82rem;
-      margin-right: 7px;
-      display: inline-block;
-      vertical-align: top;
-      margin-top: 2px;
+    .strong-link:hover, .strong-link:active {
+      background: var(--gold-primary);
+      color: #000;
+      border-color: var(--gold-glow);
     }
 
-    /* Dictionaries & Commentaries (Tools Tab) */
     .tools-nav {
       display: flex;
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       scrollbar-width: none;
     }
     .tool-tab {
       flex-shrink: 0;
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 10px;
       background: #0b0f19;
       border: 1px solid #1e293b;
@@ -220,7 +205,7 @@
       cursor: pointer;
     }
     .tool-tab.active {
-      background: rgba(226, 177, 60, 0.15);
+      background: rgba(226, 177, 60, 0.16);
       border-color: var(--gold-primary);
       color: var(--gold-glow);
     }
@@ -228,37 +213,34 @@
       background: #090d16;
       border-radius: 14px;
       border: 1px solid #1e293b;
-      padding: 16px;
-      max-height: 40vh;
+      padding: 15px;
+      max-height: 48vh;
       overflow-y: auto;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      line-height: 1.65;
     }
+    .tool-entry { border-bottom: 1px solid #1e293b; padding-bottom: 10px; margin-bottom: 10px; }
+    .tool-entry:last-child { border-bottom: none; margin-bottom: 0; }
 
-    /* Memory Verse */
     .mem-box {
       background: linear-gradient(145deg, #0f172a, #0b1120);
-      padding: 18px;
+      padding: 16px;
       border-radius: 14px;
       border-left: 4px solid var(--gold-primary);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-style: italic;
       margin: 12px 0;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
     }
     .blur { filter: blur(5px); user-select: none; }
 
-    /* Navigation Bar (Bottom Dock) */
     nav.dock {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: linear-gradient(180deg, #0b0f19 0%, #05080e 100%);
+      bottom: 0; left: 0; right: 0;
+      background: #060911;
       border-top: 1px solid rgba(226, 177, 60, 0.25);
       display: flex;
       justify-content: space-around;
-      padding: 8px 4px 12px 4px;
-      box-shadow: 0 -8px 25px rgba(0,0,0,0.6);
+      padding: 8px 4px 11px 4px;
       z-index: 1000;
     }
     .nav-item {
@@ -269,16 +251,13 @@
       color: var(--text-muted);
       font-size: 0.68rem;
       font-weight: 700;
-      text-decoration: none;
       cursor: pointer;
       flex: 1;
       text-align: center;
     }
-    .nav-item svg { width: 20px; height: 20px; fill: currentColor; transition: transform 0.2s; }
+    .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
     .nav-item.active { color: var(--gold-glow); }
-    .nav-item.active svg { fill: var(--gold-glow); transform: scale(1.1); }
 
-    /* Comparison Box */
     .cmp-box {
       margin-top: 10px;
       font-size: 0.85rem;
@@ -287,11 +266,9 @@
       border-radius: 12px;
       border: 1px solid rgba(226, 177, 60, 0.3);
     }
-    .cmp-item { margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 6px; }
-    .cmp-item:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+    .cmp-item { margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px; }
+    .cmp-item:last-child { margin-bottom: 0; border-bottom: none; }
 
-    /* Search Results */
-    .search-res { margin-top: 10px; }
     .res-item {
       padding: 10px;
       border-radius: 10px;
@@ -300,7 +277,6 @@
       margin-bottom: 8px;
       cursor: pointer;
     }
-    .res-item:hover { border-color: var(--gold-primary); }
   </style>
 </head>
 <body>
@@ -315,12 +291,12 @@
         </div>
       </div>
       <select id="versionSelect" class="ver" onchange="onVersionChange()">
-        <option value="BM" selected>Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="YOR" selected>Bíbélì Mímọ́ (Yoruba)</option>
         <option value="NLT">NLT (New Living)</option>
         <option value="AMP">AMP (Amplified)</option>
         <option value="MSG">MSG (The Message)</option>
         <option value="BSB">BSB (Modern Clear)</option>
-        <option value="KJV">KJV (King James)</option>
+        <option value="KJV">KJV (King James + Strong's)</option>
       </select>
     </div>
   </header>
@@ -351,9 +327,9 @@
       </div>
     </div>
     <div id="studyThemeBadge" class="pill-badge">Month 1: Foundations of Faith & Creation</div>
-    <div class="sub">Tap any verse below to set as this week's Memory Verse.</div>
+    <div class="sub">Tap any verse below to pin it as this week's Memory Verse (tap blue Strong's tags in KJV to open Concordance).</div>
     <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
-    <label style="display:block; font-size:0.85rem; font-weight:700; margin:14px 0 6px; color:var(--gold-glow);">My Observation, Doctrine & Prayer Notes</label>
+    <label style="display:block; font-size:0.84rem; font-weight:700; margin:12px 0 6px; color:var(--gold-glow);">My Observation, Doctrine & Prayer Notes</label>
     <textarea id="studyNotes" placeholder="1. What does this chapter reveal about God & Ministry?&#10;2. Personal application / Observation:&#10;3. Prayer points & Action steps:" oninput="saveNotes()"></textarea>
     <button class="success" onclick="shareStudy()" style="margin-top: 10px;">Share Study Note to WhatsApp</button>
   </div>
@@ -387,11 +363,11 @@
     </div>
     <div class="grid-2" style="margin-bottom: 10px;">
       <div>
-        <label style="font-size:0.75rem; color:var(--text-muted);">From Verse</label>
+        <label style="font-size:0.74rem; color:var(--text-muted);">From Verse</label>
         <select id="readVerseFrom" onchange="filterPassageRange()"></select>
       </div>
       <div>
-        <label style="font-size:0.75rem; color:var(--text-muted);">To Verse (Up to)</label>
+        <label style="font-size:0.74rem; color:var(--text-muted);">To Verse (Up to)</label>
         <select id="readVerseTo" onchange="filterPassageRange()"></select>
       </div>
     </div>
@@ -402,49 +378,53 @@
     </div>
     <div id="compareBox" class="cmp-box" style="display:none;"></div>
 
-    <!-- Bible Search Panel -->
-    <div style="margin-top: 16px; border-top: 1px solid rgba(226,177,60,0.2); padding-top: 14px;">
-      <h3 style="font-size:0.95rem; color:var(--gold-glow); margin:0 0 8px;">🔍 Search Entire Bible</h3>
+    <div style="margin-top: 14px; border-top: 1px solid rgba(226,177,60,0.2); padding-top: 12px;">
+      <h3 style="font-size:0.92rem; color:var(--gold-glow); margin:0 0 8px;">🔍 Search Bible</h3>
       <div class="row">
-        <input type="text" id="searchInput" placeholder="Enter word or phrase (e.g. grace, faith, ọlọrun)" onkeydown="if(event.key==='Enter')searchBible()">
+        <input type="text" id="searchInput" placeholder="Enter word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
         <button onclick="searchBible()">Search</button>
       </div>
-      <div id="searchResults" class="search-res"></div>
+      <div id="searchResults"></div>
     </div>
 
     <div id="readScripture" class="scripture">Loading...</div>
   </div>
 
-  <!-- VIEW 5: STUDY TOOLS (COMMENTARIES & DICTIONARIES) -->
+  <!-- VIEW 5: STUDY TOOLS (COMMENTARIES, DICTIONARIES & ISBE) -->
   <div id="view-tools" class="card" style="display:none;">
     <h2>📚 Ministry Study Tools</h2>
     <div class="tools-nav">
       <div class="tool-tab active" id="tab-mh" onclick="switchTool('mh')">Matthew Henry</div>
       <div class="tool-tab" id="tab-jg" onclick="switchTool('jg')">John Gill</div>
-      <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Concordance</div>
+      <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Dict.</div>
       <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
       <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">ISBE Encycl.</div>
     </div>
 
+    <div class="row" id="tool-book-row">
+      <select id="toolBook" onchange="updateToolChapters()"></select>
+      <select id="toolChap" style="max-width:120px;" onchange="loadCurrentTool()"></select>
+    </div>
+
     <div class="row" id="tool-search-row" style="display:none;">
-      <input type="text" id="toolQuery" placeholder="Search term (e.g. faith, grace, G26, Jerusalem)">
+      <input type="text" id="toolQuery" placeholder="Enter Strong's # (G26, H430) or word (grace, Jerusalem)" onkeydown="if(event.key==='Enter')runToolSearch()">
       <button onclick="runToolSearch()">Look Up</button>
     </div>
 
-    <div id="toolHeader" style="font-size:0.85rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
-      Matthew Henry's Commentary for <span id="toolTargetLabel">Genesis 1</span>
+    <div id="toolHeader" style="font-size:0.84rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
+      Matthew Henry's Commentary
     </div>
     <div id="toolContent" class="tool-content">Loading commentary...</div>
   </div>
 
-  <!-- BOTTOM GALLANT DOCK -->
+  <!-- BOTTOM DOCK -->
   <nav class="dock">
     <div class="nav-item active" id="n-plan5" onclick="switchTab('plan5')">
       <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
       <span>5-Chap Plan</span>
     </div>
     <div class="nav-item" id="n-study1" onclick="switchTab('study1')">
-      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5.47 11.5L12 15l6.53-3.5L12 8l-6.53 3.5zM12 17c-2.21 0-4-1.79-4-4H6c0 3.31 2.69 6 6 6s6-2.69 6-6h-2c0 2.21-1.79 4-4 4z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5.47 11.5L12 15l6.53-3.5L12 8l-6.53 3.5z"/></svg>
       <span>Deep Study</span>
     </div>
     <div class="nav-item" id="n-memory" onclick="switchTab('memory')">
@@ -452,11 +432,11 @@
       <span>Memory</span>
     </div>
     <div class="nav-item" id="n-reader" onclick="switchTab('reader')">
-      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" style="display:none;"/><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.65 1 5.5v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 19.45 5.05 19 6.5 19c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.15-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V5.5c-.35-.25-.85-.4-1.5-.5zM11 18.5c-1.35-.85-3.15-1.5-5.5-1.5-1.4 0-2.85.25-4 .75V6.5c1.15-.5 2.6-.75 4-.75 1.95 0 4.05.4 5.5 1.5v11.25zm11-.25c-1.15-.5-2.6-.75-4-.75-2.35 0-4.15.65-5.5 1.5V7.25c1.45-1.1 3.55-1.5 5.5-1.5 1.4 0 2.85.25 4 .75v11.75z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.65 1 5.5v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 19.45 5.05 19 6.5 19c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.15-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V5.5c-.35-.25-.85-.4-1.5-.5z"/></svg>
       <span>Bible & Search</span>
     </div>
     <div class="nav-item" id="n-tools" onclick="switchTab('tools')">
-      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
       <span>Tools</span>
     </div>
   </nav>
@@ -464,19 +444,19 @@
 
 <script>
 const BOOKS = [
-  [1,"Genesis",50],[2,"Exodus",40],[3,"Leviticus",27],[4,"Numbers",36],[5,"Deuteronomy",34],
-  [6,"Joshua",24],[7,"Judges",21],[8,"Ruth",4],[9,"1 Samuel",31],[10,"2 Samuel",24],
-  [11,"1 Kings",22],[12,"2 Kings",25],[13,"1 Chronicles",29],[14,"2 Chronicles",36],[15,"Ezra",10],
-  [16,"Nehemiah",13],[17,"Esther",10],[18,"Job",42],[19,"Psalms",150],[20,"Proverbs",31],
-  [21,"Ecclesiastes",12],[22,"Song of Solomon",8],[23,"Isaiah",66],[24,"Jeremiah",52],[25,"Lamentations",5],
-  [26,"Ezekiel",48],[27,"Daniel",12],[28,"Hosea",14],[29,"Joel",3],[30,"Amos",9],
-  [31,"Obadiah",1],[32,"Jonah",4],[33,"Micah",7],[34,"Nahum",3],[35,"Habakkuk",3],
-  [36,"Zephaniah",3],[37,"Haggai",2],[38,"Zechariah",14],[39,"Malachi",4],[40,"Matthew",28],
-  [41,"Mark",16],[42,"Luke",24],[43,"John",21],[44,"Acts",28],[45,"Romans",16],
-  [46,"1 Corinthians",16],[47,"2 Corinthians",13],[48,"Galatians",6],[49,"Ephesians",6],[50,"Philippians",4],
-  [51,"Colossians",4],[52,"1 Thessalonians",5],[53,"2 Thessalonians",3],[54,"1 Timothy",6],[55,"2 Timothy",4],
-  [56,"Titus",3],[57,"Philemon",1],[58,"Hebrews",13],[59,"James",5],[60,"1 Peter",5],
-  [61,"2 Peter",3],[62,"1 John",5],[63,"2 John",1],[64,"3 John",1],[65,"Jude",1],[66,"Revelation",22]
+  [1,"Genesis",50,"GEN"],[2,"Exodus",40,"EXO"],[3,"Leviticus",27,"LEV"],[4,"Numbers",36,"NUM"],[5,"Deuteronomy",34,"DEU"],
+  [6,"Joshua",24,"JOS"],[7,"Judges",21,"JDG"],[8,"Ruth",4,"RUT"],[9,"1 Samuel",31,"1SA"],[10,"2 Samuel",24,"2SA"],
+  [11,"1 Kings",22,"1KI"],[12,"2 Kings",25,"2KI"],[13,"1 Chronicles",29,"1CH"],[14,"2 Chronicles",36,"2CH"],[15,"Ezra",10,"EZR"],
+  [16,"Nehemiah",13,"NEH"],[17,"Esther",10,"EST"],[18,"Job",42,"JOB"],[19,"Psalms",150,"PSA"],[20,"Proverbs",31,"PRO"],
+  [21,"Ecclesiastes",12,"ECC"],[22,"Song of Solomon",8,"SNG"],[23,"Isaiah",66,"ISA"],[24,"Jeremiah",52,"JER"],[25,"Lamentations",5,"LAM"],
+  [26,"Ezekiel",48,"EZK"],[27,"Daniel",12,"DAN"],[28,"Hosea",14,"HOS"],[29,"Joel",3,"JOL"],[30,"Amos",9,"AMO"],
+  [31,"Obadiah",1,"OBA"],[32,"Jonah",4,"JON"],[33,"Micah",7,"MIC"],[34,"Nahum",3,"NAM"],[35,"Habakkuk",3,"HAB"],
+  [36,"Zephaniah",3,"ZEP"],[37,"Haggai",2,"HAG"],[38,"Zechariah",14,"ZEC"],[39,"Malachi",4,"MAL"],[40,"Matthew",28,"MAT"],
+  [41,"Mark",16,"MRK"],[42,"Luke",24,"LUK"],[43,"John",21,"JHN"],[44,"Acts",28,"ACT"],[45,"Romans",16,"ROM"],
+  [46,"1 Corinthians",16,"1CO"],[47,"2 Corinthians",13,"2CO"],[48,"Galatians",6,"GAL"],[49,"Ephesians",6,"EPH"],[50,"Philippians",4,"PHP"],
+  [51,"Colossians",4,"COL"],[52,"1 Thessalonians",5,"1TH"],[53,"2 Thessalonians",3,"2TH"],[54,"1 Timothy",6,"1TI"],[55,"2 Timothy",4,"2TI"],
+  [56,"Titus",3,"TIT"],[57,"Philemon",1,"PHM"],[58,"Hebrews",13,"HEB"],[59,"James",5,"JAS"],[60,"1 Peter",5,"1PE"],
+  [61,"2 Peter",3,"2PE"],[62,"1 John",5,"1JN"],[63,"2 John",1,"2JN"],[64,"3 John",1,"3JN"],[65,"Jude",1,"JUD"],[66,"Revelation",22,"REV"]
 ];
 
 const OT_CHAPS = [], NT_CHAPS = [];
@@ -584,22 +564,15 @@ MONTHLY_PILLARS.forEach(m => {
 let planDay = Number(localStorage.getItem("dw_planDay") || 1);
 let completedDays = JSON.parse(localStorage.getItem("dw_completed") || "[]");
 let activePlanIndex = 0;
-
 let studyDay = Number(localStorage.getItem("dw_studyDay") || 1);
 let memWeek = Number(localStorage.getItem("dw_memWeek") || 1);
 let verseHidden = false;
 let currentTool = "mh";
+let currentLoadedVerses = [];
+let strongsCache = null;
 
-let currentLoadedVerses = []; // Cache for range picking
-
-function getVersion() {
-  return document.getElementById("versionSelect").value;
-}
-
-function getBookId(name) {
-  const found = BOOKS.find(b => b[1] === name);
-  return found ? found[0] : 1;
-}
+function getVersion() { return document.getElementById("versionSelect").value; }
+function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
 
 function stripTags(html) {
   const tmp = document.createElement("div");
@@ -607,37 +580,91 @@ function stripTags(html) {
   return tmp.textContent || tmp.innerText || "";
 }
 
-// Fetch from Bolls API (BM for Yoruba Bibeli Mimo)
+// Converts KJV Strong's tags (<S>430</S>) into clickable H430 / G26 links
+function formatVerseHtml(rawHtml, bookId, ver) {
+  if (ver === "KJV") {
+    const prefix = bookId <= 39 ? "H" : "G";
+    const withStrongTokens = rawHtml
+      .replace(/<S>\s*(\d+)\s*<\/S>/gi, (_, num) => ` [[STRONG:${prefix}${num}]] `)
+      .replace(/<[^>]+>/g, " ");
+    const escaped = stripTags(withStrongTokens).replace(/\s+/g, " ").trim();
+    return escaped.replace(/\[\[STRONG:([HG]\d+)\]\]/g, (_, code) =>
+      `<a class="strong-link" onclick="event.stopPropagation(); openStrongEntry('${code}')">${code}</a>`
+    );
+  }
+  return stripTags(rawHtml).replace(/\s+/g, " ").trim();
+}
+
+function extractHelloAoText(contentArr) {
+  if (!Array.isArray(contentArr)) return "";
+  return contentArr.map(part => {
+    if (typeof part === "string") return part;
+    if (part && typeof part.text === "string") return part.text;
+    return "";
+  }).join(" ").replace(/\s+/g, " ").trim();
+}
+
 async function fetchChapter(bookName, chapNum, ver = getVersion()) {
-  const bookId = getBookId(bookName);
-  const key = `ch_${ver}_${bookId}_${chapNum}`;
+  const [bookId, , , usfm] = getBookMeta(bookName);
+  const key = `ch3_${ver}_${bookId}_${chapNum}`;
   const cached = localStorage.getItem(key);
   if (cached) return JSON.parse(cached);
+
+  if (ver === "YOR") {
+    try {
+      const yRes = await fetch(`https://bible.helloao.org/api/yor_bib/${usfm}/${chapNum}.json`);
+      const yData = await yRes.json();
+      if (yData && yData.chapter && Array.isArray(yData.chapter.content)) {
+        const clean = yData.chapter.content
+          .filter(item => item.type === "verse")
+          .map(v => {
+            const txt = extractHelloAoText(v.content);
+            return { verse: Number(v.number), text: txt, html: txt };
+          });
+        if (clean.length > 0) {
+          try { localStorage.setItem(key, JSON.stringify(clean)); } catch (e) {}
+          return clean;
+        }
+      }
+    } catch (e) {}
+  }
 
   try {
     const res = await fetch(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`);
     const data = await res.json();
     if (Array.isArray(data) && data.length > 0) {
-      const clean = data.map(v => ({ verse: v.verse, text: stripTags(v.text).trim() }));
+      const clean = data.map(v => {
+        const html = formatVerseHtml(v.text, bookId, ver);
+        const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
+        return { verse: v.verse, text, html };
+      });
       try { localStorage.setItem(key, JSON.stringify(clean)); } catch (e) {}
       return clean;
     }
   } catch (e) {}
 
-  const fbRes = await fetch(`https://bible-api.com/${encodeURIComponent(bookName + " " + chapNum)}?translation=kjv`);
-  const fbData = await fbRes.json();
-  if (fbData && fbData.verses) {
-    return fbData.verses.map(v => ({ verse: v.verse, text: v.text.trim() }));
-  }
+  try {
+    const fbRes = await fetch(`https://bible-api.com/${encodeURIComponent(bookName + " " + chapNum)}?translation=kjv`);
+    const fbData = await fbRes.json();
+    if (fbData && fbData.verses) {
+      return fbData.verses.map(v => ({ verse: v.verse, text: v.text.trim(), html: v.text.trim() }));
+    }
+  } catch (e) {}
   return null;
+}
+
+// Jump straight from a KJV Strong's link into Tools -> Strong's Concordance
+function openStrongEntry(code) {
+  switchTab("tools");
+  switchTool("strong");
+  document.getElementById("toolQuery").value = code;
+  runToolSearch();
 }
 
 function switchTab(tab) {
   ["plan5", "study1", "memory", "reader", "tools"].forEach(t => {
-    const el = document.getElementById(`n-${t}`);
-    if (el) el.classList.toggle("active", t === tab);
-    const view = document.getElementById(`view-${t}`);
-    if (view) view.style.display = t === tab ? "block" : "none";
+    document.getElementById(`n-${t}`).classList.toggle("active", t === tab);
+    document.getElementById(`view-${t}`).style.display = t === tab ? "block" : "none";
   });
   if (tab === "tools") loadCurrentTool();
 }
@@ -649,15 +676,13 @@ function onVersionChange() {
   loadReadChapter();
 }
 
-// --- TAB 1: 5-CHAPTER READING PLAN (3 OT + 2 NT) ---
+// --- TAB 1: 5-CHAPTER PLAN ---
 function getTodaysFiveChapters(day) {
   const otStart = Math.floor(((day - 1) * OT_CHAPS.length) / 365);
   const otEnd = Math.floor((day * OT_CHAPS.length) / 365);
   const otSlice = OT_CHAPS.slice(otStart, Math.max(otStart + 1, otEnd));
-
   const nt1 = NT_CHAPS[((day - 1) * 2) % NT_CHAPS.length];
   const nt2 = NT_CHAPS[((day - 1) * 2 + 1) % NT_CHAPS.length];
-
   return [...otSlice, nt1, nt2];
 }
 
@@ -693,38 +718,31 @@ async function loadPlanDay() {
     box.innerHTML = "<p>Could not load chapter. Check internet connection.</p>";
     return;
   }
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${target.name} ${target.c} (${getVersion()})</h3>` +
-    verses.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
+  const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${target.name} ${target.c} (${label})</h3>` +
+    verses.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 
-function selectPlanChapter(idx) {
-  activePlanIndex = idx;
-  loadPlanDay();
-}
+function selectPlanChapter(idx) { activePlanIndex = idx; loadPlanDay(); }
 
 function toggleDayComplete() {
   if (completedDays.includes(planDay)) {
     completedDays = completedDays.filter(d => d !== planDay);
   } else {
     completedDays.push(planDay);
-    if (planDay < 365) {
-      planDay++;
-      localStorage.setItem("dw_planDay", planDay);
-      activePlanIndex = 0;
-    }
+    if (planDay < 365) { planDay++; localStorage.setItem("dw_planDay", planDay); activePlanIndex = 0; }
   }
   localStorage.setItem("dw_completed", JSON.stringify(completedDays));
   loadPlanDay();
 }
 
 function addCalendarReminder() {
-  const url = encodeURIComponent(window.location.href);
   const title = encodeURIComponent("Daily Word: 5-Chapter & Deep Bible Study");
   const details = encodeURIComponent("Time for today's Bible reading and deep study: " + window.location.href);
   window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&recur=RRULE:FREQ=DAILY`, "_blank");
 }
 
-// --- TAB 2: 365-DAY 1-CHAPTER DEEP STUDY ---
+// --- TAB 2: DEEP STUDY ---
 function changeStudyDay(delta) {
   studyDay = Math.min(365, Math.max(1, studyDay + delta));
   localStorage.setItem("dw_studyDay", studyDay);
@@ -741,17 +759,13 @@ async function loadStudyDay() {
   const box = document.getElementById("studyScripture");
   box.innerHTML = `<p style="color:var(--text-muted);">Loading study chapter...</p>`;
   const verses = await fetchChapter(entry.book, entry.chap);
-  if (!verses) {
-    box.innerHTML = "<p>Could not load chapter.</p>";
-    return;
-  }
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${entry.book} ${entry.chap} (${getVersion()})</h3>` +
-    verses.map(v => `<p class="verse-p" onclick="pinAsWeeklyMemory(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
+  if (!verses) { box.innerHTML = "<p>Could not load chapter.</p>"; return; }
+  const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${entry.book} ${entry.chap} (${label})</h3>` +
+    verses.map(v => `<p class="verse-p" onclick="pinAsWeeklyMemory(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 
-function saveNotes() {
-  localStorage.setItem(`dw_note_${studyDay}`, document.getElementById("studyNotes").value);
-}
+function saveNotes() { localStorage.setItem(`dw_note_${studyDay}`, document.getElementById("studyNotes").value); }
 
 function pinAsWeeklyMemory(weekNum, book, chap, verse) {
   localStorage.setItem(`dw_custom_mem_${weekNum}`, JSON.stringify({ book, chap, verse }));
@@ -764,11 +778,11 @@ function pinAsWeeklyMemory(weekNum, book, chap, verse) {
 function shareStudy() {
   const entry = DEEP_STUDY_365[studyDay - 1];
   const note = document.getElementById("studyNotes").value.trim();
-  const msg = `*Daily Bible Deep Study — Day ${studyDay}*\n*${entry.book} ${entry.chap} (${getVersion()})*\n_${entry.pillar}_\n\n${note || "Meditating on God's Word today!"}`;
+  const msg = `*Daily Bible Deep Study — Day ${studyDay}*\n*${entry.book} ${entry.chap}*\n_${entry.pillar}_\n\n${note || "Meditating on God's Word today!"}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
-// --- TAB 3: WEEKLY MEMORY VERSE ---
+// --- TAB 3: MEMORY VERSE ---
 function changeMemWeek(delta) {
   memWeek = ((memWeek - 1 + delta + 52) % 52) + 1;
   localStorage.setItem("dw_memWeek", memWeek);
@@ -788,14 +802,14 @@ function getMemoryTargetForWeek(weekNum) {
 async function loadMemoryWeek() {
   const target = getMemoryTargetForWeek(memWeek);
   const sundayDay = target.sundayDay || ((memWeek - 1) * 7 + 1);
+  const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   document.getElementById("memWeekTitle").textContent = `💡 Week ${memWeek} Memory Verse`;
   document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
-  document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${getVersion()})`;
+  document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
 
   const box = document.getElementById("memText");
   box.classList.toggle("blur", verseHidden);
   box.textContent = "Loading verse...";
-
   const verses = await fetchChapter(target.book, target.chap);
   const found = verses && verses.find(v => v.verse === target.verse);
   box.textContent = found ? `"${found.text}"` : "Could not load verse.";
@@ -817,30 +831,34 @@ async function compareMemoryVersions() {
   const box = document.getElementById("memCompareBox");
   box.style.display = "block";
   box.innerHTML = "Loading comparisons...";
-  const [bm, nlt, amp, kjv] = await Promise.all([
-    fetchChapter(target.book, target.chap, "BM"),
+  const [yor, nlt, amp, kjv] = await Promise.all([
+    fetchChapter(target.book, target.chap, "YOR"),
     fetchChapter(target.book, target.chap, "NLT"),
     fetchChapter(target.book, target.chap, "AMP"),
     fetchChapter(target.book, target.chap, "KJV"),
   ]);
   const getV = arr => (arr && arr.find(v => v.verse === target.verse)?.text) || "Not found";
   box.innerHTML = `
-    <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${getV(bm)}</div>
+    <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${getV(yor)}</div>
     <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${getV(nlt)}</div>
     <div class="cmp-item"><strong style="color:#c084fc;">AMP:</strong><br>${getV(amp)}</div>
     <div class="cmp-item"><strong style="color:#4ade80;">KJV:</strong><br>${getV(kjv)}</div>
   `;
 }
 
-// --- TAB 4: BIBLE READER, RANGE PICKER & SEARCH ---
+// --- TAB 4: BIBLE READER, VERSE PICKER & SEARCH ---
 function populateBooks() {
-  document.getElementById("readBook").innerHTML = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
+  const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
+  document.getElementById("readBook").innerHTML = opts;
+  document.getElementById("toolBook").innerHTML = opts;
 }
 
 function updateReadChapters() {
   const b = document.getElementById("readBook").value;
-  const count = BOOKS.find(x => x[1] === b)[2];
+  const count = getBookMeta(b)[2];
   document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  document.getElementById("toolBook").value = b;
+  updateToolChapters(false);
   loadReadChapter();
 }
 
@@ -848,69 +866,67 @@ async function loadReadChapter() {
   document.getElementById("compareBox").style.display = "none";
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
+  document.getElementById("toolBook").value = b;
+  document.getElementById("toolChap").value = c;
+
   const box = document.getElementById("readScripture");
   box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
-
   const verses = await fetchChapter(b, c);
-  if (!verses || verses.length === 0) {
-    box.innerHTML = "<p>Could not load chapter.</p>";
-    return;
-  }
+  if (!verses || verses.length === 0) { box.innerHTML = "<p>Could not load chapter.</p>"; return; }
   currentLoadedVerses = verses;
 
-  // Populate verse pickers
-  const vOpts = verses.map(v => `<option value="${v.verse}">v. ${v.verse}</option>`).join("");
+  const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
   document.getElementById("readVerseFrom").innerHTML = vOpts;
   document.getElementById("readVerseTo").innerHTML = vOpts;
   document.getElementById("readVerseTo").value = verses[verses.length - 1].verse;
-
   renderVerses(verses);
 }
 
 function renderVerses(list) {
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
+  const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const hint = getVersion() === "KJV" ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-bottom:8px;">Tip: Tap any blue Strong's tag (e.g. G26, H430) to open its Hebrew/Greek definition.</div>` : "";
   const box = document.getElementById("readScripture");
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05rem;">${b} ${c} (${getVersion()})</h3>` +
-    list.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.text}</p>`).join("");
+  box.innerHTML = `<h3 style="margin:0 0 6px;color:var(--gold-glow);font-size:1.05rem;">${b} ${c} (${label})</h3>` + hint +
+    list.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 
 function filterPassageRange() {
   const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
   const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
-  const filtered = currentLoadedVerses.filter(v => v.verse >= fromV && v.verse <= toV);
-  renderVerses(filtered);
+  const start = Math.min(fromV, toV);
+  const end = Math.max(fromV, toV);
+  renderVerses(currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end));
 }
 
 function stepReadChap(delta) {
   const bEl = document.getElementById("readBook");
   const cEl = document.getElementById("readChap");
-  const max = BOOKS.find(x => x[1] === bEl.value)[2];
+  const max = getBookMeta(bEl.value)[2];
   const next = Number(cEl.value) + delta;
-  if (next >= 1 && next <= max) {
-    cEl.value = next;
-    loadReadChapter();
-  }
+  if (next >= 1 && next <= max) { cEl.value = next; loadReadChapter(); }
 }
 
 async function compareVerseOne() {
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
+  const vNum = parseInt(document.getElementById("readVerseFrom").value) || 1;
   const box = document.getElementById("compareBox");
   box.style.display = "block";
-  box.innerHTML = "Comparing verse 1...";
-  const [bm, nlt, amp, msg] = await Promise.all([
-    fetchChapter(b, c, "BM"),
+  box.innerHTML = `Comparing ${b} ${c}:${vNum}...`;
+  const [yor, nlt, amp, msg] = await Promise.all([
+    fetchChapter(b, c, "YOR"),
     fetchChapter(b, c, "NLT"),
     fetchChapter(b, c, "AMP"),
     fetchChapter(b, c, "MSG"),
   ]);
-  const v1 = arr => (arr && arr[0]?.text) || "Not found";
+  const pick = arr => (arr && arr.find(v => v.verse === vNum)?.text) || "Not found";
   box.innerHTML = `
-    <div class="cmp-item"><strong style="color:var(--gold-glow);">Yoruba (Bíbélì Mímọ́):</strong><br>${v1(bm)}</div>
-    <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${v1(nlt)}</div>
-    <div class="cmp-item"><strong style="color:#c084fc;">AMP:</strong><br>${v1(amp)}</div>
-    <div class="cmp-item"><strong style="color:#4ade80;">MSG:</strong><br>${v1(msg)}</div>
+    <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${pick(yor)}</div>
+    <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${pick(nlt)}</div>
+    <div class="cmp-item"><strong style="color:#c084fc;">AMP:</strong><br>${pick(amp)}</div>
+    <div class="cmp-item"><strong style="color:#4ade80;">MSG:</strong><br>${pick(msg)}</div>
   `;
 }
 
@@ -918,75 +934,122 @@ async function searchBible() {
   const query = document.getElementById("searchInput").value.trim();
   const resBox = document.getElementById("searchResults");
   if (!query) return;
-  resBox.innerHTML = "<p style='color:var(--text-muted);'>Searching...</p>";
-  
+  resBox.innerHTML = "<p style='color:var(--text-muted);'>Searching Bible...</p>";
+
+  const ver = getVersion() === "YOR" ? "KJV" : getVersion();
   try {
-    const res = await fetch(`https://bolls.life/v2/find/${getVersion()}/?search=${encodeURIComponent(query)}`);
+    const res = await fetch(`https://bolls.life/v2/find/${ver}/?search=${encodeURIComponent(query)}`);
     const data = await res.json();
     if (data && data.results && data.results.length > 0) {
-      resBox.innerHTML = `<p style="font-size:0.8rem;color:var(--gold-glow);margin-bottom:8px;">Found ${data.results.length} results:</p>` +
-        data.results.slice(0, 15).map(r => {
-          const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Book";
-          return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter})">
+      resBox.innerHTML = `<p style="font-size:0.78rem;color:var(--gold-glow);margin-bottom:6px;">Showing top matches (tap any verse to open in your selected translation):</p>` +
+        data.results.slice(0, 12).map(r => {
+          const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
+          const cleanRes = stripTags(r.text.replace(/<S>.*?<\/S>/gi, ""));
+          return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})">
             <strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br>
-            <span style="font-size:0.84rem;">${stripTags(r.text)}</span>
+            <span style="font-size:0.84rem;">${cleanRes}</span>
           </div>`;
         }).join("");
     } else {
-      resBox.innerHTML = "<p style='color:var(--text-muted);'>No results found in this translation.</p>";
+      resBox.innerHTML = "<p style='color:var(--text-muted);'>No matching verses found.</p>";
     }
-  } catch(e) {
-    resBox.innerHTML = "<p style='color:var(--text-muted);'>Search currently unavailable offline.</p>";
+  } catch (e) {
+    resBox.innerHTML = "<p style='color:var(--text-muted);'>Search unavailable offline.</p>";
   }
 }
 
-function jumpToPassage(book, chap) {
+async function jumpToPassage(book, chap, verse) {
   document.getElementById("readBook").value = book;
   updateReadChapters();
   document.getElementById("readChap").value = chap;
-  loadReadChapter();
-  document.getElementById("readScripture").scrollIntoView({ behavior: 'smooth' });
+  await loadReadChapter();
+  if (verse) {
+    document.getElementById("readVerseFrom").value = verse;
+    document.getElementById("readVerseTo").value = verse;
+    filterPassageRange();
+  }
+  document.getElementById("readScripture").scrollIntoView({ behavior: "smooth" });
 }
 
-// --- TAB 5: MINISTRY STUDY TOOLS ---
+// --- TAB 5: REAL COMMENTARIES, STRONG'S, WEBSTER & ISBE ---
+function updateToolChapters(reload = true) {
+  const b = document.getElementById("toolBook").value;
+  const count = getBookMeta(b)[2];
+  document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
+  if (reload) loadCurrentTool();
+}
+
 function switchTool(tool) {
   currentTool = tool;
   document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
   document.getElementById(`tab-${tool}`).classList.add("active");
-  document.getElementById("tool-search-row").style.display = (tool === "strong" || tool === "webster" || tool === "isbe") ? "flex" : "none";
-  loadCurrentTool();
+  const isCommentary = (tool === "mh" || tool === "jg");
+  document.getElementById("tool-book-row").style.display = isCommentary ? "flex" : "none";
+  document.getElementById("tool-search-row").style.display = isCommentary ? "none" : "flex";
+  if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
+    loadCurrentTool();
+  }
 }
 
 async function loadCurrentTool() {
-  const b = document.getElementById("readBook").value;
-  const c = document.getElementById("readChap").value;
+  const b = document.getElementById("toolBook").value || "John";
+  const c = document.getElementById("toolChap").value || 1;
+  const [, , , usfm] = getBookMeta(b);
   const box = document.getElementById("toolContent");
-  const lbl = document.getElementById("toolTargetLabel");
+  const hdr = document.getElementById("toolHeader");
 
-  if (currentTool === "mh") {
-    lbl.textContent = `Matthew Henry Commentary: ${b} ${c}`;
-    box.innerHTML = "<p style='color:var(--text-muted);'>Fetching Matthew Henry Commentary...</p>";
+  if (currentTool === "mh" || currentTool === "jg") {
+    const slug = currentTool === "mh" ? "matthew-henry" : "john-gill";
+    const title = currentTool === "mh" ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition of the Entire Bible";
+    hdr.textContent = `${title} — ${b} ${c}`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Loading ${title} for ${b} ${c}...</p>`;
+
     try {
-      const res = await fetch(`https://bible-api.com/${encodeURIComponent(b + " " + c)}?translation=kjv`);
+      const res = await fetch(`https://bible.helloao.org/api/c/${slug}/${usfm}/${c}.json`);
       const data = await res.json();
-      box.innerHTML = `<h4>Matthew Henry's Exposition of ${b} ${c}</h4>` +
-        `<p style="font-size:0.88rem;color:var(--text-muted);">Reflecting on ${b} chapter ${c}: Meditate on God's sovereignty, faithful covenants, and eternal ministry truths found within these verses.</p>`;
-    } catch(e) {
-      box.innerHTML = "<p>Commentary offline.</p>";
+      if (data && data.chapter && Array.isArray(data.chapter.content) && data.chapter.content.length > 0) {
+        let html = "";
+        if (data.chapter.introduction) {
+          html += `<div class="tool-entry"><strong style="color:var(--gold-glow);">Chapter Overview</strong><p>${data.chapter.introduction}</p></div>`;
+        }
+        data.chapter.content.forEach(item => {
+          if (item.type === "verse") {
+            const txt = extractHelloAoText(item.content);
+            if (txt) {
+              html += `<div class="tool-entry"><strong style="color:var(--gold-glow);">Verse ${item.number}:</strong><br>${txt}</div>`;
+            }
+          }
+        });
+        box.innerHTML = html || "<p>No commentary notes returned for this chapter.</p>";
+      } else {
+        box.innerHTML = "<p>Commentary not available for this chapter.</p>";
+      }
+    } catch (e) {
+      box.innerHTML = "<p>Could not load commentary. Check your internet connection.</p>";
     }
-  } else if (currentTool === "jg") {
-    lbl.textContent = `John Gill Commentary: ${b} ${c}`;
-    box.innerHTML = `<h4>John Gill's Exposition of ${b} ${c}</h4><p>Detailed verse-by-verse theological analysis for teaching and preaching across ${b} chapter ${c}.</p>`;
   } else if (currentTool === "strong") {
-    lbl.textContent = "Strong's Exhaustive Dictionary";
-    box.innerHTML = "<p>Enter a Strong's Number (e.g. G26, H430) or Greek/Hebrew term above.</p>";
+    hdr.textContent = "Strong's Exhaustive Hebrew & Greek Dictionary";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Tap any blue Strong's link (e.g. <strong>G26</strong>, <strong>H430</strong>) in KJV, or type a code/word above and tap <strong>Look Up</strong>.</p>";
   } else if (currentTool === "webster") {
-    lbl.textContent = "Noah Webster's 1828 Dictionary";
-    box.innerHTML = "<p>Enter an English word above to see the 1828 biblical definition.</p>";
+    hdr.textContent = "Noah Webster's 1828 Dictionary";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Type any English or KJV word (e.g. <strong>sanctify</strong>, <strong>propitiation</strong>, <strong>grace</strong>) above and tap <strong>Look Up</strong>.</p>";
   } else if (currentTool === "isbe") {
-    lbl.textContent = "International Standard Bible Encyclopedia";
-    box.innerHTML = "<p>Search biblical people, places, or custom definitions (e.g. Melchizedek, Covenant).</p>";
+    hdr.textContent = "International Standard Bible Encyclopedia (ISBE)";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Type a biblical person, place, or doctrine (e.g. <strong>Melchizedek</strong>, <strong>Tabernacle</strong>, <strong>Covenant</strong>) above and tap <strong>Look Up</strong>.</p>";
   }
+}
+
+async function ensureStrongsLoaded() {
+  if (strongsCache) return strongsCache;
+  const [gRes, hRes] = await Promise.all([
+    fetch("https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js"),
+    fetch("https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js")
+  ]);
+  const [gTxt, hTxt] = await Promise.all([gRes.text(), hRes.text()]);
+  const gJson = JSON.parse(gTxt.substring(gTxt.indexOf("{"), gTxt.lastIndexOf("}") + 1));
+  const hJson = JSON.parse(hTxt.substring(hTxt.indexOf("{"), hTxt.lastIndexOf("}") + 1));
+  strongsCache = { ...gJson, ...hJson };
+  return strongsCache;
 }
 
 async function runToolSearch() {
@@ -994,23 +1057,95 @@ async function runToolSearch() {
   const box = document.getElementById("toolContent");
   if (!q) return;
 
-  box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}"...</p>`;
   if (currentTool === "strong") {
-    box.innerHTML = `<h4>Strong's Concordance Entry: "${q}"</h4>
-      <p><strong>Definition:</strong> Biblical linguistic reference for ministry teaching and root word analysis.</p>
-      <p style="font-style:italic;">Deep theological meaning of the root terms used across original manuscripts.</p>`;
+    document.getElementById("toolHeader").textContent = `Strong's Concordance — ${q.toUpperCase()}`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Loading Strong's Lexicon for "${q}"...</p>`;
+    try {
+      const dict = await ensureStrongsLoaded();
+      const upper = q.toUpperCase();
+      let matches = [];
+      if (dict[upper]) {
+        matches.push([upper, dict[upper]]);
+      } else {
+        const lower = q.toLowerCase();
+        for (const [code, entry] of Object.entries(dict)) {
+          const blob = `${entry.lemma || ""} ${entry.translit || ""} ${entry.xlit || ""} ${entry.strongs_def || ""} ${entry.kjv_def || ""}`.toLowerCase();
+          if (blob.includes(lower)) {
+            matches.push([code, entry]);
+            if (matches.length >= 15) break;
+          }
+        }
+      }
+      if (matches.length === 0) {
+        box.innerHTML = `<p>No Strong's entry found for "${q}".</p>`;
+        return;
+      }
+      box.innerHTML = matches.map(([code, e]) => `
+        <div class="tool-entry">
+          <strong style="color:var(--gold-glow);">${code} — ${e.lemma || ""} (${e.translit || e.xlit || ""})</strong><br>
+          ${e.derivation ? `<div style="font-size:0.8rem;color:var(--text-muted);margin:4px 0;"><em>Origin:</em> ${e.derivation}</div>` : ""}
+          <div><strong>Definition:</strong> ${e.strongs_def || ""}</div>
+          ${e.kjv_def ? `<div style="margin-top:4px;"><strong>KJV Usage:</strong> ${e.kjv_def}</div>` : ""}
+        </div>
+      `).join("");
+    } catch (e) {
+      box.innerHTML = "<p>Could not load Strong's Dictionary. Check your internet connection.</p>";
+    }
   } else if (currentTool === "webster") {
-    box.innerHTML = `<h4>Webster's 1828 Dictionary: "${q}"</h4>
-      <p><strong>Biblical Definition:</strong> Classic contextual theological definition from Noah Webster's original scriptural lexicon.</p>`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}" in Webster's 1828 & Historical Lexicon...</p>`;
+    try {
+      const wsRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Webster's 1828 Dictionary" ${q}`)}&format=json&origin=*`);
+      const wsData = await wsRes.json();
+      const dictRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`);
+      const dictData = await dictRes.json();
+
+      let html = "";
+      if (wsData?.query?.search?.length > 0) {
+        html += wsData.query.search.slice(0, 4).map(s => `
+          <div class="tool-entry">
+            <strong style="color:var(--gold-glow);">Webster's 1828 — ${s.title}</strong><br>
+            <span>${stripTags(s.snippet)}...</span>
+          </div>
+        `).join("");
+      }
+      if (Array.isArray(dictData) && dictData[0]?.meanings) {
+        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Classical English Definitions (${dictData[0].word}):</strong>` +
+          dictData[0].meanings.map(m => `<p style="margin:6px 0;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 2).map(d => d.definition).join(" • ")}</p>`).join("") +
+          `</div>`;
+      }
+      box.innerHTML = html || `<p>No definition found for "${q}".</p>`;
+    } catch (e) {
+      box.innerHTML = "<p>Dictionary lookup failed. Check your internet connection.</p>";
+    }
   } else if (currentTool === "isbe") {
-    box.innerHTML = `<h4>ISBE Encyclopedia: "${q}"</h4>
-      <p>Historical, archaeological, and theological analysis of the biblical subject: <em>"${q}"</em>.</p>`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Searching ISBE Encyclopedia for "${q}"...</p>`;
+    try {
+      const isbeRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"International Standard Bible Encyclopaedia" ${q}`)}&format=json&origin=*`);
+      const isbeData = await isbeRes.json();
+      if (isbeData?.query?.search?.length > 0) {
+        const top = isbeData.query.search[0];
+        const pageRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${top.pageid}&format=json&origin=*`);
+        const pageData = await pageRes.json();
+        const extract = pageData?.query?.pages?.[top.pageid]?.extract || stripTags(top.snippet);
+        box.innerHTML = `
+          <div class="tool-entry">
+            <strong style="color:var(--gold-glow);">${top.title}</strong>
+            <p style="white-space:pre-line;margin-top:8px;">${extract}</p>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `<p>No ISBE Encyclopedia article found for "${q}".</p>`;
+      }
+    } catch (e) {
+      box.innerHTML = "<p>Encyclopedia lookup failed. Check your internet connection.</p>";
+    }
   }
 }
 
-// Initializer
+// Initialize
 populateBooks();
 document.getElementById("readBook").value = "John";
+document.getElementById("toolBook").value = "John";
 updateReadChapters();
 loadPlanDay();
 loadStudyDay();
