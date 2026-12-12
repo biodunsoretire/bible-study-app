@@ -1,16 +1,30 @@
 {
+  "id": "/bible-study-app/",
   "name": "Daily Word — 365 Bible Study",
   "short_name": "Daily Word",
-  "start_url": "./index.html",
+  "description": "365-day 5-chapter Bible reading plan, daily ministry deep study, and Sunday-anchored memory verses in Yoruba, NLT, AMP, MSG, BSB, and KJV.",
+  "start_url": "/bible-study-app/index.html",
+  "scope": "/bible-study-app/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "dir": "ltr",
+  "lang": "en",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
+  "categories": ["books", "education", "lifestyle"],
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "https://biodunsoretire.github.io/bible-study-app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://biodunsoretire.github.io/bible-study-app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
