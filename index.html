@@ -153,7 +153,6 @@
     .dot-white { background: #ffffff; }
     .dot-gray { background: #52525b; }
 
-    /* FLOATING / INLINE TTS AUDIO PLAYER BAR */
     .tts-bar {
       display: flex;
       align-items: center;
@@ -185,18 +184,12 @@
       border: 1px solid var(--btn-sec-border);
     }
 
-    .yor-voice-alert {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 10px;
-      padding: 7px 10px;
-      margin-bottom: 10px;
-      font-size: 0.75rem;
-      color: var(--text-light);
+    .notif-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
     .card {
@@ -249,7 +242,7 @@
     select:focus, input:focus, textarea:focus { border-color: var(--gold-primary); }
     textarea { min-height: 95px; resize: vertical; }
 
-    button, a.btn-link {
+    button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -261,15 +254,13 @@
       color: #000;
       font-weight: 700;
       font-size: 0.84rem;
-      text-decoration: none;
       cursor: pointer;
     }
-    body.theme-white button:not(.secondary):not(.success):not(.disp-btn),
-    body.theme-white a.btn-link:not(.secondary) { color: #ffffff; }
+    body.theme-white button:not(.secondary):not(.success):not(.disp-btn) { color: #ffffff; }
     button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; width: 100%; }
-    button.secondary, a.btn-link.secondary { background: var(--btn-sec-bg); border: 1px solid var(--btn-sec-border); color: var(--text-light); }
-    button.sm, a.btn-link.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
-    button.full, a.btn-link.full { width: 100%; }
+    button.secondary { background: var(--btn-sec-bg); border: 1px solid var(--btn-sec-border); color: var(--text-light); }
+    button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    button.full { width: 100%; }
 
     .chap-pill {
       display: inline-block;
@@ -507,12 +498,6 @@
     <div class="sub" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
     <div id="planPills" style="margin-bottom: 10px;"></div>
 
-    <!-- YORUBA VOICE HELPER BANNER -->
-    <div class="yor-voice-alert" id="yorVoiceBanner-plan">
-      <span>🎙️ Need Yoruba TTS Voice on Android?</span>
-      <button class="sm secondary" onclick="openVoiceSetup()">Get Voice</button>
-    </div>
-
     <!-- AUDIO TTS BAR FOR 5-CHAP PLAN -->
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-plan">🔊 Android Voice Ready</span>
@@ -530,7 +515,23 @@
 
     <div id="planScripture" class="scripture">Loading chapters...</div>
     <button id="completeDayBtn" class="success" onclick="toggleDayComplete()" style="margin-top: 12px;">Mark Day Complete ✓</button>
-    <button class="secondary full" onclick="addCalendarReminder()" style="margin-top: 8px;">🔔 Set Daily Study Reminder on Phone Calendar</button>
+
+    <!-- NATIVE ANDROID NOTIFICATIONS PANEL -->
+    <div class="notif-box">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+        <strong style="font-size:0.84rem;color:var(--blue-accent);">🔔 Native Phone Study Reminders</strong>
+        <span id="notifPermBadge" style="font-size:0.72rem;color:var(--gold-glow);font-weight:700;">Checking...</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:6px;">
+        <input type="time" id="reminderTimeInput" value="06:30" onchange="saveReminderTime(this.value)">
+        <button class="sm" onclick="enableNativeNotifications()">Enable Alerts</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <button class="sm secondary" onclick="sendTestNotification()">🔔 Test Alert Now</button>
+        <button class="sm secondary" onclick="addCalendarReminder()">📅 Calendar Backup</button>
+      </div>
+      <div id="notifHelpText" style="font-size:0.72rem;color:var(--text-muted);margin-top:6px;"></div>
+    </div>
   </div>
 
   <!-- VIEW 2: 1-CHAPTER DEEP STUDY -->
@@ -605,12 +606,6 @@
       </div>
     </div>
 
-    <!-- YORUBA VOICE HELPER BANNER -->
-    <div class="yor-voice-alert" id="yorVoiceBanner-reader">
-      <span>🎙️ Need Yoruba TTS Voice on Android?</span>
-      <button class="sm secondary" onclick="openVoiceSetup()">Get Voice</button>
-    </div>
-
     <!-- AUDIO TTS CONTROLS FOR SELECTED VERSE & VERSE RANGE -->
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-reader">🔊 Tap a verse or Read Range</span>
@@ -676,28 +671,23 @@
       <button onclick="runToolSearch()">Look Up</button>
     </div>
 
-    <!-- OFFLINE PACK MANAGER & ANDROID TTS VOICES -->
+    <!-- OFFLINE PACK MANAGER & ANDROID VOICE SETTINGS -->
     <div id="tool-offline-panel" style="display:none;">
-      <div class="sub">Download complete Bible translations, commentaries, and Android TTS voices onto your phone.</div>
+      <div class="sub">Download complete Bible translations, commentaries, and choose your preferred Android TTS voice.</div>
       <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
 
-      <!-- ANDROID YORUBA & SYSTEM TTS VOICE DOWNLOAD LINKS -->
-      <div class="tool-entry" id="voiceSetupSection" style="background:rgba(56,189,248,0.08);padding:12px;border-radius:12px;border:1px solid rgba(56,189,248,0.35);">
-        <strong style="color:var(--blue-accent);">🎙️ Android TTS Voices (Yoruba & English)</strong>
-        <p style="font-size:0.78rem;color:var(--text-muted);margin:4px 0 8px;" id="detectedVoiceStatus">
-          Checking installed Android TTS voices...
+      <!-- ANDROID TTS SYSTEM VOICE PICKER -->
+      <div class="tool-entry" style="background:rgba(56,189,248,0.08);padding:12px;border-radius:12px;border:1px solid rgba(56,189,248,0.35);">
+        <strong style="color:var(--blue-accent);">🎙️ Android TTS Voice Settings</strong>
+        <p style="font-size:0.77rem;color:var(--text-muted);margin:4px 0 8px;">
+          Android's built-in TTS engine doesn't include a native Yoruba voice yet, so the app automatically smooths Yoruba diacritics (<em>ẹ, ọ, ṣ</em>) for clear reading. Pick any voice installed on your phone (e.g. Nigerian English <code>en-NG</code>):
         </p>
-        <div class="grid-2" style="margin-bottom:6px;">
-          <a class="btn-link sm" href="https://play.google.com/store/apps/details?id=com.ng.tankotech.yorubatts" target="_blank" rel="noopener">📥 Yoruba TTS Engine</a>
-          <a class="btn-link sm secondary" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">📥 Google TTS Engine</a>
+        <div class="row" style="margin-bottom:6px;">
+          <select id="ttsVoiceSelect" onchange="saveSelectedVoice(this.value)">
+            <option value="AUTO">Auto (Best Available Voice)</option>
+          </select>
+          <button class="sm secondary" onclick="testSelectedVoice()">🔊 Test</button>
         </div>
-        <div style="font-size:0.75rem;color:var(--text-muted);line-height:1.5;margin-top:6px;">
-          <strong>How to activate on Android:</strong><br>
-          1. Install a Yoruba TTS voice engine above.<br>
-          2. Open phone <strong>Settings → Accessibility → Text-to-speech output</strong>.<br>
-          3. Tap <strong>Preferred engine</strong> and pick your installed voice, then tap <strong>Test Voice</strong> below:
-        </div>
-        <button class="sm secondary full" onclick="testYorubaTtsVoice()" style="margin-top:8px;">🔊 Test Yoruba Voice ("Ìbẹ̀rẹ̀ Ọ̀rọ̀ Ọlọ́run")</button>
       </div>
 
       <div class="tool-entry">
@@ -912,49 +902,167 @@ let selectedReaderVerse = 1;
 let strongsCache = null;
 let currentCommentarySections = [];
 
-// --- ANDROID TEXT-TO-SPEECH (TTS) ENGINE WITH AUTO-SCROLL & YORUBA VOICE CHECK ---
+// --- NATIVE ANDROID NOTIFICATIONS & DAILY REMINDER SCHEDULER ---
+let reminderTime = localStorage.getItem("dw_reminderTime") || "06:30";
+let remindersEnabled = localStorage.getItem("dw_remindersEnabled") === "true";
+
+function updateNotifBadge() {
+  const badge = document.getElementById("notifPermBadge");
+  const help = document.getElementById("notifHelpText");
+  const input = document.getElementById("reminderTimeInput");
+  if (input) input.value = reminderTime;
+
+  if (!("Notification" in window)) {
+    if (badge) badge.textContent = "Not supported";
+    return;
+  }
+  const perm = Notification.permission;
+  if (perm === "granted" && remindersEnabled) {
+    badge.textContent = `✅ Active (${reminderTime})`;
+    help.textContent = `Daily reminder set for ${reminderTime}. Tap "Test Alert Now" to preview on your phone's notification bar.`;
+  } else if (perm === "denied") {
+    badge.textContent = "⚠️ Blocked in Phone Settings";
+    help.textContent = "Open Android Settings → Apps → Daily Word 365 → Notifications and turn ON Allow notifications.";
+  } else {
+    badge.textContent = "Off";
+    help.textContent = "Tap Enable Alerts to receive native Android study reminders on your phone.";
+  }
+}
+
+function saveReminderTime(val) {
+  reminderTime = val || "06:30";
+  localStorage.setItem("dw_reminderTime", reminderTime);
+  updateNotifBadge();
+}
+
+async function showNativeNotification(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification(title, {
+      body,
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      vibrate: [200, 100, 200],
+      tag: "daily-word-reminder",
+      renotify: true
+    });
+    return true;
+  } catch (e) {
+    try {
+      new Notification(title, { body, icon: "./icon-192.png" });
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+}
+
+async function enableNativeNotifications() {
+  if (!("Notification" in window)) {
+    alert("Notifications are not supported on this device.");
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm === "granted") {
+    remindersEnabled = true;
+    localStorage.setItem("dw_remindersEnabled", "true");
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if ("periodicSync" in reg) {
+        await reg.periodicSync.register("daily-word-reminder", { minInterval: 24 * 60 * 60 * 1000 });
+      }
+    } catch (e) {}
+    updateNotifBadge();
+    await showNativeNotification(
+      "👑 Daily Word 365 Reminders Enabled",
+      `You will be reminded daily at ${reminderTime} for your 5-Chapter & Deep Study.`
+    );
+  } else {
+    remindersEnabled = false;
+    localStorage.setItem("dw_remindersEnabled", "false");
+    updateNotifBadge();
+    alert("To allow notifications on Android 13+, open phone Settings → Apps → Daily Word 365 → Notifications and switch Allow notifications ON.");
+  }
+}
+
+async function sendTestNotification() {
+  if (Notification.permission !== "granted") {
+    await enableNativeNotifications();
+    return;
+  }
+  const todays = getTodaysFiveChapters(planDay);
+  const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
+  await showNativeNotification(
+    `👑 Day ${planDay} Reading Ready`,
+    `Today's 5 Chapters: ${readingList}`
+  );
+}
+
+function checkDueDailyReminder() {
+  if (!remindersEnabled || Notification.permission !== "granted") return;
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0, 10);
+  const lastFired = localStorage.getItem("dw_lastNotifDate");
+  if (lastFired === todayStr || completedDays.includes(planDay)) return;
+
+  const [hh, mm] = reminderTime.split(":").map(Number);
+  const dueMinutes = hh * 60 + mm;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+  if (nowMinutes >= dueMinutes) {
+    localStorage.setItem("dw_lastNotifDate", todayStr);
+    const todays = getTodaysFiveChapters(planDay);
+    const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
+    showNativeNotification(
+      `👑 Daily Word 365 • Day ${planDay}`,
+      `Time for today's study: ${readingList}`
+    );
+  }
+}
+
+// --- ANDROID TEXT-TO-SPEECH (TTS) ENGINE WITH AUTO-SCROLL & YORUBA PHONETIC SMOOTHING ---
 let ttsQueue = [];
 let ttsIndex = 0;
 let ttsActiveContext = null;
 let ttsRate = Number(localStorage.getItem("dw_ttsRate") || 1.0);
+let ttsPreferredVoice = localStorage.getItem("dw_ttsVoice") || "AUTO";
 let ttsIsPaused = false;
 let ttsSessionId = 0;
 
-function checkYorubaVoiceSupport() {
-  if (!("speechSynthesis" in window)) return false;
+function populateAndroidVoices() {
+  if (!("speechSynthesis" in window)) return;
   const voices = window.speechSynthesis.getVoices() || [];
-  const yorVoice = voices.find(v =>
-    (v.lang && v.lang.toLowerCase().startsWith("yo")) ||
-    (v.name && v.name.toLowerCase().includes("yoruba"))
-  );
-  const statusEl = document.getElementById("detectedVoiceStatus");
-  if (statusEl) {
-    statusEl.innerHTML = yorVoice
-      ? `✅ <strong>Yoruba Voice Active:</strong> ${yorVoice.name} (${yorVoice.lang})`
-      : `⚠️ <strong>No Yoruba TTS Voice detected yet</strong> on your Android TTS engine (${voices.length} system voices found). Install a Yoruba TTS voice below to hear authentic Yoruba pronunciation:`;
-  }
-  const showBanner = getVersion() === "YOR" && !yorVoice && voices.length > 0;
-  ["plan", "reader"].forEach(id => {
-    const b = document.getElementById(`yorVoiceBanner-${id}`);
-    if (b) b.style.display = showBanner ? "flex" : "none";
-  });
-  return !!yorVoice;
+  const sel = document.getElementById("ttsVoiceSelect");
+  if (!sel || voices.length === 0) return;
+
+  const opts = [`<option value="AUTO">Auto (Best Available Voice)</option>`] +
+    voices.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join("");
+  sel.innerHTML = opts;
+  sel.value = ttsPreferredVoice;
 }
 
-function openVoiceSetup() {
-  switchTab("tools");
-  switchTool("offline");
-  setTimeout(() => {
-    const el = document.getElementById("voiceSetupSection");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  }, 150);
+function saveSelectedVoice(val) {
+  ttsPreferredVoice = val;
+  localStorage.setItem("dw_ttsVoice", val);
 }
 
-function testYorubaTtsVoice() {
+function normalizeYorubaForTts(text) {
+  return text
+    .replace(/ṣ/g, "sh").replace(/Ṣ/g, "Sh")
+    .replace(/[ẹèéẽ]/g, "e").replace(/[ẸÈÉẼ]/g, "E")
+    .replace(/[ọòóõ]/g, "o").replace(/[ỌÒÓÕ]/g, "O")
+    .replace(/[àáã]/g, "a").replace(/[ÀÁÃ]/g, "A")
+    .replace(/[ìíĩ]/g, "i").replace(/[ÌÍĨ]/g, "I")
+    .replace(/[ùúũ]/g, "u").replace(/[ÙÚŨ]/g, "U")
+    .replace(/[ǹń]/g, "n").replace(/[ǸŃ]/g, "N");
+}
+
+function testSelectedVoice() {
   if (!("speechSynthesis" in window)) return;
   stopTts();
-  const utter = new SpeechSynthesisUtterance("Ní àtètèkọ́ṣe ni Ọ̀rọ̀ wà, Ọ̀rọ̀ sì wà pẹ̀lú Ọlọ́run.");
-  utter.lang = "yo-NG";
+  const raw = "Ní àtètèkọ́ṣe ni Ọ̀rọ̀ wà, Ọ̀rọ̀ sì wà pẹ̀lú Ọlọ́run.";
+  const utter = new SpeechSynthesisUtterance(normalizeYorubaForTts(raw));
   utter.rate = ttsRate;
   const voice = pickBestAndroidVoice("YOR");
   if (voice) utter.voice = voice;
@@ -1012,11 +1120,14 @@ function pauseResumeTts() {
 function pickBestAndroidVoice(ver) {
   if (!("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices() || [];
+  if (ttsPreferredVoice && ttsPreferredVoice !== "AUTO") {
+    const chosen = voices.find(v => v.name === ttsPreferredVoice);
+    if (chosen) return chosen;
+  }
   if (ver === "YOR") {
-    return voices.find(v =>
-      (v.lang && v.lang.toLowerCase().startsWith("yo")) ||
-      (v.name && v.name.toLowerCase().includes("yoruba"))
-    ) || null;
+    return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("yo")) ||
+           voices.find(v => v.lang && v.lang.toLowerCase() === "en-ng") ||
+           voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
   }
   return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en") && v.default) ||
          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
@@ -1037,6 +1148,7 @@ function startTtsSequence(context, versesList, containerId, idPrefix) {
 
   const ver = getVersion();
   const voice = pickBestAndroidVoice(ver);
+  const hasNativeYor = voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
 
   function speakNext() {
     if (session !== ttsSessionId) return;
@@ -1056,9 +1168,12 @@ function startTtsSequence(context, versesList, containerId, idPrefix) {
     }
     setTtsStatus(context, `🔊 Reading Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`);
 
-    const utter = new SpeechSynthesisUtterance(item.text);
+    const spokenText = (ver === "YOR" && !hasNativeYor)
+      ? normalizeYorubaForTts(item.text)
+      : item.text;
+
+    const utter = new SpeechSynthesisUtterance(spokenText);
     utter.rate = ttsRate;
-    utter.lang = ver === "YOR" ? "yo-NG" : "en-US";
     if (voice) utter.voice = voice;
 
     utter.onend = () => {
@@ -1109,11 +1224,11 @@ function playMemoryAudio() {
   const txt = document.getElementById("memText").textContent.replace(/^"|"$/g, "");
   if (!txt || txt.startsWith("Loading")) return;
   stopTts();
-  const utter = new SpeechSynthesisUtterance(txt);
-  utter.rate = ttsRate;
   const ver = getVersion();
-  utter.lang = ver === "YOR" ? "yo-NG" : "en-US";
   const voice = pickBestAndroidVoice(ver);
+  const hasNativeYor = voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
+  const utter = new SpeechSynthesisUtterance((ver === "YOR" && !hasNativeYor) ? normalizeYorubaForTts(txt) : txt);
+  utter.rate = ttsRate;
   if (voice) utter.voice = voice;
   window.speechSynthesis.speak(utter);
 }
@@ -1339,7 +1454,7 @@ async function fetchCommentaryChapter(slug, usfm, chapNum) {
 
 // --- OFFLINE PACK DOWNLOADERS ---
 async function refreshOfflineStatus() {
-  checkYorubaVoiceSupport();
+  populateAndroidVoices();
   const downloaded = (await idbGet("meta", "downloaded_packs")) || [];
   const badge = document.getElementById("offlineSummary");
   if (!badge) return;
@@ -1538,7 +1653,6 @@ function switchTab(tab) {
 
 function onVersionChange() {
   stopTts();
-  checkYorubaVoiceSupport();
   loadPlanDay();
   loadStudyDay();
   loadMemoryWeek();
@@ -2162,11 +2276,12 @@ async function runToolSearch() {
 
 // Initialize
 if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = () => checkYorubaVoiceSupport();
-  setTimeout(checkYorubaVoiceSupport, 600);
+  window.speechSynthesis.onvoiceschanged = () => populateAndroidVoices();
+  setTimeout(populateAndroidVoices, 500);
 }
 syncTtsRate(ttsRate);
 updateNetBadge();
+updateNotifBadge();
 applyDisplaySettings();
 populateBooks();
 document.getElementById("readBook").value = "John";
@@ -2176,6 +2291,7 @@ updateReadChapters();
 loadPlanDay();
 loadStudyDay();
 loadMemoryWeek();
+setTimeout(checkDueDailyReminder, 1500);
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
 </body>
