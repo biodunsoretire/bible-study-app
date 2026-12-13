@@ -1,10 +1,11 @@
-const STATIC_CACHE = 'daily-word-static-v6';
-const DATA_CACHE = 'daily-word-offline-data-v1';
+const STATIC_CACHE = 'daily-word-static-v7';
+const DATA_CACHE = 'daily-word-data-v2';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './icon-192.png',
   './icon-512.png'
 ];
 
@@ -20,40 +21,43 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== STATIC_CACHE && k !== DATA_CACHE)
-          .map((k) => caches.delete(k))
+          .filter((key) => key !== STATIC_CACHE && key !== DATA_CACHE)
+          .map((key) => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  const url = new URL(event.request.url);
 
-  const url = new URL(req.url);
+  if (url.origin === location.origin) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(STATIC_CACHE).then((c) => c.put(event.request, copy));
+          return res;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
 
-  // Cache-first for Bible APIs, Commentaries, Strong's, and Dictionaries
-  const isBibleData =
-    url.hostname.includes('helloao.org') ||
+  if (
     url.hostname.includes('bolls.life') ||
-    url.hostname.includes('bible-api.com') ||
-    url.hostname.includes('githubusercontent.com') ||
+    url.hostname.includes('helloao.org') ||
     url.hostname.includes('wikisource.org') ||
     url.hostname.includes('wikipedia.org') ||
-    url.hostname.includes('dictionaryapi.dev');
-
-  if (isBibleData) {
+    url.hostname.includes('dictionaryapi.dev')
+  ) {
     event.respondWith(
       caches.open(DATA_CACHE).then(async (cache) => {
-        const cached = await cache.match(req);
+        const cached = await cache.match(event.request);
         if (cached) return cached;
         try {
-          const fresh = await fetch(req);
-          if (fresh && fresh.ok) {
-            cache.put(req, fresh.clone());
-          }
+          const fresh = await fetch(event.request);
+          if (fresh && fresh.ok) cache.put(event.request, fresh.clone());
           return fresh;
         } catch (err) {
           return new Response(JSON.stringify({ offline: true }), {
@@ -62,19 +66,33 @@ self.addEventListener('fetch', (event) => {
         }
       })
     );
-    return;
   }
+});
 
-  // Network-first with offline cache fallback for the app shell
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(STATIC_CACHE).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+// Handle native Android notification tap -> open or focus Daily Word 365
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow('./');
+    })
   );
+});
+
+// Optional background periodic sync reminder if supported by Android Chrome/TWA
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'daily-word-reminder') {
+    event.waitUntil(
+      self.registration.showNotification('👑 Daily Word 365 — Study Time', {
+        body: 'Your 5-Chapter reading and Deep Study for today are ready!',
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag: 'daily-word-reminder',
+        renotify: true
+      })
+    );
+  }
 });
