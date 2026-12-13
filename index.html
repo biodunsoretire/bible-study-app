@@ -76,6 +76,166 @@
       transition: background 0.25s, color 0.25s;
     }
     .app { max-width: 580px; margin: 0 auto; }
+
+    /* BRIEF COPYRIGHT LANDING OVERLAY */
+    .landing-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: var(--bg-body);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      transition: opacity 0.3s ease;
+    }
+    .landing-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+      display: none;
+    }
+    .landing-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid rgba(226, 177, 60, 0.45);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+    .landing-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      border-radius: 24px 24px 0 0;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow), var(--blue-accent));
+    }
+    .landing-icon {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 14px auto;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f59e0b, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+    .landing-title {
+      font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-style: italic;
+      margin: 0 0 6px 0;
+      background: var(--h1-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .landing-sub {
+      font-size: 0.78rem;
+      color: var(--blue-accent);
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .copyright-box {
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+      text-align: left;
+      font-size: 0.85rem;
+      line-height: 1.65;
+    }
+    .copyright-box p {
+      margin: 6px 0;
+    }
+    .copyright-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold-glow);
+      background: rgba(226, 177, 60, 0.14);
+      border: 1px solid rgba(226, 177, 60, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    /* GUIDE PAGE OVERLAY */
+    .guide-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2600;
+      background: var(--bg-body);
+      display: none;
+      flex-direction: column;
+      padding: 12px 12px 20px 12px;
+      overflow: hidden;
+    }
+    .guide-overlay.open {
+      display: flex;
+    }
+    .guide-container {
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+    .guide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+      flex-shrink: 0;
+    }
+    .guide-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-top: 12px;
+      padding-right: 2px;
+    }
+    .guide-section {
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .guide-section h3 {
+      margin: 0 0 6px 0;
+      font-size: 0.94rem;
+      color: var(--gold-glow);
+    }
+    .guide-section ul {
+      margin: 4px 0 0 0;
+      padding-left: 18px;
+      font-size: 0.83rem;
+      color: var(--text-light);
+    }
+    .guide-section li {
+      margin-bottom: 5px;
+    }
+    .guide-tag {
+      color: var(--blue-accent);
+      font-weight: 700;
+    }
+
     /* STICKY COLORFUL TOP HEADER */
     header {
       position: sticky;
@@ -91,8 +251,20 @@
       margin-bottom: 12px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 8px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .header-right-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .guide-menu-btn {
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--blue-accent);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .brand-emblem {
       width: 34px;
       height: 34px;
@@ -107,34 +279,34 @@
     }
     h1 {
       font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
-      font-size: 1.24rem;
+      font-size: 1.18rem;
       font-weight: 800;
       font-style: italic;
       margin: 0;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       background: var(--h1-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       line-height: 1.15;
     }
     .brand-subtitle {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       color: var(--blue-accent);
       font-weight: 700;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
       margin-top: 1px;
     }
     select.ver {
       width: auto;
-      max-width: 162px;
-      padding: 6px 9px;
+      max-width: 142px;
+      padding: 6px 8px;
       border-radius: 11px;
       border: 1px solid var(--gold-primary);
       background: var(--input-bg);
       color: var(--gold-glow);
       font-weight: 700;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       cursor: pointer;
     }
     .display-bar {
@@ -494,7 +666,7 @@
       font-size: 0.84rem;
       cursor: pointer;
     }
-    body.theme-white button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle):not(.fs-btn):not(.nav-mode-btn) { color: #ffffff; }
+    body.theme-white button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle):not(.fs-btn):not(.nav-mode-btn):not(.guide-menu-btn) { color: #ffffff; }
     button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; width: 100%; }
     button.secondary { background: var(--btn-sec-bg); border: 1px solid var(--btn-sec-border); color: var(--text-light); }
     button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
@@ -851,6 +1023,95 @@
   </style>
 </head>
 <body>
+
+<!-- BRIEF COPYRIGHT LANDING PAGE (SHOWN AFTER ICON BEFORE MAIN INTERFACE) -->
+<div id="copyrightLandingOverlay" class="landing-overlay" role="dialog" aria-modal="true" aria-labelledby="landingHeading">
+  <div class="landing-card">
+    <div class="landing-icon">👑</div>
+    <h2 id="landingHeading" class="landing-title" style="justify-content:center;">Daily Word 365</h2>
+    <div class="landing-sub">365-Day Scripture & Ministry Study</div>
+
+    <div class="copyright-box">
+      <div class="copyright-badge">© Copyright & Ministry Notice</div>
+      <p><strong>App by:</strong> Biodun Soretire</p>
+      <p><strong>Ministry:</strong> Biodun Soretire Ministries</p>
+      <p><strong>Fellowship:</strong> Stature of Fullness of Christ (SFC) Fellowship</p>
+      <p style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;">
+        Prepared for daily Bible reading, doctrinal study, Scripture memorization, and personal devotion.
+      </p>
+    </div>
+
+    <button type="button" class="success" onclick="dismissCopyrightLanding()">Continue to Study Interface ▶</button>
+    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;">
+      Entering automatically in <span id="landingCountdown">4</span>s…
+    </div>
+  </div>
+</div>
+
+<!-- GUIDE PAGE OVERLAY -->
+<div id="guidePageOverlay" class="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="guidePageTitle">
+  <div class="guide-container">
+    <div class="guide-top">
+      <div>
+        <h2 id="guidePageTitle">📘 Daily Word 365 — App Guide</h2>
+        <div style="font-size:0.73rem;color:var(--text-muted);">How to access and use every feature</div>
+      </div>
+      <button type="button" class="sm secondary" onclick="closeGuidePage()">✕ Close</button>
+    </div>
+
+    <div class="guide-scroll">
+      <div class="guide-section">
+        <h3>1. Top Bar, Translations, Display & Guide Menu</h3>
+        <ul>
+          <li><span class="guide-tag">Where to find it:</span> At the very top of the screen on every tab.</li>
+          <li><span class="guide-tag">How to use:</span> Switch translations (KJV + Strong's, Yoruba Bíbélì Mímọ́, NLT, AMP, MSG, BSB), adjust font size (<strong>A− / A+</strong>), choose font style, switch themes (Black, White, Gray), tap the <strong>Weekly Memory</strong> strip to expand or jump to Memory, or tap <strong>☰ Guide</strong> anytime to open this page.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h3>2. 5-Chapter Plan & Reminders</h3>
+        <ul>
+          <li><span class="guide-tag">Where to find it:</span> Tap <strong>5-Chap Plan</strong> on the bottom dock.</li>
+          <li><span class="guide-tag">How to use:</span> Tap any chapter pill (OT or NT) to read that chapter, use <strong>◀ Prev / Next ▶</strong> to step through days, tap <strong>Mark Day Complete ✓</strong> to track progress, and configure daily phone reminders or Google Calendar backup below.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h3>3. Deep Study & Weekly Memory Verse</h3>
+        <ul>
+          <li><span class="guide-tag">Where to find it:</span> Tap <strong>Deep Study</strong> or <strong>Memory</strong> on the bottom dock.</li>
+          <li><span class="guide-tag">How to use:</span> In <strong>Deep Study</strong>, read the daily chapter, write observation/doctrine/prayer notes (auto-saved), share to WhatsApp, or tap any verse to pin it as that week's Memory Verse. In <strong>Memory</strong>, hide/show the verse, listen via audio, share, or compare all 6 translations.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h3>4. Bible & Search (4 Navigator Modes, Swipe, Copy & Highlight)</h3>
+        <ul>
+          <li><span class="guide-tag">Where to find it:</span> Tap <strong>Bible & Search</strong> on the bottom dock.</li>
+          <li><span class="guide-tag">4 Navigator Modes:</span> Choose <strong>Dropdown</strong> (book, chapter, From/To verse), <strong>Wheeler</strong> (spin Book, Chapter, and Verse wheels), <strong>Type-In</strong> (type references like <code>John 3:16</code>, <code>1 Cor 13</code>, or <code>Ps 23:1-6</code>), or <strong>Voice Type</strong> (tap 🎤 and speak a reference).</li>
+          <li><span class="guide-tag">Swiping & Verse Actions:</span> Swipe left/right on the scripture box to move between chapters while keeping the chapter heading visible. Tap a verse to select it, then use <strong>📋 Verse / Range</strong> to copy, pick a color dot and tap <strong>🖍 Verse / Range</strong> to highlight, or tap <strong>Compare All</strong> / <strong>Search Bible</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h3>5. Listen Audio (Android TTS) & Full Screen</h3>
+        <ul>
+          <li><span class="guide-tag">Where to find it:</span> On the audio bars inside 5-Chap Plan, Deep Study, Bible & Search, and Memory, plus <strong>⛶ Full Screen</strong> buttons on cards.</li>
+          <li><span class="guide-tag">How to use:</span> Adjust speed (0.85×, 1.0×, 1.25×), tap <strong>▶ Listen</strong>, <strong>▶ Verse</strong>, or <strong>▶ Range</strong>, and use <strong>⏸</strong> or <strong>⏹</strong> to pause or stop.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <h3>6. Tools: Commentaries, Lexicons, Encyclopedia & Offline Packs</h3>
+        <ul>
+          <li><span class="guide-tag">Where to find it:</span> Tap <strong>Tools</strong> on the bottom dock (or tap any blue Strong's tag like <code>G26</code> or <code>H430</code> in KJV).</li>
+          <li><span class="guide-tag">How to use:</span> Switch between <strong>Matthew Henry</strong>, <strong>John Gill</strong>, <strong>Strong's Dict.</strong>, <strong>Webster 1828</strong>, <strong>Bible Encycl.</strong>, and <strong>📥 Offline Packs</strong>. In Matthew Henry and John Gill, use <strong>◀ Prev / Next ▶</strong> or swipe left/right to step through paragraphs/verses and automatically advance to the next chapter at the last entry. Download Bibles, commentaries, or Strong's in <strong>Offline Packs</strong> for offline reading.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="app">
   <!-- FIXED / STICKY COLORFUL TOP HEADER -->
   <header>
@@ -862,14 +1123,17 @@
           <div class="brand-subtitle" id="netStatus">🟢 ONLINE • AUTO-CACHING</div>
         </div>
       </div>
-      <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)">
-        <option value="KJV" selected>KJV (King James + Strong's)</option>
-        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
-        <option value="NLT">NLT (New Living)</option>
-        <option value="AMP">AMP (Amplified)</option>
-        <option value="MSG">MSG (The Message)</option>
-        <option value="BSB">BSB (Modern Clear)</option>
-      </select>
+      <div class="header-right-controls">
+        <button type="button" class="guide-menu-btn" onclick="openGuidePage()" title="Open App Guide">☰ Guide</button>
+        <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)">
+          <option value="KJV" selected>KJV (King James + Strong's)</option>
+          <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
+          <option value="NLT">NLT (New Living)</option>
+          <option value="AMP">AMP (Amplified)</option>
+          <option value="MSG">MSG (The Message)</option>
+          <option value="BSB">BSB (Modern Clear)</option>
+        </select>
+      </div>
     </div>
     <div class="display-bar">
       <div class="size-group">
@@ -1421,6 +1685,44 @@ let currentCommentarySections = [];
 let activeCommentaryIndex = 0;
 let activeFullscreenSection = null;
 let isCommentaryBoxFullscreen = false;
+
+// --- COPYRIGHT LANDING & GUIDE PAGE CONTROLS ---
+let landingTimerInterval = null;
+function initCopyrightLanding() {
+  const overlay = document.getElementById("copyrightLandingOverlay");
+  const countEl = document.getElementById("landingCountdown");
+  if (!overlay) return;
+  let remaining = 4;
+  if (countEl) countEl.textContent = String(remaining);
+  landingTimerInterval = setInterval(() => {
+    remaining--;
+    if (countEl) countEl.textContent = String(Math.max(0, remaining));
+    if (remaining <= 0) {
+      dismissCopyrightLanding();
+    }
+  }, 1000);
+}
+function dismissCopyrightLanding() {
+  if (landingTimerInterval) {
+    clearInterval(landingTimerInterval);
+    landingTimerInterval = null;
+  }
+  const overlay = document.getElementById("copyrightLandingOverlay");
+  if (overlay) overlay.classList.add("hidden");
+}
+function openGuidePage() {
+  stopTts();
+  const guide = document.getElementById("guidePageOverlay");
+  if (guide) {
+    guide.classList.add("open");
+    const scroller = guide.querySelector(".guide-scroll");
+    if (scroller) scroller.scrollTop = 0;
+  }
+}
+function closeGuidePage() {
+  const guide = document.getElementById("guidePageOverlay");
+  if (guide) guide.classList.remove("open");
+}
 
 // --- 4-MODE BIBLE NAVIGATOR STATE & ALIASES ---
 let currentNavMode = "dropdown";
@@ -3502,318 +3804,4 @@ function getFilteredCommentaryList() {
   let list = currentCommentarySections;
   if (sel !== "ALL") list = list.filter(s => s.id === sel);
   if (q) list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
-  return list;
-}
-function updateCommentaryPagerUi(list) {
-  const pager = document.getElementById("commPagerBar");
-  const info = document.getElementById("commPagerInfo");
-  const isCommentary = currentTool === "mh" || currentTool === "jg";
-  if (!pager || !info) return;
-  pager.classList.toggle("visible", isCommentary && list.length > 0);
-  if (!list || list.length === 0) {
-    info.textContent = "No entries";
-    return;
-  }
-  const unit = currentTool === "mh" ? "Paragraph" : "Verse Entry";
-  info.textContent = `${unit} ${activeCommentaryIndex + 1} of ${list.length}`;
-}
-function renderCommentarySections() {
-  const box = document.getElementById("toolContent");
-  const list = getFilteredCommentaryList();
-  if (list.length === 0) {
-    activeCommentaryIndex = 0;
-    updateCommentaryPagerUi([]);
-    box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>";
-    return;
-  }
-  if (activeCommentaryIndex >= list.length) activeCommentaryIndex = list.length - 1;
-  if (activeCommentaryIndex < 0) activeCommentaryIndex = 0;
-  updateCommentaryPagerUi(list);
-
-  box.innerHTML = list.map((s, idx) => `
-    <div id="comm-entry-${idx}" class="tool-entry" style="${idx === activeCommentaryIndex ? "border-left:3px solid var(--gold-glow);padding-left:8px;background:rgba(226,177,60,0.06);border-radius:8px;" : ""}">
-      <strong style="color:var(--gold-glow);">${s.label}</strong>
-      <div style="margin-top:4px;white-space:pre-line;">${s.text}</div>
-    </div>
-  `).join("");
-
-  const activeEl = document.getElementById(`comm-entry-${activeCommentaryIndex}`);
-  if (activeEl && box) {
-    box.scrollTop = Math.max(0, activeEl.offsetTop - box.offsetTop - 8);
-  }
-}
-async function stepCommentaryChapterBoundary(delta, landOnLastEntry = false) {
-  const bSel = document.getElementById("toolBook");
-  const cSel = document.getElementById("toolChap");
-  if (!bSel || !cSel) return;
-  const bIdx = BOOKS.findIndex(b => b[1] === bSel.value);
-  if (bIdx === -1) return;
-  const curChap = Number(cSel.value || 1);
-  const maxChap = BOOKS[bIdx][2];
-
-  if (delta > 0) {
-    if (curChap < maxChap) {
-      cSel.value = String(curChap + 1);
-    } else {
-      const nextBookIdx = (bIdx + 1) % BOOKS.length;
-      const nextBookName = BOOKS[nextBookIdx][1];
-      const nextMaxChap = BOOKS[nextBookIdx][2];
-      bSel.value = nextBookName;
-      cSel.innerHTML = Array.from({ length: nextMaxChap }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
-      cSel.value = "1";
-    }
-  } else if (delta < 0) {
-    if (curChap > 1) {
-      cSel.value = String(curChap - 1);
-    } else {
-      const prevBookIdx = (bIdx - 1 + BOOKS.length) % BOOKS.length;
-      const prevBookName = BOOKS[prevBookIdx][1];
-      const prevMaxChap = BOOKS[prevBookIdx][2];
-      bSel.value = prevBookName;
-      cSel.innerHTML = Array.from({ length: prevMaxChap }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
-      cSel.value = String(prevMaxChap);
-    }
-  }
-  await loadCurrentTool(landOnLastEntry);
-}
-async function stepCommentaryEntry(delta) {
-  if (currentTool !== "mh" && currentTool !== "jg") return;
-  const list = getFilteredCommentaryList();
-  if (!list || list.length === 0) return;
-
-  const nextIdx = activeCommentaryIndex + delta;
-  if (nextIdx >= list.length) {
-    // At the last paragraph or verse -> advance to the next chapter (and across books if needed)
-    await stepCommentaryChapterBoundary(1, false);
-    return;
-  }
-  if (nextIdx < 0) {
-    // At the first paragraph or verse -> move back to the previous chapter and land on its last entry
-    await stepCommentaryChapterBoundary(-1, true);
-    return;
-  }
-
-  activeCommentaryIndex = nextIdx;
-  renderCommentarySections();
-}
-function filterCommentarySection() {
-  activeCommentaryIndex = 0;
-  renderCommentarySections();
-}
-async function loadCurrentTool(landOnLastEntry = false) {
-  const b = document.getElementById("toolBook").value || "John";
-  const c = document.getElementById("toolChap").value || 1;
-  const [, , , usfm] = getBookMeta(b);
-  const box = document.getElementById("toolContent");
-  const hdr = document.getElementById("toolHeader");
-  if (currentTool === "mh" || currentTool === "jg") {
-    const slug = currentTool === "mh" ? "matthew-henry" : "john-gill";
-    const isMH = currentTool === "mh";
-    const title = isMH ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition (Verse-by-Verse)";
-    hdr.textContent = `${title} — ${b} ${c}`;
-    const fsLbl = document.getElementById("commFsLabel");
-    if (fsLbl) fsLbl.textContent = `${title} — ${b} ${c}`;
-    box.innerHTML = `<p style='color:var(--text-muted);'>Loading ${title} for ${b} ${c}...</p>`;
-    document.getElementById("toolCommFilter").value = "";
-    activeCommentaryIndex = 0;
-    try {
-      currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c, 2);
-      const secSelect = document.getElementById("toolSectionSelect");
-      const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
-      secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
-        currentCommentarySections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
-      activeCommentaryIndex = (landOnLastEntry && currentCommentarySections.length > 0)
-        ? currentCommentarySections.length - 1
-        : 0;
-      renderCommentarySections();
-    } catch (e) {
-      updateCommentaryPagerUi([]);
-      box.innerHTML = "<p>This commentary chapter is not cached offline yet. Connect to internet once or download it in <strong>Tools → Offline Packs</strong>.</p>";
-    }
-  } else if (currentTool === "strong") {
-    updateCommentaryPagerUi([]);
-    hdr.textContent = "Strong's Exhaustive Hebrew & Greek Dictionary";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Tap any blue Strong's link (e.g. <strong>G26</strong>, <strong>H430</strong>) in KJV, or type a code/word above and tap <strong>Look Up</strong>.</p>";
-  } else if (currentTool === "webster") {
-    updateCommentaryPagerUi([]);
-    hdr.textContent = "Noah Webster's 1828 Dictionary";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Type any English or KJV word (e.g. <strong>sanctify</strong>, <strong>propitiation</strong>, <strong>grace</strong>) above and tap <strong>Look Up</strong>.</p>";
-  } else if (currentTool === "isbe") {
-    updateCommentaryPagerUi([]);
-    hdr.textContent = "Bible Encyclopedia (Easton's & Biblical Reference)";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Search any biblical person, place, or doctrine (e.g. <strong>Melchizedek</strong>, <strong>Tabernacle</strong>, <strong>Covenant</strong>, <strong>Jerusalem</strong>) above and tap <strong>Look Up</strong>.</p>";
-  }
-}
-async function ensureStrongsLoaded() {
-  if (strongsCache) return strongsCache;
-  const cached = await idbGet("meta", "strongs_dict");
-  if (cached) { strongsCache = cached; return strongsCache; }
-  const [gRes, hRes] = await Promise.all([
-    fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js", 12000),
-    fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js", 12000)
-  ]);
-  const [gTxt, hTxt] = await Promise.all([gRes.text(), hRes.text()]);
-  const gJson = JSON.parse(gTxt.substring(gTxt.indexOf("{"), gTxt.lastIndexOf("}") + 1));
-  const hJson = JSON.parse(hTxt.substring(hTxt.indexOf("{"), hTxt.lastIndexOf("}") + 1));
-  strongsCache = { ...gJson, ...hJson };
-  idbSet("meta", "strongs_dict", strongsCache);
-  return strongsCache;
-}
-async function runToolSearch() {
-  const q = document.getElementById("toolQuery").value.trim();
-  const box = document.getElementById("toolContent");
-  if (!q) return;
-  const refStore = (await idbGet("meta", "offline_ref")) || {};
-  const localRef = refStore[q.toLowerCase()];
-  if (currentTool === "strong") {
-    document.getElementById("toolHeader").textContent = `Strong's Concordance — ${q.toUpperCase()}`;
-    box.innerHTML = `<p style='color:var(--text-muted);'>Loading Strong's Lexicon for "${q}"...</p>`;
-    try {
-      const dict = await ensureStrongsLoaded();
-      const upper = q.toUpperCase();
-      let matches = [];
-      if (dict[upper]) {
-        matches.push([upper, dict[upper]]);
-      } else {
-        const lower = q.toLowerCase();
-        for (const [code, entry] of Object.entries(dict)) {
-          const blob = `${entry.lemma || ""} ${entry.translit || ""} ${entry.xlit || ""} ${entry.strongs_def || ""} ${entry.kjv_def || ""}`.toLowerCase();
-          if (blob.includes(lower)) {
-            matches.push([code, entry]);
-            if (matches.length >= 15) break;
-          }
-        }
-      }
-      if (matches.length === 0) {
-        box.innerHTML = `<p>No Strong's entry found for "${q}".</p>`;
-        return;
-      }
-      box.innerHTML = matches.map(([code, e]) => `
-        <div class="tool-entry">
-          <strong style="color:var(--gold-glow);">${code} — ${e.lemma || ""} (${e.translit || e.xlit || ""})</strong><br>
-          ${e.derivation ? `<div style="font-size:0.8rem;color:var(--text-muted);margin:4px 0;"><em>Origin:</em> ${e.derivation}</div>` : ""}
-          <div><strong>Definition:</strong> ${e.strongs_def || ""}</div>
-          ${e.kjv_def ? `<div style="margin-top:4px;"><strong>KJV Usage:</strong> ${e.kjv_def}</div>` : ""}
-        </div>
-      `).join("");
-    } catch (e) {
-      box.innerHTML = "<p>Could not load Strong's Dictionary offline. Download it once in <strong>Tools → Offline Packs</strong>.</p>";
-    }
-  } else if (currentTool === "webster") {
-    box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}" in Webster's 1828 & Historical Lexicon...</p>`;
-    try {
-      const wsRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Webster's 1828 Dictionary" ${q}`)}&format=json&origin=*`, 6000);
-      const wsData = await wsRes.json();
-      const dictRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 6000);
-      const dictData = await dictRes.json();
-      let html = "";
-      if (wsData?.query?.search?.length > 0) {
-        html += wsData.query.search.slice(0, 4).map(s => `
-          <div class="tool-entry">
-            <strong style="color:var(--gold-glow);">Webster's 1828 — ${s.title}</strong><br>
-            <span>${stripTags(s.snippet)}...</span>
-          </div>
-        `).join("");
-      }
-      if (Array.isArray(dictData) && dictData[0]?.meanings) {
-        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Classical English Definitions (${dictData[0].word}):</strong>` +
-          dictData[0].meanings.map(m => `<p style="margin:6px 0;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 2).map(d => d.definition).join(" • ")}</p>`).join("") +
-          `</div>`;
-      }
-      if (html) {
-        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, websterHtml: html };
-        idbSet("meta", "offline_ref", refStore);
-        box.innerHTML = html;
-      } else {
-        box.innerHTML = `<p>No definition found for "${q}".</p>`;
-      }
-    } catch (e) {
-      if (localRef && (localRef.websterHtml || localRef.webster)) {
-        box.innerHTML = localRef.websterHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Offline Saved Definition — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.webster}</p></div>`;
-      } else {
-        box.innerHTML = "<p>Dictionary lookup unavailable offline for new words. Previously searched words and Core Reference terms work offline.</p>";
-      }
-    }
-  } else if (currentTool === "isbe") {
-    document.getElementById("toolHeader").textContent = `Bible Encyclopedia — ${q}`;
-    box.innerHTML = `<p style='color:var(--text-muted);'>Searching Bible Encyclopedia for "${q}"...</p>`;
-    try {
-      const eastonRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`, 6000);
-      const eastonData = await eastonRes.json();
-      const wikiRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${q} Bible`)}&format=json&origin=*`, 6000);
-      const wikiData = await wikiRes.json();
-      let html = "";
-      if (eastonData?.query?.search?.length > 0) {
-        const topE = eastonData.query.search[0];
-        const ePageRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${topE.pageid}&format=json&origin=*`, 6000);
-        const ePageData = await ePageRes.json();
-        const eExtract = ePageData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
-        html += `
-          <div class="tool-entry">
-            <strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong>
-            <p style="white-space:pre-line;margin-top:6px;">${eExtract}</p>
-          </div>
-        `;
-      }
-      if (wikiData?.query?.search?.length > 0) {
-        const topW = wikiData.query.search[0];
-        const wPageRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1600&pageids=${topW.pageid}&format=json&origin=*`, 6000);
-        const wPageData = await wPageRes.json();
-        const wExtract = wPageData?.query?.pages?.[topW.pageid]?.extract || stripTags(topW.snippet);
-        html += `
-          <div class="tool-entry">
-            <strong style="color:var(--blue-accent);">Biblical & Historical Reference — ${topW.title}</strong>
-            <p style="white-space:pre-line;margin-top:6px;">${wExtract}</p>
-          </div>
-        `;
-      }
-      if (html) {
-        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, encyclHtml: html };
-        idbSet("meta", "offline_ref", refStore);
-        box.innerHTML = html;
-      } else {
-        box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`;
-      }
-    } catch (e) {
-      if (localRef && (localRef.encyclHtml || localRef.encycl)) {
-        box.innerHTML = localRef.encyclHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia (Offline) — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.encycl}</p></div>`;
-      } else {
-        box.innerHTML = "<p>Encyclopedia lookup unavailable offline for new topics. Previously viewed topics and Core Reference entries work offline.</p>";
-      }
-    }
-  }
-}
-// Initialize
-if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = () => populateAndroidVoices();
-  setTimeout(populateAndroidVoices, 500);
-}
-syncVersionSelects(getVersion());
-syncTtsRate(ttsRate);
-updateNetBadge();
-updateNotifBadge();
-applyDisplaySettings();
-populateBooks();
-document.getElementById("readBook").value = "John";
-document.getElementById("toolBook").value = "John";
-document.getElementById("offlineCommBook").value = "John";
-initWheelers();
-attachHorizontalSwipe(
-  document.getElementById("readScripture"),
-  () => stepBookBoundaryChapter(1),
-  () => stepBookBoundaryChapter(-1)
-);
-attachHorizontalSwipe(
-  document.getElementById("toolContent"),
-  () => { if (currentTool === "mh" || currentTool === "jg") stepCommentaryEntry(1); },
-  () => { if (currentTool === "mh" || currentTool === "jg") stepCommentaryEntry(-1); }
-);
-updateReadChapters();
-loadPlanDay();
-loadStudyDay();
-loadMemoryWeek();
-setTimeout(checkDueDailyReminder, 1500);
-</script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
-</body>
-</html>
+  
