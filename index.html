@@ -600,7 +600,8 @@
     .card.is-fullscreen .sec-head,
     .card.is-fullscreen .tts-bar,
     .card.is-fullscreen .pill-badge,
-    .card.is-fullscreen .sub { flex-shrink: 0 !important; }
+    .card.is-fullscreen .sub,
+    .card.is-fullscreen .reader-sticky-hud { flex-shrink: 0 !important; }
     .card.is-fullscreen .scripture,
     .card.is-fullscreen .tool-content,
     .card.is-fullscreen .mem-box {
@@ -707,6 +708,99 @@
       margin-bottom: 12px;
     }
 
+    /* ALWAYS-VISIBLE READER CHAPTER & NAVIGATOR HUD */
+    .reader-sticky-hud {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border-accent);
+      border-radius: 14px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .reader-active-chap {
+      font-family: Georgia, serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold-glow);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .reader-hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    select.hud-sel {
+      width: auto;
+      padding: 5px 8px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--input-bg);
+      color: var(--text-light);
+      border: 1px solid var(--btn-sec-border);
+    }
+
+    /* DRUM WHEELER NAVIGATOR */
+    .wheeler-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .wheel-box {
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border-accent);
+      border-radius: 14px;
+      padding: 6px;
+    }
+    .wheel-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gold-glow);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .wheel-scroll {
+      height: 112px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+    }
+    .wheel-scroll::-webkit-scrollbar { display: none; }
+    .wheel-item {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .wheel-item.active {
+      background: var(--gold-soft);
+      color: var(--gold-glow);
+      font-weight: 800;
+      border: 1px solid var(--card-border-accent);
+    }
+
     /* AUDIO TTS TRANSPORT BAR */
     .tts-bar {
       display: flex;
@@ -717,7 +811,7 @@
       border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 8px 11px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
@@ -745,17 +839,17 @@
       border: 1px solid var(--btn-sec-border);
     }
 
-    /* ACTION STRIP (COPY & HIGHLIGHT) */
+    /* COMPACT ACTION DROPDOWN STRIP */
     .action-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       background: var(--input-bg);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 7px 10px;
-      margin-bottom: 12px;
+      border-radius: 12px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
@@ -767,7 +861,7 @@
     }
 
     .hl-swatches {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 3px 6px;
@@ -998,7 +1092,7 @@
       padding: 18px 16px;
       border-radius: 18px;
       border: 1px solid var(--card-border);
-      margin-top: 10px;
+      margin-top: 8px;
       max-height: 46vh;
       overflow-y: auto;
       line-height: 1.9;
@@ -1105,6 +1199,12 @@
       margin-bottom: 12px;
     }
     .tool-entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .tool-entry.active-comm-item {
+      background: var(--gold-soft);
+      border-left: 3px solid var(--gold-glow);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
 
     /* MEMORY VERSE QUOTE CARD */
     .mem-box {
@@ -1313,7 +1413,7 @@
         </div>
         <ul class="guide-list">
           <li><strong>How to access:</strong> Tap <strong>5-Chap Plan</strong> on the bottom navigation bar.</li>
-          <li><strong>How to use:</strong> Read 3 Old Testament + 2 New Testament chapters daily. Tap any chapter pill at the top to switch chapters, use <strong>Prev / Next</strong> to move between days, and tap <strong>Mark Day Complete</strong> to track your yearly percentage.</li>
+          <li><strong>Swipe &amp; Pills:</strong> Swipe <strong>left</strong> for previous chapter and <strong>right</strong> for next chapter directly on the scripture text, or tap any chapter pill at the top.</li>
           <li><strong>Reminders:</strong> Set a daily study time under <em>Daily Study Reminders</em> and tap <strong>Enable Alerts</strong> or <strong>Calendar Sync</strong>.</li>
         </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('plan5')">Open 5-Chap Plan</button>
@@ -1327,7 +1427,7 @@
         <ul class="guide-list">
           <li><strong>How to access:</strong> Tap <strong>Deep Study</strong> on the bottom dock.</li>
           <li><strong>How to use:</strong> Focus on one thematic chapter each day across 12 monthly spiritual pillars. Tap any verse inside the chapter to pin it as that week's Memory Verse.</li>
-          <li><strong>Notes &amp; Sharing:</strong> Write observations and prayer points in the notes box (saved automatically on your phone) and tap <strong>Share Study Note to WhatsApp</strong> to share.</li>
+          <li><strong>Notes &amp; Sharing:</strong> Write observations and prayer points in the notes box (saved automatically) and tap <strong>Share Study Note to WhatsApp</strong>.</li>
         </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('study1')">Open Deep Study</button>
       </div>
@@ -1339,7 +1439,7 @@
         </div>
         <ul class="guide-list">
           <li><strong>How to access:</strong> Tap <strong>Memory</strong> in the bottom dock or tap the pinned memory verse strip in the top header.</li>
-          <li><strong>How to use:</strong> Use <strong>Expand / Compact</strong> in the header to read the full verse anywhere in the app. Inside the Memory tab, use <strong>Hide/Show</strong> to test your recall, <strong>Listen</strong> to hear it spoken, or <strong>Compare All 6 Translations</strong>.</li>
+          <li><strong>How to use:</strong> Use <strong>Expand / Compact</strong> in the header to read the full verse anywhere. Inside the Memory tab, use <strong>Hide/Show</strong>, <strong>Listen</strong>, or <strong>Compare All 6 Translations</strong>.</li>
         </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('memory')">Open Memory Verse</button>
       </div>
@@ -1347,14 +1447,13 @@
       <div class="guide-section">
         <div class="guide-sec-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          4. Bible Reader, Verse Picker, Highlights &amp; Search
+          4. Bible Reader, 4 Navigators, Swipe &amp; Search
         </div>
         <ul class="guide-list">
-          <li><strong>How to access:</strong> Tap <strong>Bible &amp; Search</strong> on the bottom bar.</li>
-          <li><strong>Verse Range &amp; Selection:</strong> Choose any Book, Chapter, <em>From Verse</em>, and <em>To Verse</em>. Tap any verse to select it.</li>
-          <li><strong>Copy &amp; Color Highlights:</strong> Pick Gold, Blue, Green, or Rose (or ✕ to clear) and tap <strong>Verse</strong> or <strong>Range</strong> to highlight or copy formatted Scripture.</li>
-          <li><strong>Strong's Numbers:</strong> In <strong>KJV</strong>, tap any blue Strong's tag (e.g., <code>G26</code>, <code>H430</code>) to open its Greek/Hebrew definition immediately.</li>
-          <li><strong>Bible Search:</strong> Type any word or phrase in the search box to find matching verses online or offline, then tap any result to jump straight to that passage.</li>
+          <li><strong>Navigator Modes:</strong> Pick <strong>Dropdown</strong>, <strong>Wheeler</strong> (touch-snap drum wheelers), <strong>Type Text</strong> (e.g., <code>John 3:16</code>), or <strong>Voice Typing</strong> from the navigator dropdown.</li>
+          <li><strong>Swipe &amp; Always-Visible Header:</strong> Swipe <strong>left</strong> for previous chapter and <strong>right</strong> for next chapter on Bible text. Your active chapter and navigator stay visible while scrolling and in <strong>Full</strong> mode.</li>
+          <li><strong>Copy or Highlight Dropdown:</strong> Choose <strong>Copy</strong> or <strong>Highlight</strong> in the compact action bar (with color swatches for Highlight) and tap <strong>Verse</strong> or <strong>Range</strong>.</li>
+          <li><strong>Full-Chapter Search Jump:</strong> Tap any search result to open the <strong>entire chapter</strong> scrolled to that verse so you can scroll up or down freely.</li>
         </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('reader')">Open Bible &amp; Search</button>
       </div>
@@ -1362,26 +1461,13 @@
       <div class="guide-section">
         <div class="guide-sec-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
-          5. Commentaries, Dictionaries &amp; 100% Offline Packs
+          5. Commentaries (Continuous Swipe), Dictionaries &amp; Offline Packs
         </div>
         <ul class="guide-list">
-          <li><strong>How to access:</strong> Tap <strong>Tools</strong> on the bottom bar.</li>
-          <li><strong>Study Resources:</strong> Switch between <em>Matthew Henry</em>, <em>John Gill</em>, <em>Strong's Dict.</em>, <em>Webster 1828</em>, and <em>Bible Encycl.</em> Filter commentary chapters by paragraph/verse or keyword.</li>
-          <li><strong>Offline Downloads:</strong> Tap <strong>Offline Packs</strong> to download full English Bibles (KJV, NLT, AMP, MSG, BSB), the complete 66-book <em>Bíbélì Mímọ́ (Yoruba)</em>, commentaries, and Strong's + Core Reference for use without internet.</li>
+          <li><strong>Continuous Commentary Swipe:</strong> Swipe left/right in <strong>Matthew Henry</strong> (paragraph to paragraph) or <strong>John Gill</strong> (verse to verse)—automatically rolling continuously across chapters.</li>
+          <li><strong>Offline Downloads:</strong> Tap <strong>Offline Packs</strong> to save English Bibles, the full 66-book Yoruba Bible, commentaries, and Strong's + Core Reference for offline study.</li>
         </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('tools')">Open Ministry Tools</button>
-      </div>
-
-      <div class="guide-section">
-        <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          6. Audio Voice (TTS), Themes &amp; Full-Screen Reading
-        </div>
-        <ul class="guide-list">
-          <li><strong>Audio Playback:</strong> Tap <strong>Listen</strong> (or <strong>Verse / Range</strong> in Bible Reader) to hear Scripture read aloud with automatic verse highlighting and scrolling. Adjust speed (<code>0.85×</code>, <code>1.0×</code>, <code>1.25×</code>) or pick a preferred phone voice in <em>Tools → Offline Packs</em>.</li>
-          <li><strong>Translations &amp; Display Bar:</strong> Use the top header dropdown to switch between KJV, Yoruba, NLT, AMP, MSG, and BSB without losing your scroll position. Adjust text size (<code>A− / A+</code>), font style, and Black, White, or Gray themes.</li>
-          <li><strong>Full Screen:</strong> Tap <strong>Full</strong> on any section card (or <strong>Comm. Full</strong> in Tools) for distraction-free reading.</li>
-        </ul>
       </div>
     </div>
   </div>
@@ -1478,7 +1564,7 @@
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-plan">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        <span>Android Voice Ready</span>
+        <span>Swipe L/R chapters • Voice Ready</span>
       </span>
       <div class="tts-controls">
         <select class="tts-rate" id="ttsRate-plan" onchange="syncTtsRate(this.value)">
@@ -1643,12 +1729,12 @@
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
   </div>
 
-  <!-- VIEW 4: BIBLE READER, VERSE PICKER, COPY, HIGHLIGHT & TTS AUDIO -->
+  <!-- VIEW 4: BIBLE READER, 4 NAVIGATORS, COMPACT ACTION DROPDOWN & TTS -->
   <div id="view-reader" class="card" style="display:none;">
     <div class="sec-head">
       <h2>
         <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>Bible & Passage Picker</span>
+        <span>Bible &amp; Passage Picker</span>
       </h2>
       <div class="sec-head-actions">
         <button class="fs-btn" id="fsBtn-reader" onclick="toggleSectionFullscreen('reader')">
@@ -1665,19 +1751,85 @@
       <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)"></select>
     </div>
 
-    <div class="grid-2 fs-hide-in-fs">
-      <select id="readBook" onchange="updateReadChapters()"></select>
-      <select id="readChap" onchange="loadReadChapter()"></select>
+    <!-- ALWAYS-VISIBLE CHAPTER & NAVIGATOR PICKER BAR -->
+    <div class="reader-sticky-hud">
+      <span class="reader-active-chap" id="readerActiveChapterBadge">John 1</span>
+      <div class="reader-hud-controls">
+        <select id="navigatorModeSelect" class="hud-sel" onchange="onNavigatorModeChange(this.value)" title="Choose Navigator">
+          <option value="dropdown">Nav: Dropdown</option>
+          <option value="wheeler">Nav: Wheeler</option>
+          <option value="type">Nav: Type Text</option>
+          <option value="voice">Nav: Voice Typing</option>
+        </select>
+        <button class="sm secondary" onclick="stepReadChap(-1)" title="Previous Chapter">‹</button>
+        <button class="sm secondary" onclick="stepReadChap(1)" title="Next Chapter">›</button>
+      </div>
     </div>
 
-    <div class="grid-2 fs-hide-in-fs" style="margin-bottom: 12px;">
-      <div>
-        <label style="font-size:0.72rem; color:var(--text-muted); font-weight:600; display:block; margin-bottom:4px;">From Verse</label>
-        <select id="readVerseFrom" onchange="filterPassageRange()"></select>
+    <!-- NAVIGATOR MODE 1: DROPDOWN -->
+    <div id="navMode-dropdown">
+      <div class="grid-2" style="margin-bottom:6px;">
+        <select id="readBook" onchange="updateReadChapters()"></select>
+        <select id="readChap" onchange="loadReadChapter()"></select>
       </div>
-      <div>
-        <label style="font-size:0.72rem; color:var(--text-muted); font-weight:600; display:block; margin-bottom:4px;">To Verse (Up to)</label>
-        <select id="readVerseTo" onchange="filterPassageRange()"></select>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="readVerseFrom" onchange="filterPassageRange()" aria-label="From Verse"></select>
+        <select id="readVerseTo" onchange="filterPassageRange()" aria-label="To Verse"></select>
+      </div>
+    </div>
+
+    <!-- NAVIGATOR MODE 2: TOUCH-SNAP DRUM WHEELER -->
+    <div id="navMode-wheeler" style="display:none;">
+      <div class="wheeler-grid">
+        <div class="wheel-box">
+          <div class="wheel-label">Book</div>
+          <div id="wheelBookScroll" class="wheel-scroll" onscroll="onWheelScroll('book')"></div>
+        </div>
+        <div class="wheel-box">
+          <div class="wheel-label">Chapter</div>
+          <div id="wheelChapScroll" class="wheel-scroll" onscroll="onWheelScroll('chap')"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGATOR MODE 3: TYPE TEXT -->
+    <div id="navMode-type" style="display:none;">
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="typePassageInput" placeholder="Type e.g. John 3:16 or Psalm 23" onkeydown="if(event.key==='Enter')goTypedPassage()">
+        <button class="sm" onclick="goTypedPassage()">Go</button>
+      </div>
+    </div>
+
+    <!-- NAVIGATOR MODE 4: VOICE TYPING -->
+    <div id="navMode-voice" style="display:none;">
+      <div class="row" style="margin-bottom:8px;">
+        <button class="sm" onclick="startVoicePassageInput()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          Speak Passage
+        </button>
+        <span id="voiceNavStatus" style="font-size:0.75rem;color:var(--text-muted);flex:1;">Say e.g. "John chapter 3" or "Romans 8"</span>
+      </div>
+    </div>
+
+    <!-- COMPACT COPY OR HIGHLIGHT ACTION DROPDOWN BAR -->
+    <div class="action-strip">
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <select id="passageActionMode" class="hud-sel" onchange="onPassageActionModeChange(this.value)" title="Copy or Highlight">
+          <option value="copy">Action: Copy</option>
+          <option value="highlight">Action: Highlight</option>
+        </select>
+        <span id="highlightSwatchesWrap" class="hl-swatches" style="display:none;">
+          <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold"></div>
+          <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue"></div>
+          <div class="hl-dot hl-green" id="hlDot-green" onclick="selectHighlightColor('green')" title="Green"></div>
+          <div class="hl-dot hl-rose" id="hlDot-rose" onclick="selectHighlightColor('rose')" title="Rose"></div>
+          <div class="hl-dot hl-clear" id="hlDot-clear" onclick="selectHighlightColor('')" title="Clear">✕</div>
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <button class="sm secondary" onclick="runPassageAction('verse')">Verse</button>
+        <button class="sm secondary" onclick="runPassageAction('range')">Range</button>
+        <button class="sm" onclick="compareVerseOne()">Compare</button>
       </div>
     </div>
 
@@ -1685,7 +1837,7 @@
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-reader">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        <span>Tap a verse or Read Range</span>
+        <span>Swipe L/R chapters • Tap verse</span>
       </span>
       <div class="tts-controls">
         <select class="tts-rate" id="ttsRate-reader" onchange="syncTtsRate(this.value)">
@@ -1693,7 +1845,7 @@
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option>
         </select>
-        <button class="sm" onclick="playSelectedSingleVerse()" title="Read only the selected verse">
+        <button class="sm" onclick="playSelectedSingleVerse()" title="Read selected verse">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Verse
         </button>
         <button class="sm" onclick="playReaderRangeAudio()" title="Read From Verse to To Verse">
@@ -1708,51 +1860,14 @@
       </div>
     </div>
 
-    <!-- COPY & HIGHLIGHT BAR -->
-    <div class="action-strip fs-hide-in-fs">
-      <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        <button class="sm secondary" onclick="copySelectedVerse()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Verse
-        </button>
-        <button class="sm secondary" onclick="copyPassageRange()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Range
-        </button>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <div class="hl-swatches">
-          <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold Highlight"></div>
-          <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue Highlight"></div>
-          <div class="hl-dot hl-green" id="hlDot-green" onclick="selectHighlightColor('green')" title="Green Highlight"></div>
-          <div class="hl-dot hl-rose" id="hlDot-rose" onclick="selectHighlightColor('rose')" title="Rose Highlight"></div>
-          <div class="hl-dot hl-clear" id="hlDot-clear" onclick="selectHighlightColor('')" title="Remove Highlight">✕</div>
-        </div>
-        <button class="sm" onclick="highlightSelectedVerse()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>Verse
-        </button>
-        <button class="sm" onclick="highlightPassageRange()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>Range
-        </button>
-      </div>
-    </div>
-
-    <div class="grid-3 fs-hide-in-fs">
-      <button class="sm secondary" onclick="stepReadChap(-1)">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
-      </button>
-      <button class="sm" onclick="compareVerseOne()">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>Compare
-      </button>
-      <button class="sm" onclick="stepReadChap(1)">
-        Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
-    </div>
-
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
+
+    <div id="readScripture" class="scripture">Loading...</div>
 
     <div class="fs-hide-in-fs" style="margin-top: 14px; border-top: 1px solid var(--card-border); padding-top: 14px;">
       <h3 style="font-size:0.88rem; color:var(--gold-glow); margin:0 0 8px; display:flex; align-items:center; gap:6px;">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        Search Bible (Online & Offline)
+        Search Bible (Online &amp; Offline)
       </h3>
       <div class="row">
         <input type="text" id="searchInput" placeholder="Enter word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
@@ -1760,8 +1875,6 @@
       </div>
       <div id="searchResults"></div>
     </div>
-
-    <div id="readScripture" class="scripture">Loading...</div>
   </div>
 
   <!-- VIEW 5: STUDY TOOLS, COMMENTARY & OFFLINE DOWNLOADER -->
@@ -1769,7 +1882,7 @@
     <div class="sec-head">
       <h2>
         <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
-        <span>Ministry Study & Offline</span>
+        <span>Ministry Study &amp; Offline</span>
       </h2>
       <div class="sec-head-actions">
         <button class="fs-btn" id="fsBtn-commBox" onclick="toggleCommentaryBoxFullscreen()">
@@ -1822,7 +1935,7 @@
           Android TTS Voice Settings
         </strong>
         <p style="font-size:0.77rem;color:var(--text-muted);margin:6px 0 10px;">
-          Android's built-in TTS engine doesn't include a native Yoruba voice yet, so the app automatically smooths Yoruba diacritics (<em>ẹ, ọ, ṣ</em>) for clear reading. Pick any voice installed on your phone (e.g. Nigerian English <code>en-NG</code>):
+          Yoruba diacritics (<em>ẹ, ọ, ṣ</em>) are automatically smoothed for clear speech. Pick any voice installed on your phone:
         </p>
         <div class="row" style="margin-bottom:4px;">
           <select id="ttsVoiceSelect" onchange="saveSelectedVoice(this.value)">
@@ -1858,7 +1971,7 @@
       </div>
 
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">3. Commentaries (Matthew Henry & John Gill)</strong>
+        <strong style="color:var(--gold-glow);">3. Commentaries (Matthew Henry &amp; John Gill)</strong>
         <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Download a single book fast or save the entire 66-book commentary:</p>
         <div class="grid-2" style="margin-bottom:8px;">
           <select id="offlineCommSource">
@@ -1874,11 +1987,11 @@
       </div>
 
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">4. Strong's Greek & Hebrew + Core Reference</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Saves the complete Strong's Concordance plus 24 foundational Bible Encyclopedia & Webster 1828 entries offline.</p>
+        <strong style="color:var(--gold-glow);">4. Strong's Greek &amp; Hebrew + Core Reference</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Saves the complete Strong's Concordance plus 24 foundational Bible Encyclopedia &amp; Webster 1828 entries offline.</p>
         <button class="secondary full" onclick="downloadStrongsAndRefOffline()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download Strong's & Core Reference
+          Download Strong's &amp; Core Reference
         </button>
       </div>
 
@@ -1923,7 +2036,7 @@
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </div>
-      <span>Bible & Search</span>
+      <span>Bible &amp; Search</span>
     </div>
     <div class="nav-item" id="n-tools" onclick="switchTab('tools')">
       <div class="nav-icon-wrap">
@@ -1990,7 +2103,7 @@ function populateVersionSelects() {
 }
 
 let toastTimer = null;
-function showToast(msg, duration = 3000) {
+function showToast(msg, duration = 2600) {
   const el = document.getElementById("dwToast");
   if (!el) return;
   el.textContent = msg;
@@ -2131,8 +2244,11 @@ let selectedReaderVerse = 1;
 let currentHighlightColor = "gold";
 let strongsCache = null;
 let currentCommentarySections = [];
+let activeCommIndex = 0;
 let activeFullscreenSection = null;
 let isCommentaryBoxFullscreen = false;
+let currentNavigatorMode = localStorage.getItem("dw_navMode") || "dropdown";
+let wheelSyncTimer = null;
 
 const ICON_EXPAND = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
 const ICON_EXIT = `<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
@@ -2140,6 +2256,151 @@ const ICON_SPEAKER = `<svg class="ico ico-sm" viewBox="0 0 24 24"><polygon point
 const ICON_STAR = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>`;
 const ICON_CALENDAR = `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
 const ICON_BOOK = `<svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+
+// --- SWIPE GESTURE HELPER (LEFT = PREV, RIGHT = NEXT) ---
+function attachSwipeListener(el, onSwipeLeft, onSwipeRight) {
+  if (!el) return;
+  let startX = 0, startY = 0, tracking = false;
+  el.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+  el.addEventListener("touchend", (e) => {
+    if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+      if (dx < 0 && typeof onSwipeLeft === "function") onSwipeLeft();
+      else if (dx > 0 && typeof onSwipeRight === "function") onSwipeRight();
+    }
+  }, { passive: true });
+}
+
+// --- NAVIGATOR MODES (DROPDOWN, WHEELER, TYPE TEXT, VOICE TYPING) ---
+function onNavigatorModeChange(mode) {
+  currentNavigatorMode = mode;
+  localStorage.setItem("dw_navMode", mode);
+  const sel = document.getElementById("navigatorModeSelect");
+  if (sel) sel.value = mode;
+  ["dropdown", "wheeler", "type", "voice"].forEach(m => {
+    const panel = document.getElementById(`navMode-${m}`);
+    if (panel) panel.style.display = m === mode ? "block" : "none";
+  });
+  if (mode === "wheeler") renderWheelerControls();
+}
+
+function renderWheelerControls() {
+  const bName = document.getElementById("readBook").value || "John";
+  const cNum = Number(document.getElementById("readChap").value || 1);
+  const bScroll = document.getElementById("wheelBookScroll");
+  const cScroll = document.getElementById("wheelChapScroll");
+  if (!bScroll || !cScroll) return;
+
+  bScroll.innerHTML = BOOKS.map(([, name]) =>
+    `<div class="wheel-item ${name === bName ? "active" : ""}" data-book="${name}" onclick="pickWheelBook('${name}')">${name}</div>`
+  ).join("");
+
+  const maxChap = getBookMeta(bName)[2];
+  cScroll.innerHTML = Array.from({ length: maxChap }, (_, i) => i + 1).map(ch =>
+    `<div class="wheel-item ${ch === cNum ? "active" : ""}" data-chap="${ch}" onclick="pickWheelChap(${ch})">Ch ${ch}</div>`
+  ).join("");
+
+  const activeBookEl = bScroll.querySelector(".wheel-item.active");
+  if (activeBookEl) bScroll.scrollTop = Math.max(0, activeBookEl.offsetTop - 38);
+  const activeChapEl = cScroll.querySelector(".wheel-item.active");
+  if (activeChapEl) cScroll.scrollTop = Math.max(0, activeChapEl.offsetTop - 38);
+}
+
+function pickWheelBook(name) {
+  document.getElementById("readBook").value = name;
+  updateReadChapters();
+  renderWheelerControls();
+}
+
+function pickWheelChap(ch) {
+  document.getElementById("readChap").value = ch;
+  loadReadChapter();
+  renderWheelerControls();
+}
+
+function onWheelScroll(kind) {
+  clearTimeout(wheelSyncTimer);
+  wheelSyncTimer = setTimeout(() => {
+    if (kind === "book") {
+      const box = document.getElementById("wheelBookScroll");
+      if (!box) return;
+      const idx = Math.min(BOOKS.length - 1, Math.max(0, Math.round((box.scrollTop + 18) / 36)));
+      const name = BOOKS[idx][1];
+      if (document.getElementById("readBook").value !== name) {
+        pickWheelBook(name);
+      }
+    } else {
+      const box = document.getElementById("wheelChapScroll");
+      if (!box) return;
+      const bName = document.getElementById("readBook").value || "John";
+      const maxChap = getBookMeta(bName)[2];
+      const ch = Math.min(maxChap, Math.max(1, Math.round((box.scrollTop + 18) / 36) + 1));
+      if (Number(document.getElementById("readChap").value) !== ch) {
+        pickWheelChap(ch);
+      }
+    }
+  }, 140);
+}
+
+function parseAndJumpPassageText(rawText) {
+  const cleaned = String(rawText || "").replace(/\b(chapter|verse)\b/gi, " ").replace(/\s+/g, " ").trim();
+  if (!cleaned) return false;
+  const sortedBooks = [...BOOKS].sort((a, b) => b[1].length - a[1].length);
+  const lower = cleaned.toLowerCase();
+  for (const [, bName, maxChap] of sortedBooks) {
+    const bLower = bName.toLowerCase();
+    if (lower.startsWith(bLower)) {
+      const rest = cleaned.slice(bName.length).trim();
+      const m = rest.match(/^(\d+)(?:\s*[:\s]\s*(\d+))?/);
+      const chap = m ? Math.min(maxChap, Math.max(1, Number(m[1]))) : 1;
+      const verse = m && m[2] ? Math.max(1, Number(m[2])) : 1;
+      jumpToPassage(bName, chap, verse);
+      return true;
+    }
+  }
+  return false;
+}
+
+function goTypedPassage() {
+  const input = document.getElementById("typePassageInput");
+  if (!input || !input.value.trim()) return;
+  const ok = parseAndJumpPassageText(input.value.trim());
+  if (!ok) showToast("Try e.g. 'John 3:16' or 'Psalm 23'");
+}
+
+function startVoicePassageInput() {
+  const statusEl = document.getElementById("voiceNavStatus");
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    if (statusEl) statusEl.textContent = "Voice typing not supported here — use Type Text.";
+    return;
+  }
+  const rec = new SpeechRec();
+  rec.lang = "en-US";
+  rec.interimResults = false;
+  if (statusEl) statusEl.textContent = "Listening...";
+  rec.onresult = (ev) => {
+    const spoken = ev.results?.[0]?.[0]?.transcript || "";
+    if (statusEl) statusEl.textContent = `Heard: "${spoken}"`;
+    const typedInput = document.getElementById("typePassageInput");
+    if (typedInput) typedInput.value = spoken;
+    if (!parseAndJumpPassageText(spoken)) {
+      showToast(`Heard "${spoken}" — try saying a book and chapter`);
+    }
+  };
+  rec.onerror = () => {
+    if (statusEl) statusEl.textContent = "Could not hear clearly. Tap Speak Passage to retry.";
+  };
+  rec.start();
+}
 
 // --- VIEWPORT ANCHOR HELPERS (ZERO-JUMP SCROLL PRESERVATION) ---
 function captureScrollAnchor(boxId) {
@@ -2202,6 +2463,10 @@ function toggleSectionFullscreen(sectionId) {
   exitAllFullscreenModes();
   activeFullscreenSection = sectionId;
   syncVersionSelects(getVersion());
+  if (sectionId === "reader") {
+    onNavigatorModeChange(currentNavigatorMode);
+    updateReaderHudLabel();
+  }
   card.classList.add("is-fullscreen");
   if (btn) btn.innerHTML = `${ICON_EXIT}Exit`;
   card.scrollTop = 0;
@@ -2226,7 +2491,23 @@ function toggleCommentaryBoxFullscreen() {
   if (box) box.scrollTop = 0;
 }
 
-// --- COPY VERSE / COPY RANGE & HIGHLIGHT VERSE / HIGHLIGHT PASSAGE ---
+// --- COMPACT ACTION DROPDOWN (COPY OR HIGHLIGHT) ---
+function onPassageActionModeChange(mode) {
+  const wrap = document.getElementById("highlightSwatchesWrap");
+  if (wrap) wrap.style.display = mode === "highlight" ? "inline-flex" : "none";
+}
+
+function runPassageAction(scope) {
+  const mode = document.getElementById("passageActionMode")?.value || "copy";
+  if (mode === "highlight") {
+    if (scope === "verse") highlightSelectedVerse();
+    else highlightPassageRange();
+  } else {
+    if (scope === "verse") copySelectedVerse();
+    else copyPassageRange();
+  }
+}
+
 function selectHighlightColor(color) {
   currentHighlightColor = color;
   ["gold", "blue", "green", "rose", ""].forEach(c => {
@@ -2270,7 +2551,7 @@ function highlightSelectedVerse() {
   else delete map[String(vNum)];
   saveChapterHighlights(b, c, ver, map);
   applyHighlightClassToVerseEl(document.getElementById(`rv-${vNum}`), currentHighlightColor);
-  setTtsStatus("reader", currentHighlightColor ? `Highlighted v.${vNum}` : `Cleared highlight on v.${vNum}`);
+  showToast(currentHighlightColor ? `Highlighted ${b} ${c}:${vNum}` : `Cleared highlight on ${b} ${c}:${vNum}`);
 }
 
 function highlightPassageRange() {
@@ -2291,7 +2572,7 @@ function highlightPassageRange() {
     }
   });
   saveChapterHighlights(b, c, ver, map);
-  setTtsStatus("reader", currentHighlightColor ? `Highlighted vv.${start}–${end}` : `Cleared highlights vv.${start}–${end}`);
+  showToast(currentHighlightColor ? `Highlighted ${b} ${c}:${start}–${end}` : `Cleared highlights ${b} ${c}:${start}–${end}`);
 }
 
 async function copyTextToClipboard(text, statusMsg) {
@@ -2322,8 +2603,7 @@ function copySelectedVerse() {
   const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
   const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
-  const formatted = `${b} ${c}:${found.verse} (${verLabel})\n${found.text}`;
-  copyTextToClipboard(formatted, `Copied ${b} ${c}:${found.verse}`);
+  copyTextToClipboard(`${b} ${c}:${found.verse} (${verLabel})\n${found.text}`, `Copied ${b} ${c}:${found.verse}`);
 }
 
 function copyPassageRange() {
@@ -2388,8 +2668,8 @@ async function showNativeNotification(title, body) {
     const reg = await navigator.serviceWorker.ready;
     await reg.showNotification(title, {
       body,
-      icon: "./icon-512.png",
-      badge: "./icon-512.png",
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
       vibrate: [200, 100, 200],
       tag: "daily-word-reminder",
       renotify: true
@@ -2397,7 +2677,7 @@ async function showNativeNotification(title, body) {
     return true;
   } catch (e) {
     try {
-      new Notification(title, { body, icon: "./icon-512.png" });
+      new Notification(title, { body, icon: "./icon-192.png" });
       return true;
     } catch (err) {
       return false;
@@ -2455,9 +2735,7 @@ function checkDueDailyReminder() {
   const lastFired = localStorage.getItem("dw_lastNotifDate");
   if (lastFired === todayStr || completedDays.includes(planDay)) return;
   const [hh, mm] = reminderTime.split(":").map(Number);
-  const dueMinutes = hh * 60 + mm;
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  if (nowMinutes >= dueMinutes) {
+  if (now.getHours() * 60 + now.getMinutes() >= hh * 60 + mm) {
     localStorage.setItem("dw_lastNotifDate", todayStr);
     const todays = getTodaysFiveChapters(planDay);
     const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
@@ -2468,7 +2746,7 @@ function checkDueDailyReminder() {
   }
 }
 
-// --- ANDROID TEXT-TO-SPEECH (TTS) ENGINE WITH AUTO-SCROLL & YORUBA PHONETIC SMOOTHING ---
+// --- ANDROID TEXT-TO-SPEECH (TTS) ENGINE ---
 let ttsQueue = [];
 let ttsIndex = 0;
 let ttsActiveContext = null;
@@ -2482,9 +2760,8 @@ function populateAndroidVoices() {
   const voices = window.speechSynthesis.getVoices() || [];
   const sel = document.getElementById("ttsVoiceSelect");
   if (!sel || voices.length === 0) return;
-  const opts = [`<option value="AUTO">Auto (Best Available Voice)</option>`] +
+  sel.innerHTML = `<option value="AUTO">Auto (Best Available Voice)</option>` +
     voices.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join("");
-  sel.innerHTML = opts;
   sel.value = ttsPreferredVoice;
 }
 
@@ -2538,9 +2815,7 @@ function stopTts() {
   ttsQueue = [];
   ttsIndex = 0;
   ttsIsPaused = false;
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   clearSpeakingHighlights();
   if (ttsActiveContext) {
     setTtsStatus(ttsActiveContext, "Stopped");
@@ -2610,9 +2885,7 @@ function startTtsSequence(context, versesList, containerId, idPrefix) {
       verseEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     setTtsStatus(context, `Reading Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`);
-    const spokenText = (ver === "YOR" && !hasNativeYor)
-      ? normalizeYorubaForTts(item.text)
-      : item.text;
+    const spokenText = (ver === "YOR" && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text;
     const utter = new SpeechSynthesisUtterance(spokenText);
     utter.rate = ttsRate;
     if (voice) utter.voice = voice;
@@ -2671,17 +2944,14 @@ function playMemoryAudio() {
   window.speechSynthesis.speak(utter);
 }
 
-// --- INDEXEDDB UNLIMITED OFFLINE STORAGE (WITH TIMEOUT GUARD) ---
+// --- INDEXEDDB UNLIMITED OFFLINE STORAGE ---
 let cachedDbInstance = null;
 function openOfflineDB() {
   if (cachedDbInstance) return Promise.resolve(cachedDbInstance);
   return new Promise((resolve, reject) => {
     let settled = false;
     const guard = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        reject(new Error("IndexedDB open timeout"));
-      }
+      if (!settled) { settled = true; reject(new Error("IndexedDB open timeout")); }
     }, 2000);
     try {
       const req = indexedDB.open("DailyWordOfflineDB", 2);
@@ -2701,18 +2971,10 @@ function openOfflineDB() {
         }
       };
       req.onerror = () => {
-        if (!settled) {
-          settled = true;
-          clearTimeout(guard);
-          reject(req.error);
-        }
+        if (!settled) { settled = true; clearTimeout(guard); reject(req.error); }
       };
     } catch (err) {
-      if (!settled) {
-        settled = true;
-        clearTimeout(guard);
-        reject(err);
-      }
+      if (!settled) { settled = true; clearTimeout(guard); reject(err); }
     }
   });
 }
@@ -2888,10 +3150,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   }
   if (ver === "YOR") {
     const yorVerses = await fetchFromHelloAo("yor_bib", usfm, chapNum);
-    if (yorVerses) {
-      idbSet("chapters", key, yorVerses);
-      return yorVerses;
-    }
+    if (yorVerses) { idbSet("chapters", key, yorVerses); return yorVerses; }
   }
   try {
     const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 6000);
@@ -2908,25 +3167,13 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
       }
     }
   } catch (e) {}
-  const fallbackMap = {
-    KJV: "eng_kjv",
-    BSB: "eng_bsb",
-    NLT: "eng_bsb",
-    AMP: "eng_kjv",
-    MSG: "eng_bsb"
-  };
-  const fallbackSlug = fallbackMap[ver] || "eng_kjv";
-  const fallbackVerses = await fetchFromHelloAo(fallbackSlug, usfm, chapNum);
-  if (fallbackVerses) {
-    idbSet("chapters", key, fallbackVerses);
-    return fallbackVerses;
-  }
+  const fallbackMap = { KJV: "eng_kjv", BSB: "eng_bsb", NLT: "eng_bsb", AMP: "eng_kjv", MSG: "eng_bsb" };
+  const fallbackVerses = await fetchFromHelloAo(fallbackMap[ver] || "eng_kjv", usfm, chapNum);
+  if (fallbackVerses) { idbSet("chapters", key, fallbackVerses); return fallbackVerses; }
   return null;
 }
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
 async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   const cKey = `comm_${slug}_${usfm}_${chapNum}`;
@@ -2960,19 +3207,13 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
                 const label = isMH
                   ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})`
                   : `Verse ${vNum} (${usfm} ${chapNum}:${vNum})`;
-                sections.push({
-                  id: `SEC_${vNum}_${paraIdx}`,
-                  label,
-                  text: txt
-                });
+                sections.push({ id: `SEC_${vNum}_${paraIdx}`, label, text: txt });
               }
             }
           });
         }
       }
-      if (sections.length > 0) {
-        idbSet("commentaries", cKey, sections);
-      }
+      if (sections.length > 0) idbSet("commentaries", cKey, sections);
       return sections;
     } catch (e) {
       lastErr = e;
@@ -3028,9 +3269,7 @@ async function downloadFullEnglishOffline() {
     await new Promise((resolve, reject) => {
       const tx = db.transaction("chapters", "readwrite");
       const store = tx.objectStore("chapters");
-      for (const [k, val] of Object.entries(grouped)) {
-        store.put(val, k);
-      }
+      for (const [k, val] of Object.entries(grouped)) store.put(val, k);
       tx.oncomplete = resolve;
       tx.onerror = reject;
     });
@@ -3053,9 +3292,7 @@ async function downloadFullYorubaOffline() {
     for (const [, bookName, count] of BOOKS) {
       for (let start = 1; start <= count; start += 10) {
         const batch = [];
-        for (let c = start; c < start + 10 && c <= count; c++) {
-          batch.push(fetchChapter(bookName, c, "YOR"));
-        }
+        for (let c = start; c < start + 10 && c <= count; c++) batch.push(fetchChapter(bookName, c, "YOR"));
         await Promise.all(batch);
         done += batch.length;
         const pct = Math.min(100, Math.round((done / totalChaps) * 100));
@@ -3076,8 +3313,7 @@ async function downloadCommentaryOffline(allBooks) {
   const selectedBook = document.getElementById("offlineCommBook").value;
   const targetBooks = allBooks ? BOOKS : BOOKS.filter(b => b[1] === selectedBook);
   const totalChaps = targetBooks.reduce((sum, b) => sum + b[2], 0);
-  let done = 0;
-  let skippedChaps = 0;
+  let done = 0, skippedChaps = 0;
   const pBox = document.getElementById("offlineProgressBox");
   const pTxt = document.getElementById("offlineProgressText");
   const pFill = document.getElementById("offlineProgressFill");
@@ -3087,12 +3323,7 @@ async function downloadCommentaryOffline(allBooks) {
       for (let start = 1; start <= count; start += 3) {
         const batch = [];
         for (let c = start; c < start + 3 && c <= count; c++) {
-          batch.push(
-            fetchCommentaryChapter(slug, usfm, c, 2).catch(() => {
-              skippedChaps++;
-              return [];
-            })
-          );
+          batch.push(fetchCommentaryChapter(slug, usfm, c, 2).catch(() => { skippedChaps++; return []; }));
         }
         await Promise.all(batch);
         done += batch.length;
@@ -3104,9 +3335,7 @@ async function downloadCommentaryOffline(allBooks) {
     }
     await addPackBadge(allBooks ? `${labelName} (All)` : `${labelName} (${selectedBook})`);
     pFill.style.width = "100%";
-    pTxt.textContent = skippedChaps > 0
-      ? `✓ ${labelName} saved (${skippedChaps} chapters not in source skipped).`
-      : `✓ ${labelName} (${allBooks ? "All 66 Books" : selectedBook}) saved offline!`;
+    pTxt.textContent = `✓ ${labelName} saved offline!`;
   } catch (e) {
     pTxt.textContent = "Download paused. Tap again while online to resume—saved chapters are kept!";
   }
@@ -3150,22 +3379,15 @@ async function downloadStrongsAndRefOffline() {
           if (Array.isArray(dData) && dData[0]?.meanings) {
             webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("\n");
           }
-          if (encycl || webster) {
-            refStore[term.toLowerCase()] = { term, encycl, webster };
-            savedCount++;
-          }
+          if (encycl || webster) { refStore[term.toLowerCase()] = { term, encycl, webster }; savedCount++; }
         } catch (err) {}
-      } else {
-        savedCount++;
-      }
+      } else { savedCount++; }
       const pct = Math.min(98, 45 + Math.round(((i + 1) / coreTopics.length) * 53));
       pFill.style.width = pct + "%";
     }
     await idbSet("meta", "offline_ref", refStore);
     pFill.style.width = "100%";
-    pTxt.textContent = savedCount === coreTopics.length
-      ? `✓ Strong's Concordance & all ${savedCount} Reference entries saved offline!`
-      : `✓ Strong's Concordance & ${savedCount}/${coreTopics.length} Reference entries saved offline.`;
+    pTxt.textContent = `✓ Strong's Concordance & ${savedCount} Reference entries saved offline!`;
     await addPackBadge("Strong's + Core Ref");
   } catch (e) {
     pTxt.textContent = "Could not complete download. Check your internet connection.";
@@ -3186,6 +3408,10 @@ function switchTab(tab) {
     document.getElementById(`n-${t}`).classList.toggle("active", t === tab);
     document.getElementById(`view-${t}`).style.display = t === tab ? "block" : "none";
   });
+  if (tab === "reader") {
+    onNavigatorModeChange(currentNavigatorMode);
+    updateReaderHudLabel();
+  }
   if (tab === "tools") loadCurrentTool();
 }
 
@@ -3216,7 +3442,7 @@ async function onVersionChange(nextVer = null) {
   ]);
 }
 
-// --- TAB 1: 5-CHAPTER PLAN ---
+// --- TAB 1: 5-CHAPTER PLAN (SWIPE LEFT = PREV CHAPTER, SWIPE RIGHT = NEXT CHAPTER) ---
 function getTodaysFiveChapters(day) {
   const otStart = Math.floor(((day - 1) * OT_CHAPS.length) / 365);
   const otEnd = Math.floor((day * OT_CHAPS.length) / 365);
@@ -3224,6 +3450,30 @@ function getTodaysFiveChapters(day) {
   const nt1 = NT_CHAPS[((day - 1) * 2) % NT_CHAPS.length];
   const nt2 = NT_CHAPS[((day - 1) * 2 + 1) % NT_CHAPS.length];
   return [...otSlice, nt1, nt2];
+}
+
+function swipePlanChapter(delta) {
+  stopTts();
+  const todays = getTodaysFiveChapters(planDay);
+  const nextIdx = activePlanIndex + delta;
+  if (nextIdx >= 0 && nextIdx < todays.length) {
+    activePlanIndex = nextIdx;
+    selectedPlanVerse = null;
+    loadPlanDay();
+  } else if (nextIdx < 0 && planDay > 1) {
+    planDay--;
+    localStorage.setItem("dw_planDay", planDay);
+    const prevList = getTodaysFiveChapters(planDay);
+    activePlanIndex = prevList.length - 1;
+    selectedPlanVerse = null;
+    loadPlanDay();
+  } else if (nextIdx >= todays.length && planDay < 365) {
+    planDay++;
+    localStorage.setItem("dw_planDay", planDay);
+    activePlanIndex = 0;
+    selectedPlanVerse = null;
+    loadPlanDay();
+  }
 }
 
 function changePlanDay(delta) {
@@ -3361,7 +3611,7 @@ function shareStudy() {
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
-// --- TAB 3: MEMORY VERSE (AND FIXED HEADER PINNED VERSE) ---
+// --- TAB 3: MEMORY VERSE ---
 function changeMemWeek(delta) {
   stopTts();
   memWeek = ((memWeek - 1 + delta + 52) % 52) + 1;
@@ -3442,12 +3692,19 @@ async function compareMemoryVersions() {
   box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all);
 }
 
-// --- TAB 4: BIBLE READER, VERSE PICKER, COPY, HIGHLIGHT & TTS ---
+// --- TAB 4: BIBLE READER, SWIPE LEFT/RIGHT CHAPTERS & FULL-CHAPTER SEARCH ---
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
   document.getElementById("readBook").innerHTML = opts;
   document.getElementById("toolBook").innerHTML = opts;
   document.getElementById("offlineCommBook").innerHTML = opts;
+}
+
+function updateReaderHudLabel() {
+  const b = document.getElementById("readBook")?.value || "John";
+  const c = document.getElementById("readChap")?.value || 1;
+  const badge = document.getElementById("readerActiveChapterBadge");
+  if (badge) badge.textContent = `${b} ${c}`;
 }
 
 function updateReadChapters() {
@@ -3457,11 +3714,14 @@ function updateReadChapters() {
   document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
   document.getElementById("toolBook").value = b;
   updateToolChapters(false);
+  updateReaderHudLabel();
+  if (currentNavigatorMode === "wheeler") renderWheelerControls();
   loadReadChapter();
 }
 
 async function loadReadChapter(preserveOpts = null) {
   stopTts();
+  updateReaderHudLabel();
   document.getElementById("compareBox").style.display = "none";
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
@@ -3500,18 +3760,18 @@ async function loadReadChapter(preserveOpts = null) {
     const slice = verses.filter(v => v.verse >= Math.min(start, end) && v.verse <= Math.max(start, end));
     renderVerses(slice);
   } else {
+    fromSelect.value = minVerse;
     toSelect.value = maxVerse;
     const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
     selectedReaderVerse = verses.some(v => v.verse === requestedVerse) ? requestedVerse : minVerse;
-    fromSelect.value = selectedReaderVerse;
     renderVerses(verses);
   }
+  if (currentNavigatorMode === "wheeler") renderWheelerControls();
   restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, preserveOpts?.targetVerse);
 }
 
 function selectReaderVerse(vNum) {
   selectedReaderVerse = vNum;
-  document.getElementById("readVerseFrom").value = vNum;
   document.querySelectorAll("#readScripture .verse-p").forEach(el => {
     el.classList.toggle("selected-verse", el.id === `rv-${vNum}`);
   });
@@ -3524,11 +3784,8 @@ function renderVerses(list) {
   const ver = getVersion();
   const hlMap = getChapterHighlights(b, c, ver);
   const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver;
-  const hint = ver === "KJV"
-    ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-bottom:10px;">Tap a verse to Copy, Highlight, Listen, or tap Strong's links.</div>`
-    : `<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:10px;">Tap any verse to Copy, Highlight, or Listen.</div>`;
   const box = document.getElementById("readScripture");
-  box.innerHTML = `<h3 style="margin:0 0 6px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${b} ${c} (${label})</h3>` + hint +
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${b} ${c} (${label})</h3>` +
     list.map(v => {
       const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
       const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
@@ -3550,9 +3807,29 @@ function filterPassageRange() {
 function stepReadChap(delta) {
   const bEl = document.getElementById("readBook");
   const cEl = document.getElementById("readChap");
-  const max = getBookMeta(bEl.value)[2];
-  const next = Number(cEl.value) + delta;
-  if (next >= 1 && next <= max) { cEl.value = next; loadReadChapter(); }
+  const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value);
+  const maxChap = BOOKS[bookIdx][2];
+  const nextChap = Number(cEl.value) + delta;
+
+  if (nextChap >= 1 && nextChap <= maxChap) {
+    cEl.value = nextChap;
+    selectedReaderVerse = 1;
+    loadReadChapter();
+  } else if (nextChap < 1 && bookIdx > 0) {
+    const prevBook = BOOKS[bookIdx - 1];
+    bEl.value = prevBook[1];
+    cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+    cEl.value = prevBook[2];
+    selectedReaderVerse = 1;
+    loadReadChapter();
+  } else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) {
+    const nextBook = BOOKS[bookIdx + 1];
+    bEl.value = nextBook[1];
+    cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+    cEl.value = 1;
+    selectedReaderVerse = 1;
+    loadReadChapter();
+  }
 }
 
 async function compareVerseOne() {
@@ -3573,16 +3850,13 @@ async function compareVerseOne() {
   box.innerHTML = buildAllTranslationsComparisonHtml(b, c, vNum, all);
 }
 
-function escapeRegExp(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
 function highlightSearchTerms(text, query) {
   const safeText = stripTags(text);
   const terms = query.trim().split(/\s+/).filter(Boolean).map(escapeRegExp);
   if (terms.length === 0) return safeText;
-  const re = new RegExp(`(${terms.join("|")})`, "gi");
-  return safeText.replace(re, `<mark class="search-hit">$1</mark>`);
+  return safeText.replace(new RegExp(`(${terms.join("|")})`, "gi"), `<mark class="search-hit">$1</mark>`);
 }
 
 function clearSearchResults() {
@@ -3605,8 +3879,7 @@ async function searchOfflineIndexedDB(query, ver) {
       const matches = [];
       const timer = setTimeout(() => resolve(matches), 2500);
       const tx = db.transaction("chapters", "readonly");
-      const store = tx.objectStore("chapters");
-      const req = store.openCursor();
+      const req = tx.objectStore("chapters").openCursor();
       req.onsuccess = (e) => {
         const cursor = e.target.result;
         if (cursor && matches.length < 20) {
@@ -3624,16 +3897,11 @@ async function searchOfflineIndexedDB(query, ver) {
             }
           }
           cursor.continue();
-        } else {
-          clearTimeout(timer);
-          resolve(matches);
-        }
+        } else { clearTimeout(timer); resolve(matches); }
       };
       req.onerror = () => { clearTimeout(timer); resolve(matches); };
     });
-  } catch (e) {
-    return [];
-  }
+  } catch (e) { return []; }
 }
 
 async function searchBible() {
@@ -3648,7 +3916,7 @@ async function searchBible() {
       <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
       <span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span>
     </div>`);
-    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer} (tap to open):`, cards);
+    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer} (tap to open full chapter):`, cards);
     return;
   }
   const ver = activeVer === "YOR" ? "KJV" : activeVer;
@@ -3664,13 +3932,13 @@ async function searchBible() {
           <span style="font-size:0.84rem;">${highlightSearchTerms(cleanRes, query)}</span>
         </div>`;
       });
-      resBox.innerHTML = renderSearchItems("Top matches (tap any verse to open):", cards);
+      resBox.innerHTML = renderSearchItems("Top matches (tap verse to open full chapter):", cards);
     } else if (localMatches.length > 0) {
       const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
         <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
         <span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span>
       </div>`);
-      resBox.innerHTML = renderSearchItems("Local matches (tap to open):", cards);
+      resBox.innerHTML = renderSearchItems("Local matches (tap verse to open full chapter):", cards);
     } else {
       resBox.innerHTML = renderSearchItems("No matching verses found.", []);
     }
@@ -3684,6 +3952,7 @@ async function searchBible() {
   }
 }
 
+// Opens full chapter (v.1 to last verse) and scrolls smoothly to matched verse
 async function jumpToPassage(book, chap, verse) {
   document.getElementById("readBook").value = book;
   const count = getBookMeta(book)[2];
@@ -3696,9 +3965,11 @@ async function jumpToPassage(book, chap, verse) {
   selectedReaderVerse = targetVerse;
   await loadReadChapter({ targetVerse });
   if (currentLoadedVerses && currentLoadedVerses.length > 0) {
-    const maxVerse = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
-    document.getElementById("readVerseFrom").value = targetVerse;
-    document.getElementById("readVerseTo").value = maxVerse;
+    const firstV = currentLoadedVerses[0].verse;
+    const lastV = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
+    document.getElementById("readVerseFrom").value = firstV;
+    document.getElementById("readVerseTo").value = lastV;
+    renderVerses(currentLoadedVerses);
     selectReaderVerse(targetVerse);
     const verseEl = document.getElementById(`rv-${targetVerse}`);
     const box = document.getElementById("readScripture");
@@ -3709,7 +3980,7 @@ async function jumpToPassage(book, chap, verse) {
   }
 }
 
-// --- TAB 5: MINISTRY STUDY TOOLS, COMMENTARY & OFFLINE PACKS ---
+// --- TAB 5: MINISTRY STUDY TOOLS & CONTINUOUS COMMENTARY SWIPE ---
 function updateToolChapters(reload = true) {
   const b = document.getElementById("toolBook").value;
   const count = getBookMeta(b)[2];
@@ -3735,6 +4006,17 @@ function switchTool(tool) {
   }
 }
 
+function highlightActiveCommentaryItem() {
+  const box = document.getElementById("toolContent");
+  if (!box) return;
+  const items = box.querySelectorAll(".tool-entry");
+  items.forEach((el, idx) => el.classList.toggle("active-comm-item", idx === activeCommIndex));
+  const target = items[activeCommIndex];
+  if (target) {
+    box.scrollTop = Math.max(0, target.offsetTop - box.offsetTop - 10);
+  }
+}
+
 function renderCommentarySections() {
   const box = document.getElementById("toolContent");
   const sel = document.getElementById("toolSectionSelect").value;
@@ -3746,17 +4028,62 @@ function renderCommentarySections() {
     box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>";
     return;
   }
-  box.innerHTML = list.map(s => `
-    <div class="tool-entry">
+  box.innerHTML = list.map((s, idx) => `
+    <div id="comm-item-${idx}" class="tool-entry ${idx === activeCommIndex ? "active-comm-item" : ""}" onclick="activeCommIndex=${idx}; highlightActiveCommentaryItem();">
       <strong style="color:var(--gold-glow);">${s.label}</strong>
       <div style="margin-top:4px;white-space:pre-line;">${s.text}</div>
     </div>
   `).join("");
+  highlightActiveCommentaryItem();
 }
 
-function filterCommentarySection() { renderCommentarySections(); }
+function filterCommentarySection() {
+  activeCommIndex = 0;
+  renderCommentarySections();
+}
 
-async function loadCurrentTool() {
+// Continuous infinite item-by-item navigation across chapters for MH (paragraph) & JG (verse)
+async function stepCommentaryContinuous(delta) {
+  if (currentTool !== "mh" && currentTool !== "jg") return;
+  const nextIdx = activeCommIndex + delta;
+  if (nextIdx >= 0 && nextIdx < currentCommentarySections.length) {
+    activeCommIndex = nextIdx;
+    highlightActiveCommentaryItem();
+    return;
+  }
+
+  const bEl = document.getElementById("toolBook");
+  const cEl = document.getElementById("toolChap");
+  let bookIdx = BOOKS.findIndex(item => item[1] === bEl.value);
+  let chapNum = Number(cEl.value);
+
+  if (nextIdx >= currentCommentarySections.length) {
+    const maxChap = BOOKS[bookIdx][2];
+    if (chapNum < maxChap) {
+      chapNum++;
+    } else {
+      bookIdx = (bookIdx + 1) % BOOKS.length;
+      chapNum = 1;
+    }
+    bEl.value = BOOKS[bookIdx][1];
+    cEl.innerHTML = Array.from({ length: BOOKS[bookIdx][2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+    cEl.value = chapNum;
+    await loadCurrentTool({ startAtEnd: false });
+  } else if (nextIdx < 0) {
+    if (chapNum > 1) {
+      chapNum--;
+    } else {
+      bookIdx = (bookIdx - 1 + BOOKS.length) % BOOKS.length;
+      chapNum = BOOKS[bookIdx][2];
+    }
+    bEl.value = BOOKS[bookIdx][1];
+    cEl.innerHTML = Array.from({ length: BOOKS[bookIdx][2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+    cEl.value = chapNum;
+    await loadCurrentTool({ startAtEnd: true });
+  }
+}
+
+async function loadCurrentTool(opts = {}) {
   const b = document.getElementById("toolBook").value || "John";
   const c = document.getElementById("toolChap").value || 1;
   const [, , , usfm] = getBookMeta(b);
@@ -3773,6 +4100,10 @@ async function loadCurrentTool() {
     document.getElementById("toolCommFilter").value = "";
     try {
       currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c, 2);
+      if (!currentCommentarySections || currentCommentarySections.length === 0) {
+        currentCommentarySections = [{ id: "EMPTY", label: `${b} ${c}`, text: "No commentary entry available for this chapter." }];
+      }
+      activeCommIndex = opts.startAtEnd ? Math.max(0, currentCommentarySections.length - 1) : 0;
       const secSelect = document.getElementById("toolSectionSelect");
       const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
       secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
@@ -3834,10 +4165,7 @@ async function runToolSearch() {
           }
         }
       }
-      if (matches.length === 0) {
-        box.innerHTML = `<p>No Strong's entry found for "${q}".</p>`;
-        return;
-      }
+      if (matches.length === 0) { box.innerHTML = `<p>No Strong's entry found for "${q}".</p>`; return; }
       box.innerHTML = matches.map(([code, e]) => `
         <div class="tool-entry">
           <strong style="color:var(--gold-glow);">${code} — ${e.lemma || ""} (${e.translit || e.xlit || ""})</strong><br>
@@ -3850,7 +4178,7 @@ async function runToolSearch() {
       box.innerHTML = "<p>Could not load Strong's Dictionary offline. Download it once in <strong>Tools → Offline Packs</strong>.</p>";
     }
   } else if (currentTool === "webster") {
-    box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}" in Webster's 1828 & Historical Lexicon...</p>`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}" in Webster's 1828 &amp; Historical Lexicon...</p>`;
     try {
       const wsRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Webster's 1828 Dictionary" ${q}`)}&format=json&origin=*`, 6000);
       const wsData = await wsRes.json();
@@ -3874,9 +4202,7 @@ async function runToolSearch() {
         refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, websterHtml: html };
         idbSet("meta", "offline_ref", refStore);
         box.innerHTML = html;
-      } else {
-        box.innerHTML = `<p>No definition found for "${q}".</p>`;
-      }
+      } else { box.innerHTML = `<p>No definition found for "${q}".</p>`; }
     } catch (e) {
       if (localRef && (localRef.websterHtml || localRef.webster)) {
         box.innerHTML = localRef.websterHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Offline Saved Definition — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.webster}</p></div>`;
@@ -3898,32 +4224,20 @@ async function runToolSearch() {
         const ePageRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${topE.pageid}&format=json&origin=*`, 6000);
         const ePageData = await ePageRes.json();
         const eExtract = ePageData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
-        html += `
-          <div class="tool-entry">
-            <strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong>
-            <p style="white-space:pre-line;margin-top:6px;">${eExtract}</p>
-          </div>
-        `;
+        html += `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong><p style="white-space:pre-line;margin-top:6px;">${eExtract}</p></div>`;
       }
       if (wikiData?.query?.search?.length > 0) {
         const topW = wikiData.query.search[0];
         const wPageRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1600&pageids=${topW.pageid}&format=json&origin=*`, 6000);
         const wPageData = await wPageRes.json();
         const wExtract = wPageData?.query?.pages?.[topW.pageid]?.extract || stripTags(topW.snippet);
-        html += `
-          <div class="tool-entry">
-            <strong style="color:var(--blue-accent);">Biblical & Historical Reference — ${topW.title}</strong>
-            <p style="white-space:pre-line;margin-top:6px;">${wExtract}</p>
-          </div>
-        `;
+        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Biblical &amp; Historical Reference — ${topW.title}</strong><p style="white-space:pre-line;margin-top:6px;">${wExtract}</p></div>`;
       }
       if (html) {
         refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, encyclHtml: html };
         idbSet("meta", "offline_ref", refStore);
         box.innerHTML = html;
-      } else {
-        box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`;
-      }
+      } else { box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`; }
     } catch (e) {
       if (localRef && (localRef.encyclHtml || localRef.encycl)) {
         box.innerHTML = localRef.encyclHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia (Offline) — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.encycl}</p></div>`;
@@ -3949,10 +4263,29 @@ populateBooks();
 document.getElementById("readBook").value = "John";
 document.getElementById("toolBook").value = "John";
 document.getElementById("offlineCommBook").value = "John";
+onNavigatorModeChange(currentNavigatorMode);
 updateReadChapters();
 loadPlanDay();
 loadStudyDay();
 loadMemoryWeek();
+
+// Attach swipe listeners (Swipe left = previous, Swipe right = next)
+attachSwipeListener(
+  document.getElementById("planScripture"),
+  () => swipePlanChapter(-1),
+  () => swipePlanChapter(1)
+);
+attachSwipeListener(
+  document.getElementById("readScripture"),
+  () => stepReadChap(-1),
+  () => stepReadChap(1)
+);
+attachSwipeListener(
+  document.getElementById("toolContent"),
+  () => stepCommentaryContinuous(-1),
+  () => stepCommentaryContinuous(1)
+);
+
 setTimeout(checkDueDailyReminder, 1500);
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
