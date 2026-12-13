@@ -264,6 +264,40 @@
       border: 1px solid var(--btn-sec-border);
     }
 
+    /* FULL-SCREEN TRANSLATION SWITCHER BAR */
+    .fs-ver-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .card.is-fullscreen .fs-ver-bar {
+      display: flex;
+    }
+    .fs-ver-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+    }
+    select.fs-ver-select {
+      width: auto;
+      max-width: 190px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--gold-primary);
+      background: var(--surface-bg);
+      color: var(--gold-glow);
+      font-weight: 700;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
     .action-strip {
       display: flex;
       align-items: center;
@@ -705,7 +739,7 @@
           <div class="brand-subtitle" id="netStatus">🟢 ONLINE • AUTO-CACHING</div>
         </div>
       </div>
-      <select id="versionSelect" class="ver" onchange="onVersionChange()">
+      <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)">
         <option value="KJV" selected>KJV (King James + Strong's)</option>
         <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
         <option value="NLT">NLT (New Living)</option>
@@ -755,6 +789,17 @@
         <button class="fs-btn" id="fsBtn-plan5" onclick="toggleSectionFullscreen('plan5')">⛶ Full Screen</button>
       </div>
     </div>
+    <div class="fs-ver-bar">
+      <span class="fs-ver-label">🌐 Translation:</span>
+      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)">
+        <option value="KJV" selected>KJV (King James + Strong's)</option>
+        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="NLT">NLT (New Living)</option>
+        <option value="AMP">AMP (Amplified)</option>
+        <option value="MSG">MSG (The Message)</option>
+        <option value="BSB">BSB (Modern Clear)</option>
+      </select>
+    </div>
     <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
     <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 10px;"></div>
 
@@ -803,6 +848,17 @@
         <button class="sm" onclick="changeStudyDay(1)">Next ▶</button>
         <button class="fs-btn" id="fsBtn-study1" onclick="toggleSectionFullscreen('study1')">⛶ Full Screen</button>
       </div>
+    </div>
+    <div class="fs-ver-bar">
+      <span class="fs-ver-label">🌐 Translation:</span>
+      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)">
+        <option value="KJV" selected>KJV (King James + Strong's)</option>
+        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="NLT">NLT (New Living)</option>
+        <option value="AMP">AMP (Amplified)</option>
+        <option value="MSG">MSG (The Message)</option>
+        <option value="BSB">BSB (Modern Clear)</option>
+      </select>
     </div>
     <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
 
@@ -859,6 +915,17 @@
       <div class="sec-head-actions">
         <button class="fs-btn" id="fsBtn-reader" onclick="toggleSectionFullscreen('reader')">⛶ Full Screen</button>
       </div>
+    </div>
+    <div class="fs-ver-bar">
+      <span class="fs-ver-label">🌐 Translation:</span>
+      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)">
+        <option value="KJV" selected>KJV (King James + Strong's)</option>
+        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="NLT">NLT (New Living)</option>
+        <option value="AMP">AMP (Amplified)</option>
+        <option value="MSG">MSG (The Message)</option>
+        <option value="BSB">BSB (Modern Clear)</option>
+      </select>
     </div>
     <div class="grid-2 fs-hide-in-fs">
       <select id="readBook" onchange="updateReadChapters()"></select>
@@ -1269,6 +1336,7 @@ function toggleSectionFullscreen(sectionId) {
   }
   exitAllFullscreenModes();
   activeFullscreenSection = sectionId;
+  syncVersionSelects(getVersion());
   card.classList.add("is-fullscreen");
   if (btn) btn.textContent = "✕ Exit Full";
   card.scrollTop = 0;
@@ -1882,6 +1950,14 @@ function setTheme(theme) {
 }
 
 function getVersion() { return document.getElementById("versionSelect").value; }
+
+function syncVersionSelects(ver) {
+  const mainSel = document.getElementById("versionSelect");
+  if (mainSel && mainSel.value !== ver) mainSel.value = ver;
+  document.querySelectorAll("select[data-ver-sync]").forEach(sel => {
+    if (sel.value !== ver) sel.value = ver;
+  });
+}
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
 
 function stripTags(html) {
@@ -2271,8 +2347,9 @@ function switchTab(tab) {
   if (tab === "tools") loadCurrentTool();
 }
 
-async function onVersionChange() {
+async function onVersionChange(nextVer = null) {
   stopTts();
+  if (nextVer) syncVersionSelects(nextVer);
   const preservedReaderVerse = selectedReaderVerse;
   const fromEl = document.getElementById("readVerseFrom");
   const toEl = document.getElementById("readVerseTo");
@@ -3037,6 +3114,7 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => populateAndroidVoices();
   setTimeout(populateAndroidVoices, 500);
 }
+syncVersionSelects(getVersion());
 syncTtsRate(ttsRate);
 updateNetBadge();
 updateNotifBadge();
