@@ -87,7 +87,7 @@
       align-items: center;
       justify-content: center;
       padding: 18px;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
     .landing-overlay.hidden {
       opacity: 0;
@@ -353,7 +353,6 @@
     .dot-black { background: #090d16; }
     .dot-white { background: #ffffff; }
     .dot-gray { background: #52525b; }
-    /* PINNED WEEKLY MEMORY VERSE BANNER INSIDE HEADER */
     .header-mem-strip {
       margin-top: 8px;
       padding: 6px 10px;
@@ -428,7 +427,6 @@
       color: var(--text-light);
       border: 1px solid var(--btn-sec-border);
     }
-    /* FULL-SCREEN TRANSLATION SWITCHER BAR */
     .fs-ver-bar {
       display: none;
       align-items: center;
@@ -672,7 +670,6 @@
     button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     button.full { width: 100%; }
 
-    /* 4-MODE BIBLE NAVIGATOR STYLES */
     .nav-mode-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -788,7 +785,6 @@
     .nav-feedback.ok { color: #10b981; font-weight: 700; }
     .nav-feedback.err { color: #f87171; font-weight: 700; }
 
-    /* COMMENTARY PAGER BAR FOR MATTHEW HENRY & JOHN GILL */
     .comm-pager-bar {
       display: none;
       align-items: center;
@@ -1024,7 +1020,7 @@
 </head>
 <body>
 
-<!-- BRIEF COPYRIGHT LANDING PAGE (SHOWN AFTER ICON BEFORE MAIN INTERFACE) -->
+<!-- BRIEF COPYRIGHT LANDING PAGE -->
 <div id="copyrightLandingOverlay" class="landing-overlay" role="dialog" aria-modal="true" aria-labelledby="landingHeading">
   <div class="landing-card">
     <div class="landing-icon">👑</div>
@@ -1042,9 +1038,6 @@
     </div>
 
     <button type="button" class="success" onclick="dismissCopyrightLanding()">Continue to Study Interface ▶</button>
-    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;">
-      Entering automatically in <span id="landingCountdown">4</span>s…
-    </div>
   </div>
 </div>
 
@@ -1113,7 +1106,6 @@
 </div>
 
 <div class="app">
-  <!-- FIXED / STICKY COLORFUL TOP HEADER -->
   <header>
     <div class="header-top">
       <div class="brand">
@@ -1152,7 +1144,6 @@
         <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Gray Theme"></div>
       </div>
     </div>
-    <!-- PINNED WEEKLY MEMORY VERSE BANNER -->
     <div class="header-mem-strip" onclick="switchTab('memory')" title="Tap to open Memory Verse tab">
       <div class="header-mem-body">
         <div class="header-mem-ref" id="headerMemRef">💡 Week 1 Memory • Genesis 1:1</div>
@@ -1161,7 +1152,7 @@
       <button class="header-mem-toggle" id="headerMemToggleBtn" onclick="event.stopPropagation(); toggleHeaderMemExpand()">Expand</button>
     </div>
   </header>
-  <!-- VIEW 1: 5-CHAPTER PLAN -->
+
   <div id="view-plan5" class="card">
     <div class="sec-head">
       <h2 id="planDayTitle">📅 Day 1 of 365</h2>
@@ -1184,7 +1175,6 @@
     </div>
     <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
     <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 10px;"></div>
-    <!-- AUDIO TTS BAR FOR 5-CHAP PLAN (KEPT VISIBLE IN FULL SCREEN) -->
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-plan">🔊 Android Voice Ready</span>
       <div class="tts-controls">
@@ -1200,7 +1190,6 @@
     </div>
     <div id="planScripture" class="scripture">Loading chapters...</div>
     <button id="completeDayBtn" class="success fs-hide-in-fs" onclick="toggleDayComplete()" style="margin-top: 12px;">Mark Day Complete ✓</button>
-    <!-- NATIVE ANDROID NOTIFICATIONS PANEL -->
     <div class="notif-box fs-hide-in-fs">
       <div class="row" style="justify-content:space-between;margin-bottom:6px;">
         <strong style="font-size:0.84rem;color:var(--blue-accent);">🔔 Native Phone Study Reminders</strong>
@@ -1217,7 +1206,7 @@
       <div id="notifHelpText" style="font-size:0.72rem;color:var(--text-muted);margin-top:6px;"></div>
     </div>
   </div>
-  <!-- VIEW 2: 1-CHAPTER DEEP STUDY -->
+
   <div id="view-study1" class="card" style="display:none;">
     <div class="sec-head">
       <h2 id="studyDayTitle">📖 Deep Study • Day 1</h2>
@@ -1239,7 +1228,6 @@
       </select>
     </div>
     <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
-    <!-- AUDIO TTS BAR FOR DEEP STUDY (KEPT VISIBLE IN FULL SCREEN) -->
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-study">🔊 Listen & Follow Along</span>
       <div class="tts-controls">
@@ -1261,7 +1249,7 @@
       <button class="success" onclick="shareStudy()" style="margin-top: 10px;">Share Study Note to WhatsApp</button>
     </div>
   </div>
-  <!-- VIEW 3: WEEKLY MEMORY VERSE -->
+
   <div id="view-memory" class="card" style="display:none;">
     <div class="sec-head">
       <h2 id="memWeekTitle">💡 Week 1 Memory Verse</h2>
@@ -1282,7 +1270,7 @@
     <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">Compare All Translations (KJV, Yoruba, NLT, AMP, MSG, BSB)</button>
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
   </div>
-  <!-- VIEW 4: BIBLE READER, 4-MODE NAVIGATOR, VERSE PICKER, COPY, HIGHLIGHT & TTS AUDIO -->
+
   <div id="view-reader" class="card" style="display:none;">
     <div class="sec-head">
       <h2>📖 Bible & Passage Picker</h2>
@@ -1302,7 +1290,6 @@
       </select>
     </div>
 
-    <!-- 4-MODE BIBLE NAVIGATOR -->
     <div class="fs-hide-in-fs">
       <div class="nav-mode-bar" role="tablist" aria-label="4-Mode Bible Navigator">
         <button type="button" class="nav-mode-btn active" id="navModeBtn-dropdown" onclick="switchNavMode('dropdown')">Dropdown</button>
@@ -1311,7 +1298,6 @@
         <button type="button" class="nav-mode-btn" id="navModeBtn-voice" onclick="switchNavMode('voice')">Voice Type</button>
       </div>
 
-      <!-- MODE 1: DROPDOWN -->
       <div id="navPanel-dropdown" class="nav-panel">
         <div class="grid-2" style="margin-bottom:8px;">
           <select id="readBook" onchange="updateReadChapters()"></select>
@@ -1329,7 +1315,6 @@
         </div>
       </div>
 
-      <!-- MODE 2: WHEELER -->
       <div id="navPanel-wheeler" class="nav-panel" style="display:none;">
         <div class="wheeler-grid">
           <div class="wheel-col">
@@ -1349,7 +1334,6 @@
         <div id="wheelReadout" class="nav-feedback">Selected: John 1:1</div>
       </div>
 
-      <!-- MODE 3: TYPE-IN -->
       <div id="navPanel-typein" class="nav-panel" style="display:none;">
         <div class="row" style="margin-bottom:0;">
           <input type="text" id="typeInRefInput" placeholder="e.g. John 3:16, 1 Cor 13, Ps 23:1-6, 1 John 4:7-12" onkeydown="if(event.key==='Enter')goTypeInReference()">
@@ -1358,7 +1342,6 @@
         <div id="typeInFeedback" class="nav-feedback">Type a book, chapter, single verse, or verse range and press Go.</div>
       </div>
 
-      <!-- MODE 4: VOICE TYPE -->
       <div id="navPanel-voice" class="nav-panel" style="display:none;">
         <div class="row" style="margin-bottom:0;">
           <button type="button" id="voiceMicBtn" class="voice-mic-btn" onclick="toggleVoiceReferenceInput()" title="Speak a Bible reference">🎤</button>
@@ -1369,7 +1352,6 @@
       </div>
     </div>
 
-    <!-- AUDIO TTS CONTROLS FOR SELECTED VERSE & VERSE RANGE (KEPT VISIBLE IN FULL SCREEN) -->
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-reader">🔊 Tap a verse or Read Range</span>
       <div class="tts-controls">
@@ -1384,7 +1366,6 @@
         <button class="sm secondary" onclick="stopTts()">⏹</button>
       </div>
     </div>
-    <!-- COPY VERSE / COPY RANGE & HIGHLIGHT VERSE / HIGHLIGHT PASSAGE BAR -->
     <div class="action-strip fs-hide-in-fs">
       <div style="display:flex;gap:4px;flex-wrap:wrap;">
         <button class="sm secondary" onclick="copySelectedVerse()">📋 Verse</button>
@@ -1418,7 +1399,7 @@
     </div>
     <div id="readScripture" class="scripture" title="Swipe left for Next Chapter, right for Previous Chapter">Loading...</div>
   </div>
-  <!-- VIEW 5: STUDY TOOLS, COMMENTARY & OFFLINE DOWNLOADER -->
+
   <div id="view-tools" class="card" style="display:none;">
     <div class="sec-head">
       <h2>📚 Ministry Study & Offline</h2>
@@ -1451,11 +1432,9 @@
       <input type="text" id="toolQuery" placeholder="Enter Strong's # (G26, H430) or topic (Melchizedek, Tabernacle)" onkeydown="if(event.key==='Enter')runToolSearch()">
       <button onclick="runToolSearch()">Look Up</button>
     </div>
-    <!-- OFFLINE PACK MANAGER & ANDROID VOICE SETTINGS -->
     <div id="tool-offline-panel" style="display:none;">
       <div class="sub">Download complete Bible translations, commentaries, and choose your preferred Android TTS voice.</div>
       <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
-      <!-- ANDROID TTS SYSTEM VOICE PICKER -->
       <div class="tool-entry" style="background:rgba(56,189,248,0.08);padding:12px;border-radius:12px;border:1px solid rgba(56,189,248,0.35);">
         <strong style="color:var(--blue-accent);">🎙️ Android TTS Voice Settings</strong>
         <p style="font-size:0.77rem;color:var(--text-muted);margin:4px 0 8px;">
@@ -1518,7 +1497,6 @@
     <div id="toolHeader" style="font-size:0.84rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
       Matthew Henry's Commentary
     </div>
-    <!-- PAGER BAR FOR MATTHEW HENRY & JOHN GILL -->
     <div id="commPagerBar" class="comm-pager-bar">
       <button type="button" class="sm secondary" onclick="stepCommentaryEntry(-1)">◀ Prev</button>
       <span id="commPagerInfo" class="comm-pager-info">Entry 1 / 1</span>
@@ -1526,7 +1504,7 @@
     </div>
     <div id="toolContent" class="tool-content">Loading commentary...</div>
   </div>
-  <!-- BOTTOM DOCK -->
+
   <nav class="dock">
     <div class="nav-item active" id="n-plan5" onclick="switchTab('plan5')">
       <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
@@ -1550,6 +1528,7 @@
     </div>
   </nav>
 </div>
+
 <script>
 const BOOKS = [
   [1,"Genesis",50,"GEN"],[2,"Exodus",40,"EXO"],[3,"Leviticus",27,"LEV"],[4,"Numbers",36,"NUM"],[5,"Deuteronomy",34,"DEU"],
@@ -1686,27 +1665,7 @@ let activeCommentaryIndex = 0;
 let activeFullscreenSection = null;
 let isCommentaryBoxFullscreen = false;
 
-// --- COPYRIGHT LANDING & GUIDE PAGE CONTROLS ---
-let landingTimerInterval = null;
-function initCopyrightLanding() {
-  const overlay = document.getElementById("copyrightLandingOverlay");
-  const countEl = document.getElementById("landingCountdown");
-  if (!overlay) return;
-  let remaining = 4;
-  if (countEl) countEl.textContent = String(remaining);
-  landingTimerInterval = setInterval(() => {
-    remaining--;
-    if (countEl) countEl.textContent = String(Math.max(0, remaining));
-    if (remaining <= 0) {
-      dismissCopyrightLanding();
-    }
-  }, 1000);
-}
 function dismissCopyrightLanding() {
-  if (landingTimerInterval) {
-    clearInterval(landingTimerInterval);
-    landingTimerInterval = null;
-  }
   const overlay = document.getElementById("copyrightLandingOverlay");
   if (overlay) overlay.classList.add("hidden");
 }
@@ -1724,7 +1683,6 @@ function closeGuidePage() {
   if (guide) guide.classList.remove("open");
 }
 
-// --- 4-MODE BIBLE NAVIGATOR STATE & ALIASES ---
 let currentNavMode = "dropdown";
 let wheelState = { book: "John", chap: 1, verse: 1 };
 let wheelSyncTimers = { book: null, chap: null, verse: null };
@@ -1840,11 +1798,7 @@ function switchNavMode(mode) {
 
 function resolveBookName(rawBook) {
   if (!rawBook) return null;
-  const norm = String(rawBook)
-    .toLowerCase()
-    .replace(/\./g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  const norm = String(rawBook).toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
   if (BOOK_ALIAS_MAP.has(norm)) return BOOK_ALIAS_MAP.get(norm);
   if (norm.length >= 3) {
     for (const [alias, canonical] of BOOK_ALIAS_MAP.entries()) {
@@ -1888,47 +1842,24 @@ function convertSpokenNumberWordsToDigits(input) {
   let inNumber = false;
 
   const flush = () => {
-    if (inNumber && acc !== null) {
-      out.push(String(acc));
-    }
+    if (inNumber && acc !== null) out.push(String(acc));
     acc = null;
     inNumber = false;
   };
 
   for (const tok of tokens) {
-    if (!tok || /^\s+$/.test(tok)) {
-      out.push(tok);
-      continue;
-    }
-    if (tok === ":" || tok === "-") {
-      flush();
-      out.push(tok);
-      continue;
-    }
+    if (!tok || /^\s+$/.test(tok)) { out.push(tok); continue; }
+    if (tok === ":" || tok === "-") { flush(); out.push(tok); continue; }
     const clean = tok.replace(/[^a-z0-9]/g, "");
-    if (clean in ones) {
-      acc = (acc || 0) + ones[clean];
-      inNumber = true;
-    } else if (clean in tens) {
-      acc = (acc || 0) + tens[clean];
-      inNumber = true;
-    } else if (clean === "hundred") {
-      acc = (acc || 1) * 100;
-      inNumber = true;
-    } else if (clean === "and" && inNumber) {
-      // ignore "and" inside spoken numbers
-    } else {
-      flush();
-      out.push(tok);
-    }
+    if (clean in ones) { acc = (acc || 0) + ones[clean]; inNumber = true; }
+    else if (clean in tens) { acc = (acc || 0) + tens[clean]; inNumber = true; }
+    else if (clean === "hundred") { acc = (acc || 1) * 100; inNumber = true; }
+    else if (clean === "and" && inNumber) { }
+    else { flush(); out.push(tok); }
   }
   flush();
 
-  return out.join("")
-    .replace(/\s*:\s*/g, ":")
-    .replace(/\s*-\s*/g, "-")
-    .replace(/\s+/g, " ")
-    .trim();
+  return out.join("").replace(/\s*:\s*/g, ":").replace(/\s*-\s*/g, "-").replace(/\s+/g, " ").trim();
 }
 
 function parseBibleReference(rawText) {
@@ -1937,25 +1868,17 @@ function parseBibleReference(rawText) {
   }
   const normalized = convertSpokenNumberWordsToDigits(rawText);
   const match = normalized.match(/^((?:[123]\s*)?[a-zA-Z][a-zA-Z\s.]*?)\s+(\d+)(?:\s*:\s*(\d+)(?:\s*-\s*(\d+))?)?$/);
-  if (!match) {
-    return { error: `Could not understand "${rawText}". Try e.g. John 3:16, 1 Cor 13, or Ps 23:1-6.` };
-  }
+  if (!match) return { error: `Could not understand "${rawText}". Try e.g. John 3:16, 1 Cor 13, or Ps 23:1-6.` };
   const bookName = resolveBookName(match[1]);
-  if (!bookName) {
-    return { error: `Unknown Bible book "${match[1]}".` };
-  }
+  if (!bookName) return { error: `Unknown Bible book "${match[1]}".` };
   const meta = getBookMeta(bookName);
   const maxChap = meta[2];
   const chap = Number(match[2]);
-  if (chap < 1 || chap > maxChap) {
-    return { error: `${bookName} only has ${maxChap} chapter${maxChap > 1 ? "s" : ""}.` };
-  }
+  if (chap < 1 || chap > maxChap) return { error: `${bookName} only has ${maxChap} chapter${maxChap > 1 ? "s" : ""}.` };
   let verseFrom = match[3] ? Number(match[3]) : null;
   let verseTo = match[4] ? Number(match[4]) : verseFrom;
   if (verseFrom !== null && verseFrom < 1) verseFrom = 1;
-  if (verseTo !== null && verseFrom !== null && verseTo < verseFrom) {
-    verseTo = verseFrom;
-  }
+  if (verseTo !== null && verseFrom !== null && verseTo < verseFrom) verseTo = verseFrom;
   return { book: bookName, chap, verseFrom, verseTo, normalized };
 }
 
@@ -1999,9 +1922,7 @@ async function navigateToParsedReference(parsed) {
           box.scrollTop = 0;
         } else {
           const verseEl = document.getElementById(`rv-${clampedFrom}`);
-          if (verseEl) {
-            box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 52);
-          }
+          if (verseEl) box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 52);
         }
       }
     }
@@ -2013,11 +1934,7 @@ async function goTypeInReference() {
   const input = document.getElementById("typeInRefInput");
   const fb = document.getElementById("typeInFeedback");
   const parsed = parseBibleReference(input.value);
-  if (parsed.error) {
-    fb.className = "nav-feedback err";
-    fb.textContent = parsed.error;
-    return;
-  }
+  if (parsed.error) { fb.className = "nav-feedback err"; fb.textContent = parsed.error; return; }
   const refLabel = parsed.verseFrom
     ? (parsed.verseTo && parsed.verseTo !== parsed.verseFrom
         ? `${parsed.book} ${parsed.chap}:${parsed.verseFrom}-${parsed.verseTo}`
@@ -2028,14 +1945,10 @@ async function goTypeInReference() {
   await navigateToParsedReference(parsed);
 }
 
-async function applySpokenOrTypedReference(rawText, source = "voice") {
+async function applySpokenOrTypedReference(rawText) {
   const fb = document.getElementById("voiceStatusFeedback");
   const parsed = parseBibleReference(rawText);
-  if (parsed.error) {
-    fb.className = "nav-feedback err";
-    fb.textContent = parsed.error;
-    return;
-  }
+  if (parsed.error) { fb.className = "nav-feedback err"; fb.textContent = parsed.error; return; }
   const refLabel = parsed.verseFrom
     ? (parsed.verseTo && parsed.verseTo !== parsed.verseFrom
         ? `${parsed.book} ${parsed.chap}:${parsed.verseFrom}-${parsed.verseTo}`
@@ -2051,49 +1964,41 @@ function toggleVoiceReferenceInput() {
   const fb = document.getElementById("voiceStatusFeedback");
   const btn = document.getElementById("voiceMicBtn");
   const input = document.getElementById("voiceTranscriptInput");
-
   if (!SpeechRec) {
     fb.className = "nav-feedback err";
     fb.textContent = "SpeechRecognition is not supported in this browser. Type a spoken-style reference above and tap Jump.";
     return;
   }
-
   if (isVoiceListening && voiceRecognition) {
     try { voiceRecognition.stop(); } catch (e) {}
     isVoiceListening = false;
     btn.classList.remove("listening");
     return;
   }
-
   try {
     voiceRecognition = new SpeechRec();
     voiceRecognition.lang = "en-US";
     voiceRecognition.interimResults = false;
     voiceRecognition.maxAlternatives = 1;
-
     voiceRecognition.onstart = () => {
       isVoiceListening = true;
       btn.classList.add("listening");
       fb.className = "nav-feedback ok";
       fb.textContent = '🎙️ Listening... say e.g. "John chapter three verse sixteen"';
     };
-
     voiceRecognition.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || "";
       if (input) input.value = transcript;
-      applySpokenOrTypedReference(transcript, "voice");
+      applySpokenOrTypedReference(transcript);
     };
-
     voiceRecognition.onerror = (event) => {
       fb.className = "nav-feedback err";
       fb.textContent = `Voice error (${event.error || "unavailable"}). You can type or tap Jump.`;
     };
-
     voiceRecognition.onend = () => {
       isVoiceListening = false;
       btn.classList.remove("listening");
     };
-
     voiceRecognition.start();
   } catch (e) {
     isVoiceListening = false;
@@ -2109,7 +2014,6 @@ function renderWheelItems(drumId, items, selectedIndex, onSelectItem) {
   drum.innerHTML = items.map((item, idx) =>
     `<div class="wheel-item ${idx === selectedIndex ? "selected" : ""}" data-idx="${idx}">${item.label}</div>`
   ).join("");
-
   drum.querySelectorAll(".wheel-item").forEach(el => {
     el.onclick = () => {
       const idx = Number(el.dataset.idx);
@@ -2117,7 +2021,6 @@ function renderWheelItems(drumId, items, selectedIndex, onSelectItem) {
       onSelectItem(items[idx], idx);
     };
   });
-
   scrollWheelToIndex(drumId, selectedIndex, false);
 }
 
@@ -2125,20 +2028,13 @@ function scrollWheelToIndex(drumId, idx, smooth = false) {
   const drum = document.getElementById(drumId);
   if (!drum) return;
   const clamped = Math.max(0, Math.min(drum.children.length - 1, idx));
-  drum.scrollTo({
-    top: clamped * WHEEL_ITEM_H,
-    behavior: smooth ? "smooth" : "auto"
-  });
-  Array.from(drum.children).forEach((child, i) => {
-    child.classList.toggle("selected", i === clamped);
-  });
+  drum.scrollTo({ top: clamped * WHEEL_ITEM_H, behavior: smooth ? "smooth" : "auto" });
+  Array.from(drum.children).forEach((child, i) => child.classList.toggle("selected", i === clamped));
 }
 
 function updateWheelReadout() {
   const el = document.getElementById("wheelReadout");
-  if (el) {
-    el.textContent = `Selected: ${wheelState.book} ${wheelState.chap}:${wheelState.verse}`;
-  }
+  if (el) el.textContent = `Selected: ${wheelState.book} ${wheelState.chap}:${wheelState.verse}`;
 }
 
 function populateWheelChapters(bookName, desiredChap = 1, desiredVerse = 1) {
@@ -2146,11 +2042,8 @@ function populateWheelChapters(bookName, desiredChap = 1, desiredVerse = 1) {
   const chapIdx = Math.max(0, Math.min(maxChap - 1, Number(desiredChap || 1) - 1));
   wheelState.book = bookName;
   wheelState.chap = chapIdx + 1;
-
   const chapItems = Array.from({ length: maxChap }, (_, i) => ({ value: i + 1, label: `Ch. ${i + 1}` }));
-  renderWheelItems("wheelChap", chapItems, chapIdx, (item) => {
-    populateWheelVerses(wheelState.book, item.value, 1);
-  });
+  renderWheelItems("wheelChap", chapItems, chapIdx, (item) => populateWheelVerses(wheelState.book, item.value, 1));
   populateWheelVerses(bookName, wheelState.chap, desiredVerse);
 }
 
@@ -2160,16 +2053,11 @@ function populateWheelVerses(bookName, chapNum, desiredVerse = 1) {
     Number(document.getElementById("readChap")?.value) === Number(chapNum) &&
     currentLoadedVerses.length > 0
   ) ? currentLoadedVerses : null;
-
   const maxV = cachedVerses ? cachedVerses[cachedVerses.length - 1].verse : 176;
   const vIdx = Math.max(0, Math.min(maxV - 1, Number(desiredVerse || 1) - 1));
   wheelState.verse = vIdx + 1;
-
   const verseItems = Array.from({ length: maxV }, (_, i) => ({ value: i + 1, label: `v. ${i + 1}` }));
-  renderWheelItems("wheelVerse", verseItems, vIdx, (item) => {
-    wheelState.verse = item.value;
-    updateWheelReadout();
-  });
+  renderWheelItems("wheelVerse", verseItems, vIdx, (item) => { wheelState.verse = item.value; updateWheelReadout(); });
   updateWheelReadout();
 }
 
@@ -2177,9 +2065,7 @@ function initWheelers() {
   const bookItems = BOOKS.map(([, name]) => ({ value: name, label: name }));
   const initBook = document.getElementById("readBook")?.value || "John";
   const bIdx = Math.max(0, BOOKS.findIndex(b => b[1] === initBook));
-  renderWheelItems("wheelBook", bookItems, bIdx, (item) => {
-    populateWheelChapters(item.value, 1, 1);
-  });
+  renderWheelItems("wheelBook", bookItems, bIdx, (item) => populateWheelChapters(item.value, 1, 1));
   populateWheelChapters(initBook, Number(document.getElementById("readChap")?.value || 1), selectedReaderVerse || 1);
 
   const attachDrumSnap = (drumId, kind) => {
@@ -2192,14 +2078,10 @@ function initWheelers() {
         scrollWheelToIndex(drumId, idx, true);
         if (kind === "book") {
           const bName = BOOKS[idx]?.[1] || "Genesis";
-          if (bName !== wheelState.book) {
-            populateWheelChapters(bName, 1, 1);
-          }
+          if (bName !== wheelState.book) populateWheelChapters(bName, 1, 1);
         } else if (kind === "chap") {
           const nextChap = idx + 1;
-          if (nextChap !== wheelState.chap) {
-            populateWheelVerses(wheelState.book, nextChap, 1);
-          }
+          if (nextChap !== wheelState.chap) populateWheelVerses(wheelState.book, nextChap, 1);
         } else if (kind === "verse") {
           wheelState.verse = idx + 1;
           updateWheelReadout();
@@ -2207,7 +2089,6 @@ function initWheelers() {
       }, 90);
     }, { passive: true });
   };
-
   attachDrumSnap("wheelBook", "book");
   attachDrumSnap("wheelChap", "chap");
   attachDrumSnap("wheelVerse", "verse");
@@ -2220,27 +2101,17 @@ function syncWheelerToCurrentReader(forceScroll = false) {
   wheelState.book = bName;
   wheelState.chap = cNum;
   wheelState.verse = vNum;
-
   const bIdx = Math.max(0, BOOKS.findIndex(b => b[1] === bName));
   const bDrum = document.getElementById("wheelBook");
-  if (bDrum && bDrum.children.length === 0) {
-    initWheelers();
-    return;
-  }
+  if (bDrum && bDrum.children.length === 0) { initWheelers(); return; }
   if (forceScroll) scrollWheelToIndex("wheelBook", bIdx, false);
   populateWheelChapters(bName, cNum, vNum);
 }
 
 async function openWheelerPassage() {
-  await navigateToParsedReference({
-    book: wheelState.book,
-    chap: wheelState.chap,
-    verseFrom: wheelState.verse,
-    verseTo: null
-  });
+  await navigateToParsedReference({ book: wheelState.book, chap: wheelState.chap, verseFrom: wheelState.verse, verseTo: null });
 }
 
-// --- LEFT & RIGHT SWIPE NAVIGATION (BIBLE READER + MATTHEW HENRY + JOHN GILL) ---
 function stepBookBoundaryChapter(delta) {
   const bSel = document.getElementById("readBook");
   const cSel = document.getElementById("readChap");
@@ -2249,7 +2120,6 @@ function stepBookBoundaryChapter(delta) {
   if (bIdx === -1) return;
   const curChap = Number(cSel.value || 1);
   const maxChap = BOOKS[bIdx][2];
-
   if (delta > 0) {
     if (curChap < maxChap) {
       cSel.value = String(curChap + 1);
@@ -2298,7 +2168,6 @@ function attachHorizontalSwipe(el, onSwipeLeft, onSwipeRight) {
     startY = e.touches[0].clientY;
     tracking = true;
   }, { passive: true });
-
   el.addEventListener("touchend", (e) => {
     if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
     tracking = false;
@@ -2311,7 +2180,6 @@ function attachHorizontalSwipe(el, onSwipeLeft, onSwipeRight) {
   }, { passive: true });
 }
 
-// --- VIEWPORT ANCHOR HELPERS (ZERO-JUMP SCROLL PRESERVATION) ---
 function captureScrollAnchor(boxId) {
   const box = document.getElementById(boxId);
   if (!box) return { verseNum: null, offsetWithinVerse: 0 };
@@ -2322,10 +2190,7 @@ function captureScrollAnchor(boxId) {
     const r = el.getBoundingClientRect();
     if (r.bottom > boxRect.top + 4) {
       const m = el.id.match(/-(\d+)$/);
-      return {
-        verseNum: m ? Number(m[1]) : null,
-        offsetWithinVerse: Math.max(0, boxRect.top - r.top)
-      };
+      return { verseNum: m ? Number(m[1]) : null, offsetWithinVerse: Math.max(0, boxRect.top - r.top) };
     }
   }
   return { verseNum: null, offsetWithinVerse: 0 };
@@ -2341,11 +2206,8 @@ function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
   box.style.scrollBehavior = "auto";
   const offset = (anchor && anchor.verseNum === targetV) ? (anchor.offsetWithinVerse || 0) : 0;
   box.scrollTop = Math.max(0, el.offsetTop - box.offsetTop + offset);
-  requestAnimationFrame(() => {
-    box.style.scrollBehavior = prevBehavior || "";
-  });
+  requestAnimationFrame(() => { box.style.scrollBehavior = prevBehavior || ""; });
 }
-// --- FULL-SCREEN TOGGLES ---
 function exitAllFullscreenModes() {
   activeFullscreenSection = null;
   isCommentaryBoxFullscreen = false;
@@ -2362,10 +2224,7 @@ function toggleSectionFullscreen(sectionId) {
   const card = document.getElementById(`view-${sectionId}`);
   const btn = document.getElementById(`fsBtn-${sectionId}`);
   if (!card) return;
-  if (activeFullscreenSection === sectionId) {
-    exitAllFullscreenModes();
-    return;
-  }
+  if (activeFullscreenSection === sectionId) { exitAllFullscreenModes(); return; }
   exitAllFullscreenModes();
   activeFullscreenSection = sectionId;
   syncVersionSelects(getVersion());
@@ -2377,10 +2236,7 @@ function toggleCommentaryBoxFullscreen() {
   const card = document.getElementById("view-tools");
   const commBtn = document.getElementById("fsBtn-commBox");
   if (!card) return;
-  if (isCommentaryBoxFullscreen) {
-    exitAllFullscreenModes();
-    return;
-  }
+  if (isCommentaryBoxFullscreen) { exitAllFullscreenModes(); return; }
   exitAllFullscreenModes();
   isCommentaryBoxFullscreen = true;
   card.classList.add("comm-box-fullscreen");
@@ -2391,7 +2247,6 @@ function toggleCommentaryBoxFullscreen() {
   const box = document.getElementById("toolContent");
   if (box) box.scrollTop = 0;
 }
-// --- COPY VERSE / COPY RANGE & HIGHLIGHT VERSE / HIGHLIGHT PASSAGE ---
 function selectHighlightColor(color) {
   currentHighlightColor = color;
   ["gold", "blue", "green", "rose", ""].forEach(c => {
@@ -2405,11 +2260,7 @@ function getChapterHighlightKey(bookName, chapNum, ver) {
   return `dw_hl_${ver}_${bookId}_${chapNum}`;
 }
 function getChapterHighlights(bookName, chapNum, ver) {
-  try {
-    return JSON.parse(localStorage.getItem(getChapterHighlightKey(bookName, chapNum, ver)) || "{}");
-  } catch (e) {
-    return {};
-  }
+  try { return JSON.parse(localStorage.getItem(getChapterHighlightKey(bookName, chapNum, ver)) || "{}"); } catch (e) { return {}; }
 }
 function saveChapterHighlights(bookName, chapNum, ver, mapObj) {
   localStorage.setItem(getChapterHighlightKey(bookName, chapNum, ver), JSON.stringify(mapObj));
@@ -2467,9 +2318,7 @@ async function copyTextToClipboard(text, statusMsg) {
       document.body.removeChild(ta);
     }
     setTtsStatus("reader", statusMsg);
-  } catch (e) {
-    setTtsStatus("reader", "Copy failed on this browser");
-  }
+  } catch (e) { setTtsStatus("reader", "Copy failed on this browser"); }
 }
 function copySelectedVerse() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
@@ -2478,8 +2327,7 @@ function copySelectedVerse() {
   const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
   const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
-  const formatted = `${b} ${c}:${found.verse} (${verLabel})\n${found.text}`;
-  copyTextToClipboard(formatted, `📋 Copied ${b} ${c}:${found.verse}`);
+  copyTextToClipboard(`${b} ${c}:${found.verse} (${verLabel})\n${found.text}`, `📋 Copied ${b} ${c}:${found.verse}`);
 }
 function copyPassageRange() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
@@ -2503,7 +2351,7 @@ function toggleHeaderMemExpand() {
   txtEl.classList.toggle("clamped", !headerMemExpanded);
   btnEl.textContent = headerMemExpanded ? "Compact" : "Expand";
 }
-// --- NATIVE ANDROID NOTIFICATIONS & DAILY REMINDER SCHEDULER ---
+
 let reminderTime = localStorage.getItem("dw_reminderTime") || "06:30";
 let remindersEnabled = localStorage.getItem("dw_remindersEnabled") === "true";
 function updateNotifBadge() {
@@ -2511,10 +2359,7 @@ function updateNotifBadge() {
   const help = document.getElementById("notifHelpText");
   const input = document.getElementById("reminderTimeInput");
   if (input) input.value = reminderTime;
-  if (!("Notification" in window)) {
-    if (badge) badge.textContent = "Not supported";
-    return;
-  }
+  if (!("Notification" in window)) { if (badge) badge.textContent = "Not supported"; return; }
   const perm = Notification.permission;
   if (perm === "granted" && remindersEnabled) {
     badge.textContent = `✅ Active (${reminderTime})`;
@@ -2527,53 +2372,29 @@ function updateNotifBadge() {
     help.textContent = "Tap Enable Alerts to receive native Android study reminders on your phone.";
   }
 }
-function saveReminderTime(val) {
-  reminderTime = val || "06:30";
-  localStorage.setItem("dw_reminderTime", reminderTime);
-  updateNotifBadge();
-}
+function saveReminderTime(val) { reminderTime = val || "06:30"; localStorage.setItem("dw_reminderTime", reminderTime); updateNotifBadge(); }
 async function showNativeNotification(title, body) {
   if (!("Notification" in window) || Notification.permission !== "granted") return false;
   try {
     const reg = await navigator.serviceWorker.ready;
-    await reg.showNotification(title, {
-      body,
-      icon: "./icon-192.png",
-      badge: "./icon-192.png",
-      vibrate: [200, 100, 200],
-      tag: "daily-word-reminder",
-      renotify: true
-    });
+    await reg.showNotification(title, { body, icon: "./icon-192.png", badge: "./icon-192.png", vibrate: [200, 100, 200], tag: "daily-word-reminder", renotify: true });
     return true;
   } catch (e) {
-    try {
-      new Notification(title, { body, icon: "./icon-192.png" });
-      return true;
-    } catch (err) {
-      return false;
-    }
+    try { new Notification(title, { body, icon: "./icon-192.png" }); return true; } catch (err) { return false; }
   }
 }
 async function enableNativeNotifications() {
-  if (!("Notification" in window)) {
-    alert("Notifications are not supported on this device.");
-    return;
-  }
+  if (!("Notification" in window)) { alert("Notifications are not supported on this device."); return; }
   const perm = await Notification.requestPermission();
   if (perm === "granted") {
     remindersEnabled = true;
     localStorage.setItem("dw_remindersEnabled", "true");
     try {
       const reg = await navigator.serviceWorker.ready;
-      if ("periodicSync" in reg) {
-        await reg.periodicSync.register("daily-word-reminder", { minInterval: 24 * 60 * 60 * 1000 });
-      }
+      if ("periodicSync" in reg) await reg.periodicSync.register("daily-word-reminder", { minInterval: 24 * 60 * 60 * 1000 });
     } catch (e) {}
     updateNotifBadge();
-    await showNativeNotification(
-      "👑 Daily Word 365 Reminders Enabled",
-      `You will be reminded daily at ${reminderTime} for your 5-Chapter & Deep Study.`
-    );
+    await showNativeNotification("👑 Daily Word 365 Reminders Enabled", `You will be reminded daily at ${reminderTime} for your 5-Chapter & Deep Study.`);
   } else {
     remindersEnabled = false;
     localStorage.setItem("dw_remindersEnabled", "false");
@@ -2582,16 +2403,10 @@ async function enableNativeNotifications() {
   }
 }
 async function sendTestNotification() {
-  if (Notification.permission !== "granted") {
-    await enableNativeNotifications();
-    return;
-  }
+  if (Notification.permission !== "granted") { await enableNativeNotifications(); return; }
   const todays = getTodaysFiveChapters(planDay);
   const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
-  await showNativeNotification(
-    `👑 Day ${planDay} Reading Ready`,
-    `Today's 5 Chapters: ${readingList}`
-  );
+  await showNativeNotification(`👑 Day ${planDay} Reading Ready`, `Today's 5 Chapters: ${readingList}`);
 }
 function checkDueDailyReminder() {
   if (!remindersEnabled || Notification.permission !== "granted") return;
@@ -2600,26 +2415,18 @@ function checkDueDailyReminder() {
   const lastFired = localStorage.getItem("dw_lastNotifDate");
   if (lastFired === todayStr || completedDays.includes(planDay)) return;
   const [hh, mm] = reminderTime.split(":").map(Number);
-  const dueMinutes = hh * 60 + mm;
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  if (nowMinutes >= dueMinutes) {
+  if (now.getHours() * 60 + now.getMinutes() >= hh * 60 + mm) {
     localStorage.setItem("dw_lastNotifDate", todayStr);
     const todays = getTodaysFiveChapters(planDay);
     const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
-    showNativeNotification(
-      `👑 Daily Word 365 • Day ${planDay}`,
-      `Time for today's study: ${readingList}`
-    );
+    showNativeNotification(`👑 Daily Word 365 • Day ${planDay}`, `Time for today's study: ${readingList}`);
   }
 }
-// --- ANDROID TEXT-TO-SPEECH (TTS) ENGINE WITH AUTO-SCROLL & YORUBA PHONETIC SMOOTHING ---
-let ttsQueue = [];
-let ttsIndex = 0;
-let ttsActiveContext = null;
+
+let ttsQueue = [], ttsIndex = 0, ttsActiveContext = null;
 let ttsRate = Number(localStorage.getItem("dw_ttsRate") || 1.0);
 let ttsPreferredVoice = localStorage.getItem("dw_ttsVoice") || "AUTO";
-let ttsIsPaused = false;
-let ttsSessionId = 0;
+let ttsIsPaused = false, ttsSessionId = 0;
 function populateAndroidVoices() {
   if (!("speechSynthesis" in window)) return;
   const voices = window.speechSynthesis.getVoices() || [];
@@ -2630,10 +2437,7 @@ function populateAndroidVoices() {
   sel.innerHTML = opts;
   sel.value = ttsPreferredVoice;
 }
-function saveSelectedVoice(val) {
-  ttsPreferredVoice = val;
-  localStorage.setItem("dw_ttsVoice", val);
-}
+function saveSelectedVoice(val) { ttsPreferredVoice = val; localStorage.setItem("dw_ttsVoice", val); }
 function normalizeYorubaForTts(text) {
   return text
     .replace(/ṣ/g, "sh").replace(/Ṣ/g, "Sh")
@@ -2647,8 +2451,7 @@ function normalizeYorubaForTts(text) {
 function testSelectedVoice() {
   if (!("speechSynthesis" in window)) return;
   stopTts();
-  const raw = "Ní àtètèkọ́ṣe ni Ọ̀rọ̀ wà, Ọ̀rọ̀ sì wà pẹ̀lú Ọlọ́run.";
-  const utter = new SpeechSynthesisUtterance(normalizeYorubaForTts(raw));
+  const utter = new SpeechSynthesisUtterance(normalizeYorubaForTts("Ní àtètèkọ́ṣe ni Ọ̀rọ̀ wà, Ọ̀rọ̀ sì wà pẹ̀lú Ọlọ́run."));
   utter.rate = ttsRate;
   const voice = pickBestAndroidVoice("YOR");
   if (voice) utter.voice = voice;
@@ -2670,31 +2473,19 @@ function clearSpeakingHighlights() {
   document.querySelectorAll(".verse-p.speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
 }
 function stopTts() {
-  ttsSessionId++;
-  ttsQueue = [];
-  ttsIndex = 0;
-  ttsIsPaused = false;
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
+  ttsSessionId++; ttsQueue = []; ttsIndex = 0; ttsIsPaused = false;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   clearSpeakingHighlights();
-  if (ttsActiveContext) {
-    setTtsStatus(ttsActiveContext, "⏹ Stopped");
-    ttsActiveContext = null;
-  }
+  if (ttsActiveContext) { setTtsStatus(ttsActiveContext, "⏹ Stopped"); ttsActiveContext = null; }
 }
 function pauseResumeTts() {
   if (!("speechSynthesis" in window)) return;
   if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-    window.speechSynthesis.pause();
-    ttsIsPaused = true;
+    window.speechSynthesis.pause(); ttsIsPaused = true;
     if (ttsActiveContext) setTtsStatus(ttsActiveContext, "⏸ Paused");
   } else if (window.speechSynthesis.paused || ttsIsPaused) {
-    window.speechSynthesis.resume();
-    ttsIsPaused = false;
-    if (ttsActiveContext && ttsQueue[ttsIndex]) {
-      setTtsStatus(ttsActiveContext, `🔊 Reading Verse ${ttsQueue[ttsIndex].verse}`);
-    }
+    window.speechSynthesis.resume(); ttsIsPaused = false;
+    if (ttsActiveContext && ttsQueue[ttsIndex]) setTtsStatus(ttsActiveContext, `🔊 Reading Verse ${ttsQueue[ttsIndex].verse}`);
   }
 }
 function pickBestAndroidVoice(ver) {
@@ -2713,10 +2504,7 @@ function pickBestAndroidVoice(ver) {
          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
 }
 function startTtsSequence(context, versesList, containerId, idPrefix) {
-  if (!("speechSynthesis" in window)) {
-    alert("Text-to-Speech is not supported in this browser.");
-    return;
-  }
+  if (!("speechSynthesis" in window)) { alert("Text-to-Speech is not supported in this browser."); return; }
   if (!versesList || versesList.length === 0) return;
   stopTts();
   const session = ++ttsSessionId;
@@ -2729,35 +2517,19 @@ function startTtsSequence(context, versesList, containerId, idPrefix) {
   function speakNext() {
     if (session !== ttsSessionId) return;
     if (ttsIndex >= ttsQueue.length) {
-      clearSpeakingHighlights();
-      setTtsStatus(context, "✓ Finished Reading");
-      ttsActiveContext = null;
-      return;
+      clearSpeakingHighlights(); setTtsStatus(context, "✓ Finished Reading"); ttsActiveContext = null; return;
     }
     const item = ttsQueue[ttsIndex];
     clearSpeakingHighlights();
     const verseEl = document.getElementById(`${idPrefix}${item.verse}`);
-    if (verseEl) {
-      verseEl.classList.add("speaking-verse");
-      verseEl.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    if (verseEl) { verseEl.classList.add("speaking-verse"); verseEl.scrollIntoView({ behavior: "smooth", block: "center" }); }
     setTtsStatus(context, `🔊 Reading Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`);
-    const spokenText = (ver === "YOR" && !hasNativeYor)
-      ? normalizeYorubaForTts(item.text)
-      : item.text;
+    const spokenText = (ver === "YOR" && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text;
     const utter = new SpeechSynthesisUtterance(spokenText);
     utter.rate = ttsRate;
     if (voice) utter.voice = voice;
-    utter.onend = () => {
-      if (session !== ttsSessionId) return;
-      ttsIndex++;
-      speakNext();
-    };
-    utter.onerror = () => {
-      if (session !== ttsSessionId) return;
-      ttsIndex++;
-      speakNext();
-    };
+    utter.onend = () => { if (session === ttsSessionId) { ttsIndex++; speakNext(); } };
+    utter.onerror = () => { if (session === ttsSessionId) { ttsIndex++; speakNext(); } };
     window.speechSynthesis.speak(utter);
   }
   speakNext();
@@ -2772,19 +2544,11 @@ function playReaderRangeAudio() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
   const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
-  const start = Math.min(fromV, toV);
-  const end = Math.max(fromV, toV);
-  const slice = currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end);
-  startTtsSequence("reader", slice, "readScripture", "rv-");
+  const start = Math.min(fromV, toV), end = Math.max(fromV, toV);
+  startTtsSequence("reader", currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end), "readScripture", "rv-");
 }
-function playPlanChapterAudio() {
-  if (!currentPlanVerses || currentPlanVerses.length === 0) return;
-  startTtsSequence("plan", currentPlanVerses, "planScripture", "pv-");
-}
-function playStudyChapterAudio() {
-  if (!currentStudyVerses || currentStudyVerses.length === 0) return;
-  startTtsSequence("study", currentStudyVerses, "studyScripture", "sv-");
-}
+function playPlanChapterAudio() { if (currentPlanVerses?.length) startTtsSequence("plan", currentPlanVerses, "planScripture", "pv-"); }
+function playStudyChapterAudio() { if (currentStudyVerses?.length) startTtsSequence("study", currentStudyVerses, "studyScripture", "sv-"); }
 function playMemoryAudio() {
   const txt = document.getElementById("memText").textContent.replace(/^"|"$/g, "");
   if (!txt || txt.startsWith("Loading")) return;
@@ -2797,18 +2561,13 @@ function playMemoryAudio() {
   if (voice) utter.voice = voice;
   window.speechSynthesis.speak(utter);
 }
-// --- INDEXEDDB UNLIMITED OFFLINE STORAGE (WITH TIMEOUT GUARD) ---
+
 let cachedDbInstance = null;
 function openOfflineDB() {
   if (cachedDbInstance) return Promise.resolve(cachedDbInstance);
   return new Promise((resolve, reject) => {
     let settled = false;
-    const guard = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        reject(new Error("IndexedDB open timeout"));
-      }
-    }, 2000);
+    const guard = setTimeout(() => { if (!settled) { settled = true; reject(new Error("IndexedDB open timeout")); } }, 2000);
     try {
       const req = indexedDB.open("DailyWordOfflineDB", 2);
       req.onupgradeneeded = (e) => {
@@ -2817,29 +2576,9 @@ function openOfflineDB() {
         if (!db.objectStoreNames.contains("commentaries")) db.createObjectStore("commentaries");
         if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
       };
-      req.onsuccess = () => {
-        if (!settled) {
-          settled = true;
-          clearTimeout(guard);
-          cachedDbInstance = req.result;
-          cachedDbInstance.onclose = () => { cachedDbInstance = null; };
-          resolve(cachedDbInstance);
-        }
-      };
-      req.onerror = () => {
-        if (!settled) {
-          settled = true;
-          clearTimeout(guard);
-          reject(req.error);
-        }
-      };
-    } catch (err) {
-      if (!settled) {
-        settled = true;
-        clearTimeout(guard);
-        reject(err);
-      }
-    }
+      req.onsuccess = () => { if (!settled) { settled = true; clearTimeout(guard); cachedDbInstance = req.result; cachedDbInstance.onclose = () => { cachedDbInstance = null; }; resolve(cachedDbInstance); } };
+      req.onerror = () => { if (!settled) { settled = true; clearTimeout(guard); reject(req.error); } };
+    } catch (err) { if (!settled) { settled = true; clearTimeout(guard); reject(err); } }
   });
 }
 async function idbGet(storeName, key) {
@@ -2870,23 +2609,18 @@ async function idbSet(storeName, key, val) {
 }
 function updateNetBadge() {
   const el = document.getElementById("netStatus");
-  if (!el) return;
-  el.textContent = navigator.onLine ? "🟢 ONLINE • AUTO-CACHING" : "🟠 OFFLINE • PHONE STORAGE";
+  if (el) el.textContent = navigator.onLine ? "🟢 ONLINE • AUTO-CACHING" : "🟠 OFFLINE • PHONE STORAGE";
 }
 window.addEventListener("online", updateNetBadge);
 window.addEventListener("offline", updateNetBadge);
-// --- DISPLAY SETTINGS ---
+
 let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.02);
 let currentFontType = localStorage.getItem("dw_fontType") || "sans";
 let currentTheme = localStorage.getItem("dw_theme") || "black";
 function applyDisplaySettings() {
   document.documentElement.style.setProperty("--scripture-size", currentFontSize.toFixed(2) + "rem");
   document.getElementById("fontSizeLabel").textContent = Math.round((currentFontSize / 1.02) * 100) + "%";
-  const fontMap = {
-    sans: "'Segoe UI', system-ui, -apple-system, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    mono: "'Courier New', Courier, monospace"
-  };
+  const fontMap = { sans: "'Segoe UI', system-ui, -apple-system, sans-serif", serif: "Georgia, 'Times New Roman', serif", mono: "'Courier New', Courier, monospace" };
   document.documentElement.style.setProperty("--scripture-font", fontMap[currentFontType] || fontMap.sans);
   document.getElementById("fontSelect").value = currentFontType;
   document.body.classList.remove("theme-white", "theme-gray");
@@ -2897,64 +2631,34 @@ function applyDisplaySettings() {
     if (dot) dot.classList.toggle("active", t === currentTheme);
   });
 }
-function changeFontSize(delta) {
-  currentFontSize = Math.min(1.55, Math.max(0.82, currentFontSize + delta));
-  localStorage.setItem("dw_fontSize", currentFontSize);
-  applyDisplaySettings();
-}
-function changeFontFamily(val) {
-  currentFontType = val;
-  localStorage.setItem("dw_fontType", val);
-  applyDisplaySettings();
-}
-function setTheme(theme) {
-  currentTheme = theme;
-  localStorage.setItem("dw_theme", theme);
-  applyDisplaySettings();
-}
+function changeFontSize(delta) { currentFontSize = Math.min(1.55, Math.max(0.82, currentFontSize + delta)); localStorage.setItem("dw_fontSize", currentFontSize); applyDisplaySettings(); }
+function changeFontFamily(val) { currentFontType = val; localStorage.setItem("dw_fontType", val); applyDisplaySettings(); }
+function setTheme(theme) { currentTheme = theme; localStorage.setItem("dw_theme", theme); applyDisplaySettings(); }
 function getVersion() { return document.getElementById("versionSelect").value; }
 function syncVersionSelects(ver) {
   const mainSel = document.getElementById("versionSelect");
   if (mainSel && mainSel.value !== ver) mainSel.value = ver;
-  document.querySelectorAll("select[data-ver-sync]").forEach(sel => {
-    if (sel.value !== ver) sel.value = ver;
-  });
+  document.querySelectorAll("select[data-ver-sync]").forEach(sel => { if (sel.value !== ver) sel.value = ver; });
 }
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
-function stripTags(html) {
-  const tmp = document.createElement("div");
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || "";
-}
+function stripTags(html) { const tmp = document.createElement("div"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; }
 function formatVerseHtml(rawHtml, bookId, ver) {
   if (ver === "KJV") {
     const prefix = bookId <= 39 ? "H" : "G";
-    const withStrongTokens = rawHtml
-      .replace(/<S>\s*(\d+)\s*<\/S>/gi, (_, num) => ` [[STRONG:${prefix}${num}]] `)
-      .replace(/<[^>]+>/g, " ");
+    const withStrongTokens = rawHtml.replace(/<S>\s*(\d+)\s*<\/S>/gi, (_, num) => ` [[STRONG:${prefix}${num}]] `).replace(/<[^>]+>/g, " ");
     const escaped = stripTags(withStrongTokens).replace(/\s+/g, " ").trim();
-    return escaped.replace(/\[\[STRONG:([HG]\d+)\]\]/g, (_, code) =>
-      `<a class="strong-link" onclick="event.stopPropagation(); openStrongEntry('${code}')">${code}</a>`
-    );
+    return escaped.replace(/\[\[STRONG:([HG]\d+)\]\]/g, (_, code) => `<a class="strong-link" onclick="event.stopPropagation(); openStrongEntry('${code}')">${code}</a>`);
   }
   return stripTags(rawHtml).replace(/\s+/g, " ").trim();
 }
 function extractHelloAoText(contentArr) {
   if (!Array.isArray(contentArr)) return "";
-  return contentArr.map(part => {
-    if (typeof part === "string") return part;
-    if (part && typeof part.text === "string") return part.text;
-    return "";
-  }).join(" ").replace(/\s+/g, " ").trim();
+  return contentArr.map(part => (typeof part === "string" ? part : (part && typeof part.text === "string" ? part.text : ""))).join(" ").replace(/\s+/g, " ").trim();
 }
 async function fetchWithTimeout(url, timeoutMs = 6000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
+  try { return await fetch(url, { signal: controller.signal }); } finally { clearTimeout(timer); }
 }
 async function fetchFromHelloAo(translationId, usfm, chapNum) {
   try {
@@ -2962,13 +2666,10 @@ async function fetchFromHelloAo(translationId, usfm, chapNum) {
     if (!res.ok) return null;
     const data = await res.json();
     if (data && data.chapter && Array.isArray(data.chapter.content)) {
-      const clean = data.chapter.content
-        .filter(item => item.type === "verse")
-        .map(v => {
-          const txt = extractHelloAoText(v.content);
-          return { verse: Number(v.number), text: txt, html: txt };
-        })
-        .filter(v => v.text);
+      const clean = data.chapter.content.filter(item => item.type === "verse").map(v => {
+        const txt = extractHelloAoText(v.content);
+        return { verse: Number(v.number), text: txt, html: txt };
+      }).filter(v => v.text);
       if (clean.length > 0) return clean;
     }
   } catch (e) {}
@@ -2979,56 +2680,31 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const key = `ch_${ver}_${bookId}_${chapNum}`;
   const idbCached = await idbGet("chapters", key);
   if (idbCached && Array.isArray(idbCached) && idbCached.length > 0) return idbCached;
-  const lsCached = localStorage.getItem(`ch3_${ver}_${bookId}_${chapNum}`);
-  if (lsCached) {
-    try {
-      const parsed = JSON.parse(lsCached);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        idbSet("chapters", key, parsed);
-        return parsed;
-      }
-    } catch (e) {}
-  }
   if (ver === "YOR") {
     const yorVerses = await fetchFromHelloAo("yor_bib", usfm, chapNum);
-    if (yorVerses) {
-      idbSet("chapters", key, yorVerses);
-      return yorVerses;
-    }
+    if (yorVerses) { idbSet("chapters", key, yorVerses); return yorVerses; }
   }
   try {
     const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 6000);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {
-        const clean = data.map(v => {
-          const html = formatVerseHtml(v.text, bookId, ver);
-          const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
-          return { verse: v.verse, text, html };
-        });
+        const clean = data.map(v => ({
+          verse: v.verse,
+          text: stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(),
+          html: formatVerseHtml(v.text, bookId, ver)
+        }));
         idbSet("chapters", key, clean);
         return clean;
       }
     }
   } catch (e) {}
-  const fallbackMap = {
-    KJV: "eng_kjv",
-    BSB: "eng_bsb",
-    NLT: "eng_bsb",
-    AMP: "eng_kjv",
-    MSG: "eng_bsb"
-  };
-  const fallbackSlug = fallbackMap[ver] || "eng_kjv";
-  const fallbackVerses = await fetchFromHelloAo(fallbackSlug, usfm, chapNum);
-  if (fallbackVerses) {
-    idbSet("chapters", key, fallbackVerses);
-    return fallbackVerses;
-  }
+  const fallbackMap = { KJV: "eng_kjv", BSB: "eng_bsb", NLT: "eng_bsb", AMP: "eng_kjv", MSG: "eng_bsb" };
+  const fallbackVerses = await fetchFromHelloAo(fallbackMap[ver] || "eng_kjv", usfm, chapNum);
+  if (fallbackVerses) { idbSet("chapters", key, fallbackVerses); return fallbackVerses; }
   return null;
 }
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   const cKey = `comm_${slug}_${usfm}_${chapNum}`;
   const cached = await idbGet("commentaries", cKey);
@@ -3044,13 +2720,7 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
       const sections = [];
       const isMH = slug === "matthew-henry";
       if (data && data.chapter) {
-        if (data.chapter.introduction) {
-          sections.push({
-            id: "INTRO",
-            label: "Chapter Introduction / Overview",
-            text: String(data.chapter.introduction).trim()
-          });
-        }
+        if (data.chapter.introduction) sections.push({ id: "INTRO", label: "Chapter Introduction / Overview", text: String(data.chapter.introduction).trim() });
         if (Array.isArray(data.chapter.content)) {
           let paraIdx = 1;
           data.chapter.content.forEach(item => {
@@ -3058,22 +2728,13 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
               const txt = extractHelloAoText(item.content);
               if (txt) {
                 const vNum = item.number;
-                const label = isMH
-                  ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})`
-                  : `Verse ${vNum} (${usfm} ${chapNum}:${vNum})`;
-                sections.push({
-                  id: `SEC_${vNum}_${paraIdx}`,
-                  label,
-                  text: txt
-                });
+                sections.push({ id: `SEC_${vNum}_${paraIdx}`, label: isMH ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})` : `Verse ${vNum} (${usfm} ${chapNum}:${vNum})`, text: txt });
               }
             }
           });
         }
       }
-      if (sections.length > 0) {
-        idbSet("commentaries", cKey, sections);
-      }
+      if (sections.length > 0) idbSet("commentaries", cKey, sections);
       return sections;
     } catch (e) {
       lastErr = e;
@@ -3082,89 +2743,63 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   }
   throw lastErr || new Error("Failed to fetch commentary");
 }
-// --- OFFLINE PACK DOWNLOADERS ---
+
 async function refreshOfflineStatus() {
   populateAndroidVoices();
   const downloaded = (await idbGet("meta", "downloaded_packs")) || [];
   const badge = document.getElementById("offlineSummary");
   if (!badge) return;
-  badge.textContent = downloaded.length > 0
-    ? `Saved Offline: ${downloaded.join(", ")}`
-    : "No full packs downloaded yet (visited chapters auto-save)";
+  badge.textContent = downloaded.length > 0 ? `Saved Offline: ${downloaded.join(", ")}` : "No full packs downloaded yet (visited chapters auto-save)";
 }
 async function addPackBadge(label) {
   const packs = (await idbGet("meta", "downloaded_packs")) || [];
-  if (!packs.includes(label)) {
-    packs.push(label);
-    await idbSet("meta", "downloaded_packs", packs);
-  }
+  if (!packs.includes(label)) { packs.push(label); await idbSet("meta", "downloaded_packs", packs); }
   refreshOfflineStatus();
 }
 async function downloadFullEnglishOffline() {
   const ver = document.getElementById("offlineVerSelect").value;
-  const pBox = document.getElementById("offlineProgressBox");
-  const pTxt = document.getElementById("offlineProgressText");
-  const pFill = document.getElementById("offlineProgressFill");
-  pBox.style.display = "block";
-  pFill.style.width = "15%";
-  pTxt.textContent = `Downloading complete ${ver} Bible (~4.5 MB)...`;
+  const pBox = document.getElementById("offlineProgressBox"), pTxt = document.getElementById("offlineProgressText"), pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block"; pFill.style.width = "15%"; pTxt.textContent = `Downloading complete ${ver} Bible (~4.5 MB)...`;
   try {
     const res = await fetchWithTimeout(`https://bolls.life/static/translations/${ver}.json`, 25000);
     const allVerses = await res.json();
     if (!Array.isArray(allVerses) || allVerses.length === 0) throw new Error("Empty data");
-    pFill.style.width = "55%";
-    pTxt.textContent = `Saving ${allVerses.length.toLocaleString()} verses to phone storage...`;
+    pFill.style.width = "55%"; pTxt.textContent = `Saving ${allVerses.length.toLocaleString()} verses to phone storage...`;
     const grouped = {};
     allVerses.forEach(v => {
       const k = `ch_${ver}_${v.book}_${v.chapter}`;
       if (!grouped[k]) grouped[k] = [];
-      const html = formatVerseHtml(v.text, v.book, ver);
-      const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
-      grouped[k].push({ verse: v.verse, text, html });
+      grouped[k].push({ verse: v.verse, text: stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(), html: formatVerseHtml(v.text, v.book, ver) });
     });
     const db = await openOfflineDB();
     await new Promise((resolve, reject) => {
       const tx = db.transaction("chapters", "readwrite");
       const store = tx.objectStore("chapters");
-      for (const [k, val] of Object.entries(grouped)) {
-        store.put(val, k);
-      }
-      tx.oncomplete = resolve;
-      tx.onerror = reject;
+      for (const [k, val] of Object.entries(grouped)) store.put(val, k);
+      tx.oncomplete = resolve; tx.onerror = reject;
     });
     await addPackBadge(ver);
-    pFill.style.width = "100%";
-    pTxt.textContent = `✓ ${ver} Bible saved! Works 100% offline.`;
-  } catch (e) {
-    pTxt.textContent = `Download failed. Please ensure you have an active internet connection.`;
-  }
+    pFill.style.width = "100%"; pTxt.textContent = `✓ ${ver} Bible saved! Works 100% offline.`;
+  } catch (e) { pTxt.textContent = "Download failed. Please ensure you have an active internet connection."; }
 }
 async function downloadFullYorubaOffline() {
-  const pBox = document.getElementById("offlineProgressBox");
-  const pTxt = document.getElementById("offlineProgressText");
-  const pFill = document.getElementById("offlineProgressFill");
+  const pBox = document.getElementById("offlineProgressBox"), pTxt = document.getElementById("offlineProgressText"), pFill = document.getElementById("offlineProgressFill");
   pBox.style.display = "block";
-  const totalChaps = 1189;
-  let done = 0;
+  const totalChaps = 1189; let done = 0;
   try {
     for (const [, bookName, count] of BOOKS) {
       for (let start = 1; start <= count; start += 10) {
         const batch = [];
-        for (let c = start; c < start + 10 && c <= count; c++) {
-          batch.push(fetchChapter(bookName, c, "YOR"));
-        }
+        for (let c = start; c < start + 10 && c <= count; c++) batch.push(fetchChapter(bookName, c, "YOR"));
         await Promise.all(batch);
         done += batch.length;
         const pct = Math.min(100, Math.round((done / totalChaps) * 100));
-        pFill.style.width = pct + "%";
-        pTxt.textContent = `Downloading Bíbélì Mímọ́: ${bookName} (${pct}%)...`;
+        pFill.style.width = pct + "%"; pTxt.textContent = `Downloading Bíbélì Mímọ́: ${bookName} (${pct}%)...`;
       }
     }
     await addPackBadge("YOR (Yoruba)");
     pTxt.textContent = "✓ Complete Bíbélì Mímọ́ (Yoruba) saved offline!";
-  } catch (e) {
-    pTxt.textContent = "Download paused due to network interruption. Tap again to resume—saved chapters are kept!";
-  }
+  } catch (e) { pTxt.textContent = "Download paused due to network interruption. Tap again to resume—saved chapters are kept!"; }
 }
 async function downloadCommentaryOffline(allBooks) {
   const slug = document.getElementById("offlineCommSource").value;
@@ -3172,58 +2807,35 @@ async function downloadCommentaryOffline(allBooks) {
   const selectedBook = document.getElementById("offlineCommBook").value;
   const targetBooks = allBooks ? BOOKS : BOOKS.filter(b => b[1] === selectedBook);
   const totalChaps = targetBooks.reduce((sum, b) => sum + b[2], 0);
-  let done = 0;
-  let skippedChaps = 0;
-  const pBox = document.getElementById("offlineProgressBox");
-  const pTxt = document.getElementById("offlineProgressText");
-  const pFill = document.getElementById("offlineProgressFill");
+  let done = 0, skippedChaps = 0;
+  const pBox = document.getElementById("offlineProgressBox"), pTxt = document.getElementById("offlineProgressText"), pFill = document.getElementById("offlineProgressFill");
   pBox.style.display = "block";
   try {
     for (const [, bookName, count, usfm] of targetBooks) {
       for (let start = 1; start <= count; start += 3) {
         const batch = [];
         for (let c = start; c < start + 3 && c <= count; c++) {
-          batch.push(
-            fetchCommentaryChapter(slug, usfm, c, 2).catch(() => {
-              skippedChaps++;
-              return [];
-            })
-          );
+          batch.push(fetchCommentaryChapter(slug, usfm, c, 2).catch(() => { skippedChaps++; return []; }));
         }
         await Promise.all(batch);
         done += batch.length;
         const pct = Math.min(100, Math.round((done / totalChaps) * 100));
-        pFill.style.width = pct + "%";
-        pTxt.textContent = `Saving ${labelName} (${bookName} ${Math.min(count, start + 2)}/${count}): ${pct}%...`;
+        pFill.style.width = pct + "%"; pTxt.textContent = `Saving ${labelName} (${bookName} ${Math.min(count, start + 2)}/${count}): ${pct}%...`;
         await sleep(80);
       }
     }
     await addPackBadge(allBooks ? `${labelName} (All)` : `${labelName} (${selectedBook})`);
     pFill.style.width = "100%";
-    pTxt.textContent = skippedChaps > 0
-      ? `✓ ${labelName} saved (${skippedChaps} chapters not in source skipped).`
-      : `✓ ${labelName} (${allBooks ? "All 66 Books" : selectedBook}) saved offline!`;
-  } catch (e) {
-    pTxt.textContent = "Download paused. Tap again while online to resume—saved chapters are kept!";
-  }
+    pTxt.textContent = skippedChaps > 0 ? `✓ ${labelName} saved (${skippedChaps} chapters not in source skipped).` : `✓ ${labelName} (${allBooks ? "All 66 Books" : selectedBook}) saved offline!`;
+  } catch (e) { pTxt.textContent = "Download paused. Tap again while online to resume—saved chapters are kept!"; }
 }
 async function downloadStrongsAndRefOffline() {
-  const pBox = document.getElementById("offlineProgressBox");
-  const pTxt = document.getElementById("offlineProgressText");
-  const pFill = document.getElementById("offlineProgressFill");
-  pBox.style.display = "block";
-  pFill.style.width = "20%";
-  pTxt.textContent = "Downloading Strong's Greek & Hebrew Lexicon...";
+  const pBox = document.getElementById("offlineProgressBox"), pTxt = document.getElementById("offlineProgressText"), pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block"; pFill.style.width = "20%"; pTxt.textContent = "Downloading Strong's Greek & Hebrew Lexicon...";
   try {
     await ensureStrongsLoaded();
-    pFill.style.width = "60%";
-    pTxt.textContent = "Caching core Bible Encyclopedia & Webster 1828 terms...";
-    const coreTopics = [
-      "Grace", "Faith", "Justification", "Sanctification", "Propitiation", "Atonement",
-      "Covenant", "Tabernacle", "Melchizedek", "Jerusalem", "Apostle", "Bishop",
-      "Deacon", "Baptism", "Resurrection", "Redemption", "Righteousness", "Holiness",
-      "Intercession", "Gospel", "Kingdom", "Passover", "Pentecost", "Temple"
-    ];
+    pFill.style.width = "60%"; pTxt.textContent = "Caching core Bible Encyclopedia & Webster 1828 terms...";
+    const coreTopics = ["Grace", "Faith", "Justification", "Sanctification", "Propitiation", "Atonement", "Covenant", "Tabernacle", "Melchizedek", "Jerusalem", "Apostle", "Bishop", "Deacon", "Baptism", "Resurrection", "Redemption", "Righteousness", "Holiness", "Intercession", "Gospel", "Kingdom", "Passover", "Pentecost", "Temple"];
     const refStore = (await idbGet("meta", "offline_ref")) || {};
     for (const term of coreTopics) {
       if (!refStore[term.toLowerCase()]) {
@@ -3240,130 +2852,76 @@ async function downloadStrongsAndRefOffline() {
           const dRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term.toLowerCase())}`, 6000);
           const dData = await dRes.json();
           let webster = "";
-          if (Array.isArray(dData) && dData[0]?.meanings) {
-            webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("\n");
-          }
+          if (Array.isArray(dData) && dData[0]?.meanings) webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("\n");
           refStore[term.toLowerCase()] = { term, encycl, webster };
         } catch (err) {}
       }
     }
     await idbSet("meta", "offline_ref", refStore);
-    pFill.style.width = "100%";
-    pTxt.textContent = "✓ Strong's Concordance & Core Reference saved offline!";
+    pFill.style.width = "100%"; pTxt.textContent = "✓ Strong's Concordance & Core Reference saved offline!";
     await addPackBadge("Strong's + Core Ref");
-  } catch (e) {
-    pTxt.textContent = "Could not complete download. Check your internet connection.";
-  }
+  } catch (e) { pTxt.textContent = "Could not complete download. Check your internet connection."; }
 }
-function openStrongEntry(code) {
-  switchTab("tools");
-  switchTool("strong");
-  document.getElementById("toolQuery").value = code;
-  runToolSearch();
-}
+function openStrongEntry(code) { switchTab("tools"); switchTool("strong"); document.getElementById("toolQuery").value = code; runToolSearch(); }
 function switchTab(tab) {
-  stopTts();
-  exitAllFullscreenModes();
+  stopTts(); exitAllFullscreenModes();
   ["plan5", "study1", "memory", "reader", "tools"].forEach(t => {
     document.getElementById(`n-${t}`).classList.toggle("active", t === tab);
     document.getElementById(`view-${t}`).style.display = t === tab ? "block" : "none";
   });
-  if (tab === "reader" && currentNavMode === "wheeler") {
-    syncWheelerToCurrentReader(true);
-  }
+  if (tab === "reader" && currentNavMode === "wheeler") syncWheelerToCurrentReader(true);
   if (tab === "tools") loadCurrentTool();
 }
 async function onVersionChange(nextVer = null) {
   stopTts();
   if (nextVer) syncVersionSelects(nextVer);
   const preservedReaderVerse = selectedReaderVerse;
-  const fromEl = document.getElementById("readVerseFrom");
-  const toEl = document.getElementById("readVerseTo");
-  const preservedFrom = fromEl ? parseInt(fromEl.value) : null;
-  const preservedTo = toEl ? parseInt(toEl.value) : null;
-  const readerAnchor = captureScrollAnchor("readScripture");
-  const planAnchor = captureScrollAnchor("planScripture");
-  const preservedPlanVerse = selectedPlanVerse;
-  const studyAnchor = captureScrollAnchor("studyScripture");
-  const preservedStudyVerse = selectedStudyVerse;
+  const fromEl = document.getElementById("readVerseFrom"), toEl = document.getElementById("readVerseTo");
+  const preservedFrom = fromEl ? parseInt(fromEl.value) : null, preservedTo = toEl ? parseInt(toEl.value) : null;
+  const readerAnchor = captureScrollAnchor("readScripture"), planAnchor = captureScrollAnchor("planScripture"), preservedPlanVerse = selectedPlanVerse;
+  const studyAnchor = captureScrollAnchor("studyScripture"), preservedStudyVerse = selectedStudyVerse;
   await Promise.all([
     loadPlanDay({ targetVerse: preservedPlanVerse, anchor: planAnchor, silentLoad: true }),
     loadStudyDay({ targetVerse: preservedStudyVerse, anchor: studyAnchor, silentLoad: true }),
     loadMemoryWeek(),
-    loadReadChapter({
-      targetVerse: preservedReaderVerse,
-      rangeFrom: preservedFrom,
-      rangeTo: preservedTo,
-      anchor: readerAnchor,
-      silentLoad: true
-    })
+    loadReadChapter({ targetVerse: preservedReaderVerse, rangeFrom: preservedFrom, rangeTo: preservedTo, anchor: readerAnchor, silentLoad: true })
   ]);
 }
-// --- TAB 1: 5-CHAPTER PLAN ---
+
 function getTodaysFiveChapters(day) {
   const otStart = Math.floor(((day - 1) * OT_CHAPS.length) / 365);
   const otEnd = Math.floor((day * OT_CHAPS.length) / 365);
-  const otSlice = OT_CHAPS.slice(otStart, Math.max(otStart + 1, otEnd));
-  const nt1 = NT_CHAPS[((day - 1) * 2) % NT_CHAPS.length];
-  const nt2 = NT_CHAPS[((day - 1) * 2 + 1) % NT_CHAPS.length];
-  return [...otSlice, nt1, nt2];
+  return [...OT_CHAPS.slice(otStart, Math.max(otStart + 1, otEnd)), NT_CHAPS[((day - 1) * 2) % NT_CHAPS.length], NT_CHAPS[((day - 1) * 2 + 1) % NT_CHAPS.length]];
 }
-function changePlanDay(delta) {
-  stopTts();
-  planDay = Math.min(365, Math.max(1, planDay + delta));
-  localStorage.setItem("dw_planDay", planDay);
-  activePlanIndex = 0;
-  selectedPlanVerse = null;
-  loadPlanDay();
-}
-function selectPlanVerse(vNum) {
-  selectedPlanVerse = vNum;
-  document.querySelectorAll("#planScripture .verse-p").forEach(el => {
-    el.classList.toggle("selected-verse", el.id === `pv-${vNum}`);
-  });
-}
+function changePlanDay(delta) { stopTts(); planDay = Math.min(365, Math.max(1, planDay + delta)); localStorage.setItem("dw_planDay", planDay); activePlanIndex = 0; selectedPlanVerse = null; loadPlanDay(); }
+function selectPlanVerse(vNum) { selectedPlanVerse = vNum; document.querySelectorAll("#planScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `pv-${vNum}`)); }
 async function loadPlanDay(preserveOpts = null) {
   document.getElementById("planDayTitle").textContent = `📅 Day ${planDay} of 365`;
   const pct = Math.round((completedDays.length / 365) * 100);
   document.getElementById("planProgressText").textContent = `3 OT + 2 NT Daily • ${completedDays.length}/365 completed (${pct}%)`;
   const todays = getTodaysFiveChapters(planDay);
   if (activePlanIndex >= todays.length) activePlanIndex = 0;
-  document.getElementById("planPills").innerHTML = todays.map((item, idx) =>
-    `<span class="chap-pill ${item.tag === "NT" ? "nt" : ""} ${idx === activePlanIndex ? "active" : ""}" onclick="selectPlanChapter(${idx})">${item.name} ${item.c}</span>`
-  ).join("");
+  document.getElementById("planPills").innerHTML = todays.map((item, idx) => `<span class="chap-pill ${item.tag === "NT" ? "nt" : ""} ${idx === activePlanIndex ? "active" : ""}" onclick="selectPlanChapter(${idx})">${item.name} ${item.c}</span>`).join("");
   const done = completedDays.includes(planDay);
   const btn = document.getElementById("completeDayBtn");
   btn.textContent = done ? "Day Completed ✓ (Tap to Undo)" : "Mark Day Complete ✓";
   btn.style.background = done ? "#334155" : "linear-gradient(135deg, #059669, #047857)";
   const target = todays[activePlanIndex];
   const box = document.getElementById("planScripture");
-  if (!preserveOpts?.silentLoad) {
-    box.innerHTML = `<p style="color:var(--text-muted);padding-top:14px;">Loading ${target.name} ${target.c}...</p>`;
-  }
+  if (!preserveOpts?.silentLoad) box.innerHTML = `<p style="color:var(--text-muted);padding-top:14px;">Loading ${target.name} ${target.c}...</p>`;
   const verses = await fetchChapter(target.name, target.c);
-  if (!verses) {
-    currentPlanVerses = [];
-    box.innerHTML = "<p style='padding-top:14px;'>Could not load chapter right now. Check your connection or download this translation in <strong>Tools → Offline Packs</strong>.</p>";
-    return;
-  }
+  if (!verses) { currentPlanVerses = []; box.innerHTML = "<p style='padding-top:14px;'>Could not load chapter right now. Check your connection or download this translation in <strong>Tools → Offline Packs</strong>.</p>"; return; }
   currentPlanVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const activeV = preserveOpts?.targetVerse || selectedPlanVerse;
   box.innerHTML = `<div class="scripture-sticky-head"><h3 style="margin:0;color:var(--gold-glow);font-size:1.05em;">${target.name} ${target.c} (${label})</h3></div>` +
-    verses.map(v => {
-      const selClass = activeV === v.verse ? "selected-verse" : "";
-      return `<p id="pv-${v.verse}" class="verse-p ${selClass}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
-    }).join("");
+    verses.map(v => `<p id="pv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
   restoreScrollAnchorInstant("planScripture", "pv-", preserveOpts?.anchor, activeV);
 }
 function selectPlanChapter(idx) { stopTts(); activePlanIndex = idx; selectedPlanVerse = null; loadPlanDay(); }
 function toggleDayComplete() {
-  if (completedDays.includes(planDay)) {
-    completedDays = completedDays.filter(d => d !== planDay);
-  } else {
-    completedDays.push(planDay);
-    if (planDay < 365) { planDay++; localStorage.setItem("dw_planDay", planDay); activePlanIndex = 0; selectedPlanVerse = null; }
-  }
+  if (completedDays.includes(planDay)) completedDays = completedDays.filter(d => d !== planDay);
+  else { completedDays.push(planDay); if (planDay < 365) { planDay++; localStorage.setItem("dw_planDay", planDay); activePlanIndex = 0; selectedPlanVerse = null; } }
   localStorage.setItem("dw_completed", JSON.stringify(completedDays));
   loadPlanDay();
 }
@@ -3372,21 +2930,9 @@ function addCalendarReminder() {
   const details = encodeURIComponent("Time for today's Bible reading and deep study: " + window.location.href);
   window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&recur=RRULE:FREQ=DAILY`, "_blank");
 }
-// --- TAB 2: DEEP STUDY ---
-function changeStudyDay(delta) {
-  stopTts();
-  studyDay = Math.min(365, Math.max(1, studyDay + delta));
-  localStorage.setItem("dw_studyDay", studyDay);
-  selectedStudyVerse = null;
-  loadStudyDay();
-}
-function onStudyVerseTap(weekNum, book, chap, verse) {
-  selectedStudyVerse = verse;
-  document.querySelectorAll("#studyScripture .verse-p").forEach(el => {
-    el.classList.toggle("selected-verse", el.id === `sv-${verse}`);
-  });
-  pinAsWeeklyMemory(weekNum, book, chap, verse);
-}
+
+function changeStudyDay(delta) { stopTts(); studyDay = Math.min(365, Math.max(1, studyDay + delta)); localStorage.setItem("dw_studyDay", studyDay); selectedStudyVerse = null; loadStudyDay(); }
+function onStudyVerseTap(weekNum, book, chap, verse) { selectedStudyVerse = verse; document.querySelectorAll("#studyScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `sv-${verse}`)); pinAsWeeklyMemory(weekNum, book, chap, verse); }
 async function loadStudyDay(preserveOpts = null) {
   const entry = DEEP_STUDY_365[studyDay - 1];
   const weekNum = Math.ceil(studyDay / 7);
@@ -3394,30 +2940,20 @@ async function loadStudyDay(preserveOpts = null) {
   document.getElementById("studyThemeBadge").textContent = entry.pillar;
   document.getElementById("studyNotes").value = localStorage.getItem(`dw_note_${studyDay}`) || "";
   const box = document.getElementById("studyScripture");
-  if (!preserveOpts?.silentLoad) {
-    box.innerHTML = `<p style="color:var(--text-muted);padding-top:14px;">Loading study chapter...</p>`;
-  }
+  if (!preserveOpts?.silentLoad) box.innerHTML = `<p style="color:var(--text-muted);padding-top:14px;">Loading study chapter...</p>`;
   const verses = await fetchChapter(entry.book, entry.chap);
-  if (!verses) {
-    currentStudyVerses = [];
-    box.innerHTML = "<p style='padding-top:14px;'>Could not load chapter right now. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>";
-    return;
-  }
+  if (!verses) { currentStudyVerses = []; box.innerHTML = "<p style='padding-top:14px;'>Could not load chapter right now. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>"; return; }
   currentStudyVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const activeV = preserveOpts?.targetVerse || selectedStudyVerse;
   box.innerHTML = `<div class="scripture-sticky-head"><h3 style="margin:0;color:var(--gold-glow);font-size:1.05em;">${entry.book} ${entry.chap} (${label})</h3></div>` +
-    verses.map(v => {
-      const selClass = activeV === v.verse ? "selected-verse" : "";
-      return `<p id="sv-${v.verse}" class="verse-p ${selClass}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
-    }).join("");
+    verses.map(v => `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
   restoreScrollAnchorInstant("studyScripture", "sv-", preserveOpts?.anchor, activeV);
 }
 function saveNotes() { localStorage.setItem(`dw_note_${studyDay}`, document.getElementById("studyNotes").value); }
 function pinAsWeeklyMemory(weekNum, book, chap, verse) {
   localStorage.setItem(`dw_custom_mem_${weekNum}`, JSON.stringify({ book, chap, verse }));
-  memWeek = weekNum;
-  localStorage.setItem("dw_memWeek", memWeek);
+  memWeek = weekNum; localStorage.setItem("dw_memWeek", memWeek);
   alert(`Pinned ${book} ${chap}:${verse} as Week ${weekNum}'s Memory Verse!`);
   loadMemoryWeek();
 }
@@ -3427,15 +2963,8 @@ function shareStudy() {
   const msg = `*Daily Bible Deep Study — Day ${studyDay}*\n*${entry.book} ${entry.chap}*\n_${entry.pillar}_\n\n${note || "Meditating on God's Word today!"}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
 }
-// --- TAB 3: MEMORY VERSE (AND FIXED HEADER PINNED VERSE) ---
-function changeMemWeek(delta) {
-  stopTts();
-  memWeek = ((memWeek - 1 + delta + 52) % 52) + 1;
-  localStorage.setItem("dw_memWeek", memWeek);
-  verseHidden = false;
-  document.getElementById("memCompareBox").style.display = "none";
-  loadMemoryWeek();
-}
+
+function changeMemWeek(delta) { stopTts(); memWeek = ((memWeek - 1 + delta + 52) % 52) + 1; localStorage.setItem("dw_memWeek", memWeek); verseHidden = false; document.getElementById("memCompareBox").style.display = "none"; loadMemoryWeek(); }
 function getMemoryTargetForWeek(weekNum) {
   const custom = localStorage.getItem(`dw_custom_mem_${weekNum}`);
   if (custom) return JSON.parse(custom);
@@ -3451,57 +2980,30 @@ async function loadMemoryWeek() {
   document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
   document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
   document.getElementById("headerMemRef").textContent = `💡 Week ${memWeek} Memory • ${target.book} ${target.chap}:${target.verse}`;
-  const box = document.getElementById("memText");
-  const hdrTxt = document.getElementById("headerMemText");
+  const box = document.getElementById("memText"), hdrTxt = document.getElementById("headerMemText");
   box.classList.toggle("blur", verseHidden);
-  box.textContent = "Loading verse...";
-  hdrTxt.textContent = "Loading weekly memory verse...";
+  box.textContent = "Loading verse..."; hdrTxt.textContent = "Loading weekly memory verse...";
   const verses = await fetchChapter(target.book, target.chap);
   const found = verses && verses.find(v => v.verse === target.verse);
   const displayTxt = found ? `"${found.text}"` : "Connect online once or download this translation in Tools → Offline Packs.";
-  box.textContent = displayTxt;
-  hdrTxt.textContent = displayTxt;
+  box.textContent = displayTxt; hdrTxt.textContent = displayTxt;
 }
-function toggleHideVerse() {
-  verseHidden = !verseHidden;
-  document.getElementById("memText").classList.toggle("blur", verseHidden);
-}
+function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText").classList.toggle("blur", verseHidden); }
 function shareMemoryVerse() {
-  const ref = document.getElementById("memRef").textContent;
-  const txt = document.getElementById("memText").textContent;
-  window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${ref}\n${txt}`)}`, "_blank");
+  window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank");
 }
 function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr) {
-  const specs = [
-    ["KJV", "KJV (King James)", "var(--gold-glow)"],
-    ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
-    ["NLT", "NLT (New Living)", "#38bdf8"],
-    ["AMP", "AMP (Amplified)", "#c084fc"],
-    ["MSG", "MSG (The Message)", "#10b981"],
-    ["BSB", "BSB (Berean Standard)", "#f59e0b"]
-  ];
-  return specs.map(([code, title, color], idx) => {
-    const arr = resultsArr[idx];
-    const txt = (arr && arr.find(v => v.verse === vNum)?.text) || "Not cached offline yet";
-    return `<div class="cmp-item"><strong style="color:${color};">${title}:</strong><br>${txt}</div>`;
-  }).join("");
+  const specs = [["KJV", "KJV (King James)", "var(--gold-glow)"], ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"], ["NLT", "NLT (New Living)", "#38bdf8"], ["AMP", "AMP (Amplified)", "#c084fc"], ["MSG", "MSG (The Message)", "#10b981"], ["BSB", "BSB (Berean Standard)", "#f59e0b"]];
+  return specs.map(([, title, color], idx) => `<div class="cmp-item"><strong style="color:${color};">${title}:</strong><br>${(resultsArr[idx] && resultsArr[idx].find(v => v.verse === vNum)?.text) || "Not cached offline yet"}</div>`).join("");
 }
 async function compareMemoryVersions() {
   const target = getMemoryTargetForWeek(memWeek);
   const box = document.getElementById("memCompareBox");
-  box.style.display = "block";
-  box.innerHTML = "Loading all 6 translations...";
-  const all = await Promise.all([
-    fetchChapter(target.book, target.chap, "KJV"),
-    fetchChapter(target.book, target.chap, "YOR"),
-    fetchChapter(target.book, target.chap, "NLT"),
-    fetchChapter(target.book, target.chap, "AMP"),
-    fetchChapter(target.book, target.chap, "MSG"),
-    fetchChapter(target.book, target.chap, "BSB")
-  ]);
+  box.style.display = "block"; box.innerHTML = "Loading all 6 translations...";
+  const all = await Promise.all(["KJV", "YOR", "NLT", "AMP", "MSG", "BSB"].map(v => fetchChapter(target.book, target.chap, v)));
   box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all);
 }
-// --- TAB 4: BIBLE READER, VERSE PICKER, COPY, HIGHLIGHT & TTS ---
+
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
   document.getElementById("readBook").innerHTML = opts;
@@ -3521,14 +3023,10 @@ function updateReadChapters() {
 async function loadReadChapter(preserveOpts = null) {
   stopTts();
   document.getElementById("compareBox").style.display = "none";
-  const b = document.getElementById("readBook").value;
-  const c = document.getElementById("readChap").value;
-  document.getElementById("toolBook").value = b;
-  document.getElementById("toolChap").value = c;
+  const b = document.getElementById("readBook").value, c = document.getElementById("readChap").value;
+  document.getElementById("toolBook").value = b; document.getElementById("toolChap").value = c;
   const box = document.getElementById("readScripture");
-  if (!preserveOpts?.silentLoad) {
-    box.innerHTML = "<p style='color:var(--text-muted);padding-top:14px;'>Loading chapter...</p>";
-  }
+  if (!preserveOpts?.silentLoad) box.innerHTML = "<p style='color:var(--text-muted);padding-top:14px;'>Loading chapter...</p>";
   const verses = await fetchChapter(b, c);
   if (!verses || verses.length === 0) {
     currentLoadedVerses = [];
@@ -3536,27 +3034,16 @@ async function loadReadChapter(preserveOpts = null) {
     return;
   }
   currentLoadedVerses = verses;
-  const maxVerse = verses[verses.length - 1].verse;
-  const minVerse = verses[0].verse;
+  const maxVerse = verses[verses.length - 1].verse, minVerse = verses[0].verse;
   const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
-  const fromSelect = document.getElementById("readVerseFrom");
-  const toSelect = document.getElementById("readVerseTo");
-  fromSelect.innerHTML = vOpts;
-  toSelect.innerHTML = vOpts;
-  const hasCustomRange = preserveOpts &&
-    Number.isInteger(preserveOpts.rangeFrom) &&
-    Number.isInteger(preserveOpts.rangeTo) &&
-    !(preserveOpts.rangeFrom === minVerse && preserveOpts.rangeTo === maxVerse);
+  const fromSelect = document.getElementById("readVerseFrom"), toSelect = document.getElementById("readVerseTo");
+  fromSelect.innerHTML = vOpts; toSelect.innerHTML = vOpts;
+  const hasCustomRange = preserveOpts && Number.isInteger(preserveOpts.rangeFrom) && Number.isInteger(preserveOpts.rangeTo) && !(preserveOpts.rangeFrom === minVerse && preserveOpts.rangeTo === maxVerse);
   if (hasCustomRange) {
-    const start = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeFrom));
-    const end = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeTo));
-    fromSelect.value = Math.min(start, end);
-    toSelect.value = Math.max(start, end);
-    selectedReaderVerse = (preserveOpts.targetVerse && preserveOpts.targetVerse >= Math.min(start, end) && preserveOpts.targetVerse <= Math.max(start, end))
-      ? preserveOpts.targetVerse
-      : Math.min(start, end);
-    const slice = verses.filter(v => v.verse >= Math.min(start, end) && v.verse <= Math.max(start, end));
-    renderVerses(slice);
+    const start = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeFrom)), end = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeTo));
+    fromSelect.value = Math.min(start, end); toSelect.value = Math.max(start, end);
+    selectedReaderVerse = (preserveOpts.targetVerse && preserveOpts.targetVerse >= Math.min(start, end) && preserveOpts.targetVerse <= Math.max(start, end)) ? preserveOpts.targetVerse : Math.min(start, end);
+    renderVerses(verses.filter(v => v.verse >= Math.min(start, end) && v.verse <= Math.max(start, end)));
   } else {
     toSelect.value = maxVerse;
     const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
@@ -3564,14 +3051,10 @@ async function loadReadChapter(preserveOpts = null) {
     fromSelect.value = selectedReaderVerse;
     renderVerses(verses);
   }
-
   if (preserveOpts?.scrollToTop || (!preserveOpts?.anchor && (!preserveOpts?.targetVerse || preserveOpts.targetVerse <= 1))) {
     const prevBehavior = box.style.scrollBehavior;
-    box.style.scrollBehavior = "auto";
-    box.scrollTop = 0;
-    requestAnimationFrame(() => {
-      box.style.scrollBehavior = prevBehavior || "";
-    });
+    box.style.scrollBehavior = "auto"; box.scrollTop = 0;
+    requestAnimationFrame(() => { box.style.scrollBehavior = prevBehavior || ""; });
   } else {
     restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, preserveOpts?.targetVerse);
   }
@@ -3580,82 +3063,51 @@ async function loadReadChapter(preserveOpts = null) {
 function selectReaderVerse(vNum) {
   selectedReaderVerse = vNum;
   document.getElementById("readVerseFrom").value = vNum;
-  document.querySelectorAll("#readScripture .verse-p").forEach(el => {
-    el.classList.toggle("selected-verse", el.id === `rv-${vNum}`);
-  });
+  document.querySelectorAll("#readScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `rv-${vNum}`));
   wheelState.verse = vNum;
   scrollWheelToIndex("wheelVerse", Math.max(0, vNum - 1), true);
   updateWheelReadout();
   setTtsStatus("reader", `Selected Verse ${vNum} (Copy, Highlight or ▶ Verse)`);
 }
 function renderVerses(list) {
-  const b = document.getElementById("readBook").value;
-  const c = Number(document.getElementById("readChap").value);
-  const ver = getVersion();
+  const b = document.getElementById("readBook").value, c = Number(document.getElementById("readChap").value), ver = getVersion();
   const hlMap = getChapterHighlights(b, c, ver);
   const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver;
   const hint = ver === "KJV"
     ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-top:4px;">Tip: Swipe ◀/▶ chapters, tap a verse to select, or tap blue Strong's tags.</div>`
     : `<div style="font-size:0.74rem;color:var(--text-muted);margin-top:4px;">Tip: Swipe ◀/▶ chapters or tap any verse to select to Copy, Highlight, or read with ▶ Verse.</div>`;
-  const box = document.getElementById("readScripture");
-  box.innerHTML = `<div class="scripture-sticky-head"><h3 style="margin:0;color:var(--gold-glow);font-size:1.05em;">${b} ${c} (${label})</h3>${hint}</div>` +
-    list.map(v => {
-      const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
-      const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-      return `<p id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
-    }).join("");
+  document.getElementById("readScripture").innerHTML = `<div class="scripture-sticky-head"><h3 style="margin:0;color:var(--gold-glow);font-size:1.05em;">${b} ${c} (${label})</h3>${hint}</div>` +
+    list.map(v => `<p id="rv-${v.verse}" class="verse-p ${hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : ""} ${v.verse === selectedReaderVerse ? "selected-verse" : ""}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 function filterPassageRange() {
   stopTts();
-  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
-  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
-  const start = Math.min(fromV, toV);
-  const end = Math.max(fromV, toV);
+  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1, toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
+  const start = Math.min(fromV, toV), end = Math.max(fromV, toV);
   selectedReaderVerse = start;
   renderVerses(currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end));
   const box = document.getElementById("readScripture");
   if (box) box.scrollTop = 0;
   setTtsStatus("reader", `Range: Verses ${start}–${end}`);
 }
-function stepReadChap(delta) {
-  stepBookBoundaryChapter(delta);
-}
+function stepReadChap(delta) { stepBookBoundaryChapter(delta); }
 async function compareVerseOne() {
-  const b = document.getElementById("readBook").value;
-  const c = document.getElementById("readChap").value;
+  const b = document.getElementById("readBook").value, c = document.getElementById("readChap").value;
   const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
   const box = document.getElementById("compareBox");
-  box.style.display = "block";
-  box.innerHTML = `Comparing ${b} ${c}:${vNum} across all 6 translations...`;
-  const all = await Promise.all([
-    fetchChapter(b, c, "KJV"),
-    fetchChapter(b, c, "YOR"),
-    fetchChapter(b, c, "NLT"),
-    fetchChapter(b, c, "AMP"),
-    fetchChapter(b, c, "MSG"),
-    fetchChapter(b, c, "BSB")
-  ]);
+  box.style.display = "block"; box.innerHTML = `Comparing ${b} ${c}:${vNum} across all 6 translations...`;
+  const all = await Promise.all(["KJV", "YOR", "NLT", "AMP", "MSG", "BSB"].map(v => fetchChapter(b, c, v)));
   box.innerHTML = buildAllTranslationsComparisonHtml(b, c, vNum, all);
 }
-function escapeRegExp(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 function highlightSearchTerms(text, query) {
   const safeText = stripTags(text);
   const terms = query.trim().split(/\s+/).filter(Boolean).map(escapeRegExp);
   if (terms.length === 0) return safeText;
-  const re = new RegExp(`(${terms.join("|")})`, "gi");
-  return safeText.replace(re, `<mark class="search-hit">$1</mark>`);
+  return safeText.replace(new RegExp(`(${terms.join("|")})`, "gi"), `<mark class="search-hit">$1</mark>`);
 }
-function clearSearchResults() {
-  const resBox = document.getElementById("searchResults");
-  if (resBox) resBox.innerHTML = "";
-}
+function clearSearchResults() { const resBox = document.getElementById("searchResults"); if (resBox) resBox.innerHTML = ""; }
 function renderSearchItems(headingText, items) {
-  return `<div class="res-header">
-    <span style="font-size:0.78rem;color:var(--gold-glow);font-weight:700;">${headingText}</span>
-    <button class="sm secondary" onclick="clearSearchResults()">✕ Clear</button>
-  </div>` + items.join("");
+  return `<div class="res-header"><span style="font-size:0.78rem;color:var(--gold-glow);font-weight:700;">${headingText}</span><button class="sm secondary" onclick="clearSearchResults()">✕ Clear</button></div>` + items.join("");
 }
 async function searchOfflineIndexedDB(query, ver) {
   const lower = query.toLowerCase();
@@ -3665,35 +3117,27 @@ async function searchOfflineIndexedDB(query, ver) {
       const matches = [];
       const timer = setTimeout(() => resolve(matches), 2500);
       const tx = db.transaction("chapters", "readonly");
-      const store = tx.objectStore("chapters");
-      const req = store.openCursor();
+      const req = tx.objectStore("chapters").openCursor();
       req.onsuccess = (e) => {
         const cursor = e.target.result;
         if (cursor && matches.length < 20) {
           const key = String(cursor.key);
           if (key.startsWith(`ch_${ver}_`)) {
             const parts = key.split("_");
-            const bookId = Number(parts[2]);
-            const chap = Number(parts[3]);
-            const bName = BOOKS.find(x => x[0] === bookId)?.[1] || "Genesis";
+            const bName = BOOKS.find(x => x[0] === Number(parts[2]))?.[1] || "Genesis";
             for (const v of cursor.value) {
               if (v.text && v.text.toLowerCase().includes(lower)) {
-                matches.push({ bName, chap, verse: v.verse, text: v.text });
+                matches.push({ bName, chap: Number(parts[3]), verse: v.verse, text: v.text });
                 if (matches.length >= 20) break;
               }
             }
           }
           cursor.continue();
-        } else {
-          clearTimeout(timer);
-          resolve(matches);
-        }
+        } else { clearTimeout(timer); resolve(matches); }
       };
       req.onerror = () => { clearTimeout(timer); resolve(matches); };
     });
-  } catch (e) {
-    return [];
-  }
+  } catch (e) { return []; }
 }
 async function searchBible() {
   const query = document.getElementById("searchInput").value.trim();
@@ -3703,43 +3147,26 @@ async function searchBible() {
   const activeVer = getVersion();
   const localMatches = await searchOfflineIndexedDB(query, activeVer);
   if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
-    const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
-      <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
-      <span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span>
-    </div>`);
-    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer} (tap to open):`, cards);
+    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer} (tap to open):`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`));
     return;
   }
-  const ver = activeVer === "YOR" ? "KJV" : activeVer;
   try {
-    const res = await fetchWithTimeout(`https://bolls.life/v2/find/${ver}/?search=${encodeURIComponent(query)}`, 8000);
+    const res = await fetchWithTimeout(`https://bolls.life/v2/find/${activeVer === "YOR" ? "KJV" : activeVer}/?search=${encodeURIComponent(query)}`, 8000);
     const data = await res.json();
     if (data && data.results && data.results.length > 0) {
-      const cards = data.results.slice(0, 12).map(r => {
+      resBox.innerHTML = renderSearchItems("Top matches (tap any verse to open):", data.results.slice(0, 12).map(r => {
         const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
-        const cleanRes = stripTags(r.text.replace(/<S>.*?<\/S>/gi, ""));
-        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})">
-          <strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br>
-          <span style="font-size:0.84rem;">${highlightSearchTerms(cleanRes, query)}</span>
-        </div>`;
-      });
-      resBox.innerHTML = renderSearchItems("Top matches (tap any verse to open):", cards);
+        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})"><strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(stripTags(r.text.replace(/<S>.*?<\/S>/gi, "")), query)}</span></div>`;
+      }));
     } else if (localMatches.length > 0) {
-      const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
-        <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
-        <span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span>
-      </div>`);
-      resBox.innerHTML = renderSearchItems("Local matches (tap to open):", cards);
+      resBox.innerHTML = renderSearchItems("Local matches (tap to open):", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`));
     } else {
       resBox.innerHTML = renderSearchItems("No matching verses found.", []);
     }
   } catch (e) {
-    if (localMatches.length > 0) {
-      const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`);
-      resBox.innerHTML = renderSearchItems("Offline matches:", cards);
-    } else {
-      resBox.innerHTML = renderSearchItems("Offline search only searches downloaded/cached chapters.", []);
-    }
+    resBox.innerHTML = localMatches.length > 0
+      ? renderSearchItems("Offline matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`))
+      : renderSearchItems("Offline search only searches downloaded/cached chapters.", []);
   }
 }
 async function jumpToPassage(book, chap, verse) {
@@ -3747,35 +3174,25 @@ async function jumpToPassage(book, chap, verse) {
   const count = getBookMeta(book)[2];
   document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
   document.getElementById("readChap").value = chap;
-  document.getElementById("toolBook").value = book;
-  updateToolChapters(false);
-  document.getElementById("toolChap").value = chap;
+  document.getElementById("toolBook").value = book; updateToolChapters(false); document.getElementById("toolChap").value = chap;
   const targetVerse = verse ? Number(verse) : 1;
   selectedReaderVerse = targetVerse;
   await loadReadChapter({ targetVerse, scrollToTop: targetVerse <= 1 });
-  if (currentLoadedVerses && currentLoadedVerses.length > 0) {
-    const maxVerse = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
+  if (currentLoadedVerses?.length) {
     document.getElementById("readVerseFrom").value = targetVerse;
-    document.getElementById("readVerseTo").value = maxVerse;
+    document.getElementById("readVerseTo").value = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
     selectReaderVerse(targetVerse);
     const box = document.getElementById("readScripture");
     if (box) {
-      if (targetVerse <= 1) {
-        box.scrollTop = 0;
-      } else {
-        const verseEl = document.getElementById(`rv-${targetVerse}`);
-        if (verseEl) {
-          box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 52);
-        }
-      }
+      if (targetVerse <= 1) box.scrollTop = 0;
+      else { const verseEl = document.getElementById(`rv-${targetVerse}`); if (verseEl) box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 52); }
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 }
-// --- TAB 5: MINISTRY STUDY TOOLS, COMMENTARY & OFFLINE PACKS ---
+
 function updateToolChapters(reload = true) {
-  const b = document.getElementById("toolBook").value;
-  const count = getBookMeta(b)[2];
+  const b = document.getElementById("toolBook").value, count = getBookMeta(b)[2];
   document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
   if (reload) loadCurrentTool(false);
 }
@@ -3783,8 +3200,7 @@ function switchTool(tool) {
   currentTool = tool;
   document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
   document.getElementById(`tab-${tool}`).classList.add("active");
-  const isCommentary = (tool === "mh" || tool === "jg");
-  const isOffline = (tool === "offline");
+  const isCommentary = (tool === "mh" || tool === "jg"), isOffline = (tool === "offline");
   document.getElementById("tool-commentary-controls").style.display = isCommentary ? "block" : "none";
   document.getElementById("tool-search-row").style.display = (!isCommentary && !isOffline) ? "flex" : "none";
   document.getElementById("tool-offline-panel").style.display = isOffline ? "block" : "none";
@@ -3792,89 +3208,45 @@ function switchTool(tool) {
   document.getElementById("toolContent").style.display = isOffline ? "none" : "block";
   const pager = document.getElementById("commPagerBar");
   if (pager) pager.classList.toggle("visible", isCommentary);
-  if (isOffline) {
-    refreshOfflineStatus();
-  } else if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
-    loadCurrentTool(false);
-  }
+  if (isOffline) refreshOfflineStatus();
+  else if (isCommentary || !document.getElementById("toolQuery").value.trim()) loadCurrentTool(false);
 }
 function getFilteredCommentaryList() {
-  const sel = document.getElementById("toolSectionSelect").value;
-  const q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
+  const sel = document.getElementById("toolSectionSelect").value, q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
   let list = currentCommentarySections;
   if (sel !== "ALL") list = list.filter(s => s.id === sel);
   if (q) list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
   return list;
 }
 function updateCommentaryPagerUi(list) {
-  const pager = document.getElementById("commPagerBar");
-  const info = document.getElementById("commPagerInfo");
-  const isCommentary = currentTool === "mh" || currentTool === "jg";
+  const pager = document.getElementById("commPagerBar"), info = document.getElementById("commPagerInfo"), isCommentary = currentTool === "mh" || currentTool === "jg";
   if (!pager || !info) return;
   pager.classList.toggle("visible", isCommentary && list.length > 0);
-  if (!list || list.length === 0) {
-    info.textContent = "No entries";
-    return;
-  }
-  const unit = currentTool === "mh" ? "Paragraph" : "Verse Entry";
-  info.textContent = `${unit} ${activeCommentaryIndex + 1} of ${list.length}`;
+  if (!list || list.length === 0) { info.textContent = "No entries"; return; }
+  info.textContent = `${currentTool === "mh" ? "Paragraph" : "Verse Entry"} ${activeCommentaryIndex + 1} of ${list.length}`;
 }
 function renderCommentarySections() {
-  const box = document.getElementById("toolContent");
-  const list = getFilteredCommentaryList();
-  if (list.length === 0) {
-    activeCommentaryIndex = 0;
-    updateCommentaryPagerUi([]);
-    box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>";
-    return;
-  }
+  const box = document.getElementById("toolContent"), list = getFilteredCommentaryList();
+  if (list.length === 0) { activeCommentaryIndex = 0; updateCommentaryPagerUi([]); box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>"; return; }
   if (activeCommentaryIndex >= list.length) activeCommentaryIndex = list.length - 1;
   if (activeCommentaryIndex < 0) activeCommentaryIndex = 0;
   updateCommentaryPagerUi(list);
-
-  box.innerHTML = list.map((s, idx) => `
-    <div id="comm-entry-${idx}" class="tool-entry" style="${idx === activeCommentaryIndex ? "border-left:3px solid var(--gold-glow);padding-left:8px;background:rgba(226,177,60,0.06);border-radius:8px;" : ""}">
-      <strong style="color:var(--gold-glow);">${s.label}</strong>
-      <div style="margin-top:4px;white-space:pre-line;">${s.text}</div>
-    </div>
-  `).join("");
-
+  box.innerHTML = list.map((s, idx) => `<div id="comm-entry-${idx}" class="tool-entry" style="${idx === activeCommentaryIndex ? "border-left:3px solid var(--gold-glow);padding-left:8px;background:rgba(226,177,60,0.06);border-radius:8px;" : ""}"><strong style="color:var(--gold-glow);">${s.label}</strong><div style="margin-top:4px;white-space:pre-line;">${s.text}</div></div>`).join("");
   const activeEl = document.getElementById(`comm-entry-${activeCommentaryIndex}`);
-  if (activeEl && box) {
-    box.scrollTop = Math.max(0, activeEl.offsetTop - box.offsetTop - 8);
-  }
+  if (activeEl && box) box.scrollTop = Math.max(0, activeEl.offsetTop - box.offsetTop - 8);
 }
 async function stepCommentaryChapterBoundary(delta, landOnLastEntry = false) {
-  const bSel = document.getElementById("toolBook");
-  const cSel = document.getElementById("toolChap");
+  const bSel = document.getElementById("toolBook"), cSel = document.getElementById("toolChap");
   if (!bSel || !cSel) return;
   const bIdx = BOOKS.findIndex(b => b[1] === bSel.value);
   if (bIdx === -1) return;
-  const curChap = Number(cSel.value || 1);
-  const maxChap = BOOKS[bIdx][2];
-
+  const curChap = Number(cSel.value || 1), maxChap = BOOKS[bIdx][2];
   if (delta > 0) {
-    if (curChap < maxChap) {
-      cSel.value = String(curChap + 1);
-    } else {
-      const nextBookIdx = (bIdx + 1) % BOOKS.length;
-      const nextBookName = BOOKS[nextBookIdx][1];
-      const nextMaxChap = BOOKS[nextBookIdx][2];
-      bSel.value = nextBookName;
-      cSel.innerHTML = Array.from({ length: nextMaxChap }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
-      cSel.value = "1";
-    }
+    if (curChap < maxChap) cSel.value = String(curChap + 1);
+    else { const nextBookIdx = (bIdx + 1) % BOOKS.length; bSel.value = BOOKS[nextBookIdx][1]; cSel.innerHTML = Array.from({ length: BOOKS[nextBookIdx][2] }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join(""); cSel.value = "1"; }
   } else if (delta < 0) {
-    if (curChap > 1) {
-      cSel.value = String(curChap - 1);
-    } else {
-      const prevBookIdx = (bIdx - 1 + BOOKS.length) % BOOKS.length;
-      const prevBookName = BOOKS[prevBookIdx][1];
-      const prevMaxChap = BOOKS[prevBookIdx][2];
-      bSel.value = prevBookName;
-      cSel.innerHTML = Array.from({ length: prevMaxChap }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
-      cSel.value = String(prevMaxChap);
-    }
+    if (curChap > 1) cSel.value = String(curChap - 1);
+    else { const prevBookIdx = (bIdx - 1 + BOOKS.length) % BOOKS.length; bSel.value = BOOKS[prevBookIdx][1]; cSel.innerHTML = Array.from({ length: BOOKS[prevBookIdx][2] }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join(""); cSel.value = String(BOOKS[prevBookIdx][2]); }
   }
   await loadCurrentTool(landOnLastEntry);
 }
@@ -3882,65 +3254,40 @@ async function stepCommentaryEntry(delta) {
   if (currentTool !== "mh" && currentTool !== "jg") return;
   const list = getFilteredCommentaryList();
   if (!list || list.length === 0) return;
-
   const nextIdx = activeCommentaryIndex + delta;
-  if (nextIdx >= list.length) {
-    await stepCommentaryChapterBoundary(1, false);
-    return;
-  }
-  if (nextIdx < 0) {
-    await stepCommentaryChapterBoundary(-1, true);
-    return;
-  }
-
+  if (nextIdx >= list.length) { await stepCommentaryChapterBoundary(1, false); return; }
+  if (nextIdx < 0) { await stepCommentaryChapterBoundary(-1, true); return; }
   activeCommentaryIndex = nextIdx;
   renderCommentarySections();
 }
-function filterCommentarySection() {
-  activeCommentaryIndex = 0;
-  renderCommentarySections();
-}
+function filterCommentarySection() { activeCommentaryIndex = 0; renderCommentarySections(); }
 async function loadCurrentTool(landOnLastEntry = false) {
-  const b = document.getElementById("toolBook").value || "John";
-  const c = document.getElementById("toolChap").value || 1;
-  const [, , , usfm] = getBookMeta(b);
-  const box = document.getElementById("toolContent");
-  const hdr = document.getElementById("toolHeader");
+  const b = document.getElementById("toolBook").value || "John", c = document.getElementById("toolChap").value || 1;
+  const [, , , usfm] = getBookMeta(b), box = document.getElementById("toolContent"), hdr = document.getElementById("toolHeader");
   if (currentTool === "mh" || currentTool === "jg") {
-    const slug = currentTool === "mh" ? "matthew-henry" : "john-gill";
-    const isMH = currentTool === "mh";
+    const slug = currentTool === "mh" ? "matthew-henry" : "john-gill", isMH = currentTool === "mh";
     const title = isMH ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition (Verse-by-Verse)";
     hdr.textContent = `${title} — ${b} ${c}`;
-    const fsLbl = document.getElementById("commFsLabel");
-    if (fsLbl) fsLbl.textContent = `${title} — ${b} ${c}`;
+    const fsLbl = document.getElementById("commFsLabel"); if (fsLbl) fsLbl.textContent = `${title} — ${b} ${c}`;
     box.innerHTML = `<p style='color:var(--text-muted);'>Loading ${title} for ${b} ${c}...</p>`;
-    document.getElementById("toolCommFilter").value = "";
-    activeCommentaryIndex = 0;
+    document.getElementById("toolCommFilter").value = ""; activeCommentaryIndex = 0;
     try {
       currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c, 2);
-      const secSelect = document.getElementById("toolSectionSelect");
-      const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
-      secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
-        currentCommentarySections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
-      activeCommentaryIndex = (landOnLastEntry && currentCommentarySections.length > 0)
-        ? currentCommentarySections.length - 1
-        : 0;
+      document.getElementById("toolSectionSelect").innerHTML = `<option value="ALL">${isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter"} (${currentCommentarySections.length})</option>` + currentCommentarySections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+      activeCommentaryIndex = (landOnLastEntry && currentCommentarySections.length > 0) ? currentCommentarySections.length - 1 : 0;
       renderCommentarySections();
     } catch (e) {
       updateCommentaryPagerUi([]);
       box.innerHTML = "<p>This commentary chapter is not cached offline yet. Connect to internet once or download it in <strong>Tools → Offline Packs</strong>.</p>";
     }
   } else if (currentTool === "strong") {
-    updateCommentaryPagerUi([]);
-    hdr.textContent = "Strong's Exhaustive Hebrew & Greek Dictionary";
+    updateCommentaryPagerUi([]); hdr.textContent = "Strong's Exhaustive Hebrew & Greek Dictionary";
     box.innerHTML = "<p style='color:var(--text-muted);'>Tap any blue Strong's link (e.g. <strong>G26</strong>, <strong>H430</strong>) in KJV, or type a code/word above and tap <strong>Look Up</strong>.</p>";
   } else if (currentTool === "webster") {
-    updateCommentaryPagerUi([]);
-    hdr.textContent = "Noah Webster's 1828 Dictionary";
+    updateCommentaryPagerUi([]); hdr.textContent = "Noah Webster's 1828 Dictionary";
     box.innerHTML = "<p style='color:var(--text-muted);'>Type any English or KJV word (e.g. <strong>sanctify</strong>, <strong>propitiation</strong>, <strong>grace</strong>) above and tap <strong>Look Up</strong>.</p>";
   } else if (currentTool === "isbe") {
-    updateCommentaryPagerUi([]);
-    hdr.textContent = "Bible Encyclopedia (Easton's & Biblical Reference)";
+    updateCommentaryPagerUi([]); hdr.textContent = "Bible Encyclopedia (Easton's & Biblical Reference)";
     box.innerHTML = "<p style='color:var(--text-muted);'>Search any biblical person, place, or doctrine (e.g. <strong>Melchizedek</strong>, <strong>Tabernacle</strong>, <strong>Covenant</strong>, <strong>Jerusalem</strong>) above and tap <strong>Look Up</strong>.</p>";
   }
 }
@@ -3953,52 +3300,31 @@ async function ensureStrongsLoaded() {
     fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js", 12000)
   ]);
   const [gTxt, hTxt] = await Promise.all([gRes.text(), hRes.text()]);
-  const gJson = JSON.parse(gTxt.substring(gTxt.indexOf("{"), gTxt.lastIndexOf("}") + 1));
-  const hJson = JSON.parse(hTxt.substring(hTxt.indexOf("{"), hTxt.lastIndexOf("}") + 1));
-  strongsCache = { ...gJson, ...hJson };
+  strongsCache = { ...JSON.parse(gTxt.substring(gTxt.indexOf("{"), gTxt.lastIndexOf("}") + 1)), ...JSON.parse(hTxt.substring(hTxt.indexOf("{"), hTxt.lastIndexOf("}") + 1)) };
   idbSet("meta", "strongs_dict", strongsCache);
   return strongsCache;
 }
 async function runToolSearch() {
-  const q = document.getElementById("toolQuery").value.trim();
-  const box = document.getElementById("toolContent");
+  const q = document.getElementById("toolQuery").value.trim(), box = document.getElementById("toolContent");
   if (!q) return;
-  const refStore = (await idbGet("meta", "offline_ref")) || {};
-  const localRef = refStore[q.toLowerCase()];
+  const refStore = (await idbGet("meta", "offline_ref")) || {}, localRef = refStore[q.toLowerCase()];
   if (currentTool === "strong") {
     document.getElementById("toolHeader").textContent = `Strong's Concordance — ${q.toUpperCase()}`;
     box.innerHTML = `<p style='color:var(--text-muted);'>Loading Strong's Lexicon for "${q}"...</p>`;
     try {
-      const dict = await ensureStrongsLoaded();
-      const upper = q.toUpperCase();
+      const dict = await ensureStrongsLoaded(), upper = q.toUpperCase();
       let matches = [];
-      if (dict[upper]) {
-        matches.push([upper, dict[upper]]);
-      } else {
+      if (dict[upper]) matches.push([upper, dict[upper]]);
+      else {
         const lower = q.toLowerCase();
         for (const [code, entry] of Object.entries(dict)) {
-          const blob = `${entry.lemma || ""} ${entry.translit || ""} ${entry.xlit || ""} ${entry.strongs_def || ""} ${entry.kjv_def || ""}`.toLowerCase();
-          if (blob.includes(lower)) {
-            matches.push([code, entry]);
-            if (matches.length >= 15) break;
+          if (`${entry.lemma || ""} ${entry.translit || ""} ${entry.xlit || ""} ${entry.strongs_def || ""} ${entry.kjv_def || ""}`.toLowerCase().includes(lower)) {
+            matches.push([code, entry]); if (matches.length >= 15) break;
           }
         }
       }
-      if (matches.length === 0) {
-        box.innerHTML = `<p>No Strong's entry found for "${q}".</p>`;
-        return;
-      }
-      box.innerHTML = matches.map(([code, e]) => `
-        <div class="tool-entry">
-          <strong style="color:var(--gold-glow);">${code} — ${e.lemma || ""} (${e.translit || e.xlit || ""})</strong><br>
-          ${e.derivation ? `<div style="font-size:0.8rem;color:var(--text-muted);margin:4px 0;"><em>Origin:</em> ${e.derivation}</div>` : ""}
-          <div><strong>Definition:</strong> ${e.strongs_def || ""}</div>
-          ${e.kjv_def ? `<div style="margin-top:4px;"><strong>KJV Usage:</strong> ${e.kjv_def}</div>` : ""}
-        </div>
-      `).join("");
-    } catch (e) {
-      box.innerHTML = "<p>Could not load Strong's Dictionary offline. Download it once in <strong>Tools → Offline Packs</strong>.</p>";
-    }
+      box.innerHTML = matches.length === 0 ? `<p>No Strong's entry found for "${q}".</p>` : matches.map(([code, e]) => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${code} — ${e.lemma || ""} (${e.translit || e.xlit || ""})</strong><br>${e.derivation ? `<div style="font-size:0.8rem;color:var(--text-muted);margin:4px 0;"><em>Origin:</em> ${e.derivation}</div>` : ""}<div><strong>Definition:</strong> ${e.strongs_def || ""}</div>${e.kjv_def ? `<div style="margin-top:4px;"><strong>KJV Usage:</strong> ${e.kjv_def}</div>` : ""}</div>`).join("");
+    } catch (e) { box.innerHTML = "<p>Could not load Strong's Dictionary offline. Download it once in <strong>Tools → Offline Packs</strong>.</p>"; }
   } else if (currentTool === "webster") {
     box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}" in Webster's 1828 & Historical Lexicon...</p>`;
     try {
@@ -4007,32 +3333,12 @@ async function runToolSearch() {
       const dictRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 6000);
       const dictData = await dictRes.json();
       let html = "";
-      if (wsData?.query?.search?.length > 0) {
-        html += wsData.query.search.slice(0, 4).map(s => `
-          <div class="tool-entry">
-            <strong style="color:var(--gold-glow);">Webster's 1828 — ${s.title}</strong><br>
-            <span>${stripTags(s.snippet)}...</span>
-          </div>
-        `).join("");
-      }
-      if (Array.isArray(dictData) && dictData[0]?.meanings) {
-        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Classical English Definitions (${dictData[0].word}):</strong>` +
-          dictData[0].meanings.map(m => `<p style="margin:6px 0;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 2).map(d => d.definition).join(" • ")}</p>`).join("") +
-          `</div>`;
-      }
-      if (html) {
-        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, websterHtml: html };
-        idbSet("meta", "offline_ref", refStore);
-        box.innerHTML = html;
-      } else {
-        box.innerHTML = `<p>No definition found for "${q}".</p>`;
-      }
+      if (wsData?.query?.search?.length > 0) html += wsData.query.search.slice(0, 4).map(s => `<div class="tool-entry"><strong style="color:var(--gold-glow);">Webster's 1828 — ${s.title}</strong><br><span>${stripTags(s.snippet)}...</span></div>`).join("");
+      if (Array.isArray(dictData) && dictData[0]?.meanings) html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Classical English Definitions (${dictData[0].word}):</strong>` + dictData[0].meanings.map(m => `<p style="margin:6px 0;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 2).map(d => d.definition).join(" • ")}</p>`).join("") + `</div>`;
+      if (html) { refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, websterHtml: html }; idbSet("meta", "offline_ref", refStore); box.innerHTML = html; }
+      else box.innerHTML = `<p>No definition found for "${q}".</p>`;
     } catch (e) {
-      if (localRef && (localRef.websterHtml || localRef.webster)) {
-        box.innerHTML = localRef.websterHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Offline Saved Definition — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.webster}</p></div>`;
-      } else {
-        box.innerHTML = "<p>Dictionary lookup unavailable offline for new words. Previously searched words and Core Reference terms work offline.</p>";
-      }
+      box.innerHTML = (localRef && (localRef.websterHtml || localRef.webster)) ? (localRef.websterHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Offline Saved Definition — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.webster}</p></div>`) : "<p>Dictionary lookup unavailable offline for new words. Previously searched words and Core Reference terms work offline.</p>";
     }
   } else if (currentTool === "isbe") {
     document.getElementById("toolHeader").textContent = `Bible Encyclopedia — ${q}`;
@@ -4047,48 +3353,26 @@ async function runToolSearch() {
         const topE = eastonData.query.search[0];
         const ePageRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${topE.pageid}&format=json&origin=*`, 6000);
         const ePageData = await ePageRes.json();
-        const eExtract = ePageData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
-        html += `
-          <div class="tool-entry">
-            <strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong>
-            <p style="white-space:pre-line;margin-top:6px;">${eExtract}</p>
-          </div>
-        `;
+        html += `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong><p style="white-space:pre-line;margin-top:6px;">${ePageData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet)}</p></div>`;
       }
       if (wikiData?.query?.search?.length > 0) {
         const topW = wikiData.query.search[0];
         const wPageRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1600&pageids=${topW.pageid}&format=json&origin=*`, 6000);
         const wPageData = await wPageRes.json();
-        const wExtract = wPageData?.query?.pages?.[topW.pageid]?.extract || stripTags(topW.snippet);
-        html += `
-          <div class="tool-entry">
-            <strong style="color:var(--blue-accent);">Biblical & Historical Reference — ${topW.title}</strong>
-            <p style="white-space:pre-line;margin-top:6px;">${wExtract}</p>
-          </div>
-        `;
+        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Biblical & Historical Reference — ${topW.title}</strong><p style="white-space:pre-line;margin-top:6px;">${wPageData?.query?.pages?.[topW.pageid]?.extract || stripTags(topW.snippet)}</p></div>`;
       }
-      if (html) {
-        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, encyclHtml: html };
-        idbSet("meta", "offline_ref", refStore);
-        box.innerHTML = html;
-      } else {
-        box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`;
-      }
+      if (html) { refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, encyclHtml: html }; idbSet("meta", "offline_ref", refStore); box.innerHTML = html; }
+      else box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`;
     } catch (e) {
-      if (localRef && (localRef.encyclHtml || localRef.encycl)) {
-        box.innerHTML = localRef.encyclHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia (Offline) — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.encycl}</p></div>`;
-      } else {
-        box.innerHTML = "<p>Encyclopedia lookup unavailable offline for new topics. Previously viewed topics and Core Reference entries work offline.</p>";
-      }
+      box.innerHTML = (localRef && (localRef.encyclHtml || localRef.encycl)) ? (localRef.encyclHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia (Offline) — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.encycl}</p></div>`) : "<p>Encyclopedia lookup unavailable offline for new topics. Previously viewed topics and Core Reference entries work offline.</p>";
     }
   }
 }
-// Initialize
+
 if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => populateAndroidVoices();
   setTimeout(populateAndroidVoices, 500);
 }
-initCopyrightLanding();
 syncVersionSelects(getVersion());
 syncTtsRate(ttsRate);
 updateNetBadge();
@@ -4099,16 +3383,8 @@ document.getElementById("readBook").value = "John";
 document.getElementById("toolBook").value = "John";
 document.getElementById("offlineCommBook").value = "John";
 initWheelers();
-attachHorizontalSwipe(
-  document.getElementById("readScripture"),
-  () => stepBookBoundaryChapter(1),
-  () => stepBookBoundaryChapter(-1)
-);
-attachHorizontalSwipe(
-  document.getElementById("toolContent"),
-  () => { if (currentTool === "mh" || currentTool === "jg") stepCommentaryEntry(1); },
-  () => { if (currentTool === "mh" || currentTool === "jg") stepCommentaryEntry(-1); }
-);
+attachHorizontalSwipe(document.getElementById("readScripture"), () => stepBookBoundaryChapter(1), () => stepBookBoundaryChapter(-1));
+attachHorizontalSwipe(document.getElementById("toolContent"), () => { if (currentTool === "mh" || currentTool === "jg") stepCommentaryEntry(1); }, () => { if (currentTool === "mh" || currentTool === "jg") stepCommentaryEntry(-1); });
 updateReadChapters();
 loadPlanDay();
 loadStudyDay();
