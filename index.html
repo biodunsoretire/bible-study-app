@@ -1,8 +1,3149 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.biodunsoretire.twa",
-        "sha256_cert_fingerprints": ["A0:0F:C2:F7:56:7B:EC:A2:02:58:A8:F7:98:85:10:F5:76:97:5F:DC:F3:8C:9F:82:F7:09:F8:BB:56:43:40:E4"]
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Word — 365 Bible Study</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg-body: linear-gradient(135deg, #070a12 0%, #0d1527 50%, #080c16 100%);
+      --header-bg: linear-gradient(135deg, rgba(14, 24, 48, 0.97) 0%, rgba(24, 18, 42, 0.97) 55%, rgba(12, 28, 46, 0.97) 100%);
+      --card-bg: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(15, 23, 42, 0.94));
+      --surface-bg: #090d16;
+      --input-bg: #0b0f19;
+      --card-border: #1e293b;
+      --gold-primary: #e2b13c;
+      --gold-glow: #f6c855;
+      --gold-dark: #b48418;
+      --blue-accent: #38bdf8;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --dock-bg: #060911;
+      --btn-sec-bg: #1e293b;
+      --btn-sec-border: #334155;
+      --h1-grad: linear-gradient(90deg, #fde68a 0%, #ffffff 45%, #7dd3fc 100%);
+      --mem-strip-bg: linear-gradient(90deg, rgba(226, 177, 60, 0.16), rgba(56, 189, 248, 0.16));
+      --scripture-size: 1.02rem;
+      --scripture-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body.theme-white {
+      --bg-body: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
+      --header-bg: linear-gradient(135deg, rgba(255, 251, 235, 0.98) 0%, rgba(239, 246, 255, 0.98) 60%, rgba(245, 243, 255, 0.98) 100%);
+      --card-bg: #ffffff;
+      --surface-bg: #f8fafc;
+      --input-bg: #f1f5f9;
+      --card-border: #cbd5e1;
+      --gold-primary: #b45309;
+      --gold-glow: #92400e;
+      --gold-dark: #d97706;
+      --blue-accent: #0284c7;
+      --text-light: #0f172a;
+      --text-muted: #475569;
+      --dock-bg: #ffffff;
+      --btn-sec-bg: #e2e8f0;
+      --btn-sec-border: #cbd5e1;
+      --h1-grad: linear-gradient(90deg, #92400e 0%, #1e3a8a 55%, #0369a1 100%);
+      --mem-strip-bg: linear-gradient(90deg, rgba(217, 119, 6, 0.12), rgba(2, 132, 199, 0.12));
+    }
+
+    body.theme-gray {
+      --bg-body: linear-gradient(135deg, #27272a 0%, #3f3f46 100%);
+      --header-bg: linear-gradient(135deg, rgba(39, 39, 42, 0.97) 0%, rgba(30, 41, 59, 0.97) 60%, rgba(46, 36, 56, 0.97) 100%);
+      --card-bg: #2e2e32;
+      --surface-bg: #232326;
+      --input-bg: #1f1f22;
+      --card-border: #52525b;
+      --gold-primary: #eab308;
+      --gold-glow: #facc15;
+      --gold-dark: #ca8a04;
+      --blue-accent: #7dd3fc;
+      --text-light: #f4f4f5;
+      --text-muted: #d4d4d8;
+      --dock-bg: #18181b;
+      --btn-sec-bg: #3f3f46;
+      --btn-sec-border: #52525b;
+      --h1-grad: linear-gradient(90deg, #fef08a 0%, #ffffff 50%, #7dd3fc 100%);
+      --mem-strip-bg: linear-gradient(90deg, rgba(234, 179, 8, 0.16), rgba(125, 211, 252, 0.16));
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 0 10px 78px 10px;
+      background: var(--bg-body);
+      color: var(--text-light);
+      line-height: 1.65;
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+    .app { max-width: 580px; margin: 0 auto; }
+
+    /* STICKY COLORFUL TOP HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 177, 60, 0.45);
+      border-top: none;
+      border-radius: 0 0 20px 20px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+    h1 {
+      font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+      font-size: 1.24rem;
+      font-weight: 800;
+      font-style: italic;
+      margin: 0;
+      letter-spacing: 0.5px;
+      background: var(--h1-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+    .brand-subtitle {
+      font-size: 0.62rem;
+      color: var(--blue-accent);
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+    select.ver {
+      width: auto;
+      max-width: 162px;
+      padding: 6px 9px;
+      border-radius: 11px;
+      border: 1px solid var(--gold-primary);
+      background: var(--input-bg);
+      color: var(--gold-glow);
+      font-weight: 700;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .display-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(226, 177, 60, 0.22);
+      flex-wrap: wrap;
+    }
+    .size-group { display: flex; align-items: center; gap: 4px; }
+    .disp-btn {
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--btn-sec-bg);
+      border: 1px solid var(--btn-sec-border);
+      color: var(--text-light);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    select.font-sel {
+      width: auto;
+      padding: 4px 7px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--input-bg);
+      color: var(--text-light);
+      border: 1px solid var(--btn-sec-border);
+    }
+    .theme-dots { display: flex; align-items: center; gap: 5px; }
+    .theme-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid var(--btn-sec-border);
+      transition: transform 0.15s;
+    }
+    .theme-dot.active { border-color: var(--gold-glow); transform: scale(1.15); box-shadow: 0 0 6px var(--gold-primary); }
+    .dot-black { background: #090d16; }
+    .dot-white { background: #ffffff; }
+    .dot-gray { background: #52525b; }
+
+    /* PINNED WEEKLY MEMORY VERSE BANNER INSIDE HEADER */
+    .header-mem-strip {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: var(--mem-strip-bg);
+      border: 1px solid rgba(226, 177, 60, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .header-mem-body { flex: 1; min-width: 0; }
+    .header-mem-ref {
+      font-size: 0.67rem;
+      font-weight: 800;
+      color: var(--gold-glow);
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .header-mem-text {
+      font-size: 0.76rem;
+      color: var(--text-light);
+      font-style: italic;
+      line-height: 1.35;
+      margin-top: 1px;
+    }
+    .header-mem-text.clamped {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-mem-toggle {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 7px;
+      padding: 3px 7px;
+      flex-shrink: 0;
+    }
+
+    .tts-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid rgba(226, 177, 60, 0.45);
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tts-status {
+      font-size: 0.74rem;
+      color: var(--gold-glow);
+      font-weight: 700;
+      flex: 1;
+      min-width: 110px;
+    }
+    .tts-controls { display: flex; align-items: center; gap: 5px; }
+    select.tts-rate {
+      width: auto;
+      padding: 5px 7px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--btn-sec-bg);
+      color: var(--text-light);
+      border: 1px solid var(--btn-sec-border);
+    }
+
+    /* FULL-SCREEN TRANSLATION SWITCHER BAR */
+    .fs-ver-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .card.is-fullscreen .fs-ver-bar {
+      display: flex;
+    }
+    .fs-ver-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+    }
+    select.fs-ver-select {
+      width: auto;
+      max-width: 190px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--gold-primary);
+      background: var(--surface-bg);
+      color: var(--gold-glow);
+      font-weight: 700;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .action-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .action-strip button.sm {
+      padding: 5px 8px;
+      font-size: 0.72rem;
+      border-radius: 7px;
+      gap: 4px;
+    }
+    .hl-swatches { display: flex; align-items: center; gap: 4px; }
+    .hl-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.55rem;
+      line-height: 1;
+      color: #f8fafc;
+    }
+    .hl-dot.active { border-color: var(--gold-glow); transform: scale(1.18); box-shadow: 0 0 4px var(--gold-primary); }
+    .hl-gold { background: rgba(250, 204, 21, 0.75); }
+    .hl-blue { background: rgba(56, 189, 248, 0.75); }
+    .hl-green { background: rgba(16, 185, 129, 0.75); }
+    .hl-rose { background: rgba(244, 63, 94, 0.75); }
+    .hl-clear { background: #475569; }
+
+    .notif-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow), var(--blue-accent));
+    }
+    h2 { font-size: 1.05rem; margin: 0; color: var(--gold-glow); display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .sec-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .fs-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: var(--blue-accent);
+      cursor: pointer;
+    }
+
+    .card.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 2000 !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 12px 12px 14px 12px !important;
+    }
+    .card.is-fullscreen .sec-head,
+    .card.is-fullscreen .tts-bar,
+    .card.is-fullscreen .pill-badge,
+    .card.is-fullscreen .sub {
+      flex-shrink: 0 !important;
+    }
+    .card.is-fullscreen .scripture,
+    .card.is-fullscreen .tool-content,
+    .card.is-fullscreen .mem-box {
+      max-height: none !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      margin-top: 6px !important;
+      margin-bottom: 0 !important;
+    }
+    .card.is-fullscreen .fs-hide-in-fs {
+      display: none !important;
+    }
+
+    .card.comm-box-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 2000 !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 12px 14px 18px 14px !important;
+    }
+    .card.comm-box-fullscreen .tools-nav,
+    .card.comm-box-fullscreen #tool-commentary-controls,
+    .card.comm-box-fullscreen #tool-search-row,
+    .card.comm-box-fullscreen #tool-offline-panel,
+    .card.comm-box-fullscreen .sec-head {
+      display: none !important;
+    }
+    .comm-fs-exit-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      flex-shrink: 0;
+    }
+    .card.comm-box-fullscreen .comm-fs-exit-bar {
+      display: flex;
+    }
+    .card.comm-box-fullscreen #toolContent.tool-content {
+      max-height: none !important;
+      flex: 1 !important;
+      overflow-y: auto !important;
+    }
+
+    .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(226, 177, 60, 0.14);
+      border: 1px solid rgba(226, 177, 60, 0.4);
+      color: var(--gold-glow);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--btn-sec-border);
+      background: var(--input-bg);
+      color: var(--text-light);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--gold-primary); }
+    textarea { min-height: 95px; resize: vertical; }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+      color: #000;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    body.theme-white button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle):not(.fs-btn) { color: #ffffff; }
+    button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; width: 100%; }
+    button.secondary { background: var(--btn-sec-bg); border: 1px solid var(--btn-sec-border); color: var(--text-light); }
+    button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    button.full { width: 100%; }
+
+    .chap-pill {
+      display: inline-block;
+      padding: 7px 11px;
+      margin: 3px 4px 3px 0;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chap-pill.nt { border-color: rgba(56, 189, 248, 0.45); }
+    .chap-pill.active {
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+      color: #000;
+      border-color: var(--gold-glow);
+    }
+    body.theme-white .chap-pill.active { color: #fff; }
+
+    .scripture, .tool-content, .mem-box {
+      font-size: var(--scripture-size);
+      font-family: var(--scripture-font);
+    }
+    .scripture *, .tool-content *, .mem-box * {
+      font-family: var(--scripture-font);
+    }
+
+    .scripture {
+      background: var(--surface-bg);
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      margin-top: 10px;
+      max-height: 46vh;
+      overflow-y: auto;
+      line-height: 1.85;
+      scroll-behavior: smooth;
+    }
+    .verse-p {
+      margin: 0 0 10px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .verse-p:hover { background: rgba(226, 177, 60, 0.1); }
+    .verse-p.selected-verse {
+      outline: 1.5px solid var(--blue-accent);
+      border-left-color: var(--blue-accent);
+    }
+    .verse-p.hl-gold { background: rgba(250, 204, 21, 0.24); color: #fef9c3; }
+    .verse-p.hl-blue { background: rgba(56, 189, 248, 0.24); color: #e0f2fe; }
+    .verse-p.hl-green { background: rgba(16, 185, 129, 0.24); color: #d1fae5; }
+    .verse-p.hl-rose { background: rgba(244, 63, 94, 0.24); color: #ffe4e6; }
+    body.theme-white .verse-p.hl-gold { background: rgba(250, 204, 21, 0.38); color: #0f172a; }
+    body.theme-white .verse-p.hl-blue { background: rgba(56, 189, 248, 0.30); color: #0f172a; }
+    body.theme-white .verse-p.hl-green { background: rgba(16, 185, 129, 0.28); color: #0f172a; }
+    body.theme-white .verse-p.hl-rose { background: rgba(244, 63, 94, 0.25); color: #0f172a; }
+
+    .verse-p.speaking-verse {
+      background: rgba(226, 177, 60, 0.32) !important;
+      border-left-color: var(--gold-glow);
+      box-shadow: 0 0 10px rgba(226, 177, 60, 0.22);
+    }
+    .verse-num { color: var(--gold-glow); font-weight: 800; font-size: 0.8em; margin-right: 7px; }
+
+    .strong-link {
+      display: inline-block;
+      color: var(--blue-accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 6px;
+      padding: 0 5px;
+      margin: 0 2px;
+      font-size: 0.72em;
+      font-weight: 700;
+      text-decoration: none;
+      vertical-align: super;
+      cursor: pointer;
+    }
+
+    .tools-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .tool-tab {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tool-tab.active {
+      background: rgba(226, 177, 60, 0.18);
+      border-color: var(--gold-primary);
+      color: var(--gold-glow);
+    }
+    .tool-content {
+      background: var(--surface-bg);
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      padding: 15px;
+      max-height: 45vh;
+      overflow-y: auto;
+      line-height: 1.7;
+    }
+    .tool-entry { border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 10px; }
+    .tool-entry:last-child { border-bottom: none; margin-bottom: 0; }
+
+    .mem-box {
+      background: var(--surface-bg);
+      padding: 16px;
+      border-radius: 14px;
+      border-left: 4px solid var(--gold-primary);
+      font-style: italic;
+      margin: 12px 0;
+    }
+    .blur { filter: blur(5px); user-select: none; }
+
+    nav.dock {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--dock-bg);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 11px 4px;
+      z-index: 950;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+    }
+    .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+    .nav-item.active { color: var(--gold-glow); }
+
+    .cmp-box {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      background: var(--surface-bg);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(226, 177, 60, 0.35);
+    }
+    .cmp-item { margin-bottom: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 6px; }
+    .cmp-item:last-child { margin-bottom: 0; border-bottom: none; }
+
+    .res-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .res-item {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    mark.search-hit {
+      background: rgba(250, 204, 21, 0.34);
+      color: #fef08a;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    body.theme-white mark.search-hit {
+      background: rgba(250, 204, 21, 0.55);
+      color: #78350f;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--input-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow));
+      transition: width 0.2s;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- FIXED / STICKY COLORFUL TOP HEADER -->
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-emblem">👑</div>
+        <div>
+          <h1>Daily Word 365</h1>
+          <div class="brand-subtitle" id="netStatus">🟢 ONLINE • AUTO-CACHING</div>
+        </div>
+      </div>
+      <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)">
+        <option value="KJV" selected>KJV (King James + Strong's)</option>
+        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="NLT">NLT (New Living)</option>
+        <option value="AMP">AMP (Amplified)</option>
+        <option value="MSG">MSG (The Message)</option>
+        <option value="BSB">BSB (Modern Clear)</option>
+      </select>
+    </div>
+
+    <div class="display-bar">
+      <div class="size-group">
+        <button class="disp-btn" onclick="changeFontSize(-0.08)">A−</button>
+        <span id="fontSizeLabel" style="font-size:0.7rem;color:var(--text-muted);min-width:32px;text-align:center;font-weight:700;">100%</span>
+        <button class="disp-btn" onclick="changeFontSize(0.08)">A+</button>
+      </div>
+
+      <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)">
+        <option value="sans">Modern Sans</option>
+        <option value="serif">Classic Serif</option>
+        <option value="mono">Clear Mono</option>
+      </select>
+
+      <div class="theme-dots">
+        <div class="theme-dot dot-black active" id="th-black" onclick="setTheme('black')" title="Black Theme"></div>
+        <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="White Theme"></div>
+        <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Gray Theme"></div>
+      </div>
+    </div>
+
+    <!-- PINNED WEEKLY MEMORY VERSE BANNER -->
+    <div class="header-mem-strip" onclick="switchTab('memory')" title="Tap to open Memory Verse tab">
+      <div class="header-mem-body">
+        <div class="header-mem-ref" id="headerMemRef">💡 Week 1 Memory • Genesis 1:1</div>
+        <div class="header-mem-text clamped" id="headerMemText">Loading weekly memory verse...</div>
+      </div>
+      <button class="header-mem-toggle" id="headerMemToggleBtn" onclick="event.stopPropagation(); toggleHeaderMemExpand()">Expand</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: 5-CHAPTER PLAN -->
+  <div id="view-plan5" class="card">
+    <div class="sec-head">
+      <h2 id="planDayTitle">📅 Day 1 of 365</h2>
+      <div class="sec-head-actions">
+        <button class="sm secondary" onclick="changePlanDay(-1)">◀ Prev</button>
+        <button class="sm" onclick="changePlanDay(1)">Next ▶</button>
+        <button class="fs-btn" id="fsBtn-plan5" onclick="toggleSectionFullscreen('plan5')">⛶ Full Screen</button>
+      </div>
+    </div>
+    <div class="fs-ver-bar">
+      <span class="fs-ver-label">🌐 Translation:</span>
+      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)">
+        <option value="KJV" selected>KJV (King James + Strong's)</option>
+        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="NLT">NLT (New Living)</option>
+        <option value="AMP">AMP (Amplified)</option>
+        <option value="MSG">MSG (The Message)</option>
+        <option value="BSB">BSB (Modern Clear)</option>
+      </select>
+    </div>
+    <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
+    <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 10px;"></div>
+
+    <!-- AUDIO TTS BAR FOR 5-CHAP PLAN (KEPT VISIBLE IN FULL SCREEN) -->
+    <div class="tts-bar">
+      <span class="tts-status" id="ttsStatus-plan">🔊 Android Voice Ready</span>
+      <div class="tts-controls">
+        <select class="tts-rate" id="ttsRate-plan" onchange="syncTtsRate(this.value)">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <button class="sm" onclick="playPlanChapterAudio()">▶ Listen</button>
+        <button class="sm secondary" onclick="pauseResumeTts()">⏸</button>
+        <button class="sm secondary" onclick="stopTts()">⏹</button>
+      </div>
+    </div>
+
+    <div id="planScripture" class="scripture">Loading chapters...</div>
+    <button id="completeDayBtn" class="success fs-hide-in-fs" onclick="toggleDayComplete()" style="margin-top: 12px;">Mark Day Complete ✓</button>
+
+    <!-- NATIVE ANDROID NOTIFICATIONS PANEL -->
+    <div class="notif-box fs-hide-in-fs">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+        <strong style="font-size:0.84rem;color:var(--blue-accent);">🔔 Native Phone Study Reminders</strong>
+        <span id="notifPermBadge" style="font-size:0.72rem;color:var(--gold-glow);font-weight:700;">Checking...</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:6px;">
+        <input type="time" id="reminderTimeInput" value="06:30" onchange="saveReminderTime(this.value)">
+        <button class="sm" onclick="enableNativeNotifications()">Enable Alerts</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <button class="sm secondary" onclick="sendTestNotification()">🔔 Test Alert Now</button>
+        <button class="sm secondary" onclick="addCalendarReminder()">📅 Calendar Backup</button>
+      </div>
+      <div id="notifHelpText" style="font-size:0.72rem;color:var(--text-muted);margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: 1-CHAPTER DEEP STUDY -->
+  <div id="view-study1" class="card" style="display:none;">
+    <div class="sec-head">
+      <h2 id="studyDayTitle">📖 Deep Study • Day 1</h2>
+      <div class="sec-head-actions">
+        <button class="sm secondary" onclick="changeStudyDay(-1)">◀ Prev</button>
+        <button class="sm" onclick="changeStudyDay(1)">Next ▶</button>
+        <button class="fs-btn" id="fsBtn-study1" onclick="toggleSectionFullscreen('study1')">⛶ Full Screen</button>
+      </div>
+    </div>
+    <div class="fs-ver-bar">
+      <span class="fs-ver-label">🌐 Translation:</span>
+      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)">
+        <option value="KJV" selected>KJV (King James + Strong's)</option>
+        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="NLT">NLT (New Living)</option>
+        <option value="AMP">AMP (Amplified)</option>
+        <option value="MSG">MSG (The Message)</option>
+        <option value="BSB">BSB (Modern Clear)</option>
+      </select>
+    </div>
+    <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
+
+    <!-- AUDIO TTS BAR FOR DEEP STUDY (KEPT VISIBLE IN FULL SCREEN) -->
+    <div class="tts-bar">
+      <span class="tts-status" id="ttsStatus-study">🔊 Listen & Follow Along</span>
+      <div class="tts-controls">
+        <select class="tts-rate" id="ttsRate-study" onchange="syncTtsRate(this.value)">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <button class="sm" onclick="playStudyChapterAudio()">▶ Listen</button>
+        <button class="sm secondary" onclick="pauseResumeTts()">⏸</button>
+        <button class="sm secondary" onclick="stopTts()">⏹</button>
+      </div>
+    </div>
+
+    <div class="sub fs-hide-in-fs">Tap any verse below to pin it as this week's Memory Verse.</div>
+    <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
+    <div class="fs-hide-in-fs">
+      <label style="display:block; font-size:0.84rem; font-weight:700; margin:12px 0 6px; color:var(--gold-glow);">My Observation, Doctrine & Prayer Notes</label>
+      <textarea id="studyNotes" placeholder="1. What does this chapter reveal about God & Ministry?&#10;2. Personal application / Observation:&#10;3. Prayer points & Action steps:" oninput="saveNotes()"></textarea>
+      <button class="success" onclick="shareStudy()" style="margin-top: 10px;">Share Study Note to WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- VIEW 3: WEEKLY MEMORY VERSE -->
+  <div id="view-memory" class="card" style="display:none;">
+    <div class="sec-head">
+      <h2 id="memWeekTitle">💡 Week 1 Memory Verse</h2>
+      <div class="sec-head-actions">
+        <button class="sm secondary" onclick="changeMemWeek(-1)">◀</button>
+        <button class="sm" onclick="changeMemWeek(1)">▶</button>
+        <button class="fs-btn" id="fsBtn-memory" onclick="toggleSectionFullscreen('memory')">⛶ Full Screen</button>
+      </div>
+    </div>
+    <div class="pill-badge fs-hide-in-fs" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
+    <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700;">Genesis 1:1</div>
+    <div id="memText" class="mem-box">Loading verse...</div>
+    <div class="grid-3 fs-hide-in-fs">
+      <button class="secondary" onclick="playMemoryAudio()">🔊 Listen</button>
+      <button class="secondary" onclick="toggleHideVerse()">Hide/Show</button>
+      <button onclick="shareMemoryVerse()">WhatsApp</button>
+    </div>
+    <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">Compare All Translations (KJV, Yoruba, NLT, AMP, MSG, BSB)</button>
+    <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
+  </div>
+
+  <!-- VIEW 4: BIBLE READER, VERSE PICKER, COPY, HIGHLIGHT & TTS AUDIO -->
+  <div id="view-reader" class="card" style="display:none;">
+    <div class="sec-head">
+      <h2>📖 Bible & Passage Picker</h2>
+      <div class="sec-head-actions">
+        <button class="fs-btn" id="fsBtn-reader" onclick="toggleSectionFullscreen('reader')">⛶ Full Screen</button>
+      </div>
+    </div>
+    <div class="fs-ver-bar">
+      <span class="fs-ver-label">🌐 Translation:</span>
+      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)">
+        <option value="KJV" selected>KJV (King James + Strong's)</option>
+        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="NLT">NLT (New Living)</option>
+        <option value="AMP">AMP (Amplified)</option>
+        <option value="MSG">MSG (The Message)</option>
+        <option value="BSB">BSB (Modern Clear)</option>
+      </select>
+    </div>
+    <div class="grid-2 fs-hide-in-fs">
+      <select id="readBook" onchange="updateReadChapters()"></select>
+      <select id="readChap" onchange="loadReadChapter()"></select>
+    </div>
+    <div class="grid-2 fs-hide-in-fs" style="margin-bottom: 10px;">
+      <div>
+        <label style="font-size:0.74rem; color:var(--text-muted);">From Verse</label>
+        <select id="readVerseFrom" onchange="filterPassageRange()"></select>
+      </div>
+      <div>
+        <label style="font-size:0.74rem; color:var(--text-muted);">To Verse (Up to)</label>
+        <select id="readVerseTo" onchange="filterPassageRange()"></select>
+      </div>
+    </div>
+
+    <!-- AUDIO TTS CONTROLS FOR SELECTED VERSE & VERSE RANGE (KEPT VISIBLE IN FULL SCREEN) -->
+    <div class="tts-bar">
+      <span class="tts-status" id="ttsStatus-reader">🔊 Tap a verse or Read Range</span>
+      <div class="tts-controls">
+        <select class="tts-rate" id="ttsRate-reader" onchange="syncTtsRate(this.value)">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <button class="sm" onclick="playSelectedSingleVerse()" title="Read only the tapped/selected verse">▶ Verse</button>
+        <button class="sm" onclick="playReaderRangeAudio()" title="Read From Verse to To Verse">▶ Range</button>
+        <button class="sm secondary" onclick="pauseResumeTts()">⏸</button>
+        <button class="sm secondary" onclick="stopTts()">⏹</button>
+      </div>
+    </div>
+
+    <!-- COPY VERSE / COPY RANGE & HIGHLIGHT VERSE / HIGHLIGHT PASSAGE BAR -->
+    <div class="action-strip fs-hide-in-fs">
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="sm secondary" onclick="copySelectedVerse()">📋 Verse</button>
+        <button class="sm secondary" onclick="copyPassageRange()">📋 Range</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <div class="hl-swatches">
+          <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold Highlight"></div>
+          <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue Highlight"></div>
+          <div class="hl-dot hl-green" id="hlDot-green" onclick="selectHighlightColor('green')" title="Green Highlight"></div>
+          <div class="hl-dot hl-rose" id="hlDot-rose" onclick="selectHighlightColor('rose')" title="Rose Highlight"></div>
+          <div class="hl-dot hl-clear" id="hlDot-clear" onclick="selectHighlightColor('')" title="Remove Highlight">✕</div>
+        </div>
+        <button class="sm" onclick="highlightSelectedVerse()">🖍 Verse</button>
+        <button class="sm" onclick="highlightPassageRange()">🖍 Range</button>
+      </div>
+    </div>
+
+    <div class="grid-3 fs-hide-in-fs">
+      <button class="sm secondary" onclick="stepReadChap(-1)">◀ Prev</button>
+      <button class="sm" onclick="compareVerseOne()">Compare All</button>
+      <button class="sm" onclick="stepReadChap(1)">Next ▶</button>
+    </div>
+    <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
+
+    <div class="fs-hide-in-fs" style="margin-top: 14px; border-top: 1px solid rgba(226,177,60,0.2); padding-top: 12px;">
+      <h3 style="font-size:0.92rem; color:var(--gold-glow); margin:0 0 8px;">🔍 Search Bible (Works Online & Offline)</h3>
+      <div class="row">
+        <input type="text" id="searchInput" placeholder="Enter word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
+        <button onclick="searchBible()">Search</button>
+      </div>
+      <div id="searchResults"></div>
+    </div>
+
+    <div id="readScripture" class="scripture">Loading...</div>
+  </div>
+
+  <!-- VIEW 5: STUDY TOOLS, COMMENTARY & OFFLINE DOWNLOADER -->
+  <div id="view-tools" class="card" style="display:none;">
+    <div class="sec-head">
+      <h2>📚 Ministry Study & Offline</h2>
+      <div class="sec-head-actions">
+        <button class="fs-btn" id="fsBtn-commBox" onclick="toggleCommentaryBoxFullscreen()">⛶ Commentary Full</button>
+        <button class="fs-btn" id="fsBtn-tools" onclick="toggleSectionFullscreen('tools')">⛶ Full Screen</button>
+      </div>
+    </div>
+    <div class="tools-nav">
+      <div class="tool-tab active" id="tab-mh" onclick="switchTool('mh')">Matthew Henry</div>
+      <div class="tool-tab" id="tab-jg" onclick="switchTool('jg')">John Gill</div>
+      <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Dict.</div>
+      <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
+      <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
+      <div class="tool-tab" id="tab-offline" onclick="switchTool('offline')">📥 Offline Packs</div>
+    </div>
+
+    <div id="tool-commentary-controls">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="toolBook" onchange="updateToolChapters()"></select>
+        <select id="toolChap" onchange="loadCurrentTool()"></select>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <select id="toolSectionSelect" onchange="filterCommentarySection()">
+          <option value="ALL">All Sections / Verses</option>
+        </select>
+        <input type="text" id="toolCommFilter" placeholder="Filter within chapter..." oninput="filterCommentarySection()">
+      </div>
+    </div>
+
+    <div class="row" id="tool-search-row" style="display:none;">
+      <input type="text" id="toolQuery" placeholder="Enter Strong's # (G26, H430) or topic (Melchizedek, Tabernacle)" onkeydown="if(event.key==='Enter')runToolSearch()">
+      <button onclick="runToolSearch()">Look Up</button>
+    </div>
+
+    <!-- OFFLINE PACK MANAGER & ANDROID VOICE SETTINGS -->
+    <div id="tool-offline-panel" style="display:none;">
+      <div class="sub">Download complete Bible translations, commentaries, and choose your preferred Android TTS voice.</div>
+      <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
+
+      <!-- ANDROID TTS SYSTEM VOICE PICKER -->
+      <div class="tool-entry" style="background:rgba(56,189,248,0.08);padding:12px;border-radius:12px;border:1px solid rgba(56,189,248,0.35);">
+        <strong style="color:var(--blue-accent);">🎙️ Android TTS Voice Settings</strong>
+        <p style="font-size:0.77rem;color:var(--text-muted);margin:4px 0 8px;">
+          Android's built-in TTS engine doesn't include a native Yoruba voice yet, so the app automatically smooths Yoruba diacritics (<em>ẹ, ọ, ṣ</em>) for clear reading. Pick any voice installed on your phone (e.g. Nigerian English <code>en-NG</code>):
+        </p>
+        <div class="row" style="margin-bottom:6px;">
+          <select id="ttsVoiceSelect" onchange="saveSelectedVoice(this.value)">
+            <option value="AUTO">Auto (Best Available Voice)</option>
+          </select>
+          <button class="sm secondary" onclick="testSelectedVoice()">🔊 Test</button>
+        </div>
+      </div>
+
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">1. Full English Bible (1-Tap)</strong>
+        <div class="row" style="margin-top:6px;">
+          <select id="offlineVerSelect">
+            <option value="KJV">KJV (King James + Strong's)</option>
+            <option value="NLT">NLT (New Living Translation)</option>
+            <option value="AMP">AMP (Amplified Bible)</option>
+            <option value="MSG">MSG (The Message)</option>
+            <option value="BSB">BSB (Berean Standard Bible)</option>
+          </select>
+          <button onclick="downloadFullEnglishOffline()">Download</button>
+        </div>
+      </div>
+
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">2. Full Bíbélì Mímọ́ (Yoruba — 66 Books)</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Saves all 1,189 chapters of the Yoruba Bible onto your phone.</p>
+        <button class="full" onclick="downloadFullYorubaOffline()">📥 Download All 66 Books (Yoruba)</button>
+      </div>
+
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">3. Commentaries (Matthew Henry & John Gill)</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 6px;">Download a single book fast or save the entire 66-book commentary:</p>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <select id="offlineCommSource">
+            <option value="matthew-henry">Matthew Henry</option>
+            <option value="john-gill">John Gill</option>
+          </select>
+          <select id="offlineCommBook"></select>
+        </div>
+        <div class="grid-2">
+          <button class="secondary" onclick="downloadCommentaryOffline(false)">Download Book</button>
+          <button onclick="downloadCommentaryOffline(true)">All 66 Books</button>
+        </div>
+      </div>
+
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">4. Strong's Greek & Hebrew + Core Reference</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Saves the complete Strong's Concordance plus 24 foundational Bible Encyclopedia & Webster 1828 entries offline.</p>
+        <button class="secondary full" onclick="downloadStrongsAndRefOffline()">📥 Download Strong's & Core Reference</button>
+      </div>
+
+      <div id="offlineProgressBox" style="display:none;margin-top:10px;">
+        <div id="offlineProgressText" style="font-size:0.8rem;color:var(--gold-glow);font-weight:700;">Preparing download...</div>
+        <div class="progress-track"><div id="offlineProgressFill" class="progress-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="comm-fs-exit-bar">
+      <span id="commFsLabel" style="font-size:0.78rem;font-weight:700;color:var(--gold-glow);">Commentary Full Screen</span>
+      <button class="sm secondary" onclick="toggleCommentaryBoxFullscreen()">✕ Exit Full Screen</button>
+    </div>
+    <div id="toolHeader" style="font-size:0.84rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
+      Matthew Henry's Commentary
+    </div>
+    <div id="toolContent" class="tool-content">Loading commentary...</div>
+  </div>
+
+  <!-- BOTTOM DOCK -->
+  <nav class="dock">
+    <div class="nav-item active" id="n-plan5" onclick="switchTab('plan5')">
+      <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+      <span>5-Chap Plan</span>
+    </div>
+    <div class="nav-item" id="n-study1" onclick="switchTab('study1')">
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5.47 11.5L12 15l6.53-3.5L12 8l-6.53 3.5z"/></svg>
+      <span>Deep Study</span>
+    </div>
+    <div class="nav-item" id="n-memory" onclick="switchTab('memory')">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <span>Memory</span>
+    </div>
+    <div class="nav-item" id="n-reader" onclick="switchTab('reader')">
+      <svg viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.65 1 5.5v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 19.45 5.05 19 6.5 19c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.15-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V5.5c-.35-.25-.85-.4-1.5-.5z"/></svg>
+      <span>Bible & Search</span>
+    </div>
+    <div class="nav-item" id="n-tools" onclick="switchTab('tools')">
+      <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+      <span>Tools</span>
+    </div>
+  </nav>
+</div>
+
+<script>
+const BOOKS = [
+  [1,"Genesis",50,"GEN"],[2,"Exodus",40,"EXO"],[3,"Leviticus",27,"LEV"],[4,"Numbers",36,"NUM"],[5,"Deuteronomy",34,"DEU"],
+  [6,"Joshua",24,"JOS"],[7,"Judges",21,"JDG"],[8,"Ruth",4,"RUT"],[9,"1 Samuel",31,"1SA"],[10,"2 Samuel",24,"2SA"],
+  [11,"1 Kings",22,"1KI"],[12,"2 Kings",25,"2KI"],[13,"1 Chronicles",29,"1CH"],[14,"2 Chronicles",36,"2CH"],[15,"Ezra",10,"EZR"],
+  [16,"Nehemiah",13,"NEH"],[17,"Esther",10,"EST"],[18,"Job",42,"JOB"],[19,"Psalms",150,"PSA"],[20,"Proverbs",31,"PRO"],
+  [21,"Ecclesiastes",12,"ECC"],[22,"Song of Solomon",8,"SNG"],[23,"Isaiah",66,"ISA"],[24,"Jeremiah",52,"JER"],[25,"Lamentations",5,"LAM"],
+  [26,"Ezekiel",48,"EZK"],[27,"Daniel",12,"DAN"],[28,"Hosea",14,"HOS"],[29,"Joel",3,"JOL"],[30,"Amos",9,"AMO"],
+  [31,"Obadiah",1,"OBA"],[32,"Jonah",4,"JON"],[33,"Micah",7,"MIC"],[34,"Nahum",3,"NAM"],[35,"Habakkuk",3,"HAB"],
+  [36,"Zephaniah",3,"ZEP"],[37,"Haggai",2,"HAG"],[38,"Zechariah",14,"ZEC"],[39,"Malachi",4,"MAL"],[40,"Matthew",28,"MAT"],
+  [41,"Mark",16,"MRK"],[42,"Luke",24,"LUK"],[43,"John",21,"JHN"],[44,"Acts",28,"ACT"],[45,"Romans",16,"ROM"],
+  [46,"1 Corinthians",16,"1CO"],[47,"2 Corinthians",13,"2CO"],[48,"Galatians",6,"GAL"],[49,"Ephesians",6,"EPH"],[50,"Philippians",4,"PHP"],
+  [51,"Colossians",4,"COL"],[52,"1 Thessalonians",5,"1TH"],[53,"2 Thessalonians",3,"2TH"],[54,"1 Timothy",6,"1TI"],[55,"2 Timothy",4,"2TI"],
+  [56,"Titus",3,"TIT"],[57,"Philemon",1,"PHM"],[58,"Hebrews",13,"HEB"],[59,"James",5,"JAS"],[60,"1 Peter",5,"1PE"],
+  [61,"2 Peter",3,"2PE"],[62,"1 John",5,"1JN"],[63,"2 John",1,"2JN"],[64,"3 John",1,"3JN"],[65,"Jude",1,"JUD"],[66,"Revelation",22,"REV"]
+];
+
+const OT_CHAPS = [], NT_CHAPS = [];
+BOOKS.forEach(([id, name, count]) => {
+  for (let c = 1; c <= count; c++) {
+    if (id <= 39) OT_CHAPS.push({ id, name, c, tag: "OT" });
+    else NT_CHAPS.push({ id, name, c, tag: "NT" });
+  }
+});
+
+const MONTHLY_PILLARS = [
+  { title: "Month 1: Foundations of Faith & Creation", list: [
+    ["Genesis",1,27],["Genesis",2,7],["Genesis",3,15],["Genesis",12,2],["Genesis",15,6],["Genesis",22,14],
+    ["Exodus",3,14],["Exodus",12,13],["Exodus",14,14],["Exodus",20,3],["Deuteronomy",6,5],["Deuteronomy",8,3],
+    ["Deuteronomy",28,1],["Deuteronomy",30,19],["John",1,1],["John",3,16],["John",14,6],["John",15,5],
+    ["John",17,3],["Romans",3,23],["Romans",4,20],["Romans",5,8],["Romans",6,23],["Romans",8,1],
+    ["Ephesians",1,3],["Ephesians",2,8],["Colossians",1,16],["Colossians",2,9],["Hebrews",1,3],["Hebrews",11,1],["Hebrews",12,2]
+  ]},
+  { title: "Month 2: Life, Character & Teaching of Jesus", list: [
+    ["Matthew",5,16],["Matthew",6,33],["Matthew",7,7],["Matthew",13,44],["Matthew",16,16],["Matthew",18,20],
+    ["Matthew",24,35],["Matthew",25,21],["Matthew",28,19],["Mark",1,17],["Mark",4,39],["Mark",10,45],
+    ["Luke",4,18],["Luke",9,23],["Luke",10,19],["Luke",15,20],["Luke",18,1],["Luke",24,49],
+    ["John",4,24],["John",6,35],["John",10,10],["John",11,25],["John",13,35],["John",16,33],
+    ["John",20,29],["John",21,17],["Philippians",2,5],["1 John",1,9]
+  ]},
+  { title: "Month 3: The Holy Spirit & Birth of the Church", list: [
+    ["Acts",1,8],["Acts",2,4],["Acts",3,6],["Acts",4,12],["Acts",5,29],["Acts",6,3],["Acts",8,29],
+    ["Acts",9,15],["Acts",10,38],["Acts",11,26],["Acts",13,2],["Acts",14,22],["Acts",15,11],["Acts",16,31],
+    ["Acts",17,28],["Acts",18,9],["Acts",19,2],["Acts",20,24],["Acts",26,18],["Acts",28,31],["Joel",2,28],
+    ["Ezekiel",36,26],["Ezekiel",37,5],["John",7,38],["Romans",8,14],["1 Corinthians",2,12],
+    ["1 Corinthians",12,7],["1 Corinthians",13,13],["1 Corinthians",14,1],["Galatians",5,22],["Ephesians",4,3]
+  ]},
+  { title: "Month 4: Prayer, Worship & Intimacy with God", list: [
+    ["Psalms",1,2],["Psalms",8,4],["Psalms",16,11],["Psalms",19,1],["Psalms",23,1],["Psalms",24,3],
+    ["Psalms",27,4],["Psalms",32,8],["Psalms",34,8],["Psalms",37,4],["Psalms",42,1],["Psalms",46,1],
+    ["Psalms",51,10],["Psalms",63,1],["Psalms",84,10],["Psalms",90,12],["Psalms",91,1],["Psalms",100,4],
+    ["Psalms",103,2],["Psalms",119,105],["Psalms",121,1],["Psalms",139,23],["Psalms",145,18],["Isaiah",6,8],
+    ["Isaiah",40,31],["Isaiah",55,6],["Isaiah",58,11],["Luke",11,9],["James",5,16],["Revelation",4,11]
+  ]},
+  { title: "Month 5: Wisdom for Life, Family & Decisions", list: [
+    ["Proverbs",1,7],["Proverbs",2,6],["Proverbs",3,5],["Proverbs",4,23],["Proverbs",5,21],["Proverbs",6,6],
+    ["Proverbs",8,11],["Proverbs",9,10],["Proverbs",10,22],["Proverbs",11,14],["Proverbs",12,15],["Proverbs",13,20],
+    ["Proverbs",14,12],["Proverbs",15,1],["Proverbs",16,3],["Proverbs",17,17],["Proverbs",18,10],["Proverbs",19,21],
+    ["Proverbs",20,7],["Proverbs",21,21],["Proverbs",22,6],["Proverbs",23,17],["Proverbs",24,16],["Proverbs",25,28],
+    ["Proverbs",27,17],["Proverbs",28,13],["Proverbs",29,18],["Proverbs",31,25],["Ecclesiastes",3,1],["Ecclesiastes",12,13],["James",1,5]
+  ]},
+  { title: "Month 6: Godly Leadership & Shepherding", list: [
+    ["Exodus",18,21],["Numbers",11,29],["Numbers",13,30],["Numbers",14,24],["Joshua",1,8],["Joshua",24,15],
+    ["1 Samuel",3,10],["1 Samuel",16,7],["1 Samuel",17,45],["2 Samuel",7,16],["2 Samuel",11,27],["2 Samuel",12,13],
+    ["1 Kings",3,9],["1 Kings",18,21],["1 Kings",19,12],["Nehemiah",1,4],["Nehemiah",2,17],["Nehemiah",4,14],
+    ["Nehemiah",6,3],["Ezekiel",34,15],["1 Timothy",3,1],["1 Timothy",4,12],["2 Timothy",2,15],["2 Timothy",4,2],
+    ["Titus",1,9],["Titus",2,7],["1 Peter",5,2],["3 John",1,4],["Jude",1,20],["Revelation",2,10]
+  ]},
+  { title: "Month 7: Sound Doctrine & Grace", list: [
+    ["Romans",1,16],["Romans",2,4],["Romans",7,25],["Romans",9,16],["Romans",10,9],["Romans",11,33],
+    ["Romans",12,2],["Romans",13,1],["Romans",14,17],["Romans",15,13],["Galatians",1,10],["Galatians",2,20],
+    ["Galatians",3,11],["Galatians",4,6],["Galatians",6,9],["Ephesians",3,20],["Ephesians",5,18],["Colossians",3,16],
+    ["Colossians",4,6],["Hebrews",2,18],["Hebrews",3,14],["Hebrews",4,16],["Hebrews",5,14],["Hebrews",6,1],
+    ["Hebrews",7,25],["Hebrews",8,10],["Hebrews",9,14],["Hebrews",10,23],["Hebrews",13,8],["1 John",2,15],["1 John",3,1]
+  ]},
+  { title: "Month 8: Holiness, Integrity & Maturity", list: [
+    ["Leviticus",19,2],["Job",1,21],["Job",2,10],["Job",38,4],["Job",42,5],["Psalms",15,1],
+    ["Psalms",25,4],["Psalms",112,1],["Daniel",1,8],["Daniel",3,17],["Daniel",6,10],["Micah",6,8],
+    ["Matthew",23,23],["1 Corinthians",3,16],["1 Corinthians",6,19],["1 Corinthians",9,24],["1 Corinthians",10,13],["1 Corinthians",11,26],
+    ["2 Corinthians",4,16],["2 Corinthians",5,17],["2 Corinthians",6,14],["2 Corinthians",7,1],["Philippians",1,6],["Philippians",3,14],
+    ["Philippians",4,8],["1 Thessalonians",4,3],["1 Thessalonians",5,16],["James",2,17],["James",3,17],["James",4,7],["1 Peter",2,9]
+  ]},
+  { title: "Month 9: Spiritual Warfare & Perseverance", list: [
+    ["Genesis",39,9],["Genesis",45,5],["Genesis",50,20],["2 Chronicles",20,15],["Esther",4,14],["Psalms",2,8],
+    ["Psalms",18,2],["Psalms",35,1],["Psalms",91,4],["Psalms",118,17],["Psalms",124,8],["Isaiah",41,10],
+    ["Isaiah",43,2],["Isaiah",54,17],["Jeremiah",1,8],["Jeremiah",29,11],["Zechariah",4,6],["Matthew",4,4],
+    ["Luke",22,32],["2 Corinthians",10,4],["2 Corinthians",11,30],["2 Corinthians",12,9],["Ephesians",6,11],["1 Peter",3,15],
+    ["1 Peter",4,12],["2 Peter",1,3],["2 Peter",2,9],["1 John",4,4],["1 John",5,4],["Revelation",12,11]
+  ]},
+  { title: "Month 10: Evangelism, Missions & Compassion", list: [
+    ["Genesis",18,19],["Jonah",1,17],["Jonah",2,9],["Jonah",3,10],["Jonah",4,11],["Isaiah",52,7],
+    ["Isaiah",53,5],["Isaiah",60,1],["Isaiah",61,1],["Jeremiah",20,9],["Ezekiel",3,17],["Ezekiel",33,11],
+    ["Matthew",9,37],["Matthew",10,8],["Matthew",22,37],["Mark",5,19],["Mark",16,15],["Luke",14,23],
+    ["Luke",19,10],["John",9,25],["John",12,32],["Romans",10,14],["Romans",16,20],["1 Corinthians",1,18],
+    ["1 Corinthians",15,58],["2 Corinthians",5,20],["2 Corinthians",8,9],["2 Corinthians",9,8],["Philemon",1,6],["2 Peter",3,9],["Revelation",7,9]
+  ]},
+  { title: "Month 11: Prophetic Hope, Justice & Revival", list: [
+    ["2 Chronicles",7,14],["Ezra",7,10],["Ezra",9,8],["Isaiah",1,18],["Isaiah",2,2],["Isaiah",9,6],
+    ["Isaiah",11,2],["Isaiah",35,4],["Isaiah",65,17],["Jeremiah",31,3],["Jeremiah",33,3],["Hosea",6,1],
+    ["Hosea",14,4],["Amos",5,24],["Habakkuk",2,14],["Habakkuk",3,17],["Haggai",1,8],["Haggai",2,9],
+    ["Zechariah",8,16],["Zechariah",12,10],["Malachi",3,10],["Malachi",4,2],["Matthew",24,14],["1 Thessalonians",4,16],
+    ["2 Thessalonians",1,7],["2 Thessalonians",2,15],["2 Thessalonians",3,3],["Revelation",1,8],["Revelation",19,16],["Revelation",20,6]
+  ]},
+  { title: "Month 12: Finishing Strong & Eternal Perspective", list: [
+    ["Genesis",28,15],["Deuteronomy",31,6],["Deuteronomy",34,9],["1 Chronicles",29,11],["Psalms",33,12],["Psalms",67,1],
+    ["Psalms",73,26],["Psalms",96,3],["Psalms",107,20],["Psalms",133,1],["Psalms",146,5],["Psalms",150,6],
+    ["Proverbs",30,5],["Isaiah",26,3],["Isaiah",49,16],["Daniel",9,19],["Daniel",12,3],["Luke",1,37],
+    ["Luke",2,14],["John",1,14],["John",17,20],["Acts",20,32],["1 Corinthians",16,13],["2 Timothy",1,7],
+    ["2 Timothy",3,16],["Hebrews",12,1],["Hebrews",13,20],["1 Peter",1,3],["2 Peter",1,10],["Revelation",21,4],["Revelation",22,20]
+  ]}
+];
+
+const DEEP_STUDY_365 = [];
+MONTHLY_PILLARS.forEach(m => {
+  m.list.forEach(([book, chap, anchorVerse]) => {
+    DEEP_STUDY_365.push({ pillar: m.title, book, chap, anchorVerse });
+  });
+});
+
+let planDay = Number(localStorage.getItem("dw_planDay") || 1);
+let completedDays = JSON.parse(localStorage.getItem("dw_completed") || "[]");
+let activePlanIndex = 0;
+let selectedPlanVerse = null;
+let studyDay = Number(localStorage.getItem("dw_studyDay") || 1);
+let selectedStudyVerse = null;
+let memWeek = Number(localStorage.getItem("dw_memWeek") || 1);
+let verseHidden = false;
+let headerMemExpanded = false;
+let currentTool = "mh";
+let currentLoadedVerses = [];
+let currentPlanVerses = [];
+let currentStudyVerses = [];
+let selectedReaderVerse = 1;
+let currentHighlightColor = "gold";
+let strongsCache = null;
+let currentCommentarySections = [];
+let activeFullscreenSection = null;
+let isCommentaryBoxFullscreen = false;
+
+// --- VIEWPORT ANCHOR HELPERS (ZERO-JUMP SCROLL PRESERVATION) ---
+function captureScrollAnchor(boxId) {
+  const box = document.getElementById(boxId);
+  if (!box) return { verseNum: null, offsetWithinVerse: 0 };
+  const items = box.querySelectorAll(".verse-p");
+  if (!items || items.length === 0) return { verseNum: null, offsetWithinVerse: 0 };
+
+  const boxRect = box.getBoundingClientRect();
+  for (const el of items) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > boxRect.top + 4) {
+      const m = el.id.match(/-(\d+)$/);
+      return {
+        verseNum: m ? Number(m[1]) : null,
+        offsetWithinVerse: Math.max(0, boxRect.top - r.top)
+      };
+    }
+  }
+  return { verseNum: null, offsetWithinVerse: 0 };
+}
+
+function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  const targetV = (anchor && anchor.verseNum) ? anchor.verseNum : fallbackVerseNum;
+  if (!targetV) return;
+  const el = document.getElementById(`${idPrefix}${targetV}`);
+  if (!el) return;
+
+  const prevBehavior = box.style.scrollBehavior;
+  box.style.scrollBehavior = "auto";
+  const offset = (anchor && anchor.verseNum === targetV) ? (anchor.offsetWithinVerse || 0) : 0;
+  box.scrollTop = Math.max(0, el.offsetTop - box.offsetTop + offset);
+  requestAnimationFrame(() => {
+    box.style.scrollBehavior = prevBehavior || "";
+  });
+}
+
+// --- FULL-SCREEN TOGGLES ---
+function exitAllFullscreenModes() {
+  activeFullscreenSection = null;
+  isCommentaryBoxFullscreen = false;
+  ["plan5", "study1", "memory", "reader", "tools"].forEach(id => {
+    const card = document.getElementById(`view-${id}`);
+    const btn = document.getElementById(`fsBtn-${id}`);
+    if (card) card.classList.remove("is-fullscreen", "comm-box-fullscreen");
+    if (btn) btn.textContent = "⛶ Full Screen";
+  });
+  const commBtn = document.getElementById("fsBtn-commBox");
+  if (commBtn) commBtn.textContent = "⛶ Commentary Full";
+}
+
+function toggleSectionFullscreen(sectionId) {
+  const card = document.getElementById(`view-${sectionId}`);
+  const btn = document.getElementById(`fsBtn-${sectionId}`);
+  if (!card) return;
+
+  if (activeFullscreenSection === sectionId) {
+    exitAllFullscreenModes();
+    return;
+  }
+  exitAllFullscreenModes();
+  activeFullscreenSection = sectionId;
+  syncVersionSelects(getVersion());
+  card.classList.add("is-fullscreen");
+  if (btn) btn.textContent = "✕ Exit Full";
+  card.scrollTop = 0;
+}
+
+function toggleCommentaryBoxFullscreen() {
+  const card = document.getElementById("view-tools");
+  const commBtn = document.getElementById("fsBtn-commBox");
+  if (!card) return;
+
+  if (isCommentaryBoxFullscreen) {
+    exitAllFullscreenModes();
+    return;
+  }
+  exitAllFullscreenModes();
+  isCommentaryBoxFullscreen = true;
+  card.classList.add("comm-box-fullscreen");
+  const hdrText = document.getElementById("toolHeader")?.textContent || "Commentary Full Screen";
+  const lbl = document.getElementById("commFsLabel");
+  if (lbl) lbl.textContent = hdrText;
+  if (commBtn) commBtn.textContent = "✕ Exit Full";
+  const box = document.getElementById("toolContent");
+  if (box) box.scrollTop = 0;
+}
+
+// --- COPY VERSE / COPY RANGE & HIGHLIGHT VERSE / HIGHLIGHT PASSAGE ---
+function selectHighlightColor(color) {
+  currentHighlightColor = color;
+  ["gold", "blue", "green", "rose", ""].forEach(c => {
+    const id = c === "" ? "hlDot-clear" : `hlDot-${c}`;
+    const dot = document.getElementById(id);
+    if (dot) dot.classList.toggle("active", c === color);
+  });
+}
+
+function getChapterHighlightKey(bookName, chapNum, ver) {
+  const [bookId] = getBookMeta(bookName);
+  return `dw_hl_${ver}_${bookId}_${chapNum}`;
+}
+
+function getChapterHighlights(bookName, chapNum, ver) {
+  try {
+    return JSON.parse(localStorage.getItem(getChapterHighlightKey(bookName, chapNum, ver)) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveChapterHighlights(bookName, chapNum, ver, mapObj) {
+  localStorage.setItem(getChapterHighlightKey(bookName, chapNum, ver), JSON.stringify(mapObj));
+}
+
+function applyHighlightClassToVerseEl(el, color) {
+  if (!el) return;
+  el.classList.remove("hl-gold", "hl-blue", "hl-green", "hl-rose");
+  if (color) el.classList.add(`hl-${color}`);
+}
+
+function highlightSelectedVerse() {
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
+  const b = document.getElementById("readBook").value;
+  const c = Number(document.getElementById("readChap").value);
+  const ver = getVersion();
+  const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
+  const map = getChapterHighlights(b, c, ver);
+
+  if (currentHighlightColor) map[String(vNum)] = currentHighlightColor;
+  else delete map[String(vNum)];
+
+  saveChapterHighlights(b, c, ver, map);
+  applyHighlightClassToVerseEl(document.getElementById(`rv-${vNum}`), currentHighlightColor);
+  setTtsStatus("reader", currentHighlightColor ? `Highlighted v.${vNum}` : `Cleared highlight on v.${vNum}`);
+}
+
+function highlightPassageRange() {
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
+  const b = document.getElementById("readBook").value;
+  const c = Number(document.getElementById("readChap").value);
+  const ver = getVersion();
+  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
+  const start = Math.min(fromV, toV);
+  const end = Math.max(fromV, toV);
+
+  const map = getChapterHighlights(b, c, ver);
+  currentLoadedVerses.forEach(v => {
+    if (v.verse >= start && v.verse <= end) {
+      if (currentHighlightColor) map[String(v.verse)] = currentHighlightColor;
+      else delete map[String(v.verse)];
+      applyHighlightClassToVerseEl(document.getElementById(`rv-${v.verse}`), currentHighlightColor);
+    }
+  });
+  saveChapterHighlights(b, c, ver, map);
+  setTtsStatus("reader", currentHighlightColor ? `Highlighted vv.${start}–${end}` : `Cleared highlights vv.${start}–${end}`);
+}
+
+async function copyTextToClipboard(text, statusMsg) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setTtsStatus("reader", statusMsg);
+  } catch (e) {
+    setTtsStatus("reader", "Copy failed on this browser");
+  }
+}
+
+function copySelectedVerse() {
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
+  const b = document.getElementById("readBook").value;
+  const c = document.getElementById("readChap").value;
+  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
+  const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
+  const formatted = `${b} ${c}:${found.verse} (${verLabel})\n${found.text}`;
+  copyTextToClipboard(formatted, `📋 Copied ${b} ${c}:${found.verse}`);
+}
+
+function copyPassageRange() {
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
+  const b = document.getElementById("readBook").value;
+  const c = document.getElementById("readChap").value;
+  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
+  const start = Math.min(fromV, toV);
+  const end = Math.max(fromV, toV);
+  const slice = currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end);
+  if (slice.length === 0) return;
+
+  const header = start === end ? `${b} ${c}:${start} (${verLabel})` : `${b} ${c}:${start}–${end} (${verLabel})`;
+  const body = slice.map(v => `${v.verse}. ${v.text}`).join("\n");
+  copyTextToClipboard(`${header}\n${body}`, `📋 Copied ${header}`);
+}
+
+function toggleHeaderMemExpand() {
+  headerMemExpanded = !headerMemExpanded;
+  const txtEl = document.getElementById("headerMemText");
+  const btnEl = document.getElementById("headerMemToggleBtn");
+  txtEl.classList.toggle("clamped", !headerMemExpanded);
+  btnEl.textContent = headerMemExpanded ? "Compact" : "Expand";
+}
+
+// --- NATIVE ANDROID NOTIFICATIONS & DAILY REMINDER SCHEDULER ---
+let reminderTime = localStorage.getItem("dw_reminderTime") || "06:30";
+let remindersEnabled = localStorage.getItem("dw_remindersEnabled") === "true";
+
+function updateNotifBadge() {
+  const badge = document.getElementById("notifPermBadge");
+  const help = document.getElementById("notifHelpText");
+  const input = document.getElementById("reminderTimeInput");
+  if (input) input.value = reminderTime;
+
+  if (!("Notification" in window)) {
+    if (badge) badge.textContent = "Not supported";
+    return;
+  }
+  const perm = Notification.permission;
+  if (perm === "granted" && remindersEnabled) {
+    badge.textContent = `✅ Active (${reminderTime})`;
+    help.textContent = `Daily reminder set for ${reminderTime}. Tap "Test Alert Now" to preview on your phone's notification bar.`;
+  } else if (perm === "denied") {
+    badge.textContent = "⚠️ Blocked in Phone Settings";
+    help.textContent = "Open Android Settings → Apps → Daily Word 365 → Notifications and turn ON Allow notifications.";
+  } else {
+    badge.textContent = "Off";
+    help.textContent = "Tap Enable Alerts to receive native Android study reminders on your phone.";
+  }
+}
+
+function saveReminderTime(val) {
+  reminderTime = val || "06:30";
+  localStorage.setItem("dw_reminderTime", reminderTime);
+  updateNotifBadge();
+}
+
+async function showNativeNotification(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification(title, {
+      body,
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      vibrate: [200, 100, 200],
+      tag: "daily-word-reminder",
+      renotify: true
+    });
+    return true;
+  } catch (e) {
+    try {
+      new Notification(title, { body, icon: "./icon-192.png" });
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+}
+
+async function enableNativeNotifications() {
+  if (!("Notification" in window)) {
+    alert("Notifications are not supported on this device.");
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm === "granted") {
+    remindersEnabled = true;
+    localStorage.setItem("dw_remindersEnabled", "true");
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if ("periodicSync" in reg) {
+        await reg.periodicSync.register("daily-word-reminder", { minInterval: 24 * 60 * 60 * 1000 });
       }
-    }]
+    } catch (e) {}
+    updateNotifBadge();
+    await showNativeNotification(
+      "👑 Daily Word 365 Reminders Enabled",
+      `You will be reminded daily at ${reminderTime} for your 5-Chapter & Deep Study.`
+    );
+  } else {
+    remindersEnabled = false;
+    localStorage.setItem("dw_remindersEnabled", "false");
+    updateNotifBadge();
+    alert("To allow notifications on Android 13+, open phone Settings → Apps → Daily Word 365 → Notifications and switch Allow notifications ON.");
+  }
+}
+
+async function sendTestNotification() {
+  if (Notification.permission !== "granted") {
+    await enableNativeNotifications();
+    return;
+  }
+  const todays = getTodaysFiveChapters(planDay);
+  const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
+  await showNativeNotification(
+    `👑 Day ${planDay} Reading Ready`,
+    `Today's 5 Chapters: ${readingList}`
+  );
+}
+
+function checkDueDailyReminder() {
+  if (!remindersEnabled || Notification.permission !== "granted") return;
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0, 10);
+  const lastFired = localStorage.getItem("dw_lastNotifDate");
+  if (lastFired === todayStr || completedDays.includes(planDay)) return;
+
+  const [hh, mm] = reminderTime.split(":").map(Number);
+  const dueMinutes = hh * 60 + mm;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+  if (nowMinutes >= dueMinutes) {
+    localStorage.setItem("dw_lastNotifDate", todayStr);
+    const todays = getTodaysFiveChapters(planDay);
+    const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
+    showNativeNotification(
+      `👑 Daily Word 365 • Day ${planDay}`,
+      `Time for today's study: ${readingList}`
+    );
+  }
+}
+
+// --- ANDROID TEXT-TO-SPEECH (TTS) ENGINE WITH AUTO-SCROLL & YORUBA PHONETIC SMOOTHING ---
+let ttsQueue = [];
+let ttsIndex = 0;
+let ttsActiveContext = null;
+let ttsRate = Number(localStorage.getItem("dw_ttsRate") || 1.0);
+let ttsPreferredVoice = localStorage.getItem("dw_ttsVoice") || "AUTO";
+let ttsIsPaused = false;
+let ttsSessionId = 0;
+
+function populateAndroidVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const sel = document.getElementById("ttsVoiceSelect");
+  if (!sel || voices.length === 0) return;
+
+  const opts = [`<option value="AUTO">Auto (Best Available Voice)</option>`] +
+    voices.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join("");
+  sel.innerHTML = opts;
+  sel.value = ttsPreferredVoice;
+}
+
+function saveSelectedVoice(val) {
+  ttsPreferredVoice = val;
+  localStorage.setItem("dw_ttsVoice", val);
+}
+
+function normalizeYorubaForTts(text) {
+  return text
+    .replace(/ṣ/g, "sh").replace(/Ṣ/g, "Sh")
+    .replace(/[ẹèéẽ]/g, "e").replace(/[ẸÈÉẼ]/g, "E")
+    .replace(/[ọòóõ]/g, "o").replace(/[ỌÒÓÕ]/g, "O")
+    .replace(/[àáã]/g, "a").replace(/[ÀÁÃ]/g, "A")
+    .replace(/[ìíĩ]/g, "i").replace(/[ÌÍĨ]/g, "I")
+    .replace(/[ùúũ]/g, "u").replace(/[ÙÚŨ]/g, "U")
+    .replace(/[ǹń]/g, "n").replace(/[ǸŃ]/g, "N");
+}
+
+function testSelectedVoice() {
+  if (!("speechSynthesis" in window)) return;
+  stopTts();
+  const raw = "Ní àtètèkọ́ṣe ni Ọ̀rọ̀ wà, Ọ̀rọ̀ sì wà pẹ̀lú Ọlọ́run.";
+  const utter = new SpeechSynthesisUtterance(normalizeYorubaForTts(raw));
+  utter.rate = ttsRate;
+  const voice = pickBestAndroidVoice("YOR");
+  if (voice) utter.voice = voice;
+  window.speechSynthesis.speak(utter);
+}
+
+function syncTtsRate(val) {
+  ttsRate = Number(val) || 1.0;
+  localStorage.setItem("dw_ttsRate", ttsRate);
+  ["plan", "study", "reader"].forEach(id => {
+    const el = document.getElementById(`ttsRate-${id}`);
+    if (el) el.value = String(ttsRate);
+  });
+}
+
+function setTtsStatus(context, text) {
+  const el = document.getElementById(`ttsStatus-${context}`);
+  if (el) el.textContent = text;
+}
+
+function clearSpeakingHighlights() {
+  document.querySelectorAll(".verse-p.speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
+}
+
+function stopTts() {
+  ttsSessionId++;
+  ttsQueue = [];
+  ttsIndex = 0;
+  ttsIsPaused = false;
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  clearSpeakingHighlights();
+  if (ttsActiveContext) {
+    setTtsStatus(ttsActiveContext, "⏹ Stopped");
+    ttsActiveContext = null;
+  }
+}
+
+function pauseResumeTts() {
+  if (!("speechSynthesis" in window)) return;
+  if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+    window.speechSynthesis.pause();
+    ttsIsPaused = true;
+    if (ttsActiveContext) setTtsStatus(ttsActiveContext, "⏸ Paused");
+  } else if (window.speechSynthesis.paused || ttsIsPaused) {
+    window.speechSynthesis.resume();
+    ttsIsPaused = false;
+    if (ttsActiveContext && ttsQueue[ttsIndex]) {
+      setTtsStatus(ttsActiveContext, `🔊 Reading Verse ${ttsQueue[ttsIndex].verse}`);
+    }
+  }
+}
+
+function pickBestAndroidVoice(ver) {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (ttsPreferredVoice && ttsPreferredVoice !== "AUTO") {
+    const chosen = voices.find(v => v.name === ttsPreferredVoice);
+    if (chosen) return chosen;
+  }
+  if (ver === "YOR") {
+    return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("yo")) ||
+           voices.find(v => v.lang && v.lang.toLowerCase() === "en-ng") ||
+           voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
+  }
+  return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en") && v.default) ||
+         voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
+}
+
+function startTtsSequence(context, versesList, containerId, idPrefix) {
+  if (!("speechSynthesis" in window)) {
+    alert("Text-to-Speech is not supported in this browser.");
+    return;
+  }
+  if (!versesList || versesList.length === 0) return;
+
+  stopTts();
+  const session = ++ttsSessionId;
+  ttsActiveContext = context;
+  ttsQueue = versesList;
+  ttsIndex = 0;
+
+  const ver = getVersion();
+  const voice = pickBestAndroidVoice(ver);
+  const hasNativeYor = voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
+
+  function speakNext() {
+    if (session !== ttsSessionId) return;
+    if (ttsIndex >= ttsQueue.length) {
+      clearSpeakingHighlights();
+      setTtsStatus(context, "✓ Finished Reading");
+      ttsActiveContext = null;
+      return;
+    }
+
+    const item = ttsQueue[ttsIndex];
+    clearSpeakingHighlights();
+    const verseEl = document.getElementById(`${idPrefix}${item.verse}`);
+    if (verseEl) {
+      verseEl.classList.add("speaking-verse");
+      verseEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    setTtsStatus(context, `🔊 Reading Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`);
+
+    const spokenText = (ver === "YOR" && !hasNativeYor)
+      ? normalizeYorubaForTts(item.text)
+      : item.text;
+
+    const utter = new SpeechSynthesisUtterance(spokenText);
+    utter.rate = ttsRate;
+    if (voice) utter.voice = voice;
+
+    utter.onend = () => {
+      if (session !== ttsSessionId) return;
+      ttsIndex++;
+      speakNext();
+    };
+    utter.onerror = () => {
+      if (session !== ttsSessionId) return;
+      ttsIndex++;
+      speakNext();
+    };
+
+    window.speechSynthesis.speak(utter);
+  }
+
+  speakNext();
+}
+
+function playSelectedSingleVerse() {
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
+  const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
+  startTtsSequence("reader", [found], "readScripture", "rv-");
+}
+
+function playReaderRangeAudio() {
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
+  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
+  const start = Math.min(fromV, toV);
+  const end = Math.max(fromV, toV);
+  const slice = currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end);
+  startTtsSequence("reader", slice, "readScripture", "rv-");
+}
+
+function playPlanChapterAudio() {
+  if (!currentPlanVerses || currentPlanVerses.length === 0) return;
+  startTtsSequence("plan", currentPlanVerses, "planScripture", "pv-");
+}
+
+function playStudyChapterAudio() {
+  if (!currentStudyVerses || currentStudyVerses.length === 0) return;
+  startTtsSequence("study", currentStudyVerses, "studyScripture", "sv-");
+}
+
+function playMemoryAudio() {
+  const txt = document.getElementById("memText").textContent.replace(/^"|"$/g, "");
+  if (!txt || txt.startsWith("Loading")) return;
+  stopTts();
+  const ver = getVersion();
+  const voice = pickBestAndroidVoice(ver);
+  const hasNativeYor = voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
+  const utter = new SpeechSynthesisUtterance((ver === "YOR" && !hasNativeYor) ? normalizeYorubaForTts(txt) : txt);
+  utter.rate = ttsRate;
+  if (voice) utter.voice = voice;
+  window.speechSynthesis.speak(utter);
+}
+
+// --- INDEXEDDB UNLIMITED OFFLINE STORAGE (WITH TIMEOUT GUARD) ---
+let cachedDbInstance = null;
+
+function openOfflineDB() {
+  if (cachedDbInstance) return Promise.resolve(cachedDbInstance);
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const guard = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        reject(new Error("IndexedDB open timeout"));
+      }
+    }, 2000);
+
+    try {
+      const req = indexedDB.open("DailyWordOfflineDB", 2);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("chapters")) db.createObjectStore("chapters");
+        if (!db.objectStoreNames.contains("commentaries")) db.createObjectStore("commentaries");
+        if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
+      };
+      req.onsuccess = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(guard);
+          cachedDbInstance = req.result;
+          cachedDbInstance.onclose = () => { cachedDbInstance = null; };
+          resolve(cachedDbInstance);
+        }
+      };
+      req.onerror = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(guard);
+          reject(req.error);
+        }
+      };
+    } catch (err) {
+      if (!settled) {
+        settled = true;
+        clearTimeout(guard);
+        reject(err);
+      }
+    }
+  });
+}
+
+async function idbGet(storeName, key) {
+  try {
+    const db = await openOfflineDB();
+    return await new Promise((resolve) => {
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; resolve(null); } }, 1800);
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).get(key);
+      req.onsuccess = () => { if (!done) { done = true; clearTimeout(timer); resolve(req.result || null); } };
+      req.onerror = () => { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
+    });
+  } catch (e) { return null; }
+}
+
+async function idbSet(storeName, key, val) {
+  try {
+    const db = await openOfflineDB();
+    return await new Promise((resolve) => {
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; resolve(false); } }, 2000);
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).put(val, key);
+      tx.oncomplete = () => { if (!done) { done = true; clearTimeout(timer); resolve(true); } };
+      tx.onerror = () => { if (!done) { done = true; clearTimeout(timer); resolve(false); } };
+    });
+  } catch (e) { return false; }
+}
+
+function updateNetBadge() {
+  const el = document.getElementById("netStatus");
+  if (!el) return;
+  el.textContent = navigator.onLine ? "🟢 ONLINE • AUTO-CACHING" : "🟠 OFFLINE • PHONE STORAGE";
+}
+window.addEventListener("online", updateNetBadge);
+window.addEventListener("offline", updateNetBadge);
+
+// --- DISPLAY SETTINGS ---
+let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.02);
+let currentFontType = localStorage.getItem("dw_fontType") || "sans";
+let currentTheme = localStorage.getItem("dw_theme") || "black";
+
+function applyDisplaySettings() {
+  document.documentElement.style.setProperty("--scripture-size", currentFontSize.toFixed(2) + "rem");
+  document.getElementById("fontSizeLabel").textContent = Math.round((currentFontSize / 1.02) * 100) + "%";
+
+  const fontMap = {
+    sans: "'Segoe UI', system-ui, -apple-system, sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    mono: "'Courier New', Courier, monospace"
+  };
+  document.documentElement.style.setProperty("--scripture-font", fontMap[currentFontType] || fontMap.sans);
+  document.getElementById("fontSelect").value = currentFontType;
+
+  document.body.classList.remove("theme-white", "theme-gray");
+  if (currentTheme === "white") document.body.classList.add("theme-white");
+  if (currentTheme === "gray") document.body.classList.add("theme-gray");
+
+  ["black", "white", "gray"].forEach(t => {
+    const dot = document.getElementById(`th-${t}`);
+    if (dot) dot.classList.toggle("active", t === currentTheme);
+  });
+}
+
+function changeFontSize(delta) {
+  currentFontSize = Math.min(1.55, Math.max(0.82, currentFontSize + delta));
+  localStorage.setItem("dw_fontSize", currentFontSize);
+  applyDisplaySettings();
+}
+
+function changeFontFamily(val) {
+  currentFontType = val;
+  localStorage.setItem("dw_fontType", val);
+  applyDisplaySettings();
+}
+
+function setTheme(theme) {
+  currentTheme = theme;
+  localStorage.setItem("dw_theme", theme);
+  applyDisplaySettings();
+}
+
+function getVersion() { return document.getElementById("versionSelect").value; }
+
+function syncVersionSelects(ver) {
+  const mainSel = document.getElementById("versionSelect");
+  if (mainSel && mainSel.value !== ver) mainSel.value = ver;
+  document.querySelectorAll("select[data-ver-sync]").forEach(sel => {
+    if (sel.value !== ver) sel.value = ver;
+  });
+}
+function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
+
+function stripTags(html) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  return tmp.textContent || tmp.innerText || "";
+}
+
+function formatVerseHtml(rawHtml, bookId, ver) {
+  if (ver === "KJV") {
+    const prefix = bookId <= 39 ? "H" : "G";
+    const withStrongTokens = rawHtml
+      .replace(/<S>\s*(\d+)\s*<\/S>/gi, (_, num) => ` [[STRONG:${prefix}${num}]] `)
+      .replace(/<[^>]+>/g, " ");
+    const escaped = stripTags(withStrongTokens).replace(/\s+/g, " ").trim();
+    return escaped.replace(/\[\[STRONG:([HG]\d+)\]\]/g, (_, code) =>
+      `<a class="strong-link" onclick="event.stopPropagation(); openStrongEntry('${code}')">${code}</a>`
+    );
+  }
+  return stripTags(rawHtml).replace(/\s+/g, " ").trim();
+}
+
+function extractHelloAoText(contentArr) {
+  if (!Array.isArray(contentArr)) return "";
+  return contentArr.map(part => {
+    if (typeof part === "string") return part;
+    if (part && typeof part.text === "string") return part.text;
+    return "";
+  }).join(" ").replace(/\s+/g, " ").trim();
+}
+
+async function fetchWithTimeout(url, timeoutMs = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchFromHelloAo(translationId, usfm, chapNum) {
+  try {
+    const res = await fetchWithTimeout(`https://bible.helloao.org/api/${translationId}/${usfm}/${chapNum}.json`, 6000);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data && data.chapter && Array.isArray(data.chapter.content)) {
+      const clean = data.chapter.content
+        .filter(item => item.type === "verse")
+        .map(v => {
+          const txt = extractHelloAoText(v.content);
+          return { verse: Number(v.number), text: txt, html: txt };
+        })
+        .filter(v => v.text);
+      if (clean.length > 0) return clean;
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function fetchChapter(bookName, chapNum, ver = getVersion()) {
+  const [bookId, , , usfm] = getBookMeta(bookName);
+  const key = `ch_${ver}_${bookId}_${chapNum}`;
+
+  const idbCached = await idbGet("chapters", key);
+  if (idbCached && Array.isArray(idbCached) && idbCached.length > 0) return idbCached;
+
+  const lsCached = localStorage.getItem(`ch3_${ver}_${bookId}_${chapNum}`);
+  if (lsCached) {
+    try {
+      const parsed = JSON.parse(lsCached);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        idbSet("chapters", key, parsed);
+        return parsed;
+      }
+    } catch (e) {}
+  }
+
+  if (ver === "YOR") {
+    const yorVerses = await fetchFromHelloAo("yor_bib", usfm, chapNum);
+    if (yorVerses) {
+      idbSet("chapters", key, yorVerses);
+      return yorVerses;
+    }
+  }
+
+  try {
+    const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 6000);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        const clean = data.map(v => {
+          const html = formatVerseHtml(v.text, bookId, ver);
+          const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
+          return { verse: v.verse, text, html };
+        });
+        idbSet("chapters", key, clean);
+        return clean;
+      }
+    }
+  } catch (e) {}
+
+  const fallbackMap = {
+    KJV: "eng_kjv",
+    BSB: "eng_bsb",
+    NLT: "eng_bsb",
+    AMP: "eng_kjv",
+    MSG: "eng_bsb"
+  };
+  const fallbackSlug = fallbackMap[ver] || "eng_kjv";
+  const fallbackVerses = await fetchFromHelloAo(fallbackSlug, usfm, chapNum);
+  if (fallbackVerses) {
+    idbSet("chapters", key, fallbackVerses);
+    return fallbackVerses;
+  }
+
+  return null;
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
+  const cKey = `comm_${slug}_${usfm}_${chapNum}`;
+  const cached = await idbGet("commentaries", cKey);
+  if (Array.isArray(cached) && cached.length > 0) return cached;
+
+  let lastErr = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetchWithTimeout(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`, 8000);
+      if (res.status === 404) return [];
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.offline) throw new Error("Offline");
+
+      const sections = [];
+      const isMH = slug === "matthew-henry";
+      if (data && data.chapter) {
+        if (data.chapter.introduction) {
+          sections.push({
+            id: "INTRO",
+            label: "Chapter Introduction / Overview",
+            text: String(data.chapter.introduction).trim()
+          });
+        }
+        if (Array.isArray(data.chapter.content)) {
+          let paraIdx = 1;
+          data.chapter.content.forEach(item => {
+            if (item && item.type === "verse") {
+              const txt = extractHelloAoText(item.content);
+              if (txt) {
+                const vNum = item.number;
+                const label = isMH
+                  ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})`
+                  : `Verse ${vNum} (${usfm} ${chapNum}:${vNum})`;
+                sections.push({
+                  id: `SEC_${vNum}_${paraIdx}`,
+                  label,
+                  text: txt
+                });
+              }
+            }
+          });
+        }
+      }
+      if (sections.length > 0) {
+        idbSet("commentaries", cKey, sections);
+      }
+      return sections;
+    } catch (e) {
+      lastErr = e;
+      if (attempt < retries) await sleep(450 * (attempt + 1));
+    }
+  }
+  throw lastErr || new Error("Failed to fetch commentary");
+}
+
+// --- OFFLINE PACK DOWNLOADERS ---
+async function refreshOfflineStatus() {
+  populateAndroidVoices();
+  const downloaded = (await idbGet("meta", "downloaded_packs")) || [];
+  const badge = document.getElementById("offlineSummary");
+  if (!badge) return;
+  badge.textContent = downloaded.length > 0
+    ? `Saved Offline: ${downloaded.join(", ")}`
+    : "No full packs downloaded yet (visited chapters auto-save)";
+}
+
+async function addPackBadge(label) {
+  const packs = (await idbGet("meta", "downloaded_packs")) || [];
+  if (!packs.includes(label)) {
+    packs.push(label);
+    await idbSet("meta", "downloaded_packs", packs);
+  }
+  refreshOfflineStatus();
+}
+
+async function downloadFullEnglishOffline() {
+  const ver = document.getElementById("offlineVerSelect").value;
+  const pBox = document.getElementById("offlineProgressBox");
+  const pTxt = document.getElementById("offlineProgressText");
+  const pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block";
+  pFill.style.width = "15%";
+  pTxt.textContent = `Downloading complete ${ver} Bible (~4.5 MB)...`;
+
+  try {
+    const res = await fetchWithTimeout(`https://bolls.life/static/translations/${ver}.json`, 25000);
+    const allVerses = await res.json();
+    if (!Array.isArray(allVerses) || allVerses.length === 0) throw new Error("Empty data");
+
+    pFill.style.width = "55%";
+    pTxt.textContent = `Saving ${allVerses.length.toLocaleString()} verses to phone storage...`;
+
+    const grouped = {};
+    allVerses.forEach(v => {
+      const k = `ch_${ver}_${v.book}_${v.chapter}`;
+      if (!grouped[k]) grouped[k] = [];
+      const html = formatVerseHtml(v.text, v.book, ver);
+      const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
+      grouped[k].push({ verse: v.verse, text, html });
+    });
+
+    const db = await openOfflineDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("chapters", "readwrite");
+      const store = tx.objectStore("chapters");
+      for (const [k, val] of Object.entries(grouped)) {
+        store.put(val, k);
+      }
+      tx.oncomplete = resolve;
+      tx.onerror = reject;
+    });
+
+    await addPackBadge(ver);
+    pFill.style.width = "100%";
+    pTxt.textContent = `✓ ${ver} Bible saved! Works 100% offline.`;
+  } catch (e) {
+    pTxt.textContent = `Download failed. Please ensure you have an active internet connection.`;
+  }
+}
+
+async function downloadFullYorubaOffline() {
+  const pBox = document.getElementById("offlineProgressBox");
+  const pTxt = document.getElementById("offlineProgressText");
+  const pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block";
+
+  const totalChaps = 1189;
+  let done = 0;
+
+  try {
+    for (const [, bookName, count] of BOOKS) {
+      for (let start = 1; start <= count; start += 10) {
+        const batch = [];
+        for (let c = start; c < start + 10 && c <= count; c++) {
+          batch.push(fetchChapter(bookName, c, "YOR"));
+        }
+        await Promise.all(batch);
+        done += batch.length;
+        const pct = Math.min(100, Math.round((done / totalChaps) * 100));
+        pFill.style.width = pct + "%";
+        pTxt.textContent = `Downloading Bíbélì Mímọ́: ${bookName} (${pct}%)...`;
+      }
+    }
+    await addPackBadge("YOR (Yoruba)");
+    pTxt.textContent = "✓ Complete Bíbélì Mímọ́ (Yoruba) saved offline!";
+  } catch (e) {
+    pTxt.textContent = "Download paused due to network interruption. Tap again to resume—saved chapters are kept!";
+  }
+}
+
+async function downloadCommentaryOffline(allBooks) {
+  const slug = document.getElementById("offlineCommSource").value;
+  const labelName = slug === "matthew-henry" ? "Matthew Henry" : "John Gill";
+  const selectedBook = document.getElementById("offlineCommBook").value;
+
+  const targetBooks = allBooks ? BOOKS : BOOKS.filter(b => b[1] === selectedBook);
+  const totalChaps = targetBooks.reduce((sum, b) => sum + b[2], 0);
+  let done = 0;
+  let skippedChaps = 0;
+
+  const pBox = document.getElementById("offlineProgressBox");
+  const pTxt = document.getElementById("offlineProgressText");
+  const pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block";
+
+  try {
+    for (const [, bookName, count, usfm] of targetBooks) {
+      for (let start = 1; start <= count; start += 3) {
+        const batch = [];
+        for (let c = start; c < start + 3 && c <= count; c++) {
+          batch.push(
+            fetchCommentaryChapter(slug, usfm, c, 2).catch(() => {
+              skippedChaps++;
+              return [];
+            })
+          );
+        }
+        await Promise.all(batch);
+        done += batch.length;
+        const pct = Math.min(100, Math.round((done / totalChaps) * 100));
+        pFill.style.width = pct + "%";
+        pTxt.textContent = `Saving ${labelName} (${bookName} ${Math.min(count, start + 2)}/${count}): ${pct}%...`;
+        await sleep(80);
+      }
+    }
+    await addPackBadge(allBooks ? `${labelName} (All)` : `${labelName} (${selectedBook})`);
+    pFill.style.width = "100%";
+    pTxt.textContent = skippedChaps > 0
+      ? `✓ ${labelName} saved (${skippedChaps} chapters not in source skipped).`
+      : `✓ ${labelName} (${allBooks ? "All 66 Books" : selectedBook}) saved offline!`;
+  } catch (e) {
+    pTxt.textContent = "Download paused. Tap again while online to resume—saved chapters are kept!";
+  }
+}
+
+async function downloadStrongsAndRefOffline() {
+  const pBox = document.getElementById("offlineProgressBox");
+  const pTxt = document.getElementById("offlineProgressText");
+  const pFill = document.getElementById("offlineProgressFill");
+  pBox.style.display = "block";
+  pFill.style.width = "20%";
+  pTxt.textContent = "Downloading Strong's Greek & Hebrew Lexicon...";
+
+  try {
+    await ensureStrongsLoaded();
+    pFill.style.width = "60%";
+    pTxt.textContent = "Caching core Bible Encyclopedia & Webster 1828 terms...";
+
+    const coreTopics = [
+      "Grace", "Faith", "Justification", "Sanctification", "Propitiation", "Atonement",
+      "Covenant", "Tabernacle", "Melchizedek", "Jerusalem", "Apostle", "Bishop",
+      "Deacon", "Baptism", "Resurrection", "Redemption", "Righteousness", "Holiness",
+      "Intercession", "Gospel", "Kingdom", "Passover", "Pentecost", "Temple"
+    ];
+
+    const refStore = (await idbGet("meta", "offline_ref")) || {};
+    for (const term of coreTopics) {
+      if (!refStore[term.toLowerCase()]) {
+        try {
+          const eRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${term}`)}&format=json&origin=*`, 6000);
+          const eData = await eRes.json();
+          let encycl = "";
+          if (eData?.query?.search?.length > 0) {
+            const topE = eData.query.search[0];
+            const pRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=1800&pageids=${topE.pageid}&format=json&origin=*`, 6000);
+            const pData = await pRes.json();
+            encycl = pData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
+          }
+          const dRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term.toLowerCase())}`, 6000);
+          const dData = await dRes.json();
+          let webster = "";
+          if (Array.isArray(dData) && dData[0]?.meanings) {
+            webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("\n");
+          }
+          refStore[term.toLowerCase()] = { term, encycl, webster };
+        } catch (err) {}
+      }
+    }
+    await idbSet("meta", "offline_ref", refStore);
+
+    pFill.style.width = "100%";
+    pTxt.textContent = "✓ Strong's Concordance & Core Reference saved offline!";
+    await addPackBadge("Strong's + Core Ref");
+  } catch (e) {
+    pTxt.textContent = "Could not complete download. Check your internet connection.";
+  }
+}
+
+function openStrongEntry(code) {
+  switchTab("tools");
+  switchTool("strong");
+  document.getElementById("toolQuery").value = code;
+  runToolSearch();
+}
+
+function switchTab(tab) {
+  stopTts();
+  exitAllFullscreenModes();
+  ["plan5", "study1", "memory", "reader", "tools"].forEach(t => {
+    document.getElementById(`n-${t}`).classList.toggle("active", t === tab);
+    document.getElementById(`view-${t}`).style.display = t === tab ? "block" : "none";
+  });
+  if (tab === "tools") loadCurrentTool();
+}
+
+async function onVersionChange(nextVer = null) {
+  stopTts();
+  if (nextVer) syncVersionSelects(nextVer);
+  const preservedReaderVerse = selectedReaderVerse;
+  const fromEl = document.getElementById("readVerseFrom");
+  const toEl = document.getElementById("readVerseTo");
+  const preservedFrom = fromEl ? parseInt(fromEl.value) : null;
+  const preservedTo = toEl ? parseInt(toEl.value) : null;
+  const readerAnchor = captureScrollAnchor("readScripture");
+
+  const planAnchor = captureScrollAnchor("planScripture");
+  const preservedPlanVerse = selectedPlanVerse;
+
+  const studyAnchor = captureScrollAnchor("studyScripture");
+  const preservedStudyVerse = selectedStudyVerse;
+
+  await Promise.all([
+    loadPlanDay({ targetVerse: preservedPlanVerse, anchor: planAnchor, silentLoad: true }),
+    loadStudyDay({ targetVerse: preservedStudyVerse, anchor: studyAnchor, silentLoad: true }),
+    loadMemoryWeek(),
+    loadReadChapter({
+      targetVerse: preservedReaderVerse,
+      rangeFrom: preservedFrom,
+      rangeTo: preservedTo,
+      anchor: readerAnchor,
+      silentLoad: true
+    })
+  ]);
+}
+
+// --- TAB 1: 5-CHAPTER PLAN ---
+function getTodaysFiveChapters(day) {
+  const otStart = Math.floor(((day - 1) * OT_CHAPS.length) / 365);
+  const otEnd = Math.floor((day * OT_CHAPS.length) / 365);
+  const otSlice = OT_CHAPS.slice(otStart, Math.max(otStart + 1, otEnd));
+  const nt1 = NT_CHAPS[((day - 1) * 2) % NT_CHAPS.length];
+  const nt2 = NT_CHAPS[((day - 1) * 2 + 1) % NT_CHAPS.length];
+  return [...otSlice, nt1, nt2];
+}
+
+function changePlanDay(delta) {
+  stopTts();
+  planDay = Math.min(365, Math.max(1, planDay + delta));
+  localStorage.setItem("dw_planDay", planDay);
+  activePlanIndex = 0;
+  selectedPlanVerse = null;
+  loadPlanDay();
+}
+
+function selectPlanVerse(vNum) {
+  selectedPlanVerse = vNum;
+  document.querySelectorAll("#planScripture .verse-p").forEach(el => {
+    el.classList.toggle("selected-verse", el.id === `pv-${vNum}`);
+  });
+}
+
+async function loadPlanDay(preserveOpts = null) {
+  document.getElementById("planDayTitle").textContent = `📅 Day ${planDay} of 365`;
+  const pct = Math.round((completedDays.length / 365) * 100);
+  document.getElementById("planProgressText").textContent = `3 OT + 2 NT Daily • ${completedDays.length}/365 completed (${pct}%)`;
+
+  const todays = getTodaysFiveChapters(planDay);
+  if (activePlanIndex >= todays.length) activePlanIndex = 0;
+
+  document.getElementById("planPills").innerHTML = todays.map((item, idx) =>
+    `<span class="chap-pill ${item.tag === "NT" ? "nt" : ""} ${idx === activePlanIndex ? "active" : ""}" onclick="selectPlanChapter(${idx})">${item.name} ${item.c}</span>`
+  ).join("");
+
+  const done = completedDays.includes(planDay);
+  const btn = document.getElementById("completeDayBtn");
+  btn.textContent = done ? "Day Completed ✓ (Tap to Undo)" : "Mark Day Complete ✓";
+  btn.style.background = done ? "#334155" : "linear-gradient(135deg, #059669, #047857)";
+
+  const target = todays[activePlanIndex];
+  const box = document.getElementById("planScripture");
+  if (!preserveOpts?.silentLoad) {
+    box.innerHTML = `<p style="color:var(--text-muted);">Loading ${target.name} ${target.c}...</p>`;
+  }
+  const verses = await fetchChapter(target.name, target.c);
+  if (!verses) {
+    currentPlanVerses = [];
+    box.innerHTML = "<p>Could not load chapter right now. Check your connection or download this translation in <strong>Tools → Offline Packs</strong>.</p>";
+    return;
+  }
+  currentPlanVerses = verses;
+  const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const activeV = preserveOpts?.targetVerse || selectedPlanVerse;
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${target.name} ${target.c} (${label})</h3>` +
+    verses.map(v => {
+      const selClass = activeV === v.verse ? "selected-verse" : "";
+      return `<p id="pv-${v.verse}" class="verse-p ${selClass}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
+    }).join("");
+
+  restoreScrollAnchorInstant("planScripture", "pv-", preserveOpts?.anchor, activeV);
+}
+
+function selectPlanChapter(idx) { stopTts(); activePlanIndex = idx; selectedPlanVerse = null; loadPlanDay(); }
+
+function toggleDayComplete() {
+  if (completedDays.includes(planDay)) {
+    completedDays = completedDays.filter(d => d !== planDay);
+  } else {
+    completedDays.push(planDay);
+    if (planDay < 365) { planDay++; localStorage.setItem("dw_planDay", planDay); activePlanIndex = 0; selectedPlanVerse = null; }
+  }
+  localStorage.setItem("dw_completed", JSON.stringify(completedDays));
+  loadPlanDay();
+}
+
+function addCalendarReminder() {
+  const title = encodeURIComponent("Daily Word: 5-Chapter & Deep Bible Study");
+  const details = encodeURIComponent("Time for today's Bible reading and deep study: " + window.location.href);
+  window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&recur=RRULE:FREQ=DAILY`, "_blank");
+}
+
+// --- TAB 2: DEEP STUDY ---
+function changeStudyDay(delta) {
+  stopTts();
+  studyDay = Math.min(365, Math.max(1, studyDay + delta));
+  localStorage.setItem("dw_studyDay", studyDay);
+  selectedStudyVerse = null;
+  loadStudyDay();
+}
+
+function onStudyVerseTap(weekNum, book, chap, verse) {
+  selectedStudyVerse = verse;
+  document.querySelectorAll("#studyScripture .verse-p").forEach(el => {
+    el.classList.toggle("selected-verse", el.id === `sv-${verse}`);
+  });
+  pinAsWeeklyMemory(weekNum, book, chap, verse);
+}
+
+async function loadStudyDay(preserveOpts = null) {
+  const entry = DEEP_STUDY_365[studyDay - 1];
+  const weekNum = Math.ceil(studyDay / 7);
+  document.getElementById("studyDayTitle").textContent = `📖 Deep Study • Day ${studyDay} (Week ${weekNum})`;
+  document.getElementById("studyThemeBadge").textContent = entry.pillar;
+  document.getElementById("studyNotes").value = localStorage.getItem(`dw_note_${studyDay}`) || "";
+
+  const box = document.getElementById("studyScripture");
+  if (!preserveOpts?.silentLoad) {
+    box.innerHTML = `<p style="color:var(--text-muted);">Loading study chapter...</p>`;
+  }
+  const verses = await fetchChapter(entry.book, entry.chap);
+  if (!verses) {
+    currentStudyVerses = [];
+    box.innerHTML = "<p>Could not load chapter right now. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>";
+    return;
+  }
+  currentStudyVerses = verses;
+  const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const activeV = preserveOpts?.targetVerse || selectedStudyVerse;
+  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${entry.book} ${entry.chap} (${label})</h3>` +
+    verses.map(v => {
+      const selClass = activeV === v.verse ? "selected-verse" : "";
+      return `<p id="sv-${v.verse}" class="verse-p ${selClass}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
+    }).join("");
+
+  restoreScrollAnchorInstant("studyScripture", "sv-", preserveOpts?.anchor, activeV);
+}
+
+function saveNotes() { localStorage.setItem(`dw_note_${studyDay}`, document.getElementById("studyNotes").value); }
+
+function pinAsWeeklyMemory(weekNum, book, chap, verse) {
+  localStorage.setItem(`dw_custom_mem_${weekNum}`, JSON.stringify({ book, chap, verse }));
+  memWeek = weekNum;
+  localStorage.setItem("dw_memWeek", memWeek);
+  alert(`Pinned ${book} ${chap}:${verse} as Week ${weekNum}'s Memory Verse!`);
+  loadMemoryWeek();
+}
+
+function shareStudy() {
+  const entry = DEEP_STUDY_365[studyDay - 1];
+  const note = document.getElementById("studyNotes").value.trim();
+  const msg = `*Daily Bible Deep Study — Day ${studyDay}*\n*${entry.book} ${entry.chap}*\n_${entry.pillar}_\n\n${note || "Meditating on God's Word today!"}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+// --- TAB 3: MEMORY VERSE (AND FIXED HEADER PINNED VERSE) ---
+function changeMemWeek(delta) {
+  stopTts();
+  memWeek = ((memWeek - 1 + delta + 52) % 52) + 1;
+  localStorage.setItem("dw_memWeek", memWeek);
+  verseHidden = false;
+  document.getElementById("memCompareBox").style.display = "none";
+  loadMemoryWeek();
+}
+
+function getMemoryTargetForWeek(weekNum) {
+  const custom = localStorage.getItem(`dw_custom_mem_${weekNum}`);
+  if (custom) return JSON.parse(custom);
+  const sundayDay = Math.min(365, (weekNum - 1) * 7 + 1);
+  const entry = DEEP_STUDY_365[sundayDay - 1];
+  return { book: entry.book, chap: entry.chap, verse: entry.anchorVerse, sundayDay };
+}
+
+async function loadMemoryWeek() {
+  const target = getMemoryTargetForWeek(memWeek);
+  const sundayDay = target.sundayDay || ((memWeek - 1) * 7 + 1);
+  const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  document.getElementById("memWeekTitle").textContent = `💡 Week ${memWeek} Memory Verse`;
+  document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
+  document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
+  document.getElementById("headerMemRef").textContent = `💡 Week ${memWeek} Memory • ${target.book} ${target.chap}:${target.verse}`;
+
+  const box = document.getElementById("memText");
+  const hdrTxt = document.getElementById("headerMemText");
+  box.classList.toggle("blur", verseHidden);
+  box.textContent = "Loading verse...";
+  hdrTxt.textContent = "Loading weekly memory verse...";
+
+  const verses = await fetchChapter(target.book, target.chap);
+  const found = verses && verses.find(v => v.verse === target.verse);
+  const displayTxt = found ? `"${found.text}"` : "Connect online once or download this translation in Tools → Offline Packs.";
+  box.textContent = displayTxt;
+  hdrTxt.textContent = displayTxt;
+}
+
+function toggleHideVerse() {
+  verseHidden = !verseHidden;
+  document.getElementById("memText").classList.toggle("blur", verseHidden);
+}
+
+function shareMemoryVerse() {
+  const ref = document.getElementById("memRef").textContent;
+  const txt = document.getElementById("memText").textContent;
+  window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${ref}\n${txt}`)}`, "_blank");
+}
+
+function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr) {
+  const specs = [
+    ["KJV", "KJV (King James)", "var(--gold-glow)"],
+    ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
+    ["NLT", "NLT (New Living)", "#38bdf8"],
+    ["AMP", "AMP (Amplified)", "#c084fc"],
+    ["MSG", "MSG (The Message)", "#10b981"],
+    ["BSB", "BSB (Berean Standard)", "#f59e0b"]
+  ];
+  return specs.map(([code, title, color], idx) => {
+    const arr = resultsArr[idx];
+    const txt = (arr && arr.find(v => v.verse === vNum)?.text) || "Not cached offline yet";
+    return `<div class="cmp-item"><strong style="color:${color};">${title}:</strong><br>${txt}</div>`;
+  }).join("");
+}
+
+async function compareMemoryVersions() {
+  const target = getMemoryTargetForWeek(memWeek);
+  const box = document.getElementById("memCompareBox");
+  box.style.display = "block";
+  box.innerHTML = "Loading all 6 translations...";
+  const all = await Promise.all([
+    fetchChapter(target.book, target.chap, "KJV"),
+    fetchChapter(target.book, target.chap, "YOR"),
+    fetchChapter(target.book, target.chap, "NLT"),
+    fetchChapter(target.book, target.chap, "AMP"),
+    fetchChapter(target.book, target.chap, "MSG"),
+    fetchChapter(target.book, target.chap, "BSB")
+  ]);
+  box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all);
+}
+
+// --- TAB 4: BIBLE READER, VERSE PICKER, COPY, HIGHLIGHT & TTS ---
+function populateBooks() {
+  const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
+  document.getElementById("readBook").innerHTML = opts;
+  document.getElementById("toolBook").innerHTML = opts;
+  document.getElementById("offlineCommBook").innerHTML = opts;
+}
+
+function updateReadChapters() {
+  stopTts();
+  const b = document.getElementById("readBook").value;
+  const count = getBookMeta(b)[2];
+  document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  document.getElementById("toolBook").value = b;
+  updateToolChapters(false);
+  loadReadChapter();
+}
+
+async function loadReadChapter(preserveOpts = null) {
+  stopTts();
+  document.getElementById("compareBox").style.display = "none";
+  const b = document.getElementById("readBook").value;
+  const c = document.getElementById("readChap").value;
+  document.getElementById("toolBook").value = b;
+  document.getElementById("toolChap").value = c;
+
+  const box = document.getElementById("readScripture");
+  if (!preserveOpts?.silentLoad) {
+    box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
+  }
+  const verses = await fetchChapter(b, c);
+  if (!verses || verses.length === 0) {
+    currentLoadedVerses = [];
+    box.innerHTML = "<p>Could not load chapter right now. Go to <strong>Tools → Offline Packs</strong> while online to download the full Bible.</p>";
+    return;
+  }
+  currentLoadedVerses = verses;
+  const maxVerse = verses[verses.length - 1].verse;
+  const minVerse = verses[0].verse;
+
+  const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
+  const fromSelect = document.getElementById("readVerseFrom");
+  const toSelect = document.getElementById("readVerseTo");
+  fromSelect.innerHTML = vOpts;
+  toSelect.innerHTML = vOpts;
+
+  const hasCustomRange = preserveOpts &&
+    Number.isInteger(preserveOpts.rangeFrom) &&
+    Number.isInteger(preserveOpts.rangeTo) &&
+    !(preserveOpts.rangeFrom === minVerse && preserveOpts.rangeTo === maxVerse);
+
+  if (hasCustomRange) {
+    const start = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeFrom));
+    const end = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeTo));
+    fromSelect.value = Math.min(start, end);
+    toSelect.value = Math.max(start, end);
+    selectedReaderVerse = (preserveOpts.targetVerse && preserveOpts.targetVerse >= Math.min(start, end) && preserveOpts.targetVerse <= Math.max(start, end))
+      ? preserveOpts.targetVerse
+      : Math.min(start, end);
+    const slice = verses.filter(v => v.verse >= Math.min(start, end) && v.verse <= Math.max(start, end));
+    renderVerses(slice);
+  } else {
+    toSelect.value = maxVerse;
+    const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
+    selectedReaderVerse = verses.some(v => v.verse === requestedVerse) ? requestedVerse : minVerse;
+    fromSelect.value = selectedReaderVerse;
+    renderVerses(verses);
+  }
+
+  restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, preserveOpts?.targetVerse);
+}
+
+function selectReaderVerse(vNum) {
+  selectedReaderVerse = vNum;
+  document.getElementById("readVerseFrom").value = vNum;
+  document.querySelectorAll("#readScripture .verse-p").forEach(el => {
+    el.classList.toggle("selected-verse", el.id === `rv-${vNum}`);
+  });
+  setTtsStatus("reader", `Selected Verse ${vNum} (Copy, Highlight or ▶ Verse)`);
+}
+
+function renderVerses(list) {
+  const b = document.getElementById("readBook").value;
+  const c = Number(document.getElementById("readChap").value);
+  const ver = getVersion();
+  const hlMap = getChapterHighlights(b, c, ver);
+  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver;
+  const hint = ver === "KJV"
+    ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-bottom:8px;">Tip: Tap a verse to select it to Copy, Highlight, Listen, or tap blue Strong's tags.</div>`
+    : `<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;">Tip: Tap any verse to select it to Copy, Highlight, or read with ▶ Verse.</div>`;
+  const box = document.getElementById("readScripture");
+  box.innerHTML = `<h3 style="margin:0 0 6px;color:var(--gold-glow);font-size:1.05em;">${b} ${c} (${label})</h3>` + hint +
+    list.map(v => {
+      const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
+      const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
+      return `<p id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
+    }).join("");
+}
+
+function filterPassageRange() {
+  stopTts();
+  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
+  const start = Math.min(fromV, toV);
+  const end = Math.max(fromV, toV);
+  selectedReaderVerse = start;
+  renderVerses(currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end));
+  setTtsStatus("reader", `Range: Verses ${start}–${end}`);
+}
+
+function stepReadChap(delta) {
+  const bEl = document.getElementById("readBook");
+  const cEl = document.getElementById("readChap");
+  const max = getBookMeta(bEl.value)[2];
+  const next = Number(cEl.value) + delta;
+  if (next >= 1 && next <= max) { cEl.value = next; loadReadChapter(); }
+}
+
+async function compareVerseOne() {
+  const b = document.getElementById("readBook").value;
+  const c = document.getElementById("readChap").value;
+  const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const box = document.getElementById("compareBox");
+  box.style.display = "block";
+  box.innerHTML = `Comparing ${b} ${c}:${vNum} across all 6 translations...`;
+  const all = await Promise.all([
+    fetchChapter(b, c, "KJV"),
+    fetchChapter(b, c, "YOR"),
+    fetchChapter(b, c, "NLT"),
+    fetchChapter(b, c, "AMP"),
+    fetchChapter(b, c, "MSG"),
+    fetchChapter(b, c, "BSB")
+  ]);
+  box.innerHTML = buildAllTranslationsComparisonHtml(b, c, vNum, all);
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function highlightSearchTerms(text, query) {
+  const safeText = stripTags(text);
+  const terms = query.trim().split(/\s+/).filter(Boolean).map(escapeRegExp);
+  if (terms.length === 0) return safeText;
+  const re = new RegExp(`(${terms.join("|")})`, "gi");
+  return safeText.replace(re, `<mark class="search-hit">$1</mark>`);
+}
+
+function clearSearchResults() {
+  const resBox = document.getElementById("searchResults");
+  if (resBox) resBox.innerHTML = "";
+}
+
+function renderSearchItems(headingText, items) {
+  return `<div class="res-header">
+    <span style="font-size:0.78rem;color:var(--gold-glow);font-weight:700;">${headingText}</span>
+    <button class="sm secondary" onclick="clearSearchResults()">✕ Clear</button>
+  </div>` + items.join("");
+}
+
+async function searchOfflineIndexedDB(query, ver) {
+  const lower = query.toLowerCase();
+  try {
+    const db = await openOfflineDB();
+    return await new Promise((resolve) => {
+      const matches = [];
+      const timer = setTimeout(() => resolve(matches), 2500);
+      const tx = db.transaction("chapters", "readonly");
+      const store = tx.objectStore("chapters");
+      const req = store.openCursor();
+      req.onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor && matches.length < 20) {
+          const key = String(cursor.key);
+          if (key.startsWith(`ch_${ver}_`)) {
+            const parts = key.split("_");
+            const bookId = Number(parts[2]);
+            const chap = Number(parts[3]);
+            const bName = BOOKS.find(x => x[0] === bookId)?.[1] || "Genesis";
+            for (const v of cursor.value) {
+              if (v.text && v.text.toLowerCase().includes(lower)) {
+                matches.push({ bName, chap, verse: v.verse, text: v.text });
+                if (matches.length >= 20) break;
+              }
+            }
+          }
+          cursor.continue();
+        } else {
+          clearTimeout(timer);
+          resolve(matches);
+        }
+      };
+      req.onerror = () => { clearTimeout(timer); resolve(matches); };
+    });
+  } catch (e) {
+    return [];
+  }
+}
+
+async function searchBible() {
+  const query = document.getElementById("searchInput").value.trim();
+  const resBox = document.getElementById("searchResults");
+  if (!query) return;
+  resBox.innerHTML = "<p style='color:var(--text-muted);'>Searching Bible...</p>";
+
+  const activeVer = getVersion();
+  const localMatches = await searchOfflineIndexedDB(query, activeVer);
+  if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
+    const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
+      <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
+      <span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span>
+    </div>`);
+    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer} (tap to open):`, cards);
+    return;
+  }
+
+  const ver = activeVer === "YOR" ? "KJV" : activeVer;
+  try {
+    const res = await fetchWithTimeout(`https://bolls.life/v2/find/${ver}/?search=${encodeURIComponent(query)}`, 8000);
+    const data = await res.json();
+    if (data && data.results && data.results.length > 0) {
+      const cards = data.results.slice(0, 12).map(r => {
+        const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
+        const cleanRes = stripTags(r.text.replace(/<S>.*?<\/S>/gi, ""));
+        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})">
+          <strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br>
+          <span style="font-size:0.84rem;">${highlightSearchTerms(cleanRes, query)}</span>
+        </div>`;
+      });
+      resBox.innerHTML = renderSearchItems("Top matches (tap any verse to open):", cards);
+    } else if (localMatches.length > 0) {
+      const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
+        <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
+        <span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span>
+      </div>`);
+      resBox.innerHTML = renderSearchItems("Local matches (tap to open):", cards);
+    } else {
+      resBox.innerHTML = renderSearchItems("No matching verses found.", []);
+    }
+  } catch (e) {
+    if (localMatches.length > 0) {
+      const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`);
+      resBox.innerHTML = renderSearchItems("Offline matches:", cards);
+    } else {
+      resBox.innerHTML = renderSearchItems("Offline search only searches downloaded/cached chapters.", []);
+    }
+  }
+}
+
+async function jumpToPassage(book, chap, verse) {
+  document.getElementById("readBook").value = book;
+  const count = getBookMeta(book)[2];
+  document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
+  document.getElementById("readChap").value = chap;
+  document.getElementById("toolBook").value = book;
+  updateToolChapters(false);
+  document.getElementById("toolChap").value = chap;
+
+  const targetVerse = verse ? Number(verse) : 1;
+  selectedReaderVerse = targetVerse;
+  await loadReadChapter({ targetVerse });
+
+  if (currentLoadedVerses && currentLoadedVerses.length > 0) {
+    const maxVerse = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
+    document.getElementById("readVerseFrom").value = targetVerse;
+    document.getElementById("readVerseTo").value = maxVerse;
+    selectReaderVerse(targetVerse);
+
+    const verseEl = document.getElementById(`rv-${targetVerse}`);
+    const box = document.getElementById("readScripture");
+    if (verseEl && box) {
+      box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 12);
+    }
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+// --- TAB 5: MINISTRY STUDY TOOLS, COMMENTARY & OFFLINE PACKS ---
+function updateToolChapters(reload = true) {
+  const b = document.getElementById("toolBook").value;
+  const count = getBookMeta(b)[2];
+  document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  if (reload) loadCurrentTool();
+}
+
+function switchTool(tool) {
+  currentTool = tool;
+  document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
+  document.getElementById(`tab-${tool}`).classList.add("active");
+
+  const isCommentary = (tool === "mh" || tool === "jg");
+  const isOffline = (tool === "offline");
+
+  document.getElementById("tool-commentary-controls").style.display = isCommentary ? "block" : "none";
+  document.getElementById("tool-search-row").style.display = (!isCommentary && !isOffline) ? "flex" : "none";
+  document.getElementById("tool-offline-panel").style.display = isOffline ? "block" : "none";
+  document.getElementById("toolHeader").style.display = isOffline ? "none" : "block";
+  document.getElementById("toolContent").style.display = isOffline ? "none" : "block";
+
+  if (isOffline) {
+    refreshOfflineStatus();
+  } else if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
+    loadCurrentTool();
+  }
+}
+
+function renderCommentarySections() {
+  const box = document.getElementById("toolContent");
+  const sel = document.getElementById("toolSectionSelect").value;
+  const q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
+
+  let list = currentCommentarySections;
+  if (sel !== "ALL") list = list.filter(s => s.id === sel);
+  if (q) list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
+
+  if (list.length === 0) {
+    box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>";
+    return;
+  }
+
+  box.innerHTML = list.map(s => `
+    <div class="tool-entry">
+      <strong style="color:var(--gold-glow);">${s.label}</strong>
+      <div style="margin-top:4px;white-space:pre-line;">${s.text}</div>
+    </div>
+  `).join("");
+}
+
+function filterCommentarySection() { renderCommentarySections(); }
+
+async function loadCurrentTool() {
+  const b = document.getElementById("toolBook").value || "John";
+  const c = document.getElementById("toolChap").value || 1;
+  const [, , , usfm] = getBookMeta(b);
+  const box = document.getElementById("toolContent");
+  const hdr = document.getElementById("toolHeader");
+
+  if (currentTool === "mh" || currentTool === "jg") {
+    const slug = currentTool === "mh" ? "matthew-henry" : "john-gill";
+    const isMH = currentTool === "mh";
+    const title = isMH ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition (Verse-by-Verse)";
+    hdr.textContent = `${title} — ${b} ${c}`;
+    const fsLbl = document.getElementById("commFsLabel");
+    if (fsLbl) fsLbl.textContent = `${title} — ${b} ${c}`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Loading ${title} for ${b} ${c}...</p>`;
+    document.getElementById("toolCommFilter").value = "";
+
+    try {
+      currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c, 2);
+      const secSelect = document.getElementById("toolSectionSelect");
+      const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
+      secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
+        currentCommentarySections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+
+      renderCommentarySections();
+    } catch (e) {
+      box.innerHTML = "<p>This commentary chapter is not cached offline yet. Connect to internet once or download it in <strong>Tools → Offline Packs</strong>.</p>";
+    }
+  } else if (currentTool === "strong") {
+    hdr.textContent = "Strong's Exhaustive Hebrew & Greek Dictionary";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Tap any blue Strong's link (e.g. <strong>G26</strong>, <strong>H430</strong>) in KJV, or type a code/word above and tap <strong>Look Up</strong>.</p>";
+  } else if (currentTool === "webster") {
+    hdr.textContent = "Noah Webster's 1828 Dictionary";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Type any English or KJV word (e.g. <strong>sanctify</strong>, <strong>propitiation</strong>, <strong>grace</strong>) above and tap <strong>Look Up</strong>.</p>";
+  } else if (currentTool === "isbe") {
+    hdr.textContent = "Bible Encyclopedia (Easton's & Biblical Reference)";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Search any biblical person, place, or doctrine (e.g. <strong>Melchizedek</strong>, <strong>Tabernacle</strong>, <strong>Covenant</strong>, <strong>Jerusalem</strong>) above and tap <strong>Look Up</strong>.</p>";
+  }
+}
+
+async function ensureStrongsLoaded() {
+  if (strongsCache) return strongsCache;
+  const cached = await idbGet("meta", "strongs_dict");
+  if (cached) { strongsCache = cached; return strongsCache; }
+
+  const [gRes, hRes] = await Promise.all([
+    fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js", 12000),
+    fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js", 12000)
+  ]);
+  const [gTxt, hTxt] = await Promise.all([gRes.text(), hRes.text()]);
+  const gJson = JSON.parse(gTxt.substring(gTxt.indexOf("{"), gTxt.lastIndexOf("}") + 1));
+  const hJson = JSON.parse(hTxt.substring(hTxt.indexOf("{"), hTxt.lastIndexOf("}") + 1));
+  strongsCache = { ...gJson, ...hJson };
+  idbSet("meta", "strongs_dict", strongsCache);
+  return strongsCache;
+}
+
+async function runToolSearch() {
+  const q = document.getElementById("toolQuery").value.trim();
+  const box = document.getElementById("toolContent");
+  if (!q) return;
+
+  const refStore = (await idbGet("meta", "offline_ref")) || {};
+  const localRef = refStore[q.toLowerCase()];
+
+  if (currentTool === "strong") {
+    document.getElementById("toolHeader").textContent = `Strong's Concordance — ${q.toUpperCase()}`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Loading Strong's Lexicon for "${q}"...</p>`;
+    try {
+      const dict = await ensureStrongsLoaded();
+      const upper = q.toUpperCase();
+      let matches = [];
+      if (dict[upper]) {
+        matches.push([upper, dict[upper]]);
+      } else {
+        const lower = q.toLowerCase();
+        for (const [code, entry] of Object.entries(dict)) {
+          const blob = `${entry.lemma || ""} ${entry.translit || ""} ${entry.xlit || ""} ${entry.strongs_def || ""} ${entry.kjv_def || ""}`.toLowerCase();
+          if (blob.includes(lower)) {
+            matches.push([code, entry]);
+            if (matches.length >= 15) break;
+          }
+        }
+      }
+      if (matches.length === 0) {
+        box.innerHTML = `<p>No Strong's entry found for "${q}".</p>`;
+        return;
+      }
+      box.innerHTML = matches.map(([code, e]) => `
+        <div class="tool-entry">
+          <strong style="color:var(--gold-glow);">${code} — ${e.lemma || ""} (${e.translit || e.xlit || ""})</strong><br>
+          ${e.derivation ? `<div style="font-size:0.8rem;color:var(--text-muted);margin:4px 0;"><em>Origin:</em> ${e.derivation}</div>` : ""}
+          <div><strong>Definition:</strong> ${e.strongs_def || ""}</div>
+          ${e.kjv_def ? `<div style="margin-top:4px;"><strong>KJV Usage:</strong> ${e.kjv_def}</div>` : ""}
+        </div>
+      `).join("");
+    } catch (e) {
+      box.innerHTML = "<p>Could not load Strong's Dictionary offline. Download it once in <strong>Tools → Offline Packs</strong>.</p>";
+    }
+  } else if (currentTool === "webster") {
+    box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}" in Webster's 1828 & Historical Lexicon...</p>`;
+    try {
+      const wsRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Webster's 1828 Dictionary" ${q}`)}&format=json&origin=*`, 6000);
+      const wsData = await wsRes.json();
+      const dictRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 6000);
+      const dictData = await dictRes.json();
+
+      let html = "";
+      if (wsData?.query?.search?.length > 0) {
+        html += wsData.query.search.slice(0, 4).map(s => `
+          <div class="tool-entry">
+            <strong style="color:var(--gold-glow);">Webster's 1828 — ${s.title}</strong><br>
+            <span>${stripTags(s.snippet)}...</span>
+          </div>
+        `).join("");
+      }
+      if (Array.isArray(dictData) && dictData[0]?.meanings) {
+        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Classical English Definitions (${dictData[0].word}):</strong>` +
+          dictData[0].meanings.map(m => `<p style="margin:6px 0;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 2).map(d => d.definition).join(" • ")}</p>`).join("") +
+          `</div>`;
+      }
+      if (html) {
+        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, websterHtml: html };
+        idbSet("meta", "offline_ref", refStore);
+        box.innerHTML = html;
+      } else {
+        box.innerHTML = `<p>No definition found for "${q}".</p>`;
+      }
+    } catch (e) {
+      if (localRef && (localRef.websterHtml || localRef.webster)) {
+        box.innerHTML = localRef.websterHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Offline Saved Definition — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.webster}</p></div>`;
+      } else {
+        box.innerHTML = "<p>Dictionary lookup unavailable offline for new words. Previously searched words and Core Reference terms work offline.</p>";
+      }
+    }
+  } else if (currentTool === "isbe") {
+    document.getElementById("toolHeader").textContent = `Bible Encyclopedia — ${q}`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Searching Bible Encyclopedia for "${q}"...</p>`;
+    try {
+      const eastonRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`, 6000);
+      const eastonData = await eastonRes.json();
+      const wikiRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${q} Bible`)}&format=json&origin=*`, 6000);
+      const wikiData = await wikiRes.json();
+
+      let html = "";
+      if (eastonData?.query?.search?.length > 0) {
+        const topE = eastonData.query.search[0];
+        const ePageRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${topE.pageid}&format=json&origin=*`, 6000);
+        const ePageData = await ePageRes.json();
+        const eExtract = ePageData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
+        html += `
+          <div class="tool-entry">
+            <strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong>
+            <p style="white-space:pre-line;margin-top:6px;">${eExtract}</p>
+          </div>
+        `;
+      }
+      if (wikiData?.query?.search?.length > 0) {
+        const topW = wikiData.query.search[0];
+        const wPageRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1600&pageids=${topW.pageid}&format=json&origin=*`, 6000);
+        const wPageData = await wPageRes.json();
+        const wExtract = wPageData?.query?.pages?.[topW.pageid]?.extract || stripTags(topW.snippet);
+        html += `
+          <div class="tool-entry">
+            <strong style="color:var(--blue-accent);">Biblical & Historical Reference — ${topW.title}</strong>
+            <p style="white-space:pre-line;margin-top:6px;">${wExtract}</p>
+          </div>
+        `;
+      }
+      if (html) {
+        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, encyclHtml: html };
+        idbSet("meta", "offline_ref", refStore);
+        box.innerHTML = html;
+      } else {
+        box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`;
+      }
+    } catch (e) {
+      if (localRef && (localRef.encyclHtml || localRef.encycl)) {
+        box.innerHTML = localRef.encyclHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia (Offline) — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.encycl}</p></div>`;
+      } else {
+        box.innerHTML = "<p>Encyclopedia lookup unavailable offline for new topics. Previously viewed topics and Core Reference entries work offline.</p>";
+      }
+    }
+  }
+}
+
+// Initialize
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => populateAndroidVoices();
+  setTimeout(populateAndroidVoices, 500);
+}
+syncVersionSelects(getVersion());
+syncTtsRate(ttsRate);
+updateNetBadge();
+updateNotifBadge();
+applyDisplaySettings();
+populateBooks();
+document.getElementById("readBook").value = "John";
+document.getElementById("toolBook").value = "John";
+document.getElementById("offlineCommBook").value = "John";
+updateReadChapters();
+loadPlanDay();
+loadStudyDay();
+loadMemoryWeek();
+setTimeout(checkDueDailyReminder, 1500);
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
+</body>
+</html>
