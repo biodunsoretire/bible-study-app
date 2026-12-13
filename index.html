@@ -353,7 +353,6 @@
       cursor: pointer;
     }
 
-    /* COMPACT FULL-SCREEN OVERRIDE FOR ANY SECTION (NO EXCESS BOTTOM GAP) */
     .card.is-fullscreen {
       position: fixed !important;
       inset: 0 !important;
@@ -389,7 +388,6 @@
       display: none !important;
     }
 
-    /* TRUE FULL-SCREEN OVERRIDE FOR COMMENTARY BOX IN TOOLS TAB */
     .card.comm-box-fullscreen {
       position: fixed !important;
       inset: 0 !important;
@@ -1716,29 +1714,64 @@ function playMemoryAudio() {
   window.speechSynthesis.speak(utter);
 }
 
-// --- INDEXEDDB UNLIMITED OFFLINE STORAGE ---
+// --- INDEXEDDB UNLIMITED OFFLINE STORAGE (WITH TIMEOUT GUARD) ---
+let cachedDbInstance = null;
+
 function openOfflineDB() {
+  if (cachedDbInstance) return Promise.resolve(cachedDbInstance);
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open("DailyWordOfflineDB", 2);
-    req.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains("chapters")) db.createObjectStore("chapters");
-      if (!db.objectStoreNames.contains("commentaries")) db.createObjectStore("commentaries");
-      if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    let settled = false;
+    const guard = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        reject(new Error("IndexedDB open timeout"));
+      }
+    }, 2000);
+
+    try {
+      const req = indexedDB.open("DailyWordOfflineDB", 2);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("chapters")) db.createObjectStore("chapters");
+        if (!db.objectStoreNames.contains("commentaries")) db.createObjectStore("commentaries");
+        if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
+      };
+      req.onsuccess = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(guard);
+          cachedDbInstance = req.result;
+          cachedDbInstance.onclose = () => { cachedDbInstance = null; };
+          resolve(cachedDbInstance);
+        }
+      };
+      req.onerror = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(guard);
+          reject(req.error);
+        }
+      };
+    } catch (err) {
+      if (!settled) {
+        settled = true;
+        clearTimeout(guard);
+        reject(err);
+      }
+    }
   });
 }
 
 async function idbGet(storeName, key) {
   try {
     const db = await openOfflineDB();
-    return new Promise((resolve) => {
+    return await new Promise((resolve) => {
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; resolve(null); } }, 1800);
       const tx = db.transaction(storeName, "readonly");
       const req = tx.objectStore(storeName).get(key);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => resolve(null);
+      req.onsuccess = () => { if (!done) { done = true; clearTimeout(timer); resolve(req.result || null); } };
+      req.onerror = () => { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
     });
   } catch (e) { return null; }
 }
@@ -1746,11 +1779,13 @@ async function idbGet(storeName, key) {
 async function idbSet(storeName, key, val) {
   try {
     const db = await openOfflineDB();
-    return new Promise((resolve) => {
+    return await new Promise((resolve) => {
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; resolve(false); } }, 2000);
       const tx = db.transaction(storeName, "readwrite");
       tx.objectStore(storeName).put(val, key);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
+      tx.oncomplete = () => { if (!done) { done = true; clearTimeout(timer); resolve(true); } };
+      tx.onerror = () => { if (!done) { done = true; clearTimeout(timer); resolve(false); } };
     });
   } catch (e) { return false; }
 }
@@ -1840,52 +1875,93 @@ function extractHelloAoText(contentArr) {
   }).join(" ").replace(/\s+/g, " ").trim();
 }
 
+async function fetchWithTimeout(url, timeoutMs = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchFromHelloAo(translationId, usfm, chapNum) {
+  try {
+    const res = await fetchWithTimeout(`https://bible.helloao.org/api/${translationId}/${usfm}/${chapNum}.json`, 6000);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data && data.chapter && Array.isArray(data.chapter.content)) {
+      const clean = data.chapter.content
+        .filter(item => item.type === "verse")
+        .map(v => {
+          const txt = extractHelloAoText(v.content);
+          return { verse: Number(v.number), text: txt, html: txt };
+        })
+        .filter(v => v.text);
+      if (clean.length > 0) return clean;
+    }
+  } catch (e) {}
+  return null;
+}
+
 async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   const key = `ch_${ver}_${bookId}_${chapNum}`;
 
   const idbCached = await idbGet("chapters", key);
-  if (idbCached) return idbCached;
+  if (idbCached && Array.isArray(idbCached) && idbCached.length > 0) return idbCached;
 
   const lsCached = localStorage.getItem(`ch3_${ver}_${bookId}_${chapNum}`);
   if (lsCached) {
-    const parsed = JSON.parse(lsCached);
-    idbSet("chapters", key, parsed);
-    return parsed;
-  }
-
-  if (ver === "YOR") {
     try {
-      const yRes = await fetch(`https://bible.helloao.org/api/yor_bib/${usfm}/${chapNum}.json`);
-      const yData = await yRes.json();
-      if (yData && yData.chapter && Array.isArray(yData.chapter.content)) {
-        const clean = yData.chapter.content
-          .filter(item => item.type === "verse")
-          .map(v => {
-            const txt = extractHelloAoText(v.content);
-            return { verse: Number(v.number), text: txt, html: txt };
-          });
-        if (clean.length > 0) {
-          await idbSet("chapters", key, clean);
-          return clean;
-        }
+      const parsed = JSON.parse(lsCached);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        idbSet("chapters", key, parsed);
+        return parsed;
       }
     } catch (e) {}
   }
 
+  // Primary Yoruba source
+  if (ver === "YOR") {
+    const yorVerses = await fetchFromHelloAo("yor_bib", usfm, chapNum);
+    if (yorVerses) {
+      idbSet("chapters", key, yorVerses);
+      return yorVerses;
+    }
+  }
+
+  // Primary English source (bolls.life)
   try {
-    const res = await fetch(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`);
-    const data = await res.json();
-    if (Array.isArray(data) && data.length > 0) {
-      const clean = data.map(v => {
-        const html = formatVerseHtml(v.text, bookId, ver);
-        const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
-        return { verse: v.verse, text, html };
-      });
-      await idbSet("chapters", key, clean);
-      return clean;
+    const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 6000);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        const clean = data.map(v => {
+          const html = formatVerseHtml(v.text, bookId, ver);
+          const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
+          return { verse: v.verse, text, html };
+        });
+        idbSet("chapters", key, clean);
+        return clean;
+      }
     }
   } catch (e) {}
+
+  // Automatic fallback to bible.helloao.org if bolls.life is slow or blocked on mobile network
+  const fallbackMap = {
+    KJV: "eng_kjv",
+    BSB: "eng_bsb",
+    NLT: "eng_bsb",
+    AMP: "eng_kjv",
+    MSG: "eng_bsb"
+  };
+  const fallbackSlug = fallbackMap[ver] || "eng_kjv";
+  const fallbackVerses = await fetchFromHelloAo(fallbackSlug, usfm, chapNum);
+  if (fallbackVerses) {
+    idbSet("chapters", key, fallbackVerses);
+    return fallbackVerses;
+  }
 
   return null;
 }
@@ -1902,7 +1978,7 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 1) {
   let lastErr = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const res = await fetch(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`);
+      const res = await fetchWithTimeout(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`, 7000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data && data.offline) throw new Error("Offline");
@@ -1938,7 +2014,7 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 1) {
         }
       }
       if (sections.length > 0) {
-        await idbSet("commentaries", cKey, sections);
+        idbSet("commentaries", cKey, sections);
       }
       return sections;
     } catch (e) {
@@ -1979,7 +2055,7 @@ async function downloadFullEnglishOffline() {
   pTxt.textContent = `Downloading complete ${ver} Bible (~4.5 MB)...`;
 
   try {
-    const res = await fetch(`https://bolls.life/static/translations/${ver}.json`);
+    const res = await fetchWithTimeout(`https://bolls.life/static/translations/${ver}.json`, 25000);
     const allVerses = await res.json();
     if (!Array.isArray(allVerses) || allVerses.length === 0) throw new Error("Empty data");
 
@@ -2113,16 +2189,16 @@ async function downloadStrongsAndRefOffline() {
     for (const term of coreTopics) {
       if (!refStore[term.toLowerCase()]) {
         try {
-          const eRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${term}`)}&format=json&origin=*`);
+          const eRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${term}`)}&format=json&origin=*`, 6000);
           const eData = await eRes.json();
           let encycl = "";
           if (eData?.query?.search?.length > 0) {
             const topE = eData.query.search[0];
-            const pRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=1800&pageids=${topE.pageid}&format=json&origin=*`);
+            const pRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=1800&pageids=${topE.pageid}&format=json&origin=*`, 6000);
             const pData = await pRes.json();
             encycl = pData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
           }
-          const dRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term.toLowerCase())}`);
+          const dRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term.toLowerCase())}`, 6000);
           const dData = await dRes.json();
           let webster = "";
           if (Array.isArray(dData) && dData[0]?.meanings) {
@@ -2236,7 +2312,7 @@ async function loadPlanDay(preserveOpts = null) {
   const verses = await fetchChapter(target.name, target.c);
   if (!verses) {
     currentPlanVerses = [];
-    box.innerHTML = "<p>Chapter not yet saved offline. Connect to internet or download this translation in <strong>Tools → Offline Packs</strong>.</p>";
+    box.innerHTML = "<p>Could not load chapter right now. Check your connection or download this translation in <strong>Tools → Offline Packs</strong>.</p>";
     return;
   }
   currentPlanVerses = verses;
@@ -2304,7 +2380,7 @@ async function loadStudyDay(preserveOpts = null) {
   const verses = await fetchChapter(entry.book, entry.chap);
   if (!verses) {
     currentStudyVerses = [];
-    box.innerHTML = "<p>Chapter not yet saved offline. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>";
+    box.innerHTML = "<p>Could not load chapter right now. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>";
     return;
   }
   currentStudyVerses = verses;
@@ -2455,7 +2531,7 @@ async function loadReadChapter(preserveOpts = null) {
   const verses = await fetchChapter(b, c);
   if (!verses || verses.length === 0) {
     currentLoadedVerses = [];
-    box.innerHTML = "<p>Chapter not saved offline yet. Go to <strong>Tools → Offline Packs</strong> while online to download the full Bible.</p>";
+    box.innerHTML = "<p>Could not load chapter right now. Go to <strong>Tools → Offline Packs</strong> while online to download the full Bible.</p>";
     return;
   }
   currentLoadedVerses = verses;
@@ -2587,35 +2663,41 @@ function renderSearchItems(headingText, items) {
 
 async function searchOfflineIndexedDB(query, ver) {
   const lower = query.toLowerCase();
-  const db = await openOfflineDB();
-  return new Promise((resolve) => {
-    const matches = [];
-    const tx = db.transaction("chapters", "readonly");
-    const store = tx.objectStore("chapters");
-    const req = store.openCursor();
-    req.onsuccess = (e) => {
-      const cursor = e.target.result;
-      if (cursor && matches.length < 20) {
-        const key = String(cursor.key);
-        if (key.startsWith(`ch_${ver}_`)) {
-          const parts = key.split("_");
-          const bookId = Number(parts[2]);
-          const chap = Number(parts[3]);
-          const bName = BOOKS.find(x => x[0] === bookId)?.[1] || "Genesis";
-          for (const v of cursor.value) {
-            if (v.text && v.text.toLowerCase().includes(lower)) {
-              matches.push({ bName, chap, verse: v.verse, text: v.text });
-              if (matches.length >= 20) break;
+  try {
+    const db = await openOfflineDB();
+    return await new Promise((resolve) => {
+      const matches = [];
+      const timer = setTimeout(() => resolve(matches), 2500);
+      const tx = db.transaction("chapters", "readonly");
+      const store = tx.objectStore("chapters");
+      const req = store.openCursor();
+      req.onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor && matches.length < 20) {
+          const key = String(cursor.key);
+          if (key.startsWith(`ch_${ver}_`)) {
+            const parts = key.split("_");
+            const bookId = Number(parts[2]);
+            const chap = Number(parts[3]);
+            const bName = BOOKS.find(x => x[0] === bookId)?.[1] || "Genesis";
+            for (const v of cursor.value) {
+              if (v.text && v.text.toLowerCase().includes(lower)) {
+                matches.push({ bName, chap, verse: v.verse, text: v.text });
+                if (matches.length >= 20) break;
+              }
             }
           }
+          cursor.continue();
+        } else {
+          clearTimeout(timer);
+          resolve(matches);
         }
-        cursor.continue();
-      } else {
-        resolve(matches);
-      }
-    };
-    req.onerror = () => resolve(matches);
-  });
+      };
+      req.onerror = () => { clearTimeout(timer); resolve(matches); };
+    });
+  } catch (e) {
+    return [];
+  }
 }
 
 async function searchBible() {
@@ -2637,7 +2719,7 @@ async function searchBible() {
 
   const ver = activeVer === "YOR" ? "KJV" : activeVer;
   try {
-    const res = await fetch(`https://bolls.life/v2/find/${ver}/?search=${encodeURIComponent(query)}`);
+    const res = await fetchWithTimeout(`https://bolls.life/v2/find/${ver}/?search=${encodeURIComponent(query)}`, 8000);
     const data = await res.json();
     if (data && data.results && data.results.length > 0) {
       const cards = data.results.slice(0, 12).map(r => {
@@ -2780,14 +2862,14 @@ async function ensureStrongsLoaded() {
   if (cached) { strongsCache = cached; return strongsCache; }
 
   const [gRes, hRes] = await Promise.all([
-    fetch("https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js"),
-    fetch("https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js")
+    fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js", 12000),
+    fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js", 12000)
   ]);
   const [gTxt, hTxt] = await Promise.all([gRes.text(), hRes.text()]);
   const gJson = JSON.parse(gTxt.substring(gTxt.indexOf("{"), gTxt.lastIndexOf("}") + 1));
   const hJson = JSON.parse(hTxt.substring(hTxt.indexOf("{"), hTxt.lastIndexOf("}") + 1));
   strongsCache = { ...gJson, ...hJson };
-  await idbSet("meta", "strongs_dict", strongsCache);
+  idbSet("meta", "strongs_dict", strongsCache);
   return strongsCache;
 }
 
@@ -2836,9 +2918,9 @@ async function runToolSearch() {
   } else if (currentTool === "webster") {
     box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}" in Webster's 1828 & Historical Lexicon...</p>`;
     try {
-      const wsRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Webster's 1828 Dictionary" ${q}`)}&format=json&origin=*`);
+      const wsRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Webster's 1828 Dictionary" ${q}`)}&format=json&origin=*`, 6000);
       const wsData = await wsRes.json();
-      const dictRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`);
+      const dictRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 6000);
       const dictData = await dictRes.json();
 
       let html = "";
@@ -2848,4 +2930,97 @@ async function runToolSearch() {
             <strong style="color:var(--gold-glow);">Webster's 1828 — ${s.title}</strong><br>
             <span>${stripTags(s.snippet)}...</span>
           </div>
-        `).
+        `).join("");
+      }
+      if (Array.isArray(dictData) && dictData[0]?.meanings) {
+        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Classical English Definitions (${dictData[0].word}):</strong>` +
+          dictData[0].meanings.map(m => `<p style="margin:6px 0;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 2).map(d => d.definition).join(" • ")}</p>`).join("") +
+          `</div>`;
+      }
+      if (html) {
+        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, websterHtml: html };
+        idbSet("meta", "offline_ref", refStore);
+        box.innerHTML = html;
+      } else {
+        box.innerHTML = `<p>No definition found for "${q}".</p>`;
+      }
+    } catch (e) {
+      if (localRef && (localRef.websterHtml || localRef.webster)) {
+        box.innerHTML = localRef.websterHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Offline Saved Definition — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.webster}</p></div>`;
+      } else {
+        box.innerHTML = "<p>Dictionary lookup unavailable offline for new words. Previously searched words and Core Reference terms work offline.</p>";
+      }
+    }
+  } else if (currentTool === "isbe") {
+    document.getElementById("toolHeader").textContent = `Bible Encyclopedia — ${q}`;
+    box.innerHTML = `<p style='color:var(--text-muted);'>Searching Bible Encyclopedia for "${q}"...</p>`;
+    try {
+      const eastonRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`, 6000);
+      const eastonData = await eastonRes.json();
+      const wikiRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${q} Bible`)}&format=json&origin=*`, 6000);
+      const wikiData = await wikiRes.json();
+
+      let html = "";
+      if (eastonData?.query?.search?.length > 0) {
+        const topE = eastonData.query.search[0];
+        const ePageRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${topE.pageid}&format=json&origin=*`, 6000);
+        const ePageData = await ePageRes.json();
+        const eExtract = ePageData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
+        html += `
+          <div class="tool-entry">
+            <strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong>
+            <p style="white-space:pre-line;margin-top:6px;">${eExtract}</p>
+          </div>
+        `;
+      }
+      if (wikiData?.query?.search?.length > 0) {
+        const topW = wikiData.query.search[0];
+        const wPageRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1600&pageids=${topW.pageid}&format=json&origin=*`, 6000);
+        const wPageData = await wPageRes.json();
+        const wExtract = wPageData?.query?.pages?.[topW.pageid]?.extract || stripTags(topW.snippet);
+        html += `
+          <div class="tool-entry">
+            <strong style="color:var(--blue-accent);">Biblical & Historical Reference — ${topW.title}</strong>
+            <p style="white-space:pre-line;margin-top:6px;">${wExtract}</p>
+          </div>
+        `;
+      }
+      if (html) {
+        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, encyclHtml: html };
+        idbSet("meta", "offline_ref", refStore);
+        box.innerHTML = html;
+      } else {
+        box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`;
+      }
+    } catch (e) {
+      if (localRef && (localRef.encyclHtml || localRef.encycl)) {
+        box.innerHTML = localRef.encyclHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia (Offline) — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.encycl}</p></div>`;
+      } else {
+        box.innerHTML = "<p>Encyclopedia lookup unavailable offline for new topics. Previously viewed topics and Core Reference entries work offline.</p>";
+      }
+    }
+  }
+}
+
+// Initialize
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => populateAndroidVoices();
+  setTimeout(populateAndroidVoices, 500);
+}
+syncTtsRate(ttsRate);
+updateNetBadge();
+updateNotifBadge();
+applyDisplaySettings();
+populateBooks();
+document.getElementById("readBook").value = "John";
+document.getElementById("toolBook").value = "John";
+document.getElementById("offlineCommBook").value = "John";
+updateReadChapters();
+loadPlanDay();
+loadStudyDay();
+loadMemoryWeek();
+setTimeout(checkDueDailyReminder, 1500);
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
+</body>
+</html>
