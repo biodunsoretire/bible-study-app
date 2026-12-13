@@ -153,6 +153,52 @@
     .dot-white { background: #ffffff; }
     .dot-gray { background: #52525b; }
 
+    /* FLOATING / INLINE TTS AUDIO PLAYER BAR */
+    .tts-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid rgba(226, 177, 60, 0.45);
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tts-status {
+      font-size: 0.74rem;
+      color: var(--gold-glow);
+      font-weight: 700;
+      flex: 1;
+      min-width: 110px;
+    }
+    .tts-controls { display: flex; align-items: center; gap: 5px; }
+    select.tts-rate {
+      width: auto;
+      padding: 5px 7px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--btn-sec-bg);
+      color: var(--text-light);
+      border: 1px solid var(--btn-sec-border);
+    }
+
+    .yor-voice-alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+
     .card {
       background: var(--card-bg);
       padding: 18px;
@@ -203,7 +249,7 @@
     select:focus, input:focus, textarea:focus { border-color: var(--gold-primary); }
     textarea { min-height: 95px; resize: vertical; }
 
-    button {
+    button, a.btn-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -215,13 +261,15 @@
       color: #000;
       font-weight: 700;
       font-size: 0.84rem;
+      text-decoration: none;
       cursor: pointer;
     }
-    body.theme-white button:not(.secondary):not(.success):not(.disp-btn) { color: #ffffff; }
+    body.theme-white button:not(.secondary):not(.success):not(.disp-btn),
+    body.theme-white a.btn-link:not(.secondary) { color: #ffffff; }
     button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; width: 100%; }
-    button.secondary { background: var(--btn-sec-bg); border: 1px solid var(--btn-sec-border); color: var(--text-light); }
-    button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
-    button.full { width: 100%; }
+    button.secondary, a.btn-link.secondary { background: var(--btn-sec-bg); border: 1px solid var(--btn-sec-border); color: var(--text-light); }
+    button.sm, a.btn-link.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    button.full, a.btn-link.full { width: 100%; }
 
     .chap-pill {
       display: inline-block;
@@ -260,9 +308,26 @@
       max-height: 50vh;
       overflow-y: auto;
       line-height: 1.85;
+      scroll-behavior: smooth;
     }
-    .verse-p { margin: 0 0 10px; padding: 3px 5px; border-radius: 8px; cursor: pointer; }
+    .verse-p {
+      margin: 0 0 10px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
     .verse-p:hover { background: rgba(226, 177, 60, 0.1); }
+    .verse-p.selected-verse {
+      background: rgba(56, 189, 248, 0.14);
+      border-left-color: var(--blue-accent);
+    }
+    .verse-p.speaking-verse {
+      background: rgba(226, 177, 60, 0.24);
+      border-left-color: var(--gold-glow);
+      box-shadow: 0 0 10px rgba(226, 177, 60, 0.18);
+    }
     .verse-num { color: var(--gold-glow); font-weight: 800; font-size: 0.8em; margin-right: 7px; }
 
     .strong-link {
@@ -441,6 +506,28 @@
     </div>
     <div class="sub" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
     <div id="planPills" style="margin-bottom: 10px;"></div>
+
+    <!-- YORUBA VOICE HELPER BANNER -->
+    <div class="yor-voice-alert" id="yorVoiceBanner-plan">
+      <span>🎙️ Need Yoruba TTS Voice on Android?</span>
+      <button class="sm secondary" onclick="openVoiceSetup()">Get Voice</button>
+    </div>
+
+    <!-- AUDIO TTS BAR FOR 5-CHAP PLAN -->
+    <div class="tts-bar">
+      <span class="tts-status" id="ttsStatus-plan">🔊 Android Voice Ready</span>
+      <div class="tts-controls">
+        <select class="tts-rate" id="ttsRate-plan" onchange="syncTtsRate(this.value)">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <button class="sm" onclick="playPlanChapterAudio()">▶ Listen</button>
+        <button class="sm secondary" onclick="pauseResumeTts()">⏸</button>
+        <button class="sm secondary" onclick="stopTts()">⏹</button>
+      </div>
+    </div>
+
     <div id="planScripture" class="scripture">Loading chapters...</div>
     <button id="completeDayBtn" class="success" onclick="toggleDayComplete()" style="margin-top: 12px;">Mark Day Complete ✓</button>
     <button class="secondary full" onclick="addCalendarReminder()" style="margin-top: 8px;">🔔 Set Daily Study Reminder on Phone Calendar</button>
@@ -456,7 +543,23 @@
       </div>
     </div>
     <div id="studyThemeBadge" class="pill-badge">Month 1: Foundations of Faith & Creation</div>
-    <div class="sub">Tap any verse below to pin it as this week's Memory Verse (tap blue Strong's tags in KJV to open Concordance).</div>
+
+    <!-- AUDIO TTS BAR FOR DEEP STUDY -->
+    <div class="tts-bar">
+      <span class="tts-status" id="ttsStatus-study">🔊 Listen & Follow Along</span>
+      <div class="tts-controls">
+        <select class="tts-rate" id="ttsRate-study" onchange="syncTtsRate(this.value)">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <button class="sm" onclick="playStudyChapterAudio()">▶ Listen</button>
+        <button class="sm secondary" onclick="pauseResumeTts()">⏸</button>
+        <button class="sm secondary" onclick="stopTts()">⏹</button>
+      </div>
+    </div>
+
+    <div class="sub">Tap any verse below to pin it as this week's Memory Verse.</div>
     <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
     <label style="display:block; font-size:0.84rem; font-weight:700; margin:12px 0 6px; color:var(--gold-glow);">My Observation, Doctrine & Prayer Notes</label>
     <textarea id="studyNotes" placeholder="1. What does this chapter reveal about God & Ministry?&#10;2. Personal application / Observation:&#10;3. Prayer points & Action steps:" oninput="saveNotes()"></textarea>
@@ -475,15 +578,16 @@
     <div class="pill-badge" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
     <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700;">Genesis 1:1</div>
     <div id="memText" class="mem-box">Loading verse...</div>
-    <div class="grid-2">
-      <button class="secondary" onclick="toggleHideVerse()">Hide / Reveal Words</button>
-      <button onclick="shareMemoryVerse()">Share to WhatsApp</button>
+    <div class="grid-3">
+      <button class="secondary" onclick="playMemoryAudio()">🔊 Listen</button>
+      <button class="secondary" onclick="toggleHideVerse()">Hide/Show</button>
+      <button onclick="shareMemoryVerse()">WhatsApp</button>
     </div>
     <button class="secondary full" onclick="compareMemoryVersions()">Compare Yoruba, NLT, AMP & KJV</button>
     <div id="memCompareBox" class="cmp-box" style="display:none;"></div>
   </div>
 
-  <!-- VIEW 4: BIBLE READER & SEARCH -->
+  <!-- VIEW 4: BIBLE READER, VERSE PICKER & TTS AUDIO -->
   <div id="view-reader" class="card" style="display:none;">
     <h2>📖 Bible & Passage Picker</h2>
     <div class="grid-2">
@@ -500,6 +604,29 @@
         <select id="readVerseTo" onchange="filterPassageRange()"></select>
       </div>
     </div>
+
+    <!-- YORUBA VOICE HELPER BANNER -->
+    <div class="yor-voice-alert" id="yorVoiceBanner-reader">
+      <span>🎙️ Need Yoruba TTS Voice on Android?</span>
+      <button class="sm secondary" onclick="openVoiceSetup()">Get Voice</button>
+    </div>
+
+    <!-- AUDIO TTS CONTROLS FOR SELECTED VERSE & VERSE RANGE -->
+    <div class="tts-bar">
+      <span class="tts-status" id="ttsStatus-reader">🔊 Tap a verse or Read Range</span>
+      <div class="tts-controls">
+        <select class="tts-rate" id="ttsRate-reader" onchange="syncTtsRate(this.value)">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <button class="sm" onclick="playSelectedSingleVerse()" title="Read only the tapped/selected verse">▶ Verse</button>
+        <button class="sm" onclick="playReaderRangeAudio()" title="Read From Verse to To Verse">▶ Range</button>
+        <button class="sm secondary" onclick="pauseResumeTts()">⏸</button>
+        <button class="sm secondary" onclick="stopTts()">⏹</button>
+      </div>
+    </div>
+
     <div class="grid-3">
       <button class="sm secondary" onclick="stepReadChap(-1)">◀ Prev</button>
       <button class="sm" onclick="compareVerseOne()">Compare</button>
@@ -549,10 +676,29 @@
       <button onclick="runToolSearch()">Look Up</button>
     </div>
 
-    <!-- OFFLINE PACK MANAGER -->
+    <!-- OFFLINE PACK MANAGER & ANDROID TTS VOICES -->
     <div id="tool-offline-panel" style="display:none;">
-      <div class="sub">Download complete Bible translations, commentaries, and Strong's Concordance onto your phone for 100% offline study.</div>
+      <div class="sub">Download complete Bible translations, commentaries, and Android TTS voices onto your phone.</div>
       <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
+
+      <!-- ANDROID YORUBA & SYSTEM TTS VOICE DOWNLOAD LINKS -->
+      <div class="tool-entry" id="voiceSetupSection" style="background:rgba(56,189,248,0.08);padding:12px;border-radius:12px;border:1px solid rgba(56,189,248,0.35);">
+        <strong style="color:var(--blue-accent);">🎙️ Android TTS Voices (Yoruba & English)</strong>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin:4px 0 8px;" id="detectedVoiceStatus">
+          Checking installed Android TTS voices...
+        </p>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <a class="btn-link sm" href="https://play.google.com/store/apps/details?id=com.ng.tankotech.yorubatts" target="_blank" rel="noopener">📥 Yoruba TTS Engine</a>
+          <a class="btn-link sm secondary" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">📥 Google TTS Engine</a>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-muted);line-height:1.5;margin-top:6px;">
+          <strong>How to activate on Android:</strong><br>
+          1. Install a Yoruba TTS voice engine above.<br>
+          2. Open phone <strong>Settings → Accessibility → Text-to-speech output</strong>.<br>
+          3. Tap <strong>Preferred engine</strong> and pick your installed voice, then tap <strong>Test Voice</strong> below:
+        </div>
+        <button class="sm secondary full" onclick="testYorubaTtsVoice()" style="margin-top:8px;">🔊 Test Yoruba Voice ("Ìbẹ̀rẹ̀ Ọ̀rọ̀ Ọlọ́run")</button>
+      </div>
 
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">1. Full English Bible (1-Tap)</strong>
@@ -592,7 +738,7 @@
 
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">4. Strong's Greek & Hebrew + Core Reference</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Saves the complete Strong's Concordance plus 40 foundational Bible Encyclopedia & Webster 1828 entries offline.</p>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Saves the complete Strong's Concordance plus 24 foundational Bible Encyclopedia & Webster 1828 entries offline.</p>
         <button class="secondary full" onclick="downloadStrongsAndRefOffline()">📥 Download Strong's & Core Reference</button>
       </div>
 
@@ -760,8 +906,217 @@ let memWeek = Number(localStorage.getItem("dw_memWeek") || 1);
 let verseHidden = false;
 let currentTool = "mh";
 let currentLoadedVerses = [];
+let currentPlanVerses = [];
+let currentStudyVerses = [];
+let selectedReaderVerse = 1;
 let strongsCache = null;
 let currentCommentarySections = [];
+
+// --- ANDROID TEXT-TO-SPEECH (TTS) ENGINE WITH AUTO-SCROLL & YORUBA VOICE CHECK ---
+let ttsQueue = [];
+let ttsIndex = 0;
+let ttsActiveContext = null;
+let ttsRate = Number(localStorage.getItem("dw_ttsRate") || 1.0);
+let ttsIsPaused = false;
+let ttsSessionId = 0;
+
+function checkYorubaVoiceSupport() {
+  if (!("speechSynthesis" in window)) return false;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const yorVoice = voices.find(v =>
+    (v.lang && v.lang.toLowerCase().startsWith("yo")) ||
+    (v.name && v.name.toLowerCase().includes("yoruba"))
+  );
+  const statusEl = document.getElementById("detectedVoiceStatus");
+  if (statusEl) {
+    statusEl.innerHTML = yorVoice
+      ? `✅ <strong>Yoruba Voice Active:</strong> ${yorVoice.name} (${yorVoice.lang})`
+      : `⚠️ <strong>No Yoruba TTS Voice detected yet</strong> on your Android TTS engine (${voices.length} system voices found). Install a Yoruba TTS voice below to hear authentic Yoruba pronunciation:`;
+  }
+  const showBanner = getVersion() === "YOR" && !yorVoice && voices.length > 0;
+  ["plan", "reader"].forEach(id => {
+    const b = document.getElementById(`yorVoiceBanner-${id}`);
+    if (b) b.style.display = showBanner ? "flex" : "none";
+  });
+  return !!yorVoice;
+}
+
+function openVoiceSetup() {
+  switchTab("tools");
+  switchTool("offline");
+  setTimeout(() => {
+    const el = document.getElementById("voiceSetupSection");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  }, 150);
+}
+
+function testYorubaTtsVoice() {
+  if (!("speechSynthesis" in window)) return;
+  stopTts();
+  const utter = new SpeechSynthesisUtterance("Ní àtètèkọ́ṣe ni Ọ̀rọ̀ wà, Ọ̀rọ̀ sì wà pẹ̀lú Ọlọ́run.");
+  utter.lang = "yo-NG";
+  utter.rate = ttsRate;
+  const voice = pickBestAndroidVoice("YOR");
+  if (voice) utter.voice = voice;
+  window.speechSynthesis.speak(utter);
+}
+
+function syncTtsRate(val) {
+  ttsRate = Number(val) || 1.0;
+  localStorage.setItem("dw_ttsRate", ttsRate);
+  ["plan", "study", "reader"].forEach(id => {
+    const el = document.getElementById(`ttsRate-${id}`);
+    if (el) el.value = String(ttsRate);
+  });
+}
+
+function setTtsStatus(context, text) {
+  const el = document.getElementById(`ttsStatus-${context}`);
+  if (el) el.textContent = text;
+}
+
+function clearSpeakingHighlights() {
+  document.querySelectorAll(".verse-p.speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
+}
+
+function stopTts() {
+  ttsSessionId++;
+  ttsQueue = [];
+  ttsIndex = 0;
+  ttsIsPaused = false;
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  clearSpeakingHighlights();
+  if (ttsActiveContext) {
+    setTtsStatus(ttsActiveContext, "⏹ Stopped");
+    ttsActiveContext = null;
+  }
+}
+
+function pauseResumeTts() {
+  if (!("speechSynthesis" in window)) return;
+  if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+    window.speechSynthesis.pause();
+    ttsIsPaused = true;
+    if (ttsActiveContext) setTtsStatus(ttsActiveContext, "⏸ Paused");
+  } else if (window.speechSynthesis.paused || ttsIsPaused) {
+    window.speechSynthesis.resume();
+    ttsIsPaused = false;
+    if (ttsActiveContext && ttsQueue[ttsIndex]) {
+      setTtsStatus(ttsActiveContext, `🔊 Reading Verse ${ttsQueue[ttsIndex].verse}`);
+    }
+  }
+}
+
+function pickBestAndroidVoice(ver) {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (ver === "YOR") {
+    return voices.find(v =>
+      (v.lang && v.lang.toLowerCase().startsWith("yo")) ||
+      (v.name && v.name.toLowerCase().includes("yoruba"))
+    ) || null;
+  }
+  return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en") && v.default) ||
+         voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
+}
+
+function startTtsSequence(context, versesList, containerId, idPrefix) {
+  if (!("speechSynthesis" in window)) {
+    alert("Text-to-Speech is not supported in this browser.");
+    return;
+  }
+  if (!versesList || versesList.length === 0) return;
+
+  stopTts();
+  const session = ++ttsSessionId;
+  ttsActiveContext = context;
+  ttsQueue = versesList;
+  ttsIndex = 0;
+
+  const ver = getVersion();
+  const voice = pickBestAndroidVoice(ver);
+
+  function speakNext() {
+    if (session !== ttsSessionId) return;
+    if (ttsIndex >= ttsQueue.length) {
+      clearSpeakingHighlights();
+      setTtsStatus(context, "✓ Finished Reading");
+      ttsActiveContext = null;
+      return;
+    }
+
+    const item = ttsQueue[ttsIndex];
+    clearSpeakingHighlights();
+    const verseEl = document.getElementById(`${idPrefix}${item.verse}`);
+    if (verseEl) {
+      verseEl.classList.add("speaking-verse");
+      verseEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    setTtsStatus(context, `🔊 Reading Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`);
+
+    const utter = new SpeechSynthesisUtterance(item.text);
+    utter.rate = ttsRate;
+    utter.lang = ver === "YOR" ? "yo-NG" : "en-US";
+    if (voice) utter.voice = voice;
+
+    utter.onend = () => {
+      if (session !== ttsSessionId) return;
+      ttsIndex++;
+      speakNext();
+    };
+    utter.onerror = () => {
+      if (session !== ttsSessionId) return;
+      ttsIndex++;
+      speakNext();
+    };
+
+    window.speechSynthesis.speak(utter);
+  }
+
+  speakNext();
+}
+
+function playSelectedSingleVerse() {
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
+  const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
+  startTtsSequence("reader", [found], "readScripture", "rv-");
+}
+
+function playReaderRangeAudio() {
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
+  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
+  const start = Math.min(fromV, toV);
+  const end = Math.max(fromV, toV);
+  const slice = currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end);
+  startTtsSequence("reader", slice, "readScripture", "rv-");
+}
+
+function playPlanChapterAudio() {
+  if (!currentPlanVerses || currentPlanVerses.length === 0) return;
+  startTtsSequence("plan", currentPlanVerses, "planScripture", "pv-");
+}
+
+function playStudyChapterAudio() {
+  if (!currentStudyVerses || currentStudyVerses.length === 0) return;
+  startTtsSequence("study", currentStudyVerses, "studyScripture", "sv-");
+}
+
+function playMemoryAudio() {
+  const txt = document.getElementById("memText").textContent.replace(/^"|"$/g, "");
+  if (!txt || txt.startsWith("Loading")) return;
+  stopTts();
+  const utter = new SpeechSynthesisUtterance(txt);
+  utter.rate = ttsRate;
+  const ver = getVersion();
+  utter.lang = ver === "YOR" ? "yo-NG" : "en-US";
+  const voice = pickBestAndroidVoice(ver);
+  if (voice) utter.voice = voice;
+  window.speechSynthesis.speak(utter);
+}
 
 // --- INDEXEDDB UNLIMITED OFFLINE STORAGE ---
 function openOfflineDB() {
@@ -984,6 +1339,7 @@ async function fetchCommentaryChapter(slug, usfm, chapNum) {
 
 // --- OFFLINE PACK DOWNLOADERS ---
 async function refreshOfflineStatus() {
+  checkYorubaVoiceSupport();
   const downloaded = (await idbGet("meta", "downloaded_packs")) || [];
   const badge = document.getElementById("offlineSummary");
   if (!badge) return;
@@ -1172,6 +1528,7 @@ function openStrongEntry(code) {
 }
 
 function switchTab(tab) {
+  stopTts();
   ["plan5", "study1", "memory", "reader", "tools"].forEach(t => {
     document.getElementById(`n-${t}`).classList.toggle("active", t === tab);
     document.getElementById(`view-${t}`).style.display = t === tab ? "block" : "none";
@@ -1180,6 +1537,8 @@ function switchTab(tab) {
 }
 
 function onVersionChange() {
+  stopTts();
+  checkYorubaVoiceSupport();
   loadPlanDay();
   loadStudyDay();
   loadMemoryWeek();
@@ -1197,6 +1556,7 @@ function getTodaysFiveChapters(day) {
 }
 
 function changePlanDay(delta) {
+  stopTts();
   planDay = Math.min(365, Math.max(1, planDay + delta));
   localStorage.setItem("dw_planDay", planDay);
   activePlanIndex = 0;
@@ -1225,15 +1585,17 @@ async function loadPlanDay() {
   box.innerHTML = `<p style="color:var(--text-muted);">Loading ${target.name} ${target.c}...</p>`;
   const verses = await fetchChapter(target.name, target.c);
   if (!verses) {
+    currentPlanVerses = [];
     box.innerHTML = "<p>Chapter not yet saved offline. Connect to internet or download this translation in <strong>Tools → Offline Packs</strong>.</p>";
     return;
   }
+  currentPlanVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${target.name} ${target.c} (${label})</h3>` +
-    verses.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
+    verses.map(v => `<p id="pv-${v.verse}" class="verse-p"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 
-function selectPlanChapter(idx) { activePlanIndex = idx; loadPlanDay(); }
+function selectPlanChapter(idx) { stopTts(); activePlanIndex = idx; loadPlanDay(); }
 
 function toggleDayComplete() {
   if (completedDays.includes(planDay)) {
@@ -1254,6 +1616,7 @@ function addCalendarReminder() {
 
 // --- TAB 2: DEEP STUDY ---
 function changeStudyDay(delta) {
+  stopTts();
   studyDay = Math.min(365, Math.max(1, studyDay + delta));
   localStorage.setItem("dw_studyDay", studyDay);
   loadStudyDay();
@@ -1269,10 +1632,15 @@ async function loadStudyDay() {
   const box = document.getElementById("studyScripture");
   box.innerHTML = `<p style="color:var(--text-muted);">Loading study chapter...</p>`;
   const verses = await fetchChapter(entry.book, entry.chap);
-  if (!verses) { box.innerHTML = "<p>Chapter not yet saved offline. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>"; return; }
+  if (!verses) {
+    currentStudyVerses = [];
+    box.innerHTML = "<p>Chapter not yet saved offline. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>";
+    return;
+  }
+  currentStudyVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${entry.book} ${entry.chap} (${label})</h3>` +
-    verses.map(v => `<p class="verse-p" onclick="pinAsWeeklyMemory(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
+    verses.map(v => `<p id="sv-${v.verse}" class="verse-p" onclick="pinAsWeeklyMemory(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 
 function saveNotes() { localStorage.setItem(`dw_note_${studyDay}`, document.getElementById("studyNotes").value); }
@@ -1294,6 +1662,7 @@ function shareStudy() {
 
 // --- TAB 3: MEMORY VERSE ---
 function changeMemWeek(delta) {
+  stopTts();
   memWeek = ((memWeek - 1 + delta + 52) % 52) + 1;
   localStorage.setItem("dw_memWeek", memWeek);
   verseHidden = false;
@@ -1356,7 +1725,7 @@ async function compareMemoryVersions() {
   `;
 }
 
-// --- TAB 4: BIBLE READER, VERSE PICKER & SEARCH ---
+// --- TAB 4: BIBLE READER, VERSE PICKER & TTS ---
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
   document.getElementById("readBook").innerHTML = opts;
@@ -1365,6 +1734,7 @@ function populateBooks() {
 }
 
 function updateReadChapters() {
+  stopTts();
   const b = document.getElementById("readBook").value;
   const count = getBookMeta(b)[2];
   document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
@@ -1374,6 +1744,7 @@ function updateReadChapters() {
 }
 
 async function loadReadChapter() {
+  stopTts();
   document.getElementById("compareBox").style.display = "none";
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
@@ -1384,10 +1755,12 @@ async function loadReadChapter() {
   box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
   const verses = await fetchChapter(b, c);
   if (!verses || verses.length === 0) {
+    currentLoadedVerses = [];
     box.innerHTML = "<p>Chapter not saved offline yet. Go to <strong>Tools → Offline Packs</strong> while online to download the full Bible.</p>";
     return;
   }
   currentLoadedVerses = verses;
+  selectedReaderVerse = verses[0].verse;
 
   const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
   document.getElementById("readVerseFrom").innerHTML = vOpts;
@@ -1396,22 +1769,36 @@ async function loadReadChapter() {
   renderVerses(verses);
 }
 
+function selectReaderVerse(vNum) {
+  selectedReaderVerse = vNum;
+  document.getElementById("readVerseFrom").value = vNum;
+  document.querySelectorAll("#readScripture .verse-p").forEach(el => {
+    el.classList.toggle("selected-verse", el.id === `rv-${vNum}`);
+  });
+  setTtsStatus("reader", `Selected Verse ${vNum} (Tap ▶ Verse or ▶ Range)`);
+}
+
 function renderVerses(list) {
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
-  const hint = getVersion() === "KJV" ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-bottom:8px;">Tip: Tap any blue Strong's tag (e.g. G26, H430) to open its Hebrew/Greek definition.</div>` : "";
+  const hint = getVersion() === "KJV"
+    ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-bottom:8px;">Tip: Tap a verse to select it for audio reading, or tap blue Strong's tags.</div>`
+    : `<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;">Tip: Tap any verse to select it for ▶ Verse audio, or use ▶ Range above.</div>`;
   const box = document.getElementById("readScripture");
   box.innerHTML = `<h3 style="margin:0 0 6px;color:var(--gold-glow);font-size:1.05em;">${b} ${c} (${label})</h3>` + hint +
-    list.map(v => `<p class="verse-p"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
+    list.map(v => `<p id="rv-${v.verse}" class="verse-p ${v.verse === selectedReaderVerse ? "selected-verse" : ""}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
 }
 
 function filterPassageRange() {
+  stopTts();
   const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
   const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
   const start = Math.min(fromV, toV);
   const end = Math.max(fromV, toV);
+  selectedReaderVerse = start;
   renderVerses(currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end));
+  setTtsStatus("reader", `Range: Verses ${start}–${end}`);
 }
 
 function stepReadChap(delta) {
@@ -1425,7 +1812,7 @@ function stepReadChap(delta) {
 async function compareVerseOne() {
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
-  const vNum = parseInt(document.getElementById("readVerseFrom").value) || 1;
+  const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
   const box = document.getElementById("compareBox");
   box.style.display = "block";
   box.innerHTML = `Comparing ${b} ${c}:${vNum}...`;
@@ -1774,6 +2161,11 @@ async function runToolSearch() {
 }
 
 // Initialize
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = () => checkYorubaVoiceSupport();
+  setTimeout(checkYorubaVoiceSupport, 600);
+}
+syncTtsRate(ttsRate);
 updateNetBadge();
 applyDisplaySettings();
 populateBooks();
