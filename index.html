@@ -131,7 +131,7 @@
     }
     select.ver {
       width: auto;
-      max-width: 158px;
+      max-width: 162px;
       padding: 6px 9px;
       border-radius: 11px;
       border: 1px solid var(--gold-primary);
@@ -341,7 +341,7 @@
       cursor: pointer;
     }
 
-    /* TRUE FULL-SCREEN OVERRIDE FOR ANY SECTION (KEEPS .tts-bar VISIBLE) */
+    /* COMPACT FULL-SCREEN OVERRIDE FOR ANY SECTION (NO EXCESS BOTTOM GAP) */
     .card.is-fullscreen {
       position: fixed !important;
       inset: 0 !important;
@@ -352,12 +352,26 @@
       max-height: 100vh !important;
       margin: 0 !important;
       border-radius: 0 !important;
-      overflow-y: auto !important;
-      padding: 14px 14px 28px 14px !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 12px 12px 14px 12px !important;
+    }
+    .card.is-fullscreen .sec-head,
+    .card.is-fullscreen .tts-bar,
+    .card.is-fullscreen .pill-badge,
+    .card.is-fullscreen .sub {
+      flex-shrink: 0 !important;
     }
     .card.is-fullscreen .scripture,
-    .card.is-fullscreen .tool-content {
-      max-height: 62vh !important;
+    .card.is-fullscreen .tool-content,
+    .card.is-fullscreen .mem-box {
+      max-height: none !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      margin-top: 6px !important;
+      margin-bottom: 0 !important;
     }
     .card.is-fullscreen .fs-hide-in-fs {
       display: none !important;
@@ -664,12 +678,12 @@
         </div>
       </div>
       <select id="versionSelect" class="ver" onchange="onVersionChange()">
-        <option value="YOR" selected>Bíbélì Mímọ́ (Yoruba)</option>
+        <option value="KJV" selected>KJV (King James + Strong's)</option>
+        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
         <option value="NLT">NLT (New Living)</option>
         <option value="AMP">AMP (Amplified)</option>
         <option value="MSG">MSG (The Message)</option>
         <option value="BSB">BSB (Modern Clear)</option>
-        <option value="KJV">KJV (King James + Strong's)</option>
       </select>
     </div>
 
@@ -806,7 +820,7 @@
       <button class="secondary" onclick="toggleHideVerse()">Hide/Show</button>
       <button onclick="shareMemoryVerse()">WhatsApp</button>
     </div>
-    <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">Compare Yoruba, NLT, AMP & KJV</button>
+    <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">Compare All Translations (KJV, Yoruba, NLT, AMP, MSG, BSB)</button>
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
   </div>
 
@@ -870,7 +884,7 @@
 
     <div class="grid-3 fs-hide-in-fs">
       <button class="sm secondary" onclick="stepReadChap(-1)">◀ Prev</button>
-      <button class="sm" onclick="compareVerseOne()">Compare</button>
+      <button class="sm" onclick="compareVerseOne()">Compare All</button>
       <button class="sm" onclick="stepReadChap(1)">Next ▶</button>
     </div>
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
@@ -2263,24 +2277,36 @@ function shareMemoryVerse() {
   window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${ref}\n${txt}`)}`, "_blank");
 }
 
+function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr) {
+  const specs = [
+    ["KJV", "KJV (King James)", "var(--gold-glow)"],
+    ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
+    ["NLT", "NLT (New Living)", "#38bdf8"],
+    ["AMP", "AMP (Amplified)", "#c084fc"],
+    ["MSG", "MSG (The Message)", "#10b981"],
+    ["BSB", "BSB (Berean Standard)", "#f59e0b"]
+  ];
+  return specs.map(([code, title, color], idx) => {
+    const arr = resultsArr[idx];
+    const txt = (arr && arr.find(v => v.verse === vNum)?.text) || "Not cached offline yet";
+    return `<div class="cmp-item"><strong style="color:${color};">${title}:</strong><br>${txt}</div>`;
+  }).join("");
+}
+
 async function compareMemoryVersions() {
   const target = getMemoryTargetForWeek(memWeek);
   const box = document.getElementById("memCompareBox");
   box.style.display = "block";
-  box.innerHTML = "Loading comparisons...";
-  const [yor, nlt, amp, kjv] = await Promise.all([
+  box.innerHTML = "Loading all 6 translations...";
+  const all = await Promise.all([
+    fetchChapter(target.book, target.chap, "KJV"),
     fetchChapter(target.book, target.chap, "YOR"),
     fetchChapter(target.book, target.chap, "NLT"),
     fetchChapter(target.book, target.chap, "AMP"),
-    fetchChapter(target.book, target.chap, "KJV"),
+    fetchChapter(target.book, target.chap, "MSG"),
+    fetchChapter(target.book, target.chap, "BSB")
   ]);
-  const getV = arr => (arr && arr.find(v => v.verse === target.verse)?.text) || "Not cached offline yet";
-  box.innerHTML = `
-    <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${getV(yor)}</div>
-    <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${getV(nlt)}</div>
-    <div class="cmp-item"><strong style="color:#c084fc;">AMP:</strong><br>${getV(amp)}</div>
-    <div class="cmp-item"><strong style="color:#10b981;">KJV:</strong><br>${getV(kjv)}</div>
-  `;
+  box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all);
 }
 
 // --- TAB 4: BIBLE READER, VERSE PICKER, COPY, HIGHLIGHT & TTS ---
@@ -2379,20 +2405,16 @@ async function compareVerseOne() {
   const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
   const box = document.getElementById("compareBox");
   box.style.display = "block";
-  box.innerHTML = `Comparing ${b} ${c}:${vNum}...`;
-  const [yor, nlt, amp, msg] = await Promise.all([
+  box.innerHTML = `Comparing ${b} ${c}:${vNum} across all 6 translations...`;
+  const all = await Promise.all([
+    fetchChapter(b, c, "KJV"),
     fetchChapter(b, c, "YOR"),
     fetchChapter(b, c, "NLT"),
     fetchChapter(b, c, "AMP"),
     fetchChapter(b, c, "MSG"),
+    fetchChapter(b, c, "BSB")
   ]);
-  const pick = arr => (arr && arr.find(v => v.verse === vNum)?.text) || "Not cached offline yet";
-  box.innerHTML = `
-    <div class="cmp-item"><strong style="color:var(--gold-glow);">Bíbélì Mímọ́ (Yoruba):</strong><br>${pick(yor)}</div>
-    <div class="cmp-item"><strong style="color:var(--blue-accent);">NLT:</strong><br>${pick(nlt)}</div>
-    <div class="cmp-item"><strong style="color:#c084fc;">AMP:</strong><br>${pick(amp)}</div>
-    <div class="cmp-item"><strong style="color:#10b981;">MSG:</strong><br>${pick(msg)}</div>
-  `;
+  box.innerHTML = buildAllTranslationsComparisonHtml(b, c, vNum, all);
 }
 
 async function searchOfflineIndexedDB(query, ver) {
