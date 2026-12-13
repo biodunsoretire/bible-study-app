@@ -268,28 +268,40 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       background: var(--input-bg);
       border: 1px solid var(--card-border);
       border-radius: 12px;
-      padding: 7px 9px;
+      padding: 6px 8px;
       margin-bottom: 10px;
       flex-wrap: wrap;
     }
-    .hl-swatches { display: flex; align-items: center; gap: 5px; }
+    .action-strip button.sm {
+      padding: 5px 8px;
+      font-size: 0.72rem;
+      border-radius: 7px;
+      gap: 4px;
+    }
+    .hl-swatches { display: flex; align-items: center; gap: 4px; }
     .hl-dot {
-      width: 18px;
-      height: 18px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       cursor: pointer;
-      border: 2px solid transparent;
+      border: 1.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.55rem;
+      line-height: 1;
+      color: #f8fafc;
     }
-    .hl-dot.active { border-color: var(--gold-glow); transform: scale(1.15); }
-    .hl-gold { background: rgba(250, 204, 21, 0.65); }
-    .hl-blue { background: rgba(56, 189, 248, 0.65); }
-    .hl-green { background: rgba(16, 185, 129, 0.65); }
-    .hl-rose { background: rgba(244, 63, 94, 0.65); }
-    .hl-clear { background: #475569; position: relative; }
+    .hl-dot.active { border-color: var(--gold-glow); transform: scale(1.18); box-shadow: 0 0 4px var(--gold-primary); }
+    .hl-gold { background: rgba(250, 204, 21, 0.75); }
+    .hl-blue { background: rgba(56, 189, 248, 0.75); }
+    .hl-green { background: rgba(16, 185, 129, 0.75); }
+    .hl-rose { background: rgba(244, 63, 94, 0.75); }
+    .hl-clear { background: #475569; }
 
     .notif-box {
       margin-top: 10px;
@@ -639,6 +651,13 @@
     .cmp-item { margin-bottom: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 6px; }
     .cmp-item:last-child { margin-bottom: 0; border-bottom: none; }
 
+    .res-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     .res-item {
       padding: 10px;
       border-radius: 10px;
@@ -865,11 +884,11 @@
 
     <!-- COPY VERSE / COPY RANGE & HIGHLIGHT VERSE / HIGHLIGHT PASSAGE BAR -->
     <div class="action-strip fs-hide-in-fs">
-      <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        <button class="sm secondary" onclick="copySelectedVerse()">📋 Copy Verse</button>
-        <button class="sm secondary" onclick="copyPassageRange()">📋 Copy Range</button>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="sm secondary" onclick="copySelectedVerse()">📋 Verse</button>
+        <button class="sm secondary" onclick="copyPassageRange()">📋 Range</button>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
         <div class="hl-swatches">
           <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold Highlight"></div>
           <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue Highlight"></div>
@@ -1858,49 +1877,63 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   return null;
 }
 
-async function fetchCommentaryChapter(slug, usfm, chapNum) {
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 1) {
   const cKey = `comm_${slug}_${usfm}_${chapNum}`;
   const cached = await idbGet("commentaries", cKey);
-  if (cached) return cached;
+  if (Array.isArray(cached) && cached.length > 0) return cached;
 
-  const res = await fetch(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`);
-  const data = await res.json();
-  if (data && data.offline) throw new Error("Offline");
+  let lastErr = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && data.offline) throw new Error("Offline");
 
-  const sections = [];
-  const isMH = slug === "matthew-henry";
-  if (data && data.chapter) {
-    if (data.chapter.introduction) {
-      sections.push({
-        id: "INTRO",
-        label: "Chapter Introduction / Overview",
-        text: data.chapter.introduction.trim()
-      });
-    }
-    if (Array.isArray(data.chapter.content)) {
-      let paraIdx = 1;
-      data.chapter.content.forEach(item => {
-        if (item.type === "verse") {
-          const txt = extractHelloAoText(item.content);
-          if (txt) {
-            const vNum = item.number;
-            const label = isMH
-              ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})`
-              : `Verse ${vNum} (${usfm} ${chapNum}:${vNum})`;
-            sections.push({
-              id: `SEC_${vNum}_${paraIdx}`,
-              label,
-              text: txt
-            });
-          }
+      const sections = [];
+      const isMH = slug === "matthew-henry";
+      if (data && data.chapter) {
+        if (data.chapter.introduction) {
+          sections.push({
+            id: "INTRO",
+            label: "Chapter Introduction / Overview",
+            text: String(data.chapter.introduction).trim()
+          });
         }
-      });
+        if (Array.isArray(data.chapter.content)) {
+          let paraIdx = 1;
+          data.chapter.content.forEach(item => {
+            if (item && item.type === "verse") {
+              const txt = extractHelloAoText(item.content);
+              if (txt) {
+                const vNum = item.number;
+                const label = isMH
+                  ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})`
+                  : `Verse ${vNum} (${usfm} ${chapNum}:${vNum})`;
+                sections.push({
+                  id: `SEC_${vNum}_${paraIdx}`,
+                  label,
+                  text: txt
+                });
+              }
+            }
+          });
+        }
+      }
+      if (sections.length > 0) {
+        await idbSet("commentaries", cKey, sections);
+      }
+      return sections;
+    } catch (e) {
+      lastErr = e;
+      if (attempt < retries) await sleep(350);
     }
   }
-  if (sections.length > 0) {
-    await idbSet("commentaries", cKey, sections);
-  }
-  return sections;
+  throw lastErr || new Error("Failed to fetch commentary");
 }
 
 // --- OFFLINE PACK DOWNLOADERS ---
@@ -2006,6 +2039,7 @@ async function downloadCommentaryOffline(allBooks) {
   const targetBooks = allBooks ? BOOKS : BOOKS.filter(b => b[1] === selectedBook);
   const totalChaps = targetBooks.reduce((sum, b) => sum + b[2], 0);
   let done = 0;
+  let skippedChaps = 0;
 
   const pBox = document.getElementById("offlineProgressBox");
   const pTxt = document.getElementById("offlineProgressText");
@@ -2014,20 +2048,29 @@ async function downloadCommentaryOffline(allBooks) {
 
   try {
     for (const [, bookName, count, usfm] of targetBooks) {
-      for (let start = 1; start <= count; start += 8) {
+      for (let start = 1; start <= count; start += 3) {
         const batch = [];
-        for (let c = start; c < start + 8 && c <= count; c++) {
-          batch.push(fetchCommentaryChapter(slug, usfm, c));
+        for (let c = start; c < start + 3 && c <= count; c++) {
+          batch.push(
+            fetchCommentaryChapter(slug, usfm, c, 1).catch(() => {
+              skippedChaps++;
+              return [];
+            })
+          );
         }
         await Promise.all(batch);
         done += batch.length;
         const pct = Math.min(100, Math.round((done / totalChaps) * 100));
         pFill.style.width = pct + "%";
-        pTxt.textContent = `Saving ${labelName} (${bookName}): ${pct}%...`;
+        pTxt.textContent = `Saving ${labelName} (${bookName} ${Math.min(count, start + 2)}/${count}): ${pct}%...`;
+        await sleep(80);
       }
     }
     await addPackBadge(allBooks ? `${labelName} (All)` : `${labelName} (${selectedBook})`);
-    pTxt.textContent = `✓ ${labelName} (${allBooks ? "All 66 Books" : selectedBook}) saved offline!`;
+    pFill.style.width = "100%";
+    pTxt.textContent = skippedChaps > 0
+      ? `✓ ${labelName} saved (${skippedChaps} unavailable chapters skipped).`
+      : `✓ ${labelName} (${allBooks ? "All 66 Books" : selectedBook}) saved offline!`;
   } catch (e) {
     pTxt.textContent = "Download paused. Tap again while online to resume—saved chapters are kept!";
   }
@@ -2103,12 +2146,22 @@ function switchTab(tab) {
   if (tab === "tools") loadCurrentTool();
 }
 
-function onVersionChange() {
+async function onVersionChange() {
   stopTts();
+  const preservedVerse = selectedReaderVerse;
+  const fromEl = document.getElementById("readVerseFrom");
+  const toEl = document.getElementById("readVerseTo");
+  const preservedFrom = fromEl ? parseInt(fromEl.value) : null;
+  const preservedTo = toEl ? parseInt(toEl.value) : null;
+
   loadPlanDay();
   loadStudyDay();
   loadMemoryWeek();
-  loadReadChapter();
+  await loadReadChapter({
+    targetVerse: preservedVerse,
+    rangeFrom: preservedFrom,
+    rangeTo: preservedTo
+  });
 }
 
 // --- TAB 1: 5-CHAPTER PLAN ---
@@ -2327,7 +2380,7 @@ function updateReadChapters() {
   loadReadChapter();
 }
 
-async function loadReadChapter() {
+async function loadReadChapter(preserveOpts = null) {
   stopTts();
   document.getElementById("compareBox").style.display = "none";
   const b = document.getElementById("readBook").value;
@@ -2344,13 +2397,42 @@ async function loadReadChapter() {
     return;
   }
   currentLoadedVerses = verses;
-  selectedReaderVerse = verses[0].verse;
+  const maxVerse = verses[verses.length - 1].verse;
+  const minVerse = verses[0].verse;
 
   const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
-  document.getElementById("readVerseFrom").innerHTML = vOpts;
-  document.getElementById("readVerseTo").innerHTML = vOpts;
-  document.getElementById("readVerseTo").value = verses[verses.length - 1].verse;
-  renderVerses(verses);
+  const fromSelect = document.getElementById("readVerseFrom");
+  const toSelect = document.getElementById("readVerseTo");
+  fromSelect.innerHTML = vOpts;
+  toSelect.innerHTML = vOpts;
+
+  const hasCustomRange = preserveOpts &&
+    Number.isInteger(preserveOpts.rangeFrom) &&
+    Number.isInteger(preserveOpts.rangeTo) &&
+    !(preserveOpts.rangeFrom === minVerse && preserveOpts.rangeTo === maxVerse);
+
+  if (hasCustomRange) {
+    const start = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeFrom));
+    const end = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeTo));
+    fromSelect.value = Math.min(start, end);
+    toSelect.value = Math.max(start, end);
+    selectedReaderVerse = (preserveOpts.targetVerse && preserveOpts.targetVerse >= Math.min(start, end) && preserveOpts.targetVerse <= Math.max(start, end))
+      ? preserveOpts.targetVerse
+      : Math.min(start, end);
+    const slice = verses.filter(v => v.verse >= Math.min(start, end) && v.verse <= Math.max(start, end));
+    renderVerses(slice);
+  } else {
+    toSelect.value = maxVerse;
+    const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
+    selectedReaderVerse = verses.some(v => v.verse === requestedVerse) ? requestedVerse : minVerse;
+    fromSelect.value = selectedReaderVerse;
+    renderVerses(verses);
+  }
+
+  if (preserveOpts?.targetVerse) {
+    const el = document.getElementById(`rv-${selectedReaderVerse}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 }
 
 function selectReaderVerse(vNum) {
@@ -2417,6 +2499,18 @@ async function compareVerseOne() {
   box.innerHTML = buildAllTranslationsComparisonHtml(b, c, vNum, all);
 }
 
+function clearSearchResults() {
+  const resBox = document.getElementById("searchResults");
+  if (resBox) resBox.innerHTML = "";
+}
+
+function renderSearchItems(headingText, items) {
+  return `<div class="res-header">
+    <span style="font-size:0.78rem;color:var(--gold-glow);font-weight:700;">${headingText}</span>
+    <button class="sm secondary" onclick="clearSearchResults()">✕ Clear</button>
+  </div>` + items.join("");
+}
+
 async function searchOfflineIndexedDB(query, ver) {
   const lower = query.toLowerCase();
   const db = await openOfflineDB();
@@ -2459,11 +2553,11 @@ async function searchBible() {
   const activeVer = getVersion();
   const localMatches = await searchOfflineIndexedDB(query, activeVer);
   if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
-    resBox.innerHTML = `<p style="font-size:0.78rem;color:var(--gold-glow);margin-bottom:6px;">Offline/Local matches in ${activeVer} (tap to open):</p>` +
-      localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
-        <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
-        <span style="font-size:0.84rem;">${r.text}</span>
-      </div>`).join("");
+    const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
+      <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
+      <span style="font-size:0.84rem;">${r.text}</span>
+    </div>`);
+    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer} (tap to open):`, cards);
     return;
   }
 
@@ -2472,27 +2566,31 @@ async function searchBible() {
     const res = await fetch(`https://bolls.life/v2/find/${ver}/?search=${encodeURIComponent(query)}`);
     const data = await res.json();
     if (data && data.results && data.results.length > 0) {
-      resBox.innerHTML = `<p style="font-size:0.78rem;color:var(--gold-glow);margin-bottom:6px;">Showing top matches (tap any verse to open):</p>` +
-        data.results.slice(0, 12).map(r => {
-          const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
-          const cleanRes = stripTags(r.text.replace(/<S>.*?<\/S>/gi, ""));
-          return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})">
-            <strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br>
-            <span style="font-size:0.84rem;">${cleanRes}</span>
-          </div>`;
-        }).join("");
+      const cards = data.results.slice(0, 12).map(r => {
+        const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
+        const cleanRes = stripTags(r.text.replace(/<S>.*?<\/S>/gi, ""));
+        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})">
+          <strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br>
+          <span style="font-size:0.84rem;">${cleanRes}</span>
+        </div>`;
+      });
+      resBox.innerHTML = renderSearchItems("Top matches (tap any verse to open):", cards);
     } else if (localMatches.length > 0) {
-      resBox.innerHTML = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
+      const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
         <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
         <span style="font-size:0.84rem;">${r.text}</span>
-      </div>`).join("");
+      </div>`);
+      resBox.innerHTML = renderSearchItems("Local matches (tap to open):", cards);
     } else {
-      resBox.innerHTML = "<p style='color:var(--text-muted);'>No matching verses found.</p>";
+      resBox.innerHTML = renderSearchItems("No matching verses found.", []);
     }
   } catch (e) {
-    resBox.innerHTML = localMatches.length > 0
-      ? localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${r.text}</span></div>`).join("")
-      : "<p style='color:var(--text-muted);'>Offline search only searches downloaded/cached chapters. Download a pack in Tools → Offline Packs.</p>";
+    if (localMatches.length > 0) {
+      const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${r.text}</span></div>`);
+      resBox.innerHTML = renderSearchItems("Offline matches:", cards);
+    } else {
+      resBox.innerHTML = renderSearchItems("Offline search only searches downloaded/cached chapters.", []);
+    }
   }
 }
 
@@ -2580,7 +2678,7 @@ async function loadCurrentTool() {
     document.getElementById("toolCommFilter").value = "";
 
     try {
-      currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c);
+      currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c, 1);
       const secSelect = document.getElementById("toolSectionSelect");
       const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
       secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
