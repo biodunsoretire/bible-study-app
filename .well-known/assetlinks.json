@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.biodunsoretire.twa",
+        "sha256_cert_fingerprints": ["A0:0F:C2:F7:56:7B:EC:A2:02:58:A8:F7:98:85:10:F5:76:97:5F:DC:F3:8C:9F:82:F7:09:F8:BB:56:43:40:E4"]
+      }
+    }]
