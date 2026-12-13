@@ -666,6 +666,17 @@
       margin-bottom: 8px;
       cursor: pointer;
     }
+    mark.search-hit {
+      background: rgba(250, 204, 21, 0.34);
+      color: #fef08a;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    body.theme-white mark.search-hit {
+      background: rgba(250, 204, 21, 0.55);
+      color: #78350f;
+    }
 
     .progress-track {
       width: 100%;
@@ -1180,7 +1191,9 @@ MONTHLY_PILLARS.forEach(m => {
 let planDay = Number(localStorage.getItem("dw_planDay") || 1);
 let completedDays = JSON.parse(localStorage.getItem("dw_completed") || "[]");
 let activePlanIndex = 0;
+let selectedPlanVerse = null;
 let studyDay = Number(localStorage.getItem("dw_studyDay") || 1);
+let selectedStudyVerse = null;
 let memWeek = Number(localStorage.getItem("dw_memWeek") || 1);
 let verseHidden = false;
 let headerMemExpanded = false;
@@ -2148,20 +2161,30 @@ function switchTab(tab) {
 
 async function onVersionChange() {
   stopTts();
-  const preservedVerse = selectedReaderVerse;
+  const preservedReaderVerse = selectedReaderVerse;
   const fromEl = document.getElementById("readVerseFrom");
   const toEl = document.getElementById("readVerseTo");
   const preservedFrom = fromEl ? parseInt(fromEl.value) : null;
   const preservedTo = toEl ? parseInt(toEl.value) : null;
 
-  loadPlanDay();
-  loadStudyDay();
-  loadMemoryWeek();
-  await loadReadChapter({
-    targetVerse: preservedVerse,
-    rangeFrom: preservedFrom,
-    rangeTo: preservedTo
-  });
+  const planBox = document.getElementById("planScripture");
+  const preservedPlanScroll = planBox ? planBox.scrollTop : 0;
+  const preservedPlanVerse = selectedPlanVerse;
+
+  const studyBox = document.getElementById("studyScripture");
+  const preservedStudyScroll = studyBox ? studyBox.scrollTop : 0;
+  const preservedStudyVerse = selectedStudyVerse;
+
+  await Promise.all([
+    loadPlanDay({ targetVerse: preservedPlanVerse, scrollTop: preservedPlanScroll }),
+    loadStudyDay({ targetVerse: preservedStudyVerse, scrollTop: preservedStudyScroll }),
+    loadMemoryWeek(),
+    loadReadChapter({
+      targetVerse: preservedReaderVerse,
+      rangeFrom: preservedFrom,
+      rangeTo: preservedTo
+    })
+  ]);
 }
 
 // --- TAB 1: 5-CHAPTER PLAN ---
@@ -2179,10 +2202,18 @@ function changePlanDay(delta) {
   planDay = Math.min(365, Math.max(1, planDay + delta));
   localStorage.setItem("dw_planDay", planDay);
   activePlanIndex = 0;
+  selectedPlanVerse = null;
   loadPlanDay();
 }
 
-async function loadPlanDay() {
+function selectPlanVerse(vNum) {
+  selectedPlanVerse = vNum;
+  document.querySelectorAll("#planScripture .verse-p").forEach(el => {
+    el.classList.toggle("selected-verse", el.id === `pv-${vNum}`);
+  });
+}
+
+async function loadPlanDay(preserveOpts = null) {
   document.getElementById("planDayTitle").textContent = `📅 Day ${planDay} of 365`;
   const pct = Math.round((completedDays.length / 365) * 100);
   document.getElementById("planProgressText").textContent = `3 OT + 2 NT Daily • ${completedDays.length}/365 completed (${pct}%)`;
@@ -2210,18 +2241,29 @@ async function loadPlanDay() {
   }
   currentPlanVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const activeV = preserveOpts?.targetVerse || selectedPlanVerse;
   box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${target.name} ${target.c} (${label})</h3>` +
-    verses.map(v => `<p id="pv-${v.verse}" class="verse-p"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
+    verses.map(v => {
+      const selClass = activeV === v.verse ? "selected-verse" : "";
+      return `<p id="pv-${v.verse}" class="verse-p ${selClass}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
+    }).join("");
+
+  if (typeof preserveOpts?.scrollTop === "number" && preserveOpts.scrollTop > 0) {
+    box.scrollTop = preserveOpts.scrollTop;
+  } else if (activeV) {
+    const el = document.getElementById(`pv-${activeV}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 }
 
-function selectPlanChapter(idx) { stopTts(); activePlanIndex = idx; loadPlanDay(); }
+function selectPlanChapter(idx) { stopTts(); activePlanIndex = idx; selectedPlanVerse = null; loadPlanDay(); }
 
 function toggleDayComplete() {
   if (completedDays.includes(planDay)) {
     completedDays = completedDays.filter(d => d !== planDay);
   } else {
     completedDays.push(planDay);
-    if (planDay < 365) { planDay++; localStorage.setItem("dw_planDay", planDay); activePlanIndex = 0; }
+    if (planDay < 365) { planDay++; localStorage.setItem("dw_planDay", planDay); activePlanIndex = 0; selectedPlanVerse = null; }
   }
   localStorage.setItem("dw_completed", JSON.stringify(completedDays));
   loadPlanDay();
@@ -2238,10 +2280,19 @@ function changeStudyDay(delta) {
   stopTts();
   studyDay = Math.min(365, Math.max(1, studyDay + delta));
   localStorage.setItem("dw_studyDay", studyDay);
+  selectedStudyVerse = null;
   loadStudyDay();
 }
 
-async function loadStudyDay() {
+function onStudyVerseTap(weekNum, book, chap, verse) {
+  selectedStudyVerse = verse;
+  document.querySelectorAll("#studyScripture .verse-p").forEach(el => {
+    el.classList.toggle("selected-verse", el.id === `sv-${verse}`);
+  });
+  pinAsWeeklyMemory(weekNum, book, chap, verse);
+}
+
+async function loadStudyDay(preserveOpts = null) {
   const entry = DEEP_STUDY_365[studyDay - 1];
   const weekNum = Math.ceil(studyDay / 7);
   document.getElementById("studyDayTitle").textContent = `📖 Deep Study • Day ${studyDay} (Week ${weekNum})`;
@@ -2258,8 +2309,19 @@ async function loadStudyDay() {
   }
   currentStudyVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const activeV = preserveOpts?.targetVerse || selectedStudyVerse;
   box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${entry.book} ${entry.chap} (${label})</h3>` +
-    verses.map(v => `<p id="sv-${v.verse}" class="verse-p" onclick="pinAsWeeklyMemory(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
+    verses.map(v => {
+      const selClass = activeV === v.verse ? "selected-verse" : "";
+      return `<p id="sv-${v.verse}" class="verse-p ${selClass}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
+    }).join("");
+
+  if (typeof preserveOpts?.scrollTop === "number" && preserveOpts.scrollTop > 0) {
+    box.scrollTop = preserveOpts.scrollTop;
+  } else if (activeV) {
+    const el = document.getElementById(`sv-${activeV}`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 }
 
 function saveNotes() { localStorage.setItem(`dw_note_${studyDay}`, document.getElementById("studyNotes").value); }
@@ -2499,6 +2561,18 @@ async function compareVerseOne() {
   box.innerHTML = buildAllTranslationsComparisonHtml(b, c, vNum, all);
 }
 
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function highlightSearchTerms(text, query) {
+  const safeText = stripTags(text);
+  const terms = query.trim().split(/\s+/).filter(Boolean).map(escapeRegExp);
+  if (terms.length === 0) return safeText;
+  const re = new RegExp(`(${terms.join("|")})`, "gi");
+  return safeText.replace(re, `<mark class="search-hit">$1</mark>`);
+}
+
 function clearSearchResults() {
   const resBox = document.getElementById("searchResults");
   if (resBox) resBox.innerHTML = "";
@@ -2555,7 +2629,7 @@ async function searchBible() {
   if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
     const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
       <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
-      <span style="font-size:0.84rem;">${r.text}</span>
+      <span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span>
     </div>`);
     resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer} (tap to open):`, cards);
     return;
@@ -2571,14 +2645,14 @@ async function searchBible() {
         const cleanRes = stripTags(r.text.replace(/<S>.*?<\/S>/gi, ""));
         return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})">
           <strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br>
-          <span style="font-size:0.84rem;">${cleanRes}</span>
+          <span style="font-size:0.84rem;">${highlightSearchTerms(cleanRes, query)}</span>
         </div>`;
       });
       resBox.innerHTML = renderSearchItems("Top matches (tap any verse to open):", cards);
     } else if (localMatches.length > 0) {
       const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})">
         <strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br>
-        <span style="font-size:0.84rem;">${r.text}</span>
+        <span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span>
       </div>`);
       resBox.innerHTML = renderSearchItems("Local matches (tap to open):", cards);
     } else {
@@ -2586,7 +2660,7 @@ async function searchBible() {
     }
   } catch (e) {
     if (localMatches.length > 0) {
-      const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${r.text}</span></div>`);
+      const cards = localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`);
       resBox.innerHTML = renderSearchItems("Offline matches:", cards);
     } else {
       resBox.innerHTML = renderSearchItems("Offline search only searches downloaded/cached chapters.", []);
@@ -2774,97 +2848,4 @@ async function runToolSearch() {
             <strong style="color:var(--gold-glow);">Webster's 1828 — ${s.title}</strong><br>
             <span>${stripTags(s.snippet)}...</span>
           </div>
-        `).join("");
-      }
-      if (Array.isArray(dictData) && dictData[0]?.meanings) {
-        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Classical English Definitions (${dictData[0].word}):</strong>` +
-          dictData[0].meanings.map(m => `<p style="margin:6px 0;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 2).map(d => d.definition).join(" • ")}</p>`).join("") +
-          `</div>`;
-      }
-      if (html) {
-        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, websterHtml: html };
-        await idbSet("meta", "offline_ref", refStore);
-        box.innerHTML = html;
-      } else {
-        box.innerHTML = `<p>No definition found for "${q}".</p>`;
-      }
-    } catch (e) {
-      if (localRef && (localRef.websterHtml || localRef.webster)) {
-        box.innerHTML = localRef.websterHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Offline Saved Definition — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.webster}</p></div>`;
-      } else {
-        box.innerHTML = "<p>Dictionary lookup unavailable offline for new words. Previously searched words and Core Reference terms work offline.</p>";
-      }
-    }
-  } else if (currentTool === "isbe") {
-    document.getElementById("toolHeader").textContent = `Bible Encyclopedia — ${q}`;
-    box.innerHTML = `<p style='color:var(--text-muted);'>Searching Bible Encyclopedia for "${q}"...</p>`;
-    try {
-      const eastonRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`);
-      const eastonData = await eastonRes.json();
-      const wikiRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${q} Bible`)}&format=json&origin=*`);
-      const wikiData = await wikiRes.json();
-
-      let html = "";
-      if (eastonData?.query?.search?.length > 0) {
-        const topE = eastonData.query.search[0];
-        const ePageRes = await fetch(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${topE.pageid}&format=json&origin=*`);
-        const ePageData = await ePageRes.json();
-        const eExtract = ePageData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
-        html += `
-          <div class="tool-entry">
-            <strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong>
-            <p style="white-space:pre-line;margin-top:6px;">${eExtract}</p>
-          </div>
-        `;
-      }
-      if (wikiData?.query?.search?.length > 0) {
-        const topW = wikiData.query.search[0];
-        const wPageRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1600&pageids=${topW.pageid}&format=json&origin=*`);
-        const wPageData = await wPageRes.json();
-        const wExtract = wPageData?.query?.pages?.[topW.pageid]?.extract || stripTags(topW.snippet);
-        html += `
-          <div class="tool-entry">
-            <strong style="color:var(--blue-accent);">Biblical & Historical Reference — ${topW.title}</strong>
-            <p style="white-space:pre-line;margin-top:6px;">${wExtract}</p>
-          </div>
-        `;
-      }
-      if (html) {
-        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, encyclHtml: html };
-        await idbSet("meta", "offline_ref", refStore);
-        box.innerHTML = html;
-      } else {
-        box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`;
-      }
-    } catch (e) {
-      if (localRef && (localRef.encyclHtml || localRef.encycl)) {
-        box.innerHTML = localRef.encyclHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia (Offline) — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.encycl}</p></div>`;
-      } else {
-        box.innerHTML = "<p>Encyclopedia lookup unavailable offline for new topics. Previously viewed topics and Core Reference entries work offline.</p>";
-      }
-    }
-  }
-}
-
-// Initialize
-if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = () => populateAndroidVoices();
-  setTimeout(populateAndroidVoices, 500);
-}
-syncTtsRate(ttsRate);
-updateNetBadge();
-updateNotifBadge();
-applyDisplaySettings();
-populateBooks();
-document.getElementById("readBook").value = "John";
-document.getElementById("toolBook").value = "John";
-document.getElementById("offlineCommBook").value = "John";
-updateReadChapters();
-loadPlanDay();
-loadStudyDay();
-loadMemoryWeek();
-setTimeout(checkDueDailyReminder, 1500);
-</script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
-</body>
-</html>
+        `).
