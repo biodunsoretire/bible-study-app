@@ -1206,6 +1206,44 @@ let currentCommentarySections = [];
 let activeFullscreenSection = null;
 let isCommentaryBoxFullscreen = false;
 
+// --- VIEWPORT ANCHOR HELPERS (ZERO-JUMP SCROLL PRESERVATION) ---
+function captureScrollAnchor(boxId) {
+  const box = document.getElementById(boxId);
+  if (!box) return { verseNum: null, offsetWithinVerse: 0 };
+  const items = box.querySelectorAll(".verse-p");
+  if (!items || items.length === 0) return { verseNum: null, offsetWithinVerse: 0 };
+
+  const boxRect = box.getBoundingClientRect();
+  for (const el of items) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > boxRect.top + 4) {
+      const m = el.id.match(/-(\d+)$/);
+      return {
+        verseNum: m ? Number(m[1]) : null,
+        offsetWithinVerse: Math.max(0, boxRect.top - r.top)
+      };
+    }
+  }
+  return { verseNum: null, offsetWithinVerse: 0 };
+}
+
+function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  const targetV = (anchor && anchor.verseNum) ? anchor.verseNum : fallbackVerseNum;
+  if (!targetV) return;
+  const el = document.getElementById(`${idPrefix}${targetV}`);
+  if (!el) return;
+
+  const prevBehavior = box.style.scrollBehavior;
+  box.style.scrollBehavior = "auto";
+  const offset = (anchor && anchor.verseNum === targetV) ? (anchor.offsetWithinVerse || 0) : 0;
+  box.scrollTop = Math.max(0, el.offsetTop - box.offsetTop + offset);
+  requestAnimationFrame(() => {
+    box.style.scrollBehavior = prevBehavior || "";
+  });
+}
+
 // --- FULL-SCREEN TOGGLES ---
 function exitAllFullscreenModes() {
   activeFullscreenSection = null;
@@ -1922,7 +1960,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     } catch (e) {}
   }
 
-  // Primary Yoruba source
   if (ver === "YOR") {
     const yorVerses = await fetchFromHelloAo("yor_bib", usfm, chapNum);
     if (yorVerses) {
@@ -1931,7 +1968,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     }
   }
 
-  // Primary English source (bolls.life)
   try {
     const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 6000);
     if (res.ok) {
@@ -1948,7 +1984,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     }
   } catch (e) {}
 
-  // Automatic fallback to bible.helloao.org if bolls.life is slow or blocked on mobile network
   const fallbackMap = {
     KJV: "eng_kjv",
     BSB: "eng_bsb",
@@ -1970,7 +2005,7 @@ function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 1) {
+async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   const cKey = `comm_${slug}_${usfm}_${chapNum}`;
   const cached = await idbGet("commentaries", cKey);
   if (Array.isArray(cached) && cached.length > 0) return cached;
@@ -1978,7 +2013,8 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 1) {
   let lastErr = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const res = await fetchWithTimeout(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`, 7000);
+      const res = await fetchWithTimeout(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`, 8000);
+      if (res.status === 404) return [];
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data && data.offline) throw new Error("Offline");
@@ -2019,7 +2055,7 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 1) {
       return sections;
     } catch (e) {
       lastErr = e;
-      if (attempt < retries) await sleep(350);
+      if (attempt < retries) await sleep(450 * (attempt + 1));
     }
   }
   throw lastErr || new Error("Failed to fetch commentary");
@@ -2141,7 +2177,7 @@ async function downloadCommentaryOffline(allBooks) {
         const batch = [];
         for (let c = start; c < start + 3 && c <= count; c++) {
           batch.push(
-            fetchCommentaryChapter(slug, usfm, c, 1).catch(() => {
+            fetchCommentaryChapter(slug, usfm, c, 2).catch(() => {
               skippedChaps++;
               return [];
             })
@@ -2158,7 +2194,7 @@ async function downloadCommentaryOffline(allBooks) {
     await addPackBadge(allBooks ? `${labelName} (All)` : `${labelName} (${selectedBook})`);
     pFill.style.width = "100%";
     pTxt.textContent = skippedChaps > 0
-      ? `✓ ${labelName} saved (${skippedChaps} unavailable chapters skipped).`
+      ? `✓ ${labelName} saved (${skippedChaps} chapters not in source skipped).`
       : `✓ ${labelName} (${allBooks ? "All 66 Books" : selectedBook}) saved offline!`;
   } catch (e) {
     pTxt.textContent = "Download paused. Tap again while online to resume—saved chapters are kept!";
@@ -2242,23 +2278,24 @@ async function onVersionChange() {
   const toEl = document.getElementById("readVerseTo");
   const preservedFrom = fromEl ? parseInt(fromEl.value) : null;
   const preservedTo = toEl ? parseInt(toEl.value) : null;
+  const readerAnchor = captureScrollAnchor("readScripture");
 
-  const planBox = document.getElementById("planScripture");
-  const preservedPlanScroll = planBox ? planBox.scrollTop : 0;
+  const planAnchor = captureScrollAnchor("planScripture");
   const preservedPlanVerse = selectedPlanVerse;
 
-  const studyBox = document.getElementById("studyScripture");
-  const preservedStudyScroll = studyBox ? studyBox.scrollTop : 0;
+  const studyAnchor = captureScrollAnchor("studyScripture");
   const preservedStudyVerse = selectedStudyVerse;
 
   await Promise.all([
-    loadPlanDay({ targetVerse: preservedPlanVerse, scrollTop: preservedPlanScroll }),
-    loadStudyDay({ targetVerse: preservedStudyVerse, scrollTop: preservedStudyScroll }),
+    loadPlanDay({ targetVerse: preservedPlanVerse, anchor: planAnchor, silentLoad: true }),
+    loadStudyDay({ targetVerse: preservedStudyVerse, anchor: studyAnchor, silentLoad: true }),
     loadMemoryWeek(),
     loadReadChapter({
       targetVerse: preservedReaderVerse,
       rangeFrom: preservedFrom,
-      rangeTo: preservedTo
+      rangeTo: preservedTo,
+      anchor: readerAnchor,
+      silentLoad: true
     })
   ]);
 }
@@ -2308,7 +2345,9 @@ async function loadPlanDay(preserveOpts = null) {
 
   const target = todays[activePlanIndex];
   const box = document.getElementById("planScripture");
-  box.innerHTML = `<p style="color:var(--text-muted);">Loading ${target.name} ${target.c}...</p>`;
+  if (!preserveOpts?.silentLoad) {
+    box.innerHTML = `<p style="color:var(--text-muted);">Loading ${target.name} ${target.c}...</p>`;
+  }
   const verses = await fetchChapter(target.name, target.c);
   if (!verses) {
     currentPlanVerses = [];
@@ -2324,12 +2363,7 @@ async function loadPlanDay(preserveOpts = null) {
       return `<p id="pv-${v.verse}" class="verse-p ${selClass}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
     }).join("");
 
-  if (typeof preserveOpts?.scrollTop === "number" && preserveOpts.scrollTop > 0) {
-    box.scrollTop = preserveOpts.scrollTop;
-  } else if (activeV) {
-    const el = document.getElementById(`pv-${activeV}`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
+  restoreScrollAnchorInstant("planScripture", "pv-", preserveOpts?.anchor, activeV);
 }
 
 function selectPlanChapter(idx) { stopTts(); activePlanIndex = idx; selectedPlanVerse = null; loadPlanDay(); }
@@ -2376,7 +2410,9 @@ async function loadStudyDay(preserveOpts = null) {
   document.getElementById("studyNotes").value = localStorage.getItem(`dw_note_${studyDay}`) || "";
 
   const box = document.getElementById("studyScripture");
-  box.innerHTML = `<p style="color:var(--text-muted);">Loading study chapter...</p>`;
+  if (!preserveOpts?.silentLoad) {
+    box.innerHTML = `<p style="color:var(--text-muted);">Loading study chapter...</p>`;
+  }
   const verses = await fetchChapter(entry.book, entry.chap);
   if (!verses) {
     currentStudyVerses = [];
@@ -2392,12 +2428,7 @@ async function loadStudyDay(preserveOpts = null) {
       return `<p id="sv-${v.verse}" class="verse-p ${selClass}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
     }).join("");
 
-  if (typeof preserveOpts?.scrollTop === "number" && preserveOpts.scrollTop > 0) {
-    box.scrollTop = preserveOpts.scrollTop;
-  } else if (activeV) {
-    const el = document.getElementById(`sv-${activeV}`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
+  restoreScrollAnchorInstant("studyScripture", "sv-", preserveOpts?.anchor, activeV);
 }
 
 function saveNotes() { localStorage.setItem(`dw_note_${studyDay}`, document.getElementById("studyNotes").value); }
@@ -2527,7 +2558,9 @@ async function loadReadChapter(preserveOpts = null) {
   document.getElementById("toolChap").value = c;
 
   const box = document.getElementById("readScripture");
-  box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
+  if (!preserveOpts?.silentLoad) {
+    box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
+  }
   const verses = await fetchChapter(b, c);
   if (!verses || verses.length === 0) {
     currentLoadedVerses = [];
@@ -2567,10 +2600,7 @@ async function loadReadChapter(preserveOpts = null) {
     renderVerses(verses);
   }
 
-  if (preserveOpts?.targetVerse) {
-    const el = document.getElementById(`rv-${selectedReaderVerse}`);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
+  restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, preserveOpts?.targetVerse);
 }
 
 function selectReaderVerse(vNum) {
@@ -2834,7 +2864,7 @@ async function loadCurrentTool() {
     document.getElementById("toolCommFilter").value = "";
 
     try {
-      currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c, 1);
+      currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c, 2);
       const secSelect = document.getElementById("toolSectionSelect");
       const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
       secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
