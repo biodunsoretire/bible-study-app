@@ -668,7 +668,7 @@
     }
     .scripture {
       background: var(--surface-bg);
-      padding: 15px;
+      padding: 0 15px 15px 15px;
       border-radius: 14px;
       border: 1px solid var(--card-border);
       margin-top: 10px;
@@ -677,6 +677,15 @@
       line-height: 1.85;
       scroll-behavior: smooth;
       touch-action: pan-y;
+    }
+    .scripture-sticky-head {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface-bg);
+      padding: 13px 0 8px 0;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(226, 177, 60, 0.22);
     }
     .verse-p {
       margin: 0 0 10px;
@@ -1499,7 +1508,7 @@ const BOOK_ALIAS_MAP = (() => {
     "1 tim": "1 Timothy", "1 ti": "1 Timothy", "1ti": "1 Timothy", "1tm": "1 Timothy",
     "2 tim": "2 Timothy", "2 ti": "2 Timothy", "2ti": "2 Timothy", "2tm": "2 Timothy",
     "tit": "Titus", "ti": "Titus",
-    "philem": "Philemon", "phm": "Philemon", "phm": "Philemon",
+    "philem": "Philemon", "phm": "Philemon",
     "heb": "Hebrews", "he": "Hebrews",
     "jas": "James", "jm": "James", "jam": "James",
     "1 pet": "1 Peter", "1 pe": "1 Peter", "1pe": "1 Peter", "1pt": "1 Peter",
@@ -1535,7 +1544,6 @@ function resolveBookName(rawBook) {
     .replace(/\s+/g, " ")
     .trim();
   if (BOOK_ALIAS_MAP.has(norm)) return BOOK_ALIAS_MAP.get(norm);
-  // Prefix match for longer book names (at least 3 chars)
   if (norm.length >= 3) {
     for (const [alias, canonical] of BOOK_ALIAS_MAP.entries()) {
       if (alias.startsWith(norm)) return canonical;
@@ -1570,10 +1578,8 @@ function convertSpokenNumberWordsToDigits(input) {
     .replace(/\b(colon)\b/g, ":")
     .replace(/\b(dash|hyphen)\b/g, "-");
 
-  // Convert standalone spoken ordinals at start or after whitespace
   text = text.replace(/\b(first|1st|second|2nd|third|3rd)\b/g, m => ordinals[m] || m);
 
-  // Convert number word sequences like "twenty three" or "one hundred fifty"
   const tokens = text.split(/(\s+|[:\-])/);
   const out = [];
   let acc = null;
@@ -1589,12 +1595,7 @@ function convertSpokenNumberWordsToDigits(input) {
 
   for (const tok of tokens) {
     if (!tok || /^\s+$/.test(tok)) {
-      if (inNumber) {
-        // Keep space if next token is also a number word; otherwise flush
-        out.push(tok);
-      } else {
-        out.push(tok);
-      }
+      out.push(tok);
       continue;
     }
     if (tok === ":" || tok === "-") {
@@ -1613,7 +1614,7 @@ function convertSpokenNumberWordsToDigits(input) {
       acc = (acc || 1) * 100;
       inNumber = true;
     } else if (clean === "and" && inNumber) {
-      // ignore "and" inside spoken numbers like "one hundred and twenty"
+      // ignore "and" inside spoken numbers
     } else {
       flush();
       out.push(tok);
@@ -1633,7 +1634,6 @@ function parseBibleReference(rawText) {
     return { error: "Please enter a reference such as John 3:16, 1 Cor 13, or Ps 23:1-6." };
   }
   const normalized = convertSpokenNumberWordsToDigits(rawText);
-  // Match optional numbered prefix + book words, followed by chapter, optional :verseStart(-verseEnd)
   const match = normalized.match(/^((?:[123]\s*)?[a-zA-Z][a-zA-Z\s.]*?)\s+(\d+)(?:\s*:\s*(\d+)(?:\s*-\s*(\d+))?)?$/);
   if (!match) {
     return { error: `Could not understand "${rawText}". Try e.g. John 3:16, 1 Cor 13, or Ps 23:1-6.` };
@@ -1674,7 +1674,8 @@ async function navigateToParsedReference(parsed) {
   await loadReadChapter({
     targetVerse,
     rangeFrom: parsed.verseFrom,
-    rangeTo: parsed.verseTo
+    rangeTo: parsed.verseTo,
+    scrollToTop: !parsed.verseFrom || parsed.verseFrom === 1
   });
 
   if (currentLoadedVerses && currentLoadedVerses.length > 0) {
@@ -1690,10 +1691,16 @@ async function navigateToParsedReference(parsed) {
       const slice = currentLoadedVerses.filter(v => v.verse >= clampedFrom && v.verse <= clampedTo);
       if (slice.length > 0) renderVerses(slice);
       selectReaderVerse(clampedFrom);
-      const verseEl = document.getElementById(`rv-${clampedFrom}`);
       const box = document.getElementById("readScripture");
-      if (verseEl && box) {
-        box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 12);
+      if (box) {
+        if (clampedFrom <= 1) {
+          box.scrollTop = 0;
+        } else {
+          const verseEl = document.getElementById(`rv-${clampedFrom}`);
+          if (verseEl) {
+            box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 52);
+          }
+        }
       }
     }
   }
@@ -1945,7 +1952,7 @@ function stepBookBoundaryChapter(delta) {
     if (curChap < maxChap) {
       cSel.value = String(curChap + 1);
       selectedReaderVerse = 1;
-      loadReadChapter({ targetVerse: 1 });
+      loadReadChapter({ targetVerse: 1, scrollToTop: true });
     } else {
       const nextBookIdx = (bIdx + 1) % BOOKS.length;
       const nextBookName = BOOKS[nextBookIdx][1];
@@ -1957,13 +1964,13 @@ function stepBookBoundaryChapter(delta) {
       document.getElementById("toolBook").value = nextBookName;
       updateToolChapters(false);
       document.getElementById("toolChap").value = "1";
-      loadReadChapter({ targetVerse: 1 });
+      loadReadChapter({ targetVerse: 1, scrollToTop: true });
     }
   } else if (delta < 0) {
     if (curChap > 1) {
       cSel.value = String(curChap - 1);
       selectedReaderVerse = 1;
-      loadReadChapter({ targetVerse: 1 });
+      loadReadChapter({ targetVerse: 1, scrollToTop: true });
     } else {
       const prevBookIdx = (bIdx - 1 + BOOKS.length) % BOOKS.length;
       const prevBookName = BOOKS[prevBookIdx][1];
@@ -1975,7 +1982,7 @@ function stepBookBoundaryChapter(delta) {
       document.getElementById("toolBook").value = prevBookName;
       updateToolChapters(false);
       document.getElementById("toolChap").value = String(prevMaxChap);
-      loadReadChapter({ targetVerse: 1 });
+      loadReadChapter({ targetVerse: 1, scrollToTop: true });
     }
   }
 }
@@ -3029,18 +3036,18 @@ async function loadPlanDay(preserveOpts = null) {
   const target = todays[activePlanIndex];
   const box = document.getElementById("planScripture");
   if (!preserveOpts?.silentLoad) {
-    box.innerHTML = `<p style="color:var(--text-muted);">Loading ${target.name} ${target.c}...</p>`;
+    box.innerHTML = `<p style="color:var(--text-muted);padding-top:14px;">Loading ${target.name} ${target.c}...</p>`;
   }
   const verses = await fetchChapter(target.name, target.c);
   if (!verses) {
     currentPlanVerses = [];
-    box.innerHTML = "<p>Could not load chapter right now. Check your connection or download this translation in <strong>Tools → Offline Packs</strong>.</p>";
+    box.innerHTML = "<p style='padding-top:14px;'>Could not load chapter right now. Check your connection or download this translation in <strong>Tools → Offline Packs</strong>.</p>";
     return;
   }
   currentPlanVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const activeV = preserveOpts?.targetVerse || selectedPlanVerse;
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${target.name} ${target.c} (${label})</h3>` +
+  box.innerHTML = `<div class="scripture-sticky-head"><h3 style="margin:0;color:var(--gold-glow);font-size:1.05em;">${target.name} ${target.c} (${label})</h3></div>` +
     verses.map(v => {
       const selClass = activeV === v.verse ? "selected-verse" : "";
       return `<p id="pv-${v.verse}" class="verse-p ${selClass}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
@@ -3086,18 +3093,18 @@ async function loadStudyDay(preserveOpts = null) {
   document.getElementById("studyNotes").value = localStorage.getItem(`dw_note_${studyDay}`) || "";
   const box = document.getElementById("studyScripture");
   if (!preserveOpts?.silentLoad) {
-    box.innerHTML = `<p style="color:var(--text-muted);">Loading study chapter...</p>`;
+    box.innerHTML = `<p style="color:var(--text-muted);padding-top:14px;">Loading study chapter...</p>`;
   }
   const verses = await fetchChapter(entry.book, entry.chap);
   if (!verses) {
     currentStudyVerses = [];
-    box.innerHTML = "<p>Could not load chapter right now. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>";
+    box.innerHTML = "<p style='padding-top:14px;'>Could not load chapter right now. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>";
     return;
   }
   currentStudyVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const activeV = preserveOpts?.targetVerse || selectedStudyVerse;
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${entry.book} ${entry.chap} (${label})</h3>` +
+  box.innerHTML = `<div class="scripture-sticky-head"><h3 style="margin:0;color:var(--gold-glow);font-size:1.05em;">${entry.book} ${entry.chap} (${label})</h3></div>` +
     verses.map(v => {
       const selClass = activeV === v.verse ? "selected-verse" : "";
       return `<p id="sv-${v.verse}" class="verse-p ${selClass}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
@@ -3206,7 +3213,8 @@ function updateReadChapters() {
   document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
   document.getElementById("toolBook").value = b;
   updateToolChapters(false);
-  loadReadChapter();
+  selectedReaderVerse = 1;
+  loadReadChapter({ targetVerse: 1, scrollToTop: true });
 }
 async function loadReadChapter(preserveOpts = null) {
   stopTts();
@@ -3217,12 +3225,12 @@ async function loadReadChapter(preserveOpts = null) {
   document.getElementById("toolChap").value = c;
   const box = document.getElementById("readScripture");
   if (!preserveOpts?.silentLoad) {
-    box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
+    box.innerHTML = "<p style='color:var(--text-muted);padding-top:14px;'>Loading chapter...</p>";
   }
   const verses = await fetchChapter(b, c);
   if (!verses || verses.length === 0) {
     currentLoadedVerses = [];
-    box.innerHTML = "<p>Could not load chapter right now. Go to <strong>Tools → Offline Packs</strong> while online to download the full Bible.</p>";
+    box.innerHTML = "<p style='padding-top:14px;'>Could not load chapter right now. Go to <strong>Tools → Offline Packs</strong> while online to download the full Bible.</p>";
     return;
   }
   currentLoadedVerses = verses;
@@ -3254,7 +3262,17 @@ async function loadReadChapter(preserveOpts = null) {
     fromSelect.value = selectedReaderVerse;
     renderVerses(verses);
   }
-  restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, preserveOpts?.targetVerse);
+
+  if (preserveOpts?.scrollToTop || (!preserveOpts?.anchor && (!preserveOpts?.targetVerse || preserveOpts.targetVerse <= 1))) {
+    const prevBehavior = box.style.scrollBehavior;
+    box.style.scrollBehavior = "auto";
+    box.scrollTop = 0;
+    requestAnimationFrame(() => {
+      box.style.scrollBehavior = prevBehavior || "";
+    });
+  } else {
+    restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, preserveOpts?.targetVerse);
+  }
   syncWheelerToCurrentReader(true);
 }
 function selectReaderVerse(vNum) {
@@ -3275,10 +3293,10 @@ function renderVerses(list) {
   const hlMap = getChapterHighlights(b, c, ver);
   const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver;
   const hint = ver === "KJV"
-    ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-bottom:8px;">Tip: Swipe ◀/▶ chapters, tap a verse to select, or tap blue Strong's tags.</div>`
-    : `<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;">Tip: Swipe ◀/▶ chapters or tap any verse to select to Copy, Highlight, or read with ▶ Verse.</div>`;
+    ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-top:4px;">Tip: Swipe ◀/▶ chapters, tap a verse to select, or tap blue Strong's tags.</div>`
+    : `<div style="font-size:0.74rem;color:var(--text-muted);margin-top:4px;">Tip: Swipe ◀/▶ chapters or tap any verse to select to Copy, Highlight, or read with ▶ Verse.</div>`;
   const box = document.getElementById("readScripture");
-  box.innerHTML = `<h3 style="margin:0 0 6px;color:var(--gold-glow);font-size:1.05em;">${b} ${c} (${label})</h3>` + hint +
+  box.innerHTML = `<div class="scripture-sticky-head"><h3 style="margin:0;color:var(--gold-glow);font-size:1.05em;">${b} ${c} (${label})</h3>${hint}</div>` +
     list.map(v => {
       const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
       const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
@@ -3293,6 +3311,8 @@ function filterPassageRange() {
   const end = Math.max(fromV, toV);
   selectedReaderVerse = start;
   renderVerses(currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end));
+  const box = document.getElementById("readScripture");
+  if (box) box.scrollTop = 0;
   setTtsStatus("reader", `Range: Verses ${start}–${end}`);
 }
 function stepReadChap(delta) {
@@ -3430,18 +3450,24 @@ async function jumpToPassage(book, chap, verse) {
   document.getElementById("toolChap").value = chap;
   const targetVerse = verse ? Number(verse) : 1;
   selectedReaderVerse = targetVerse;
-  await loadReadChapter({ targetVerse });
+  await loadReadChapter({ targetVerse, scrollToTop: targetVerse <= 1 });
   if (currentLoadedVerses && currentLoadedVerses.length > 0) {
     const maxVerse = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
     document.getElementById("readVerseFrom").value = targetVerse;
     document.getElementById("readVerseTo").value = maxVerse;
     selectReaderVerse(targetVerse);
-    const verseEl = document.getElementById(`rv-${targetVerse}`);
     const box = document.getElementById("readScripture");
-    if (verseEl && box) {
-      box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 12);
+    if (box) {
+      if (targetVerse <= 1) {
+        box.scrollTop = 0;
+      } else {
+        const verseEl = document.getElementById(`rv-${targetVerse}`);
+        if (verseEl) {
+          box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 52);
+        }
+      }
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 }
 // --- TAB 5: MINISTRY STUDY TOOLS, COMMENTARY & OFFLINE PACKS ---
@@ -3449,7 +3475,7 @@ function updateToolChapters(reload = true) {
   const b = document.getElementById("toolBook").value;
   const count = getBookMeta(b)[2];
   document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
-  if (reload) loadCurrentTool();
+  if (reload) loadCurrentTool(false);
 }
 function switchTool(tool) {
   currentTool = tool;
@@ -3467,7 +3493,7 @@ function switchTool(tool) {
   if (isOffline) {
     refreshOfflineStatus();
   } else if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
-    loadCurrentTool();
+    loadCurrentTool(false);
   }
 }
 function getFilteredCommentaryList() {
@@ -3500,7 +3526,7 @@ function renderCommentarySections() {
     box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>";
     return;
   }
-  if (activeCommentaryIndex >= list.length) activeCommentaryIndex = 0;
+  if (activeCommentaryIndex >= list.length) activeCommentaryIndex = list.length - 1;
   if (activeCommentaryIndex < 0) activeCommentaryIndex = 0;
   updateCommentaryPagerUi(list);
 
@@ -3516,18 +3542,65 @@ function renderCommentarySections() {
     box.scrollTop = Math.max(0, activeEl.offsetTop - box.offsetTop - 8);
   }
 }
-function stepCommentaryEntry(delta) {
+async function stepCommentaryChapterBoundary(delta, landOnLastEntry = false) {
+  const bSel = document.getElementById("toolBook");
+  const cSel = document.getElementById("toolChap");
+  if (!bSel || !cSel) return;
+  const bIdx = BOOKS.findIndex(b => b[1] === bSel.value);
+  if (bIdx === -1) return;
+  const curChap = Number(cSel.value || 1);
+  const maxChap = BOOKS[bIdx][2];
+
+  if (delta > 0) {
+    if (curChap < maxChap) {
+      cSel.value = String(curChap + 1);
+    } else {
+      const nextBookIdx = (bIdx + 1) % BOOKS.length;
+      const nextBookName = BOOKS[nextBookIdx][1];
+      const nextMaxChap = BOOKS[nextBookIdx][2];
+      bSel.value = nextBookName;
+      cSel.innerHTML = Array.from({ length: nextMaxChap }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
+      cSel.value = "1";
+    }
+  } else if (delta < 0) {
+    if (curChap > 1) {
+      cSel.value = String(curChap - 1);
+    } else {
+      const prevBookIdx = (bIdx - 1 + BOOKS.length) % BOOKS.length;
+      const prevBookName = BOOKS[prevBookIdx][1];
+      const prevMaxChap = BOOKS[prevBookIdx][2];
+      bSel.value = prevBookName;
+      cSel.innerHTML = Array.from({ length: prevMaxChap }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
+      cSel.value = String(prevMaxChap);
+    }
+  }
+  await loadCurrentTool(landOnLastEntry);
+}
+async function stepCommentaryEntry(delta) {
   if (currentTool !== "mh" && currentTool !== "jg") return;
   const list = getFilteredCommentaryList();
   if (!list || list.length === 0) return;
-  activeCommentaryIndex = (activeCommentaryIndex + delta + list.length) % list.length;
+
+  const nextIdx = activeCommentaryIndex + delta;
+  if (nextIdx >= list.length) {
+    // At the last paragraph or verse -> advance to the next chapter (and across books if needed)
+    await stepCommentaryChapterBoundary(1, false);
+    return;
+  }
+  if (nextIdx < 0) {
+    // At the first paragraph or verse -> move back to the previous chapter and land on its last entry
+    await stepCommentaryChapterBoundary(-1, true);
+    return;
+  }
+
+  activeCommentaryIndex = nextIdx;
   renderCommentarySections();
 }
 function filterCommentarySection() {
   activeCommentaryIndex = 0;
   renderCommentarySections();
 }
-async function loadCurrentTool() {
+async function loadCurrentTool(landOnLastEntry = false) {
   const b = document.getElementById("toolBook").value || "John";
   const c = document.getElementById("toolChap").value || 1;
   const [, , , usfm] = getBookMeta(b);
@@ -3549,6 +3622,9 @@ async function loadCurrentTool() {
       const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
       secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
         currentCommentarySections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+      activeCommentaryIndex = (landOnLastEntry && currentCommentarySections.length > 0)
+        ? currentCommentarySections.length - 1
+        : 0;
       renderCommentarySections();
     } catch (e) {
       updateCommentaryPagerUi([]);
