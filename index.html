@@ -8,6 +8,7 @@
   <style>
     :root {
       --bg-body: linear-gradient(135deg, #070a12 0%, #0d1527 50%, #080c16 100%);
+      --header-bg: linear-gradient(135deg, rgba(14, 24, 48, 0.97) 0%, rgba(24, 18, 42, 0.97) 55%, rgba(12, 28, 46, 0.97) 100%);
       --card-bg: linear-gradient(145deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.92));
       --surface-bg: #090d16;
       --input-bg: #0b0f19;
@@ -21,13 +22,15 @@
       --dock-bg: #060911;
       --btn-sec-bg: #1e293b;
       --btn-sec-border: #334155;
-      --h1-grad: linear-gradient(to right, #ffffff 0%, #f6c855 100%);
+      --h1-grad: linear-gradient(90deg, #fde68a 0%, #ffffff 45%, #7dd3fc 100%);
+      --mem-strip-bg: linear-gradient(90deg, rgba(226, 177, 60, 0.16), rgba(56, 189, 248, 0.16));
       --scripture-size: 1.02rem;
       --scripture-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     body.theme-white {
       --bg-body: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
+      --header-bg: linear-gradient(135deg, rgba(255, 251, 235, 0.98) 0%, rgba(239, 246, 255, 0.98) 60%, rgba(245, 243, 255, 0.98) 100%);
       --card-bg: #ffffff;
       --surface-bg: #f8fafc;
       --input-bg: #f1f5f9;
@@ -41,11 +44,13 @@
       --dock-bg: #ffffff;
       --btn-sec-bg: #e2e8f0;
       --btn-sec-border: #cbd5e1;
-      --h1-grad: linear-gradient(to right, #0f172a 0%, #b45309 100%);
+      --h1-grad: linear-gradient(90deg, #92400e 0%, #1e3a8a 55%, #0369a1 100%);
+      --mem-strip-bg: linear-gradient(90deg, rgba(217, 119, 6, 0.12), rgba(2, 132, 199, 0.12));
     }
 
     body.theme-gray {
       --bg-body: linear-gradient(135deg, #27272a 0%, #3f3f46 100%);
+      --header-bg: linear-gradient(135deg, rgba(39, 39, 42, 0.97) 0%, rgba(30, 41, 59, 0.97) 60%, rgba(46, 36, 56, 0.97) 100%);
       --card-bg: #2e2e32;
       --surface-bg: #232326;
       --input-bg: #1f1f22;
@@ -59,13 +64,14 @@
       --dock-bg: #18181b;
       --btn-sec-bg: #3f3f46;
       --btn-sec-border: #52525b;
-      --h1-grad: linear-gradient(to right, #ffffff 0%, #facc15 100%);
+      --h1-grad: linear-gradient(90deg, #fef08a 0%, #ffffff 50%, #7dd3fc 100%);
+      --mem-strip-bg: linear-gradient(90deg, rgba(234, 179, 8, 0.16), rgba(125, 211, 252, 0.16));
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
-      padding: 12px 12px 78px 12px;
+      padding: 0 10px 78px 10px;
       background: var(--bg-body);
       color: var(--text-light);
       line-height: 1.65;
@@ -74,37 +80,65 @@
     }
     .app { max-width: 580px; margin: 0 auto; }
 
+    /* STICKY COLORFUL TOP HEADER */
     header {
-      background: var(--card-bg);
-      border: 1px solid rgba(226, 177, 60, 0.35);
-      border-radius: 18px;
-      padding: 13px 15px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 177, 60, 0.45);
+      border-top: none;
+      border-radius: 0 0 20px 20px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-crown { font-size: 1.45rem; color: var(--gold-glow); }
-    h1 {
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 1.15rem;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+    h1 {
+      font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+      font-size: 1.24rem;
       font-weight: 800;
+      font-style: italic;
       margin: 0;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
       background: var(--h1-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      line-height: 1.15;
     }
-    .brand-subtitle { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.6px; margin-top: -2px; }
+    .brand-subtitle {
+      font-size: 0.62rem;
+      color: var(--blue-accent);
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
     select.ver {
       width: auto;
-      max-width: 170px;
-      padding: 7px 10px;
-      border-radius: 12px;
+      max-width: 158px;
+      padding: 6px 9px;
+      border-radius: 11px;
       border: 1px solid var(--gold-primary);
       background: var(--input-bg);
       color: var(--gold-glow);
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       cursor: pointer;
     }
 
@@ -113,36 +147,36 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-top: 10px;
-      padding-top: 9px;
-      border-top: 1px solid var(--card-border);
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(226, 177, 60, 0.22);
       flex-wrap: wrap;
     }
     .size-group { display: flex; align-items: center; gap: 4px; }
     .disp-btn {
-      padding: 5px 9px;
-      border-radius: 8px;
+      padding: 4px 8px;
+      border-radius: 7px;
       background: var(--btn-sec-bg);
       border: 1px solid var(--btn-sec-border);
       color: var(--text-light);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
     select.font-sel {
       width: auto;
-      padding: 5px 8px;
-      border-radius: 8px;
-      font-size: 0.75rem;
+      padding: 4px 7px;
+      border-radius: 7px;
+      font-size: 0.72rem;
       font-weight: 600;
       background: var(--input-bg);
       color: var(--text-light);
       border: 1px solid var(--btn-sec-border);
     }
-    .theme-dots { display: flex; align-items: center; gap: 6px; }
+    .theme-dots { display: flex; align-items: center; gap: 5px; }
     .theme-dot {
-      width: 22px;
-      height: 22px;
+      width: 19px;
+      height: 19px;
       border-radius: 50%;
       cursor: pointer;
       border: 2px solid var(--btn-sec-border);
@@ -152,6 +186,55 @@
     .dot-black { background: #090d16; }
     .dot-white { background: #ffffff; }
     .dot-gray { background: #52525b; }
+
+    /* PINNED WEEKLY MEMORY VERSE BANNER INSIDE HEADER */
+    .header-mem-strip {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: var(--mem-strip-bg);
+      border: 1px solid rgba(226, 177, 60, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .header-mem-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .header-mem-ref {
+      font-size: 0.67rem;
+      font-weight: 800;
+      color: var(--gold-glow);
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .header-mem-text {
+      font-size: 0.76rem;
+      color: var(--text-light);
+      font-style: italic;
+      line-height: 1.35;
+      margin-top: 1px;
+    }
+    .header-mem-text.clamped {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-mem-toggle {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 7px;
+      padding: 3px 7px;
+      flex-shrink: 0;
+    }
 
     .tts-bar {
       display: flex;
@@ -206,7 +289,7 @@
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow), var(--gold-dark));
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow), var(--blue-accent));
     }
     h2 { font-size: 1.08rem; margin: 0 0 6px; color: var(--gold-glow); display: flex; align-items: center; gap: 6px; font-weight: 700; }
     .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
@@ -256,7 +339,7 @@
       font-size: 0.84rem;
       cursor: pointer;
     }
-    body.theme-white button:not(.secondary):not(.success):not(.disp-btn) { color: #ffffff; }
+    body.theme-white button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle) { color: #ffffff; }
     button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; width: 100%; }
     button.secondary { background: var(--btn-sec-bg); border: 1px solid var(--btn-sec-border); color: var(--text-light); }
     button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
@@ -296,7 +379,7 @@
       border-radius: 14px;
       border: 1px solid var(--card-border);
       margin-top: 10px;
-      max-height: 50vh;
+      max-height: 46vh;
       overflow-y: auto;
       line-height: 1.85;
       scroll-behavior: smooth;
@@ -365,7 +448,7 @@
       border-radius: 14px;
       border: 1px solid var(--card-border);
       padding: 15px;
-      max-height: 48vh;
+      max-height: 45vh;
       overflow-y: auto;
       line-height: 1.7;
     }
@@ -446,12 +529,13 @@
 </head>
 <body>
 <div class="app">
+  <!-- FIXED / STICKY COLORFUL TOP HEADER -->
   <header>
     <div class="header-top">
       <div class="brand">
-        <span class="brand-crown">👑</span>
+        <div class="brand-emblem">👑</div>
         <div>
-          <h1>DAILY WORD 365</h1>
+          <h1>Daily Word 365</h1>
           <div class="brand-subtitle" id="netStatus">🟢 ONLINE • AUTO-CACHING</div>
         </div>
       </div>
@@ -468,14 +552,14 @@
     <div class="display-bar">
       <div class="size-group">
         <button class="disp-btn" onclick="changeFontSize(-0.08)">A−</button>
-        <span id="fontSizeLabel" style="font-size:0.72rem;color:var(--text-muted);min-width:34px;text-align:center;font-weight:700;">100%</span>
+        <span id="fontSizeLabel" style="font-size:0.7rem;color:var(--text-muted);min-width:32px;text-align:center;font-weight:700;">100%</span>
         <button class="disp-btn" onclick="changeFontSize(0.08)">A+</button>
       </div>
 
       <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)">
-        <option value="sans">Font: Modern Sans</option>
-        <option value="serif">Font: Classic Serif</option>
-        <option value="mono">Font: Clear Mono</option>
+        <option value="sans">Modern Sans</option>
+        <option value="serif">Classic Serif</option>
+        <option value="mono">Clear Mono</option>
       </select>
 
       <div class="theme-dots">
@@ -483,6 +567,15 @@
         <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="White Theme"></div>
         <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Gray Theme"></div>
       </div>
+    </div>
+
+    <!-- PINNED WEEKLY MEMORY VERSE BANNER -->
+    <div class="header-mem-strip" onclick="switchTab('memory')" title="Tap to open Memory Verse tab">
+      <div class="header-mem-body">
+        <div class="header-mem-ref" id="headerMemRef">💡 Week 1 Memory • Genesis 1:1</div>
+        <div class="header-mem-text clamped" id="headerMemText">Loading weekly memory verse...</div>
+      </div>
+      <button class="header-mem-toggle" id="headerMemToggleBtn" onclick="event.stopPropagation(); toggleHeaderMemExpand()">Expand</button>
     </div>
   </header>
 
@@ -894,6 +987,7 @@ let activePlanIndex = 0;
 let studyDay = Number(localStorage.getItem("dw_studyDay") || 1);
 let memWeek = Number(localStorage.getItem("dw_memWeek") || 1);
 let verseHidden = false;
+let headerMemExpanded = false;
 let currentTool = "mh";
 let currentLoadedVerses = [];
 let currentPlanVerses = [];
@@ -901,6 +995,14 @@ let currentStudyVerses = [];
 let selectedReaderVerse = 1;
 let strongsCache = null;
 let currentCommentarySections = [];
+
+function toggleHeaderMemExpand() {
+  headerMemExpanded = !headerMemExpanded;
+  const txtEl = document.getElementById("headerMemText");
+  const btnEl = document.getElementById("headerMemToggleBtn");
+  txtEl.classList.toggle("clamped", !headerMemExpanded);
+  btnEl.textContent = headerMemExpanded ? "Compact" : "Expand";
+}
 
 // --- NATIVE ANDROID NOTIFICATIONS & DAILY REMINDER SCHEDULER ---
 let reminderTime = localStorage.getItem("dw_reminderTime") || "06:30";
@@ -1774,7 +1876,7 @@ function shareStudy() {
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
 }
 
-// --- TAB 3: MEMORY VERSE ---
+// --- TAB 3: MEMORY VERSE (AND FIXED HEADER PINNED VERSE) ---
 function changeMemWeek(delta) {
   stopTts();
   memWeek = ((memWeek - 1 + delta + 52) % 52) + 1;
@@ -1799,13 +1901,19 @@ async function loadMemoryWeek() {
   document.getElementById("memWeekTitle").textContent = `💡 Week ${memWeek} Memory Verse`;
   document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
   document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
+  document.getElementById("headerMemRef").textContent = `💡 Week ${memWeek} Memory • ${target.book} ${target.chap}:${target.verse}`;
 
   const box = document.getElementById("memText");
+  const hdrTxt = document.getElementById("headerMemText");
   box.classList.toggle("blur", verseHidden);
   box.textContent = "Loading verse...";
+  hdrTxt.textContent = "Loading weekly memory verse...";
+
   const verses = await fetchChapter(target.book, target.chap);
   const found = verses && verses.find(v => v.verse === target.verse);
-  box.textContent = found ? `"${found.text}"` : "Connect online once or download this translation in Tools → Offline Packs.";
+  const displayTxt = found ? `"${found.text}"` : "Connect online once or download this translation in Tools → Offline Packs.";
+  box.textContent = displayTxt;
+  hdrTxt.textContent = displayTxt;
 }
 
 function toggleHideVerse() {
