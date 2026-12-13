@@ -1,8 +1,9 @@
-const CACHE_NAME = 'daily-word-v3';
+const CACHE_NAME = 'daily-word-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-192.png',
   './icon-512.png'
 ];
 
@@ -50,8 +51,8 @@ self.addEventListener('periodicsync', (event) => {
     event.waitUntil(
       self.registration.showNotification('Daily Word 365', {
         body: 'Time for your 5-Chapter & Deep Bible Study.',
-        icon: './icon-512.png',
-        badge: './icon-512.png',
+        icon: './icon-192.png',
+        badge: './icon-192.png',
         vibrate: [200, 100, 200],
         tag: 'daily-word-reminder',
         renotify: true
