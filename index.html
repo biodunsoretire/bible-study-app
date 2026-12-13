@@ -2859,15 +2859,30 @@ async function searchBible() {
 
 async function jumpToPassage(book, chap, verse) {
   document.getElementById("readBook").value = book;
-  updateReadChapters();
+  const count = getBookMeta(book)[2];
+  document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
   document.getElementById("readChap").value = chap;
-  await loadReadChapter();
-  if (verse) {
-    document.getElementById("readVerseFrom").value = verse;
-    document.getElementById("readVerseTo").value = verse;
-    filterPassageRange();
+  document.getElementById("toolBook").value = book;
+  updateToolChapters(false);
+  document.getElementById("toolChap").value = chap;
+
+  const targetVerse = verse ? Number(verse) : 1;
+  selectedReaderVerse = targetVerse;
+  await loadReadChapter({ targetVerse });
+
+  if (currentLoadedVerses && currentLoadedVerses.length > 0) {
+    const maxVerse = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
+    document.getElementById("readVerseFrom").value = targetVerse;
+    document.getElementById("readVerseTo").value = maxVerse;
+    selectReaderVerse(targetVerse);
+
+    const verseEl = document.getElementById(`rv-${targetVerse}`);
+    const box = document.getElementById("readScripture");
+    if (verseEl && box) {
+      box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 12);
+    }
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
-  document.getElementById("readScripture").scrollIntoView({ behavior: "smooth" });
 }
 
 // --- TAB 5: MINISTRY STUDY TOOLS, COMMENTARY & OFFLINE PACKS ---
