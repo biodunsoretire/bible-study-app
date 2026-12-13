@@ -2,391 +2,586 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Daily Word — 365 Bible Study</title>
   <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#090c14" />
   <style>
     :root {
-      --bg-body: linear-gradient(135deg, #070a12 0%, #0d1527 50%, #080c16 100%);
-      --header-bg: linear-gradient(135deg, rgba(14, 24, 48, 0.97) 0%, rgba(24, 18, 42, 0.97) 55%, rgba(12, 28, 46, 0.97) 100%);
-      --card-bg: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(15, 23, 42, 0.94));
-      --surface-bg: #090d16;
-      --input-bg: #0b0f19;
-      --card-border: #1e293b;
-      --gold-primary: #e2b13c;
-      --gold-glow: #f6c855;
-      --gold-dark: #b48418;
-      --blue-accent: #38bdf8;
-      --text-light: #f8fafc;
+      /* Midnight Obsidian (Default Dark Theme) */
+      --bg-body: radial-gradient(circle at 15% 0%, #131c31 0%, #090c14 55%, #06080e 100%);
+      --header-bg: rgba(11, 15, 25, 0.88);
+      --card-bg: linear-gradient(165deg, rgba(20, 27, 45, 0.94) 0%, rgba(13, 18, 31, 0.97) 100%);
+      --surface-bg: rgba(8, 11, 19, 0.88);
+      --input-bg: rgba(15, 21, 36, 0.92);
+      --card-border: rgba(148, 163, 184, 0.15);
+      --card-border-accent: rgba(217, 168, 78, 0.34);
+      --gold-primary: #d9a84e;
+      --gold-glow: #f3ce7a;
+      --gold-dark: #a67824;
+      --gold-soft: rgba(217, 168, 78, 0.14);
+      --blue-accent: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.14);
+      --text-light: #f1f5f9;
       --text-muted: #94a3b8;
-      --dock-bg: #060911;
-      --btn-sec-bg: #1e293b;
-      --btn-sec-border: #334155;
-      --h1-grad: linear-gradient(90deg, #fde68a 0%, #ffffff 45%, #7dd3fc 100%);
-      --mem-strip-bg: linear-gradient(90deg, rgba(226, 177, 60, 0.16), rgba(56, 189, 248, 0.16));
-      --scripture-size: 1.02rem;
-      --scripture-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --dock-bg: rgba(9, 12, 20, 0.94);
+      --btn-sec-bg: rgba(30, 41, 59, 0.76);
+      --btn-sec-border: rgba(148, 163, 184, 0.22);
+      --h1-grad: linear-gradient(110deg, #fae19d 0%, #ffffff 52%, #93c5fd 100%);
+      --mem-strip-bg: linear-gradient(120deg, rgba(217, 168, 78, 0.12), rgba(96, 165, 250, 0.08));
+      --shadow-card: 0 18px 40px -12px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+      --scripture-size: 1.04rem;
+      --scripture-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
+    /* Warm Parchment (White Theme) */
     body.theme-white {
-      --bg-body: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
-      --header-bg: linear-gradient(135deg, rgba(255, 251, 235, 0.98) 0%, rgba(239, 246, 255, 0.98) 60%, rgba(245, 243, 255, 0.98) 100%);
+      --bg-body: linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%);
+      --header-bg: rgba(250, 248, 245, 0.9);
       --card-bg: #ffffff;
-      --surface-bg: #f8fafc;
-      --input-bg: #f1f5f9;
-      --card-border: #cbd5e1;
-      --gold-primary: #b45309;
-      --gold-glow: #92400e;
+      --surface-bg: #fcfbf9;
+      --input-bg: #f4f1ea;
+      --card-border: rgba(120, 113, 108, 0.16);
+      --card-border-accent: rgba(180, 114, 24, 0.34);
+      --gold-primary: #b46914;
+      --gold-glow: #8c4d08;
       --gold-dark: #d97706;
-      --blue-accent: #0284c7;
-      --text-light: #0f172a;
-      --text-muted: #475569;
-      --dock-bg: #ffffff;
-      --btn-sec-bg: #e2e8f0;
-      --btn-sec-border: #cbd5e1;
-      --h1-grad: linear-gradient(90deg, #92400e 0%, #1e3a8a 55%, #0369a1 100%);
-      --mem-strip-bg: linear-gradient(90deg, rgba(217, 119, 6, 0.12), rgba(2, 132, 199, 0.12));
+      --gold-soft: rgba(180, 105, 20, 0.1);
+      --blue-accent: #1d4ed8;
+      --blue-soft: rgba(29, 78, 216, 0.09);
+      --text-light: #1c1917;
+      --text-muted: #57534e;
+      --dock-bg: rgba(255, 255, 255, 0.95);
+      --btn-sec-bg: #f3efe6;
+      --btn-sec-border: rgba(120, 113, 108, 0.24);
+      --h1-grad: linear-gradient(110deg, #78350f 0%, #1c1917 55%, #1e40af 100%);
+      --mem-strip-bg: linear-gradient(120deg, rgba(217, 119, 6, 0.09), rgba(29, 78, 216, 0.06));
+      --shadow-card: 0 12px 30px -10px rgba(28, 25, 23, 0.08), 0 1px 3px rgba(28, 25, 23, 0.04);
     }
 
+    /* Slate Graphite (Gray Theme) */
     body.theme-gray {
-      --bg-body: linear-gradient(135deg, #27272a 0%, #3f3f46 100%);
-      --header-bg: linear-gradient(135deg, rgba(39, 39, 42, 0.97) 0%, rgba(30, 41, 59, 0.97) 60%, rgba(46, 36, 56, 0.97) 100%);
-      --card-bg: #2e2e32;
-      --surface-bg: #232326;
-      --input-bg: #1f1f22;
-      --card-border: #52525b;
-      --gold-primary: #eab308;
-      --gold-glow: #facc15;
-      --gold-dark: #ca8a04;
+      --bg-body: radial-gradient(circle at 20% 0%, #32353d 0%, #23252b 60%, #1c1e23 100%);
+      --header-bg: rgba(35, 37, 43, 0.9);
+      --card-bg: linear-gradient(165deg, #2d3038 0%, #262830 100%);
+      --surface-bg: #202228;
+      --input-bg: #1b1d22;
+      --card-border: rgba(212, 212, 216, 0.14);
+      --card-border-accent: rgba(234, 179, 8, 0.34);
+      --gold-primary: #e5b84b;
+      --gold-glow: #fde08d;
+      --gold-dark: #b88924;
+      --gold-soft: rgba(229, 184, 75, 0.15);
       --blue-accent: #7dd3fc;
+      --blue-soft: rgba(125, 211, 252, 0.14);
       --text-light: #f4f4f5;
-      --text-muted: #d4d4d8;
-      --dock-bg: #18181b;
-      --btn-sec-bg: #3f3f46;
-      --btn-sec-border: #52525b;
-      --h1-grad: linear-gradient(90deg, #fef08a 0%, #ffffff 50%, #7dd3fc 100%);
-      --mem-strip-bg: linear-gradient(90deg, rgba(234, 179, 8, 0.16), rgba(125, 211, 252, 0.16));
+      --text-muted: #a1a1aa;
+      --dock-bg: rgba(27, 29, 34, 0.95);
+      --btn-sec-bg: #363942;
+      --btn-sec-border: rgba(212, 212, 216, 0.2);
+      --h1-grad: linear-gradient(110deg, #fef08a 0%, #ffffff 50%, #bae6fd 100%);
+      --mem-strip-bg: linear-gradient(120deg, rgba(229, 184, 75, 0.14), rgba(125, 211, 252, 0.1));
+      --shadow-card: 0 16px 36px -12px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
-      padding: 0 10px 78px 10px;
+      padding: 0 12px 92px 12px;
       background: var(--bg-body);
+      background-attachment: fixed;
       color: var(--text-light);
       line-height: 1.65;
       min-height: 100vh;
-      transition: background 0.25s, color 0.25s;
+      transition: background 0.3s ease, color 0.25s ease;
     }
-    .app { max-width: 580px; margin: 0 auto; }
 
-    /* STICKY COLORFUL TOP HEADER */
+    .app {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* INLINE SVG ICON SYSTEM */
+    .ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ico-sm { width: 13px; height: 13px; }
+    .ico-lg { width: 18px; height: 18px; }
+    .ico-xl { width: 28px; height: 28px; }
+
+    /* BRIEF SPLASH / LANDING OVERLAY */
+    .landing-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background: radial-gradient(circle at 50% 25%, #16223b 0%, #090c14 65%, #05070c 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .landing-splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-glow {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217, 168, 78, 0.18) 0%, transparent 70%);
+      top: 18%;
+      pointer-events: none;
+    }
+    .splash-card {
+      position: relative;
+      max-width: 440px;
+      width: 100%;
+      background: linear-gradient(165deg, rgba(22, 30, 50, 0.88), rgba(11, 15, 26, 0.94));
+      border: 1px solid rgba(217, 168, 78, 0.36);
+      border-radius: 28px;
+      padding: 32px 24px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+    }
+    .splash-emblem {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      background: linear-gradient(140deg, #f3ce7a, #a67824);
+      color: #090c14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 28px rgba(217, 168, 78, 0.38), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+    }
+    .splash-title {
+      font-family: Georgia, 'Palatino Linotype', serif;
+      font-size: 1.72rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+      background: linear-gradient(110deg, #fae19d 0%, #ffffff 55%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .splash-sub {
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .splash-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(217, 168, 78, 0.45), transparent);
+      margin: 16px 0;
+    }
+    .splash-credit-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .splash-author {
+      font-family: Georgia, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #f3ce7a;
+      margin-bottom: 14px;
+    }
+    .splash-org-box {
+      background: rgba(9, 12, 20, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 18px;
+    }
+    .splash-org-item {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.45;
+    }
+    .splash-org-amp {
+      font-size: 0.72rem;
+      color: #d9a84e;
+      font-weight: 700;
+      margin: 3px 0;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .splash-bar-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d9a84e, #60a5fa);
+      animation: splashLoad 2.3s linear forwards;
+    }
+    @keyframes splashLoad {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .splash-enter-btn {
+      background: rgba(217, 168, 78, 0.16);
+      border: 1px solid rgba(217, 168, 78, 0.45);
+      color: #f3ce7a;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    /* GLASSMORPHIC STICKY TOP HEADER */
     header {
       position: sticky;
       top: 0;
       z-index: 900;
       background: var(--header-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(226, 177, 60, 0.45);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border-accent);
       border-top: none;
-      border-radius: 0 0 20px 20px;
-      padding: 10px 13px;
-      margin-bottom: 12px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      border-radius: 0 0 24px 24px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.32);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 8px; }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
     .brand-emblem {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #f59e0b, #2563eb);
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(140deg, var(--gold-glow), var(--gold-dark));
+      color: #0b0f19;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 4px 14px rgba(217, 168, 78, 0.32), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
       flex-shrink: 0;
     }
+
     h1 {
       font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
-      font-size: 1.24rem;
-      font-weight: 800;
-      font-style: italic;
+      font-size: 1.18rem;
+      font-weight: 700;
       margin: 0;
-      letter-spacing: 0.5px;
+      letter-spacing: -0.01em;
       background: var(--h1-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       line-height: 1.15;
     }
+
     .brand-subtitle {
-      font-size: 0.62rem;
-      color: var(--blue-accent);
-      font-weight: 700;
-      letter-spacing: 0.7px;
+      font-size: 0.61rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      margin-top: 1px;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      display: inline-block;
+    }
+    .status-dot.offline {
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     select.ver {
       width: auto;
-      max-width: 162px;
+      max-width: 144px;
       padding: 6px 9px;
       border-radius: 11px;
-      border: 1px solid var(--gold-primary);
+      border: 1px solid var(--card-border-accent);
       background: var(--input-bg);
       color: var(--gold-glow);
       font-weight: 700;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    /* THREE-BAR HAMBURGER MENU BUTTON */
+    .menu-bars-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 11px;
+      background: var(--gold-soft);
+      border: 1px solid var(--card-border-accent);
+      color: var(--gold-glow);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: none;
+      flex-shrink: 0;
+    }
+    .menu-bars-btn span {
+      display: block;
+      width: 16px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 0.2s ease;
+    }
+    .menu-bars-btn:hover {
+      border-color: var(--gold-primary);
     }
 
     .display-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-top: 8px;
-      padding-top: 7px;
-      border-top: 1px solid rgba(226, 177, 60, 0.22);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--card-border);
       flex-wrap: wrap;
     }
-    .size-group { display: flex; align-items: center; gap: 4px; }
+
+    .size-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--input-bg);
+      padding: 2px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+
     .disp-btn {
-      padding: 4px 8px;
-      border-radius: 7px;
-      background: var(--btn-sec-bg);
-      border: 1px solid var(--btn-sec-border);
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
       color: var(--text-light);
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: none;
     }
+    .disp-btn:hover { background: var(--btn-sec-bg); }
+
     select.font-sel {
       width: auto;
-      padding: 4px 7px;
-      border-radius: 7px;
+      padding: 5px 9px;
+      border-radius: 10px;
       font-size: 0.72rem;
       font-weight: 600;
       background: var(--input-bg);
       color: var(--text-light);
-      border: 1px solid var(--btn-sec-border);
+      border: 1px solid var(--card-border);
     }
-    .theme-dots { display: flex; align-items: center; gap: 5px; }
+
+    .theme-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--input-bg);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+    }
+
     .theme-dot {
-      width: 19px;
-      height: 19px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       cursor: pointer;
-      border: 2px solid var(--btn-sec-border);
-      transition: transform 0.15s;
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .theme-dot.active { border-color: var(--gold-glow); transform: scale(1.15); box-shadow: 0 0 6px var(--gold-primary); }
-    .dot-black { background: #090d16; }
-    .dot-white { background: #ffffff; }
+    .theme-dot.active {
+      border-color: var(--gold-glow);
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px var(--gold-soft);
+    }
+    .dot-black { background: #090c14; }
+    .dot-white { background: #faf8f5; }
     .dot-gray { background: #52525b; }
 
-    /* PINNED WEEKLY MEMORY VERSE BANNER INSIDE HEADER */
+    /* PINNED WEEKLY MEMORY VERSE BANNER */
     .header-mem-strip {
-      margin-top: 8px;
-      padding: 6px 10px;
-      border-radius: 11px;
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 14px;
       background: var(--mem-strip-bg);
-      border: 1px solid rgba(226, 177, 60, 0.35);
+      border: 1px solid var(--card-border-accent);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
     }
+    .header-mem-strip:active { transform: scale(0.995); }
+
     .header-mem-body { flex: 1; min-width: 0; }
+
     .header-mem-ref {
-      font-size: 0.67rem;
-      font-weight: 800;
+      font-size: 0.68rem;
+      font-weight: 700;
       color: var(--gold-glow);
-      letter-spacing: 0.3px;
+      letter-spacing: 0.03em;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
+
     .header-mem-text {
-      font-size: 0.76rem;
+      font-family: Georgia, 'Palatino Linotype', serif;
+      font-size: 0.78rem;
       color: var(--text-light);
       font-style: italic;
-      line-height: 1.35;
-      margin-top: 1px;
+      line-height: 1.4;
+      margin-top: 2px;
     }
+
     .header-mem-text.clamped {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .header-mem-toggle {
       font-size: 0.68rem;
       font-weight: 700;
       color: var(--blue-accent);
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 7px;
-      padding: 3px 7px;
-      flex-shrink: 0;
-    }
-
-    .tts-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: var(--input-bg);
-      border: 1px solid rgba(226, 177, 60, 0.45);
-      border-radius: 12px;
-      padding: 7px 10px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .tts-status {
-      font-size: 0.74rem;
-      color: var(--gold-glow);
-      font-weight: 700;
-      flex: 1;
-      min-width: 110px;
-    }
-    .tts-controls { display: flex; align-items: center; gap: 5px; }
-    select.tts-rate {
-      width: auto;
-      padding: 5px 7px;
-      border-radius: 8px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      background: var(--btn-sec-bg);
-      color: var(--text-light);
-      border: 1px solid var(--btn-sec-border);
-    }
-
-    /* FULL-SCREEN TRANSLATION SWITCHER BAR */
-    .fs-ver-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--input-bg);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 12px;
-      padding: 6px 10px;
-      margin-bottom: 8px;
-      flex-shrink: 0;
-    }
-    .card.is-fullscreen .fs-ver-bar {
-      display: flex;
-    }
-    .fs-ver-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--blue-accent);
-    }
-    select.fs-ver-select {
-      width: auto;
-      max-width: 190px;
-      padding: 5px 8px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(96, 165, 250, 0.28);
       border-radius: 9px;
-      border: 1px solid var(--gold-primary);
-      background: var(--surface-bg);
-      color: var(--gold-glow);
-      font-weight: 700;
-      font-size: 0.74rem;
-      cursor: pointer;
+      padding: 4px 9px;
+      flex-shrink: 0;
+      box-shadow: none;
     }
 
-    .action-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 6px 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .action-strip button.sm {
-      padding: 5px 8px;
-      font-size: 0.72rem;
-      border-radius: 7px;
-      gap: 4px;
-    }
-    .hl-swatches { display: flex; align-items: center; gap: 4px; }
-    .hl-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 1.5px solid transparent;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.55rem;
-      line-height: 1;
-      color: #f8fafc;
-    }
-    .hl-dot.active { border-color: var(--gold-glow); transform: scale(1.18); box-shadow: 0 0 4px var(--gold-primary); }
-    .hl-gold { background: rgba(250, 204, 21, 0.75); }
-    .hl-blue { background: rgba(56, 189, 248, 0.75); }
-    .hl-green { background: rgba(16, 185, 129, 0.75); }
-    .hl-rose { background: rgba(244, 63, 94, 0.75); }
-    .hl-clear { background: #475569; }
-
-    .notif-box {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 14px;
-      background: var(--input-bg);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
+    /* MAIN CARDS */
     .card {
       background: var(--card-bg);
-      padding: 18px;
-      border-radius: 20px;
+      padding: 20px;
+      border-radius: 24px;
       border: 1px solid var(--card-border);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
       position: relative;
+      overflow: hidden;
     }
+
     .card::before {
       content: '';
       position: absolute;
-      top: 0; left: 0; right: 0; height: 3px;
-      border-radius: 20px 20px 0 0;
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow), var(--blue-accent));
+      top: 0; left: 20px; right: 20px; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--gold-primary), var(--blue-accent), transparent);
+      opacity: 0.75;
     }
-    h2 { font-size: 1.05rem; margin: 0; color: var(--gold-glow); display: flex; align-items: center; gap: 6px; font-weight: 700; }
+
+    h2 {
+      font-family: Georgia, 'Palatino Linotype', serif;
+      font-size: 1.12rem;
+      margin: 0;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    h2 .ico { color: var(--gold-glow); }
+
     .sec-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
+
     .sec-head-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
+
     .fs-btn {
-      padding: 5px 9px;
-      border-radius: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
       font-size: 0.72rem;
       font-weight: 700;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: var(--blue-soft);
+      border: 1px solid rgba(96, 165, 250, 0.32);
       color: var(--blue-accent);
       cursor: pointer;
+      box-shadow: none;
     }
 
+    /* FULL-SCREEN MODES */
     .card.is-fullscreen {
       position: fixed !important;
       inset: 0 !important;
@@ -400,14 +595,12 @@
       overflow: hidden !important;
       display: flex !important;
       flex-direction: column !important;
-      padding: 12px 12px 14px 12px !important;
+      padding: 14px 14px 16px 14px !important;
     }
     .card.is-fullscreen .sec-head,
     .card.is-fullscreen .tts-bar,
     .card.is-fullscreen .pill-badge,
-    .card.is-fullscreen .sub {
-      flex-shrink: 0 !important;
-    }
+    .card.is-fullscreen .sub { flex-shrink: 0 !important; }
     .card.is-fullscreen .scripture,
     .card.is-fullscreen .tool-content,
     .card.is-fullscreen .mem-box {
@@ -415,12 +608,10 @@
       flex: 1 1 auto !important;
       min-height: 0 !important;
       overflow-y: auto !important;
-      margin-top: 6px !important;
+      margin-top: 8px !important;
       margin-bottom: 0 !important;
     }
-    .card.is-fullscreen .fs-hide-in-fs {
-      display: none !important;
-    }
+    .card.is-fullscreen .fs-hide-in-fs { display: none !important; }
 
     .card.comm-box-fullscreen {
       position: fixed !important;
@@ -435,52 +626,271 @@
       overflow: hidden !important;
       display: flex !important;
       flex-direction: column !important;
-      padding: 12px 14px 18px 14px !important;
+      padding: 14px 14px 18px 14px !important;
     }
     .card.comm-box-fullscreen .tools-nav,
     .card.comm-box-fullscreen #tool-commentary-controls,
     .card.comm-box-fullscreen #tool-search-row,
     .card.comm-box-fullscreen #tool-offline-panel,
-    .card.comm-box-fullscreen .sec-head {
-      display: none !important;
-    }
+    .card.comm-box-fullscreen .sec-head { display: none !important; }
+
     .comm-fs-exit-bar {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(96, 165, 250, 0.35);
       flex-shrink: 0;
     }
-    .card.comm-box-fullscreen .comm-fs-exit-bar {
-      display: flex;
-    }
+    .card.comm-box-fullscreen .comm-fs-exit-bar { display: flex; }
     .card.comm-box-fullscreen #toolContent.tool-content {
       max-height: none !important;
       flex: 1 !important;
       overflow-y: auto !important;
     }
 
-    .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
+    .fs-ver-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 7px 11px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .card.is-fullscreen .fs-ver-bar { display: flex; }
+    .fs-ver-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--blue-accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    select.fs-ver-select {
+      width: auto;
+      max-width: 190px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--card-border-accent);
+      background: var(--surface-bg);
+      color: var(--gold-glow);
+      font-weight: 700;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
 
     .pill-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: rgba(226, 177, 60, 0.14);
-      border: 1px solid rgba(226, 177, 60, 0.4);
+      gap: 6px;
+      background: var(--gold-soft);
+      border: 1px solid var(--card-border-accent);
       color: var(--gold-glow);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 4px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
+    /* AUDIO TTS TRANSPORT BAR */
+    .tts-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 8px 11px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tts-status {
+      font-size: 0.74rem;
+      color: var(--gold-glow);
+      font-weight: 600;
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tts-controls { display: flex; align-items: center; gap: 5px; }
+
+    select.tts-rate {
+      width: auto;
+      padding: 5px 8px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--btn-sec-bg);
+      color: var(--text-light);
+      border: 1px solid var(--btn-sec-border);
+    }
+
+    /* ACTION STRIP (COPY & HIGHLIGHT) */
+    .action-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-strip button.sm {
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      border-radius: 9px;
+      gap: 4px;
+    }
+
+    .hl-swatches {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border);
+    }
+
+    .hl-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.58rem;
+      line-height: 1;
+      color: #f8fafc;
+      transition: transform 0.15s ease;
+    }
+    .hl-dot.active {
+      border-color: var(--text-light);
+      transform: scale(1.2);
+      box-shadow: 0 0 6px var(--gold-primary);
+    }
+    .hl-gold { background: #eab308; }
+    .hl-blue { background: #38bdf8; }
+    .hl-green { background: #10b981; }
+    .hl-rose { background: #f43f5e; }
+    .hl-clear { background: #64748b; }
+
+    /* NOTIFICATION PANEL */
+    .notif-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+    }
+
+    /* USER GUIDE MODAL / DRAWER */
+    .guide-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .guide-modal.open {
+      display: flex;
+    }
+    .guide-sheet {
+      width: 100%;
+      max-width: 600px;
+      max-height: 88vh;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border-accent);
+      border-radius: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: sheetSlideUp 0.24s ease-out;
+    }
+    @keyframes sheetSlideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .guide-header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .guide-body {
+      padding: 16px 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .guide-section {
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .guide-sec-title {
+      font-family: Georgia, serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold-glow);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+    .guide-list li { margin-bottom: 4px; }
+    .guide-list li:last-child { margin-bottom: 0; }
+    .guide-jump {
+      margin-top: 9px;
+      font-size: 0.73rem;
+      padding: 5px 11px;
+    }
+
+    /* LAYOUT GRIDS & FORM ELEMENTS */
     .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
@@ -492,52 +902,89 @@
       border: 1px solid var(--btn-sec-border);
       background: var(--input-bg);
       color: var(--text-light);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    select:focus, input:focus, textarea:focus { border-color: var(--gold-primary); }
-    textarea { min-height: 95px; resize: vertical; }
 
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
+    textarea { min-height: 104px; resize: vertical; line-height: 1.55; }
+
+    /* BUTTONS */
     button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 14px;
+      padding: 10px 15px;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
-      color: #000;
+      background: linear-gradient(135deg, var(--gold-glow), var(--gold-primary));
+      color: #0b0f19;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(217, 168, 78, 0.22);
+      transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease;
     }
-    body.theme-white button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle):not(.fs-btn) { color: #ffffff; }
-    button.success { background: linear-gradient(135deg, #059669, #047857); color: #fff; width: 100%; }
-    button.secondary { background: var(--btn-sec-bg); border: 1px solid var(--btn-sec-border); color: var(--text-light); }
-    button.sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    button:active { transform: scale(0.98); }
+
+    body.theme-white button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle):not(.fs-btn):not(.menu-bars-btn) {
+      background: linear-gradient(135deg, #c27419, #9a540c);
+      color: #ffffff;
+    }
+
+    button.success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      width: 100%;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+
+    button.secondary {
+      background: var(--btn-sec-bg);
+      border: 1px solid var(--btn-sec-border);
+      color: var(--text-light);
+      box-shadow: none;
+    }
+    button.secondary:hover { border-color: var(--gold-primary); }
+
+    button.sm { padding: 6px 11px; font-size: 0.76rem; border-radius: 10px; }
     button.full { width: 100%; }
 
+    /* CHAPTER PILLS */
     .chap-pill {
-      display: inline-block;
-      padding: 7px 11px;
-      margin: 3px 4px 3px 0;
-      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      margin: 3px 5px 3px 0;
+      border-radius: 11px;
       background: var(--input-bg);
       border: 1px solid var(--card-border);
       color: var(--text-muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .chap-pill.nt { border-color: rgba(56, 189, 248, 0.45); }
+    .chap-pill.nt { border-color: rgba(96, 165, 250, 0.35); }
     .chap-pill.active {
-      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
-      color: #000;
-      border-color: var(--gold-glow);
+      background: linear-gradient(135deg, var(--gold-glow), var(--gold-primary));
+      color: #0b0f19;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(217, 168, 78, 0.28);
     }
-    body.theme-white .chap-pill.active { color: #fff; }
+    body.theme-white .chap-pill.active {
+      background: linear-gradient(135deg, #c27419, #9a540c);
+      color: #ffffff;
+    }
 
+    /* SCRIPTURE READING SURFACE */
     .scripture, .tool-content, .mem-box {
       font-size: var(--scripture-size);
       font-family: var(--scripture-font);
@@ -548,158 +995,224 @@
 
     .scripture {
       background: var(--surface-bg);
-      padding: 15px;
-      border-radius: 14px;
+      padding: 18px 16px;
+      border-radius: 18px;
       border: 1px solid var(--card-border);
       margin-top: 10px;
       max-height: 46vh;
       overflow-y: auto;
-      line-height: 1.85;
+      line-height: 1.9;
       scroll-behavior: smooth;
     }
+
     .verse-p {
-      margin: 0 0 10px;
-      padding: 5px 8px;
-      border-radius: 10px;
+      margin: 0 0 11px;
+      padding: 6px 10px;
+      border-radius: 11px;
       border-left: 3px solid transparent;
       cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
-    .verse-p:hover { background: rgba(226, 177, 60, 0.1); }
+    .verse-p:hover { background: var(--gold-soft); }
     .verse-p.selected-verse {
-      outline: 1.5px solid var(--blue-accent);
+      background: var(--blue-soft);
       border-left-color: var(--blue-accent);
     }
-    .verse-p.hl-gold { background: rgba(250, 204, 21, 0.24); color: #fef9c3; }
-    .verse-p.hl-blue { background: rgba(56, 189, 248, 0.24); color: #e0f2fe; }
-    .verse-p.hl-green { background: rgba(16, 185, 129, 0.24); color: #d1fae5; }
-    .verse-p.hl-rose { background: rgba(244, 63, 94, 0.24); color: #ffe4e6; }
-    body.theme-white .verse-p.hl-gold { background: rgba(250, 204, 21, 0.38); color: #0f172a; }
-    body.theme-white .verse-p.hl-blue { background: rgba(56, 189, 248, 0.30); color: #0f172a; }
-    body.theme-white .verse-p.hl-green { background: rgba(16, 185, 129, 0.28); color: #0f172a; }
-    body.theme-white .verse-p.hl-rose { background: rgba(244, 63, 94, 0.25); color: #0f172a; }
+
+    .verse-p.hl-gold { background: rgba(234, 179, 8, 0.22); color: #fef9c3; }
+    .verse-p.hl-blue { background: rgba(56, 189, 248, 0.22); color: #e0f2fe; }
+    .verse-p.hl-green { background: rgba(16, 185, 129, 0.22); color: #d1fae5; }
+    .verse-p.hl-rose { background: rgba(244, 63, 94, 0.22); color: #ffe4e6; }
+    body.theme-white .verse-p.hl-gold { background: rgba(250, 204, 21, 0.36); color: #1c1917; }
+    body.theme-white .verse-p.hl-blue { background: rgba(56, 189, 248, 0.26); color: #1c1917; }
+    body.theme-white .verse-p.hl-green { background: rgba(16, 185, 129, 0.24); color: #1c1917; }
+    body.theme-white .verse-p.hl-rose { background: rgba(244, 63, 94, 0.22); color: #1c1917; }
 
     .verse-p.speaking-verse {
-      background: rgba(226, 177, 60, 0.32) !important;
+      background: rgba(217, 168, 78, 0.28) !important;
       border-left-color: var(--gold-glow);
-      box-shadow: 0 0 10px rgba(226, 177, 60, 0.22);
+      box-shadow: 0 2px 12px rgba(217, 168, 78, 0.18);
     }
-    .verse-num { color: var(--gold-glow); font-weight: 800; font-size: 0.8em; margin-right: 7px; }
+
+    .verse-num {
+      color: var(--gold-glow);
+      font-weight: 800;
+      font-size: 0.78em;
+      margin-right: 8px;
+      font-variant-numeric: tabular-nums;
+    }
 
     .strong-link {
       display: inline-block;
       color: var(--blue-accent);
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: var(--blue-soft);
+      border: 1px solid rgba(96, 165, 250, 0.35);
       border-radius: 6px;
       padding: 0 5px;
       margin: 0 2px;
-      font-size: 0.72em;
+      font-size: 0.7em;
       font-weight: 700;
       text-decoration: none;
       vertical-align: super;
       cursor: pointer;
     }
 
+    /* STUDY TOOLS TABS & CONTENT */
     .tools-nav {
       display: flex;
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       scrollbar-width: none;
     }
+    .tools-nav::-webkit-scrollbar { display: none; }
+
     .tool-tab {
       flex-shrink: 0;
-      padding: 7px 12px;
-      border-radius: 10px;
+      padding: 7px 13px;
+      border-radius: 11px;
       background: var(--input-bg);
       border: 1px solid var(--card-border);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
     }
     .tool-tab.active {
-      background: rgba(226, 177, 60, 0.18);
+      background: var(--gold-soft);
       border-color: var(--gold-primary);
       color: var(--gold-glow);
     }
+
     .tool-content {
       background: var(--surface-bg);
-      border-radius: 14px;
+      border-radius: 18px;
       border: 1px solid var(--card-border);
-      padding: 15px;
+      padding: 16px;
       max-height: 45vh;
       overflow-y: auto;
-      line-height: 1.7;
+      line-height: 1.75;
     }
-    .tool-entry { border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 10px; }
-    .tool-entry:last-child { border-bottom: none; margin-bottom: 0; }
 
+    .tool-entry {
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .tool-entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    /* MEMORY VERSE QUOTE CARD */
     .mem-box {
       background: var(--surface-bg);
-      padding: 16px;
-      border-radius: 14px;
+      padding: 20px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--card-border);
       border-left: 4px solid var(--gold-primary);
+      font-family: Georgia, 'Palatino Linotype', serif;
       font-style: italic;
-      margin: 12px 0;
+      line-height: 1.8;
+      margin: 12px 0 14px;
     }
-    .blur { filter: blur(5px); user-select: none; }
+    .blur { filter: blur(6px); user-select: none; }
 
+    /* FLOATING GLASS BOTTOM NAVIGATION DOCK */
     nav.dock {
       position: fixed;
       bottom: 0; left: 0; right: 0;
       background: var(--dock-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-top: 1px solid var(--card-border);
       display: flex;
       justify-content: space-around;
-      padding: 8px 4px 11px 4px;
+      padding: 7px 6px calc(9px + env(safe-area-inset-bottom)) 6px;
       z-index: 950;
     }
+
     .nav-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       color: var(--text-muted);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       cursor: pointer;
       flex: 1;
       text-align: center;
-    }
-    .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
-    .nav-item.active { color: var(--gold-glow); }
-
-    .cmp-box {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      background: var(--surface-bg);
-      padding: 12px;
+      padding: 4px 2px;
       border-radius: 12px;
-      border: 1px solid rgba(226, 177, 60, 0.35);
+      transition: color 0.18s ease;
     }
-    .cmp-item { margin-bottom: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 6px; }
-    .cmp-item:last-child { margin-bottom: 0; border-bottom: none; }
+
+    .nav-icon-wrap {
+      width: 38px;
+      height: 26px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-item svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active { color: var(--gold-glow); }
+    .nav-item.active .nav-icon-wrap {
+      background: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    /* COMPARISON & SEARCH RESULTS */
+    .cmp-box {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      background: var(--surface-bg);
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border-accent);
+    }
+    .cmp-item {
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 8px;
+    }
+    .cmp-item:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
 
     .res-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
+
     .res-item {
-      padding: 10px;
-      border-radius: 10px;
+      padding: 11px 13px;
+      border-radius: 13px;
       background: var(--surface-bg);
       border: 1px solid var(--card-border);
       margin-bottom: 8px;
       cursor: pointer;
+      transition: border-color 0.18s ease;
     }
+    .res-item:hover { border-color: var(--gold-primary); }
+
     mark.search-hit {
-      background: rgba(250, 204, 21, 0.34);
+      background: rgba(234, 179, 8, 0.32);
       color: #fef08a;
       padding: 0 3px;
       border-radius: 4px;
@@ -712,7 +1225,7 @@
 
     .progress-track {
       width: 100%;
-      height: 10px;
+      height: 8px;
       background: var(--input-bg);
       border-radius: 999px;
       overflow: hidden;
@@ -723,56 +1236,207 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow));
-      transition: width 0.2s;
+      transition: width 0.25s ease;
+    }
+
+    /* NON-BLOCKING TOAST NOTIFICATION */
+    .dw-toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      border: 1px solid var(--card-border-accent);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 3000;
+      max-width: min(92vw, 460px);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .dw-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
+
+<!-- BRIEF LANDING / SPLASH PAGE -->
+<div id="landingSplash" class="landing-splash" role="dialog" aria-label="Welcome to Daily Word 365">
+  <div class="splash-glow"></div>
+  <div class="splash-card">
+    <div class="splash-emblem" aria-hidden="true">
+      <svg class="ico ico-xl" viewBox="0 0 24 24"><path d="M2 7l5 5 5-7 5 7 5-5-2 12H4L2 7z"/><path d="M4 19h16"/></svg>
+    </div>
+    <h1 class="splash-title">Daily Word 365</h1>
+    <div class="splash-sub">Bible Study &amp; Ministry Companion</div>
+    <div class="splash-divider"></div>
+    <div class="splash-credit-label">App Developed By</div>
+    <div class="splash-author">Abiodun Soretire</div>
+    <div class="splash-org-box">
+      <div class="splash-credit-label" style="margin-bottom:6px;">Prepared For</div>
+      <div class="splash-org-item">Biodun Soretire Ministries (BSM)</div>
+      <div class="splash-org-amp">&amp;</div>
+      <div class="splash-org-item">Stature of Fullness of Christ (SFC) Fellowship</div>
+    </div>
+    <div class="splash-bar-track"><div id="splashBarFill" class="splash-bar-fill"></div></div>
+    <button class="splash-enter-btn" onclick="dismissLandingSplash()">Enter Study App →</button>
+  </div>
+</div>
+
+<!-- APP USER GUIDE MODAL (OPENED VIA THREE-BAR ICON MENU) -->
+<div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
+  <div class="guide-sheet" role="dialog" aria-labelledby="guideModalTitle">
+    <div class="guide-header">
+      <h2 id="guideModalTitle">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>App Features &amp; User Guide</span>
+      </h2>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="sm secondary" onclick="closeAppGuide(); showLandingSplash();">About</button>
+        <button class="sm secondary" onclick="closeAppGuide()">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="guide-body">
+      <div class="guide-section">
+        <div class="guide-sec-title">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          1. 5-Chapter Daily Reading Plan (365 Days)
+        </div>
+        <ul class="guide-list">
+          <li><strong>How to access:</strong> Tap <strong>5-Chap Plan</strong> on the bottom navigation bar.</li>
+          <li><strong>How to use:</strong> Read 3 Old Testament + 2 New Testament chapters daily. Tap any chapter pill at the top to switch chapters, use <strong>Prev / Next</strong> to move between days, and tap <strong>Mark Day Complete</strong> to track your yearly percentage.</li>
+          <li><strong>Reminders:</strong> Set a daily study time under <em>Daily Study Reminders</em> and tap <strong>Enable Alerts</strong> or <strong>Calendar Sync</strong>.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('plan5')">Open 5-Chap Plan</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          2. 1-Chapter Deep Study &amp; Journal Notes
+        </div>
+        <ul class="guide-list">
+          <li><strong>How to access:</strong> Tap <strong>Deep Study</strong> on the bottom dock.</li>
+          <li><strong>How to use:</strong> Focus on one thematic chapter each day across 12 monthly spiritual pillars. Tap any verse inside the chapter to pin it as that week's Memory Verse.</li>
+          <li><strong>Notes &amp; Sharing:</strong> Write observations and prayer points in the notes box (saved automatically on your phone) and tap <strong>Share Study Note to WhatsApp</strong> to share.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('study1')">Open Deep Study</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+          3. Weekly Memory Verse &amp; Top Banner
+        </div>
+        <ul class="guide-list">
+          <li><strong>How to access:</strong> Tap <strong>Memory</strong> in the bottom dock or tap the pinned memory verse strip in the top header.</li>
+          <li><strong>How to use:</strong> Use <strong>Expand / Compact</strong> in the header to read the full verse anywhere in the app. Inside the Memory tab, use <strong>Hide/Show</strong> to test your recall, <strong>Listen</strong> to hear it spoken, or <strong>Compare All 6 Translations</strong>.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('memory')">Open Memory Verse</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          4. Bible Reader, Verse Picker, Highlights &amp; Search
+        </div>
+        <ul class="guide-list">
+          <li><strong>How to access:</strong> Tap <strong>Bible &amp; Search</strong> on the bottom bar.</li>
+          <li><strong>Verse Range &amp; Selection:</strong> Choose any Book, Chapter, <em>From Verse</em>, and <em>To Verse</em>. Tap any verse to select it.</li>
+          <li><strong>Copy &amp; Color Highlights:</strong> Pick Gold, Blue, Green, or Rose (or ✕ to clear) and tap <strong>Verse</strong> or <strong>Range</strong> to highlight or copy formatted Scripture.</li>
+          <li><strong>Strong's Numbers:</strong> In <strong>KJV</strong>, tap any blue Strong's tag (e.g., <code>G26</code>, <code>H430</code>) to open its Greek/Hebrew definition immediately.</li>
+          <li><strong>Bible Search:</strong> Type any word or phrase in the search box to find matching verses online or offline, then tap any result to jump straight to that passage.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('reader')">Open Bible &amp; Search</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+          5. Commentaries, Dictionaries &amp; 100% Offline Packs
+        </div>
+        <ul class="guide-list">
+          <li><strong>How to access:</strong> Tap <strong>Tools</strong> on the bottom bar.</li>
+          <li><strong>Study Resources:</strong> Switch between <em>Matthew Henry</em>, <em>John Gill</em>, <em>Strong's Dict.</em>, <em>Webster 1828</em>, and <em>Bible Encycl.</em> Filter commentary chapters by paragraph/verse or keyword.</li>
+          <li><strong>Offline Downloads:</strong> Tap <strong>Offline Packs</strong> to download full English Bibles (KJV, NLT, AMP, MSG, BSB), the complete 66-book <em>Bíbélì Mímọ́ (Yoruba)</em>, commentaries, and Strong's + Core Reference for use without internet.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('tools')">Open Ministry Tools</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          6. Audio Voice (TTS), Themes &amp; Full-Screen Reading
+        </div>
+        <ul class="guide-list">
+          <li><strong>Audio Playback:</strong> Tap <strong>Listen</strong> (or <strong>Verse / Range</strong> in Bible Reader) to hear Scripture read aloud with automatic verse highlighting and scrolling. Adjust speed (<code>0.85×</code>, <code>1.0×</code>, <code>1.25×</code>) or pick a preferred phone voice in <em>Tools → Offline Packs</em>.</li>
+          <li><strong>Translations &amp; Display Bar:</strong> Use the top header dropdown to switch between KJV, Yoruba, NLT, AMP, MSG, and BSB without losing your scroll position. Adjust text size (<code>A− / A+</code>), font style, and Black, White, or Gray themes.</li>
+          <li><strong>Full Screen:</strong> Tap <strong>Full</strong> on any section card (or <strong>Comm. Full</strong> in Tools) for distraction-free reading.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="app">
-  <!-- FIXED / STICKY COLORFUL TOP HEADER -->
+  <!-- GLASSMORPHIC STICKY HEADER -->
   <header>
     <div class="header-top">
       <div class="brand">
-        <div class="brand-emblem">👑</div>
+        <div class="brand-emblem" aria-hidden="true">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M2 7l5 5 5-7 5 7 5-5-2 12H4L2 7z"/><path d="M4 19h16"/></svg>
+        </div>
         <div>
           <h1>Daily Word 365</h1>
-          <div class="brand-subtitle" id="netStatus">🟢 ONLINE • AUTO-CACHING</div>
+          <div class="brand-subtitle" id="netStatus">
+            <span class="status-dot"></span><span>ONLINE • AUTO-CACHING</span>
+          </div>
         </div>
       </div>
-      <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)">
-        <option value="KJV" selected>KJV (King James + Strong's)</option>
-        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
-        <option value="NLT">NLT (New Living)</option>
-        <option value="AMP">AMP (Amplified)</option>
-        <option value="MSG">MSG (The Message)</option>
-        <option value="BSB">BSB (Modern Clear)</option>
-      </select>
+      <div class="header-right">
+        <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)"></select>
+        <button class="menu-bars-btn" onclick="openAppGuide()" title="Open App Guide & Manual" aria-label="Open App Guide and Menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     </div>
 
     <div class="display-bar">
       <div class="size-group">
         <button class="disp-btn" onclick="changeFontSize(-0.08)">A−</button>
-        <span id="fontSizeLabel" style="font-size:0.7rem;color:var(--text-muted);min-width:32px;text-align:center;font-weight:700;">100%</span>
+        <span id="fontSizeLabel" style="font-size:0.7rem;color:var(--text-muted);min-width:34px;text-align:center;font-weight:700;">100%</span>
         <button class="disp-btn" onclick="changeFontSize(0.08)">A+</button>
       </div>
-
       <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)">
         <option value="sans">Modern Sans</option>
         <option value="serif">Classic Serif</option>
         <option value="mono">Clear Mono</option>
       </select>
-
-      <div class="theme-dots">
-        <div class="theme-dot dot-black active" id="th-black" onclick="setTheme('black')" title="Black Theme"></div>
-        <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="White Theme"></div>
-        <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Gray Theme"></div>
+      <div class="theme-dots" title="Display Theme">
+        <div class="theme-dot dot-black active" id="th-black" onclick="setTheme('black')" title="Midnight Obsidian"></div>
+        <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="Warm Parchment"></div>
+        <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Slate Graphite"></div>
       </div>
     </div>
 
-    <!-- PINNED WEEKLY MEMORY VERSE BANNER -->
+    <!-- PINNED WEEKLY MEMORY VERSE STRIP -->
     <div class="header-mem-strip" onclick="switchTab('memory')" title="Tap to open Memory Verse tab">
       <div class="header-mem-body">
-        <div class="header-mem-ref" id="headerMemRef">💡 Week 1 Memory • Genesis 1:1</div>
+        <div class="header-mem-ref" id="headerMemRef">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+          <span>Week 1 Memory • Genesis 1:1</span>
+        </div>
         <div class="header-mem-text clamped" id="headerMemText">Loading weekly memory verse...</div>
       </div>
       <button class="header-mem-toggle" id="headerMemToggleBtn" onclick="event.stopPropagation(); toggleHeaderMemExpand()">Expand</button>
@@ -782,189 +1446,279 @@
   <!-- VIEW 1: 5-CHAPTER PLAN -->
   <div id="view-plan5" class="card">
     <div class="sec-head">
-      <h2 id="planDayTitle">📅 Day 1 of 365</h2>
+      <h2 id="planDayTitle">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Day 1 of 365</span>
+      </h2>
       <div class="sec-head-actions">
-        <button class="sm secondary" onclick="changePlanDay(-1)">◀ Prev</button>
-        <button class="sm" onclick="changePlanDay(1)">Next ▶</button>
-        <button class="fs-btn" id="fsBtn-plan5" onclick="toggleSectionFullscreen('plan5')">⛶ Full Screen</button>
+        <button class="sm secondary" onclick="changePlanDay(-1)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
+        </button>
+        <button class="sm" onclick="changePlanDay(1)">
+          Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="fs-btn" id="fsBtn-plan5" onclick="toggleSectionFullscreen('plan5')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
+        </button>
       </div>
     </div>
-    <div class="fs-ver-bar">
-      <span class="fs-ver-label">🌐 Translation:</span>
-      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)">
-        <option value="KJV" selected>KJV (King James + Strong's)</option>
-        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
-        <option value="NLT">NLT (New Living)</option>
-        <option value="AMP">AMP (Amplified)</option>
-        <option value="MSG">MSG (The Message)</option>
-        <option value="BSB">BSB (Modern Clear)</option>
-      </select>
-    </div>
-    <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
-    <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 10px;"></div>
 
-    <!-- AUDIO TTS BAR FOR 5-CHAP PLAN (KEPT VISIBLE IN FULL SCREEN) -->
+    <div class="fs-ver-bar">
+      <span class="fs-ver-label">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Translation
+      </span>
+      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)"></select>
+    </div>
+
+    <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
+    <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 12px;"></div>
+
+    <!-- AUDIO TTS BAR FOR 5-CHAP PLAN -->
     <div class="tts-bar">
-      <span class="tts-status" id="ttsStatus-plan">🔊 Android Voice Ready</span>
+      <span class="tts-status" id="ttsStatus-plan">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span>Android Voice Ready</span>
+      </span>
       <div class="tts-controls">
         <select class="tts-rate" id="ttsRate-plan" onchange="syncTtsRate(this.value)">
           <option value="0.85">0.85×</option>
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option>
         </select>
-        <button class="sm" onclick="playPlanChapterAudio()">▶ Listen</button>
-        <button class="sm secondary" onclick="pauseResumeTts()">⏸</button>
-        <button class="sm secondary" onclick="stopTts()">⏹</button>
+        <button class="sm" onclick="playPlanChapterAudio()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
+        </button>
+        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="sm secondary" onclick="stopTts()" title="Stop">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
       </div>
     </div>
 
     <div id="planScripture" class="scripture">Loading chapters...</div>
-    <button id="completeDayBtn" class="success fs-hide-in-fs" onclick="toggleDayComplete()" style="margin-top: 12px;">Mark Day Complete ✓</button>
+
+    <button id="completeDayBtn" class="success fs-hide-in-fs" onclick="toggleDayComplete()" style="margin-top: 14px;">
+      <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      <span>Mark Day Complete</span>
+    </button>
 
     <!-- NATIVE ANDROID NOTIFICATIONS PANEL -->
     <div class="notif-box fs-hide-in-fs">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-        <strong style="font-size:0.84rem;color:var(--blue-accent);">🔔 Native Phone Study Reminders</strong>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <strong style="font-size:0.84rem;color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Daily Study Reminders
+        </strong>
         <span id="notifPermBadge" style="font-size:0.72rem;color:var(--gold-glow);font-weight:700;">Checking...</span>
       </div>
-      <div class="grid-2" style="margin-bottom:6px;">
+      <div class="grid-2" style="margin-bottom:8px;">
         <input type="time" id="reminderTimeInput" value="06:30" onchange="saveReminderTime(this.value)">
         <button class="sm" onclick="enableNativeNotifications()">Enable Alerts</button>
       </div>
       <div class="grid-2" style="margin-bottom:0;">
-        <button class="sm secondary" onclick="sendTestNotification()">🔔 Test Alert Now</button>
-        <button class="sm secondary" onclick="addCalendarReminder()">📅 Calendar Backup</button>
+        <button class="sm secondary" onclick="sendTestNotification()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Test Alert
+        </button>
+        <button class="sm secondary" onclick="addCalendarReminder()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar Sync
+        </button>
       </div>
-      <div id="notifHelpText" style="font-size:0.72rem;color:var(--text-muted);margin-top:6px;"></div>
+      <div id="notifHelpText" style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;line-height:1.45;"></div>
     </div>
   </div>
 
   <!-- VIEW 2: 1-CHAPTER DEEP STUDY -->
   <div id="view-study1" class="card" style="display:none;">
     <div class="sec-head">
-      <h2 id="studyDayTitle">📖 Deep Study • Day 1</h2>
+      <h2 id="studyDayTitle">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Deep Study • Day 1</span>
+      </h2>
       <div class="sec-head-actions">
-        <button class="sm secondary" onclick="changeStudyDay(-1)">◀ Prev</button>
-        <button class="sm" onclick="changeStudyDay(1)">Next ▶</button>
-        <button class="fs-btn" id="fsBtn-study1" onclick="toggleSectionFullscreen('study1')">⛶ Full Screen</button>
+        <button class="sm secondary" onclick="changeStudyDay(-1)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
+        </button>
+        <button class="sm" onclick="changeStudyDay(1)">
+          Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="fs-btn" id="fsBtn-study1" onclick="toggleSectionFullscreen('study1')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
+        </button>
       </div>
     </div>
+
     <div class="fs-ver-bar">
-      <span class="fs-ver-label">🌐 Translation:</span>
-      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)">
-        <option value="KJV" selected>KJV (King James + Strong's)</option>
-        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
-        <option value="NLT">NLT (New Living)</option>
-        <option value="AMP">AMP (Amplified)</option>
-        <option value="MSG">MSG (The Message)</option>
-        <option value="BSB">BSB (Modern Clear)</option>
-      </select>
+      <span class="fs-ver-label">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Translation
+      </span>
+      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)"></select>
     </div>
+
     <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
 
-    <!-- AUDIO TTS BAR FOR DEEP STUDY (KEPT VISIBLE IN FULL SCREEN) -->
+    <!-- AUDIO TTS BAR FOR DEEP STUDY -->
     <div class="tts-bar">
-      <span class="tts-status" id="ttsStatus-study">🔊 Listen & Follow Along</span>
+      <span class="tts-status" id="ttsStatus-study">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span>Listen & Follow Along</span>
+      </span>
       <div class="tts-controls">
         <select class="tts-rate" id="ttsRate-study" onchange="syncTtsRate(this.value)">
           <option value="0.85">0.85×</option>
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option>
         </select>
-        <button class="sm" onclick="playStudyChapterAudio()">▶ Listen</button>
-        <button class="sm secondary" onclick="pauseResumeTts()">⏸</button>
-        <button class="sm secondary" onclick="stopTts()">⏹</button>
+        <button class="sm" onclick="playStudyChapterAudio()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
+        </button>
+        <button class="sm secondary" onclick="pauseResumeTts()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="sm secondary" onclick="stopTts()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
       </div>
     </div>
 
     <div class="sub fs-hide-in-fs">Tap any verse below to pin it as this week's Memory Verse.</div>
     <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
+
     <div class="fs-hide-in-fs">
-      <label style="display:block; font-size:0.84rem; font-weight:700; margin:12px 0 6px; color:var(--gold-glow);">My Observation, Doctrine & Prayer Notes</label>
+      <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; margin:14px 0 7px; color:var(--gold-glow);">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        My Observation, Doctrine & Prayer Notes
+      </label>
       <textarea id="studyNotes" placeholder="1. What does this chapter reveal about God & Ministry?&#10;2. Personal application / Observation:&#10;3. Prayer points & Action steps:" oninput="saveNotes()"></textarea>
-      <button class="success" onclick="shareStudy()" style="margin-top: 10px;">Share Study Note to WhatsApp</button>
+      <button class="success" onclick="shareStudy()" style="margin-top: 12px;">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share Study Note to WhatsApp
+      </button>
     </div>
   </div>
 
   <!-- VIEW 3: WEEKLY MEMORY VERSE -->
   <div id="view-memory" class="card" style="display:none;">
     <div class="sec-head">
-      <h2 id="memWeekTitle">💡 Week 1 Memory Verse</h2>
+      <h2 id="memWeekTitle">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+        <span>Week 1 Memory Verse</span>
+      </h2>
       <div class="sec-head-actions">
-        <button class="sm secondary" onclick="changeMemWeek(-1)">◀</button>
-        <button class="sm" onclick="changeMemWeek(1)">▶</button>
-        <button class="fs-btn" id="fsBtn-memory" onclick="toggleSectionFullscreen('memory')">⛶ Full Screen</button>
+        <button class="sm secondary" onclick="changeMemWeek(-1)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="sm" onclick="changeMemWeek(1)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="fs-btn" id="fsBtn-memory" onclick="toggleSectionFullscreen('memory')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
+        </button>
       </div>
     </div>
+
     <div class="pill-badge fs-hide-in-fs" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
-    <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700;">Genesis 1:1</div>
+    <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700; font-size:0.9rem;">Genesis 1:1</div>
     <div id="memText" class="mem-box">Loading verse...</div>
+
     <div class="grid-3 fs-hide-in-fs">
-      <button class="secondary" onclick="playMemoryAudio()">🔊 Listen</button>
-      <button class="secondary" onclick="toggleHideVerse()">Hide/Show</button>
-      <button onclick="shareMemoryVerse()">WhatsApp</button>
+      <button class="secondary" onclick="playMemoryAudio()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Listen
+      </button>
+      <button class="secondary" onclick="toggleHideVerse()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Hide/Show
+      </button>
+      <button onclick="shareMemoryVerse()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
+      </button>
     </div>
-    <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">Compare All Translations (KJV, Yoruba, NLT, AMP, MSG, BSB)</button>
+
+    <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
+      Compare All 6 Translations
+    </button>
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
   </div>
 
   <!-- VIEW 4: BIBLE READER, VERSE PICKER, COPY, HIGHLIGHT & TTS AUDIO -->
   <div id="view-reader" class="card" style="display:none;">
     <div class="sec-head">
-      <h2>📖 Bible & Passage Picker</h2>
+      <h2>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Bible & Passage Picker</span>
+      </h2>
       <div class="sec-head-actions">
-        <button class="fs-btn" id="fsBtn-reader" onclick="toggleSectionFullscreen('reader')">⛶ Full Screen</button>
+        <button class="fs-btn" id="fsBtn-reader" onclick="toggleSectionFullscreen('reader')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
+        </button>
       </div>
     </div>
+
     <div class="fs-ver-bar">
-      <span class="fs-ver-label">🌐 Translation:</span>
-      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)">
-        <option value="KJV" selected>KJV (King James + Strong's)</option>
-        <option value="YOR">Bíbélì Mímọ́ (Yoruba)</option>
-        <option value="NLT">NLT (New Living)</option>
-        <option value="AMP">AMP (Amplified)</option>
-        <option value="MSG">MSG (The Message)</option>
-        <option value="BSB">BSB (Modern Clear)</option>
-      </select>
+      <span class="fs-ver-label">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Translation
+      </span>
+      <select class="fs-ver-select" data-ver-sync onchange="onVersionChange(this.value)"></select>
     </div>
+
     <div class="grid-2 fs-hide-in-fs">
       <select id="readBook" onchange="updateReadChapters()"></select>
       <select id="readChap" onchange="loadReadChapter()"></select>
     </div>
-    <div class="grid-2 fs-hide-in-fs" style="margin-bottom: 10px;">
+
+    <div class="grid-2 fs-hide-in-fs" style="margin-bottom: 12px;">
       <div>
-        <label style="font-size:0.74rem; color:var(--text-muted);">From Verse</label>
+        <label style="font-size:0.72rem; color:var(--text-muted); font-weight:600; display:block; margin-bottom:4px;">From Verse</label>
         <select id="readVerseFrom" onchange="filterPassageRange()"></select>
       </div>
       <div>
-        <label style="font-size:0.74rem; color:var(--text-muted);">To Verse (Up to)</label>
+        <label style="font-size:0.72rem; color:var(--text-muted); font-weight:600; display:block; margin-bottom:4px;">To Verse (Up to)</label>
         <select id="readVerseTo" onchange="filterPassageRange()"></select>
       </div>
     </div>
 
-    <!-- AUDIO TTS CONTROLS FOR SELECTED VERSE & VERSE RANGE (KEPT VISIBLE IN FULL SCREEN) -->
+    <!-- AUDIO TTS CONTROLS -->
     <div class="tts-bar">
-      <span class="tts-status" id="ttsStatus-reader">🔊 Tap a verse or Read Range</span>
+      <span class="tts-status" id="ttsStatus-reader">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span>Tap a verse or Read Range</span>
+      </span>
       <div class="tts-controls">
         <select class="tts-rate" id="ttsRate-reader" onchange="syncTtsRate(this.value)">
           <option value="0.85">0.85×</option>
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option>
         </select>
-        <button class="sm" onclick="playSelectedSingleVerse()" title="Read only the tapped/selected verse">▶ Verse</button>
-        <button class="sm" onclick="playReaderRangeAudio()" title="Read From Verse to To Verse">▶ Range</button>
-        <button class="sm secondary" onclick="pauseResumeTts()">⏸</button>
-        <button class="sm secondary" onclick="stopTts()">⏹</button>
+        <button class="sm" onclick="playSelectedSingleVerse()" title="Read only the selected verse">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Verse
+        </button>
+        <button class="sm" onclick="playReaderRangeAudio()" title="Read From Verse to To Verse">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Range
+        </button>
+        <button class="sm secondary" onclick="pauseResumeTts()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="sm secondary" onclick="stopTts()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
       </div>
     </div>
 
-    <!-- COPY VERSE / COPY RANGE & HIGHLIGHT VERSE / HIGHLIGHT PASSAGE BAR -->
+    <!-- COPY & HIGHLIGHT BAR -->
     <div class="action-strip fs-hide-in-fs">
-      <div style="display:flex;gap:4px;flex-wrap:wrap;">
-        <button class="sm secondary" onclick="copySelectedVerse()">📋 Verse</button>
-        <button class="sm secondary" onclick="copyPassageRange()">📋 Range</button>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="sm secondary" onclick="copySelectedVerse()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Verse
+        </button>
+        <button class="sm secondary" onclick="copyPassageRange()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Range
+        </button>
       </div>
-      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <div class="hl-swatches">
           <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold Highlight"></div>
           <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue Highlight"></div>
@@ -972,20 +1726,34 @@
           <div class="hl-dot hl-rose" id="hlDot-rose" onclick="selectHighlightColor('rose')" title="Rose Highlight"></div>
           <div class="hl-dot hl-clear" id="hlDot-clear" onclick="selectHighlightColor('')" title="Remove Highlight">✕</div>
         </div>
-        <button class="sm" onclick="highlightSelectedVerse()">🖍 Verse</button>
-        <button class="sm" onclick="highlightPassageRange()">🖍 Range</button>
+        <button class="sm" onclick="highlightSelectedVerse()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>Verse
+        </button>
+        <button class="sm" onclick="highlightPassageRange()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>Range
+        </button>
       </div>
     </div>
 
     <div class="grid-3 fs-hide-in-fs">
-      <button class="sm secondary" onclick="stepReadChap(-1)">◀ Prev</button>
-      <button class="sm" onclick="compareVerseOne()">Compare All</button>
-      <button class="sm" onclick="stepReadChap(1)">Next ▶</button>
+      <button class="sm secondary" onclick="stepReadChap(-1)">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
+      </button>
+      <button class="sm" onclick="compareVerseOne()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>Compare
+      </button>
+      <button class="sm" onclick="stepReadChap(1)">
+        Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
     </div>
+
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
 
-    <div class="fs-hide-in-fs" style="margin-top: 14px; border-top: 1px solid rgba(226,177,60,0.2); padding-top: 12px;">
-      <h3 style="font-size:0.92rem; color:var(--gold-glow); margin:0 0 8px;">🔍 Search Bible (Works Online & Offline)</h3>
+    <div class="fs-hide-in-fs" style="margin-top: 14px; border-top: 1px solid var(--card-border); padding-top: 14px;">
+      <h3 style="font-size:0.88rem; color:var(--gold-glow); margin:0 0 8px; display:flex; align-items:center; gap:6px;">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Search Bible (Online & Offline)
+      </h3>
       <div class="row">
         <input type="text" id="searchInput" placeholder="Enter word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
         <button onclick="searchBible()">Search</button>
@@ -999,19 +1767,30 @@
   <!-- VIEW 5: STUDY TOOLS, COMMENTARY & OFFLINE DOWNLOADER -->
   <div id="view-tools" class="card" style="display:none;">
     <div class="sec-head">
-      <h2>📚 Ministry Study & Offline</h2>
+      <h2>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+        <span>Ministry Study & Offline</span>
+      </h2>
       <div class="sec-head-actions">
-        <button class="fs-btn" id="fsBtn-commBox" onclick="toggleCommentaryBoxFullscreen()">⛶ Commentary Full</button>
-        <button class="fs-btn" id="fsBtn-tools" onclick="toggleSectionFullscreen('tools')">⛶ Full Screen</button>
+        <button class="fs-btn" id="fsBtn-commBox" onclick="toggleCommentaryBoxFullscreen()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Comm. Full
+        </button>
+        <button class="fs-btn" id="fsBtn-tools" onclick="toggleSectionFullscreen('tools')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
+        </button>
       </div>
     </div>
+
     <div class="tools-nav">
       <div class="tool-tab active" id="tab-mh" onclick="switchTool('mh')">Matthew Henry</div>
       <div class="tool-tab" id="tab-jg" onclick="switchTool('jg')">John Gill</div>
       <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Dict.</div>
       <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
       <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
-      <div class="tool-tab" id="tab-offline" onclick="switchTool('offline')">📥 Offline Packs</div>
+      <div class="tool-tab" id="tab-offline" onclick="switchTool('offline')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Offline Packs
+      </div>
     </div>
 
     <div id="tool-commentary-controls">
@@ -1037,23 +1816,27 @@
       <div class="sub">Download complete Bible translations, commentaries, and choose your preferred Android TTS voice.</div>
       <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
 
-      <!-- ANDROID TTS SYSTEM VOICE PICKER -->
-      <div class="tool-entry" style="background:rgba(56,189,248,0.08);padding:12px;border-radius:12px;border:1px solid rgba(56,189,248,0.35);">
-        <strong style="color:var(--blue-accent);">🎙️ Android TTS Voice Settings</strong>
-        <p style="font-size:0.77rem;color:var(--text-muted);margin:4px 0 8px;">
+      <div class="tool-entry" style="background:var(--blue-soft);padding:14px;border-radius:16px;border:1px solid rgba(96,165,250,0.3);">
+        <strong style="color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          Android TTS Voice Settings
+        </strong>
+        <p style="font-size:0.77rem;color:var(--text-muted);margin:6px 0 10px;">
           Android's built-in TTS engine doesn't include a native Yoruba voice yet, so the app automatically smooths Yoruba diacritics (<em>ẹ, ọ, ṣ</em>) for clear reading. Pick any voice installed on your phone (e.g. Nigerian English <code>en-NG</code>):
         </p>
-        <div class="row" style="margin-bottom:6px;">
+        <div class="row" style="margin-bottom:4px;">
           <select id="ttsVoiceSelect" onchange="saveSelectedVoice(this.value)">
             <option value="AUTO">Auto (Best Available Voice)</option>
           </select>
-          <button class="sm secondary" onclick="testSelectedVoice()">🔊 Test</button>
+          <button class="sm secondary" onclick="testSelectedVoice()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Test
+          </button>
         </div>
       </div>
 
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">1. Full English Bible (1-Tap)</strong>
-        <div class="row" style="margin-top:6px;">
+        <div class="row" style="margin-top:8px;">
           <select id="offlineVerSelect">
             <option value="KJV">KJV (King James + Strong's)</option>
             <option value="NLT">NLT (New Living Translation)</option>
@@ -1067,14 +1850,17 @@
 
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">2. Full Bíbélì Mímọ́ (Yoruba — 66 Books)</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Saves all 1,189 chapters of the Yoruba Bible onto your phone.</p>
-        <button class="full" onclick="downloadFullYorubaOffline()">📥 Download All 66 Books (Yoruba)</button>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Saves all 1,189 chapters of the Yoruba Bible onto your phone.</p>
+        <button class="full" onclick="downloadFullYorubaOffline()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download All 66 Books (Yoruba)
+        </button>
       </div>
 
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">3. Commentaries (Matthew Henry & John Gill)</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 6px;">Download a single book fast or save the entire 66-book commentary:</p>
-        <div class="grid-2" style="margin-bottom:6px;">
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Download a single book fast or save the entire 66-book commentary:</p>
+        <div class="grid-2" style="margin-bottom:8px;">
           <select id="offlineCommSource">
             <option value="matthew-henry">Matthew Henry</option>
             <option value="john-gill">John Gill</option>
@@ -1089,11 +1875,14 @@
 
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">4. Strong's Greek & Hebrew + Core Reference</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Saves the complete Strong's Concordance plus 24 foundational Bible Encyclopedia & Webster 1828 entries offline.</p>
-        <button class="secondary full" onclick="downloadStrongsAndRefOffline()">📥 Download Strong's & Core Reference</button>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Saves the complete Strong's Concordance plus 24 foundational Bible Encyclopedia & Webster 1828 entries offline.</p>
+        <button class="secondary full" onclick="downloadStrongsAndRefOffline()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download Strong's & Core Reference
+        </button>
       </div>
 
-      <div id="offlineProgressBox" style="display:none;margin-top:10px;">
+      <div id="offlineProgressBox" style="display:none;margin-top:12px;">
         <div id="offlineProgressText" style="font-size:0.8rem;color:var(--gold-glow);font-weight:700;">Preparing download...</div>
         <div class="progress-track"><div id="offlineProgressFill" class="progress-fill"></div></div>
       </div>
@@ -1103,38 +1892,113 @@
       <span id="commFsLabel" style="font-size:0.78rem;font-weight:700;color:var(--gold-glow);">Commentary Full Screen</span>
       <button class="sm secondary" onclick="toggleCommentaryBoxFullscreen()">✕ Exit Full Screen</button>
     </div>
+
     <div id="toolHeader" style="font-size:0.84rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
       Matthew Henry's Commentary
     </div>
     <div id="toolContent" class="tool-content">Loading commentary...</div>
   </div>
 
-  <!-- BOTTOM DOCK -->
+  <!-- FLOATING GLASS BOTTOM DOCK -->
   <nav class="dock">
     <div class="nav-item active" id="n-plan5" onclick="switchTab('plan5')">
-      <svg viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+      </div>
       <span>5-Chap Plan</span>
     </div>
     <div class="nav-item" id="n-study1" onclick="switchTab('study1')">
-      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5.47 11.5L12 15l6.53-3.5L12 8l-6.53 3.5z"/></svg>
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </div>
       <span>Deep Study</span>
     </div>
     <div class="nav-item" id="n-memory" onclick="switchTab('memory')">
-      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+      </div>
       <span>Memory</span>
     </div>
     <div class="nav-item" id="n-reader" onclick="switchTab('reader')">
-      <svg viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.65 1 5.5v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 19.45 5.05 19 6.5 19c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.15-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V5.5c-.35-.25-.85-.4-1.5-.5z"/></svg>
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
       <span>Bible & Search</span>
     </div>
     <div class="nav-item" id="n-tools" onclick="switchTab('tools')">
-      <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+      </div>
       <span>Tools</span>
     </div>
   </nav>
 </div>
 
+<!-- NON-BLOCKING TOAST -->
+<div id="dwToast" class="dw-toast" role="status" aria-live="polite"></div>
+
 <script>
+// --- LANDING SPLASH & APP GUIDE CONTROLS ---
+let splashTimeout = null;
+function dismissLandingSplash() {
+  clearTimeout(splashTimeout);
+  const el = document.getElementById("landingSplash");
+  if (el) el.classList.add("hidden");
+}
+function showLandingSplash() {
+  const el = document.getElementById("landingSplash");
+  const fill = document.getElementById("splashBarFill");
+  if (!el) return;
+  if (fill) {
+    fill.style.animation = "none";
+    fill.offsetHeight;
+    fill.style.animation = "splashLoad 2.3s linear forwards";
+  }
+  el.classList.remove("hidden");
+  clearTimeout(splashTimeout);
+  splashTimeout = setTimeout(dismissLandingSplash, 2400);
+}
+splashTimeout = setTimeout(dismissLandingSplash, 2400);
+
+function openAppGuide() {
+  const modal = document.getElementById("guideModal");
+  if (modal) modal.classList.add("open");
+}
+function closeAppGuide() {
+  const modal = document.getElementById("guideModal");
+  if (modal) modal.classList.remove("open");
+}
+function guideGoToTab(tab) {
+  closeAppGuide();
+  switchTab(tab);
+}
+
+const TRANSLATIONS = [
+  ["KJV", "KJV (King James + Strong's)"],
+  ["YOR", "Bíbélì Mímọ́ (Yoruba)"],
+  ["NLT", "NLT (New Living)"],
+  ["AMP", "AMP (Amplified)"],
+  ["MSG", "MSG (The Message)"],
+  ["BSB", "BSB (Modern Clear)"]
+];
+
+function populateVersionSelects() {
+  const opts = TRANSLATIONS.map(([val, label]) => `<option value="${val}">${label}</option>`).join("");
+  const mainSel = document.getElementById("versionSelect");
+  if (mainSel) mainSel.innerHTML = opts;
+  document.querySelectorAll("select[data-ver-sync]").forEach(sel => { sel.innerHTML = opts; });
+}
+
+let toastTimer = null;
+function showToast(msg, duration = 3000) {
+  const el = document.getElementById("dwToast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+}
+
 const BOOKS = [
   [1,"Genesis",50,"GEN"],[2,"Exodus",40,"EXO"],[3,"Leviticus",27,"LEV"],[4,"Numbers",36,"NUM"],[5,"Deuteronomy",34,"DEU"],
   [6,"Joshua",24,"JOS"],[7,"Judges",21,"JDG"],[8,"Ruth",4,"RUT"],[9,"1 Samuel",31,"1SA"],[10,"2 Samuel",24,"2SA"],
@@ -1150,7 +2014,6 @@ const BOOKS = [
   [56,"Titus",3,"TIT"],[57,"Philemon",1,"PHM"],[58,"Hebrews",13,"HEB"],[59,"James",5,"JAS"],[60,"1 Peter",5,"1PE"],
   [61,"2 Peter",3,"2PE"],[62,"1 John",5,"1JN"],[63,"2 John",1,"2JN"],[64,"3 John",1,"3JN"],[65,"Jude",1,"JUD"],[66,"Revelation",22,"REV"]
 ];
-
 const OT_CHAPS = [], NT_CHAPS = [];
 BOOKS.forEach(([id, name, count]) => {
   for (let c = 1; c <= count; c++) {
@@ -1158,7 +2021,6 @@ BOOKS.forEach(([id, name, count]) => {
     else NT_CHAPS.push({ id, name, c, tag: "NT" });
   }
 });
-
 const MONTHLY_PILLARS = [
   { title: "Month 1: Foundations of Faith & Creation", list: [
     ["Genesis",1,27],["Genesis",2,7],["Genesis",3,15],["Genesis",12,2],["Genesis",15,6],["Genesis",22,14],
@@ -1245,7 +2107,6 @@ const MONTHLY_PILLARS = [
     ["2 Timothy",3,16],["Hebrews",12,1],["Hebrews",13,20],["1 Peter",1,3],["2 Peter",1,10],["Revelation",21,4],["Revelation",22,20]
   ]}
 ];
-
 const DEEP_STUDY_365 = [];
 MONTHLY_PILLARS.forEach(m => {
   m.list.forEach(([book, chap, anchorVerse]) => {
@@ -1273,13 +2134,19 @@ let currentCommentarySections = [];
 let activeFullscreenSection = null;
 let isCommentaryBoxFullscreen = false;
 
+const ICON_EXPAND = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
+const ICON_EXIT = `<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+const ICON_SPEAKER = `<svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+const ICON_STAR = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>`;
+const ICON_CALENDAR = `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
+const ICON_BOOK = `<svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
+
 // --- VIEWPORT ANCHOR HELPERS (ZERO-JUMP SCROLL PRESERVATION) ---
 function captureScrollAnchor(boxId) {
   const box = document.getElementById(boxId);
   if (!box) return { verseNum: null, offsetWithinVerse: 0 };
   const items = box.querySelectorAll(".verse-p");
   if (!items || items.length === 0) return { verseNum: null, offsetWithinVerse: 0 };
-
   const boxRect = box.getBoundingClientRect();
   for (const el of items) {
     const r = el.getBoundingClientRect();
@@ -1301,7 +2168,6 @@ function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
   if (!targetV) return;
   const el = document.getElementById(`${idPrefix}${targetV}`);
   if (!el) return;
-
   const prevBehavior = box.style.scrollBehavior;
   box.style.scrollBehavior = "auto";
   const offset = (anchor && anchor.verseNum === targetV) ? (anchor.offsetWithinVerse || 0) : 0;
@@ -1319,17 +2185,16 @@ function exitAllFullscreenModes() {
     const card = document.getElementById(`view-${id}`);
     const btn = document.getElementById(`fsBtn-${id}`);
     if (card) card.classList.remove("is-fullscreen", "comm-box-fullscreen");
-    if (btn) btn.textContent = "⛶ Full Screen";
+    if (btn) btn.innerHTML = `${ICON_EXPAND}Full`;
   });
   const commBtn = document.getElementById("fsBtn-commBox");
-  if (commBtn) commBtn.textContent = "⛶ Commentary Full";
+  if (commBtn) commBtn.innerHTML = `${ICON_EXPAND}Comm. Full`;
 }
 
 function toggleSectionFullscreen(sectionId) {
   const card = document.getElementById(`view-${sectionId}`);
   const btn = document.getElementById(`fsBtn-${sectionId}`);
   if (!card) return;
-
   if (activeFullscreenSection === sectionId) {
     exitAllFullscreenModes();
     return;
@@ -1338,7 +2203,7 @@ function toggleSectionFullscreen(sectionId) {
   activeFullscreenSection = sectionId;
   syncVersionSelects(getVersion());
   card.classList.add("is-fullscreen");
-  if (btn) btn.textContent = "✕ Exit Full";
+  if (btn) btn.innerHTML = `${ICON_EXIT}Exit`;
   card.scrollTop = 0;
 }
 
@@ -1346,7 +2211,6 @@ function toggleCommentaryBoxFullscreen() {
   const card = document.getElementById("view-tools");
   const commBtn = document.getElementById("fsBtn-commBox");
   if (!card) return;
-
   if (isCommentaryBoxFullscreen) {
     exitAllFullscreenModes();
     return;
@@ -1357,7 +2221,7 @@ function toggleCommentaryBoxFullscreen() {
   const hdrText = document.getElementById("toolHeader")?.textContent || "Commentary Full Screen";
   const lbl = document.getElementById("commFsLabel");
   if (lbl) lbl.textContent = hdrText;
-  if (commBtn) commBtn.textContent = "✕ Exit Full";
+  if (commBtn) commBtn.innerHTML = `${ICON_EXIT}Exit`;
   const box = document.getElementById("toolContent");
   if (box) box.scrollTop = 0;
 }
@@ -1402,10 +2266,8 @@ function highlightSelectedVerse() {
   const ver = getVersion();
   const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
   const map = getChapterHighlights(b, c, ver);
-
   if (currentHighlightColor) map[String(vNum)] = currentHighlightColor;
   else delete map[String(vNum)];
-
   saveChapterHighlights(b, c, ver, map);
   applyHighlightClassToVerseEl(document.getElementById(`rv-${vNum}`), currentHighlightColor);
   setTtsStatus("reader", currentHighlightColor ? `Highlighted v.${vNum}` : `Cleared highlight on v.${vNum}`);
@@ -1420,7 +2282,6 @@ function highlightPassageRange() {
   const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
   const start = Math.min(fromV, toV);
   const end = Math.max(fromV, toV);
-
   const map = getChapterHighlights(b, c, ver);
   currentLoadedVerses.forEach(v => {
     if (v.verse >= start && v.verse <= end) {
@@ -1448,6 +2309,7 @@ async function copyTextToClipboard(text, statusMsg) {
       document.body.removeChild(ta);
     }
     setTtsStatus("reader", statusMsg);
+    showToast(statusMsg);
   } catch (e) {
     setTtsStatus("reader", "Copy failed on this browser");
   }
@@ -1461,7 +2323,7 @@ function copySelectedVerse() {
   const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
   const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
   const formatted = `${b} ${c}:${found.verse} (${verLabel})\n${found.text}`;
-  copyTextToClipboard(formatted, `📋 Copied ${b} ${c}:${found.verse}`);
+  copyTextToClipboard(formatted, `Copied ${b} ${c}:${found.verse}`);
 }
 
 function copyPassageRange() {
@@ -1475,10 +2337,9 @@ function copyPassageRange() {
   const end = Math.max(fromV, toV);
   const slice = currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end);
   if (slice.length === 0) return;
-
   const header = start === end ? `${b} ${c}:${start} (${verLabel})` : `${b} ${c}:${start}–${end} (${verLabel})`;
   const body = slice.map(v => `${v.verse}. ${v.text}`).join("\n");
-  copyTextToClipboard(`${header}\n${body}`, `📋 Copied ${header}`);
+  copyTextToClipboard(`${header}\n${body}`, `Copied ${header}`);
 }
 
 function toggleHeaderMemExpand() {
@@ -1498,21 +2359,20 @@ function updateNotifBadge() {
   const help = document.getElementById("notifHelpText");
   const input = document.getElementById("reminderTimeInput");
   if (input) input.value = reminderTime;
-
   if (!("Notification" in window)) {
     if (badge) badge.textContent = "Not supported";
     return;
   }
   const perm = Notification.permission;
   if (perm === "granted" && remindersEnabled) {
-    badge.textContent = `✅ Active (${reminderTime})`;
-    help.textContent = `Daily reminder set for ${reminderTime}. Tap "Test Alert Now" to preview on your phone's notification bar.`;
+    badge.textContent = `Active (${reminderTime})`;
+    help.textContent = `Daily reminder active for ${reminderTime} when opening the app. Use Calendar Sync for system-level alarms.`;
   } else if (perm === "denied") {
-    badge.textContent = "⚠️ Blocked in Phone Settings";
-    help.textContent = "Open Android Settings → Apps → Daily Word 365 → Notifications and turn ON Allow notifications.";
+    badge.textContent = "Blocked in Settings";
+    help.textContent = "Open Android Settings → Apps → Daily Word 365 → Notifications and enable Allow notifications.";
   } else {
     badge.textContent = "Off";
-    help.textContent = "Tap Enable Alerts to receive native Android study reminders on your phone.";
+    help.textContent = "Enable Alerts for study reminders, or tap Calendar Sync for recurring daily alarms.";
   }
 }
 
@@ -1528,8 +2388,8 @@ async function showNativeNotification(title, body) {
     const reg = await navigator.serviceWorker.ready;
     await reg.showNotification(title, {
       body,
-      icon: "./icon-192.png",
-      badge: "./icon-192.png",
+      icon: "./icon-512.png",
+      badge: "./icon-512.png",
       vibrate: [200, 100, 200],
       tag: "daily-word-reminder",
       renotify: true
@@ -1537,7 +2397,7 @@ async function showNativeNotification(title, body) {
     return true;
   } catch (e) {
     try {
-      new Notification(title, { body, icon: "./icon-192.png" });
+      new Notification(title, { body, icon: "./icon-512.png" });
       return true;
     } catch (err) {
       return false;
@@ -1547,7 +2407,7 @@ async function showNativeNotification(title, body) {
 
 async function enableNativeNotifications() {
   if (!("Notification" in window)) {
-    alert("Notifications are not supported on this device.");
+    showToast("Notifications are not supported on this device.");
     return;
   }
   const perm = await Notification.requestPermission();
@@ -1561,15 +2421,16 @@ async function enableNativeNotifications() {
       }
     } catch (e) {}
     updateNotifBadge();
+    showToast(`Daily alerts enabled for ${reminderTime}`);
     await showNativeNotification(
-      "👑 Daily Word 365 Reminders Enabled",
+      "Daily Word 365 Reminders Enabled",
       `You will be reminded daily at ${reminderTime} for your 5-Chapter & Deep Study.`
     );
   } else {
     remindersEnabled = false;
     localStorage.setItem("dw_remindersEnabled", "false");
     updateNotifBadge();
-    alert("To allow notifications on Android 13+, open phone Settings → Apps → Daily Word 365 → Notifications and switch Allow notifications ON.");
+    showToast("Allow notifications in Android App Settings first.", 4000);
   }
 }
 
@@ -1581,9 +2442,10 @@ async function sendTestNotification() {
   const todays = getTodaysFiveChapters(planDay);
   const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
   await showNativeNotification(
-    `👑 Day ${planDay} Reading Ready`,
+    `Day ${planDay} Reading Ready`,
     `Today's 5 Chapters: ${readingList}`
   );
+  showToast("Test notification sent");
 }
 
 function checkDueDailyReminder() {
@@ -1592,17 +2454,15 @@ function checkDueDailyReminder() {
   const todayStr = now.toISOString().slice(0, 10);
   const lastFired = localStorage.getItem("dw_lastNotifDate");
   if (lastFired === todayStr || completedDays.includes(planDay)) return;
-
   const [hh, mm] = reminderTime.split(":").map(Number);
   const dueMinutes = hh * 60 + mm;
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-
   if (nowMinutes >= dueMinutes) {
     localStorage.setItem("dw_lastNotifDate", todayStr);
     const todays = getTodaysFiveChapters(planDay);
     const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
     showNativeNotification(
-      `👑 Daily Word 365 • Day ${planDay}`,
+      `Daily Word 365 • Day ${planDay}`,
       `Time for today's study: ${readingList}`
     );
   }
@@ -1622,7 +2482,6 @@ function populateAndroidVoices() {
   const voices = window.speechSynthesis.getVoices() || [];
   const sel = document.getElementById("ttsVoiceSelect");
   if (!sel || voices.length === 0) return;
-
   const opts = [`<option value="AUTO">Auto (Best Available Voice)</option>`] +
     voices.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join("");
   sel.innerHTML = opts;
@@ -1667,7 +2526,7 @@ function syncTtsRate(val) {
 
 function setTtsStatus(context, text) {
   const el = document.getElementById(`ttsStatus-${context}`);
-  if (el) el.textContent = text;
+  if (el) el.innerHTML = `${ICON_SPEAKER}<span>${text}</span>`;
 }
 
 function clearSpeakingHighlights() {
@@ -1684,7 +2543,7 @@ function stopTts() {
   }
   clearSpeakingHighlights();
   if (ttsActiveContext) {
-    setTtsStatus(ttsActiveContext, "⏹ Stopped");
+    setTtsStatus(ttsActiveContext, "Stopped");
     ttsActiveContext = null;
   }
 }
@@ -1694,12 +2553,12 @@ function pauseResumeTts() {
   if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
     window.speechSynthesis.pause();
     ttsIsPaused = true;
-    if (ttsActiveContext) setTtsStatus(ttsActiveContext, "⏸ Paused");
+    if (ttsActiveContext) setTtsStatus(ttsActiveContext, "Paused");
   } else if (window.speechSynthesis.paused || ttsIsPaused) {
     window.speechSynthesis.resume();
     ttsIsPaused = false;
     if (ttsActiveContext && ttsQueue[ttsIndex]) {
-      setTtsStatus(ttsActiveContext, `🔊 Reading Verse ${ttsQueue[ttsIndex].verse}`);
+      setTtsStatus(ttsActiveContext, `Reading Verse ${ttsQueue[ttsIndex].verse}`);
     }
   }
 }
@@ -1722,17 +2581,15 @@ function pickBestAndroidVoice(ver) {
 
 function startTtsSequence(context, versesList, containerId, idPrefix) {
   if (!("speechSynthesis" in window)) {
-    alert("Text-to-Speech is not supported in this browser.");
+    showToast("Text-to-Speech is not supported in this browser.");
     return;
   }
   if (!versesList || versesList.length === 0) return;
-
   stopTts();
   const session = ++ttsSessionId;
   ttsActiveContext = context;
   ttsQueue = versesList;
   ttsIndex = 0;
-
   const ver = getVersion();
   const voice = pickBestAndroidVoice(ver);
   const hasNativeYor = voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
@@ -1741,11 +2598,10 @@ function startTtsSequence(context, versesList, containerId, idPrefix) {
     if (session !== ttsSessionId) return;
     if (ttsIndex >= ttsQueue.length) {
       clearSpeakingHighlights();
-      setTtsStatus(context, "✓ Finished Reading");
+      setTtsStatus(context, "Finished Reading");
       ttsActiveContext = null;
       return;
     }
-
     const item = ttsQueue[ttsIndex];
     clearSpeakingHighlights();
     const verseEl = document.getElementById(`${idPrefix}${item.verse}`);
@@ -1753,16 +2609,13 @@ function startTtsSequence(context, versesList, containerId, idPrefix) {
       verseEl.classList.add("speaking-verse");
       verseEl.scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    setTtsStatus(context, `🔊 Reading Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`);
-
+    setTtsStatus(context, `Reading Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`);
     const spokenText = (ver === "YOR" && !hasNativeYor)
       ? normalizeYorubaForTts(item.text)
       : item.text;
-
     const utter = new SpeechSynthesisUtterance(spokenText);
     utter.rate = ttsRate;
     if (voice) utter.voice = voice;
-
     utter.onend = () => {
       if (session !== ttsSessionId) return;
       ttsIndex++;
@@ -1773,10 +2626,8 @@ function startTtsSequence(context, versesList, containerId, idPrefix) {
       ttsIndex++;
       speakNext();
     };
-
     window.speechSynthesis.speak(utter);
   }
-
   speakNext();
 }
 
@@ -1822,7 +2673,6 @@ function playMemoryAudio() {
 
 // --- INDEXEDDB UNLIMITED OFFLINE STORAGE (WITH TIMEOUT GUARD) ---
 let cachedDbInstance = null;
-
 function openOfflineDB() {
   if (cachedDbInstance) return Promise.resolve(cachedDbInstance);
   return new Promise((resolve, reject) => {
@@ -1833,7 +2683,6 @@ function openOfflineDB() {
         reject(new Error("IndexedDB open timeout"));
       }
     }, 2000);
-
     try {
       const req = indexedDB.open("DailyWordOfflineDB", 2);
       req.onupgradeneeded = (e) => {
@@ -1899,32 +2748,35 @@ async function idbSet(storeName, key, val) {
 function updateNetBadge() {
   const el = document.getElementById("netStatus");
   if (!el) return;
-  el.textContent = navigator.onLine ? "🟢 ONLINE • AUTO-CACHING" : "🟠 OFFLINE • PHONE STORAGE";
+  el.innerHTML = navigator.onLine
+    ? `<span class="status-dot"></span><span>ONLINE • AUTO-CACHING</span>`
+    : `<span class="status-dot offline"></span><span>OFFLINE • PHONE STORAGE</span>`;
 }
 window.addEventListener("online", updateNetBadge);
 window.addEventListener("offline", updateNetBadge);
 
 // --- DISPLAY SETTINGS ---
-let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.02);
+let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.04);
 let currentFontType = localStorage.getItem("dw_fontType") || "sans";
 let currentTheme = localStorage.getItem("dw_theme") || "black";
 
 function applyDisplaySettings() {
   document.documentElement.style.setProperty("--scripture-size", currentFontSize.toFixed(2) + "rem");
-  document.getElementById("fontSizeLabel").textContent = Math.round((currentFontSize / 1.02) * 100) + "%";
-
+  document.getElementById("fontSizeLabel").textContent = Math.round((currentFontSize / 1.04) * 100) + "%";
   const fontMap = {
-    sans: "'Segoe UI', system-ui, -apple-system, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    mono: "'Courier New', Courier, monospace"
+    sans: "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif",
+    serif: "Georgia, 'Palatino Linotype', 'Times New Roman', serif",
+    mono: "'JetBrains Mono', 'Courier New', Courier, monospace"
   };
   document.documentElement.style.setProperty("--scripture-font", fontMap[currentFontType] || fontMap.sans);
   document.getElementById("fontSelect").value = currentFontType;
-
   document.body.classList.remove("theme-white", "theme-gray");
   if (currentTheme === "white") document.body.classList.add("theme-white");
   if (currentTheme === "gray") document.body.classList.add("theme-gray");
-
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute("content", currentTheme === "white" ? "#faf8f5" : currentTheme === "gray" ? "#23252b" : "#090c14");
+  }
   ["black", "white", "gray"].forEach(t => {
     const dot = document.getElementById(`th-${t}`);
     if (dot) dot.classList.toggle("active", t === currentTheme);
@@ -1932,7 +2784,7 @@ function applyDisplaySettings() {
 }
 
 function changeFontSize(delta) {
-  currentFontSize = Math.min(1.55, Math.max(0.82, currentFontSize + delta));
+  currentFontSize = Math.min(1.55, Math.max(0.84, currentFontSize + delta));
   localStorage.setItem("dw_fontSize", currentFontSize);
   applyDisplaySettings();
 }
@@ -1958,6 +2810,7 @@ function syncVersionSelects(ver) {
     if (sel.value !== ver) sel.value = ver;
   });
 }
+
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
 
 function stripTags(html) {
@@ -2021,10 +2874,8 @@ async function fetchFromHelloAo(translationId, usfm, chapNum) {
 async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   const key = `ch_${ver}_${bookId}_${chapNum}`;
-
   const idbCached = await idbGet("chapters", key);
   if (idbCached && Array.isArray(idbCached) && idbCached.length > 0) return idbCached;
-
   const lsCached = localStorage.getItem(`ch3_${ver}_${bookId}_${chapNum}`);
   if (lsCached) {
     try {
@@ -2035,7 +2886,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
       }
     } catch (e) {}
   }
-
   if (ver === "YOR") {
     const yorVerses = await fetchFromHelloAo("yor_bib", usfm, chapNum);
     if (yorVerses) {
@@ -2043,7 +2893,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
       return yorVerses;
     }
   }
-
   try {
     const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 6000);
     if (res.ok) {
@@ -2059,7 +2908,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
       }
     }
   } catch (e) {}
-
   const fallbackMap = {
     KJV: "eng_kjv",
     BSB: "eng_bsb",
@@ -2073,7 +2921,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     idbSet("chapters", key, fallbackVerses);
     return fallbackVerses;
   }
-
   return null;
 }
 
@@ -2085,7 +2932,6 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   const cKey = `comm_${slug}_${usfm}_${chapNum}`;
   const cached = await idbGet("commentaries", cKey);
   if (Array.isArray(cached) && cached.length > 0) return cached;
-
   let lastErr = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
@@ -2094,7 +2940,6 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data && data.offline) throw new Error("Offline");
-
       const sections = [];
       const isMH = slug === "matthew-henry";
       if (data && data.chapter) {
@@ -2165,15 +3010,12 @@ async function downloadFullEnglishOffline() {
   pBox.style.display = "block";
   pFill.style.width = "15%";
   pTxt.textContent = `Downloading complete ${ver} Bible (~4.5 MB)...`;
-
   try {
     const res = await fetchWithTimeout(`https://bolls.life/static/translations/${ver}.json`, 25000);
     const allVerses = await res.json();
     if (!Array.isArray(allVerses) || allVerses.length === 0) throw new Error("Empty data");
-
     pFill.style.width = "55%";
     pTxt.textContent = `Saving ${allVerses.length.toLocaleString()} verses to phone storage...`;
-
     const grouped = {};
     allVerses.forEach(v => {
       const k = `ch_${ver}_${v.book}_${v.chapter}`;
@@ -2182,7 +3024,6 @@ async function downloadFullEnglishOffline() {
       const text = stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
       grouped[k].push({ verse: v.verse, text, html });
     });
-
     const db = await openOfflineDB();
     await new Promise((resolve, reject) => {
       const tx = db.transaction("chapters", "readwrite");
@@ -2193,7 +3034,6 @@ async function downloadFullEnglishOffline() {
       tx.oncomplete = resolve;
       tx.onerror = reject;
     });
-
     await addPackBadge(ver);
     pFill.style.width = "100%";
     pTxt.textContent = `✓ ${ver} Bible saved! Works 100% offline.`;
@@ -2207,10 +3047,8 @@ async function downloadFullYorubaOffline() {
   const pTxt = document.getElementById("offlineProgressText");
   const pFill = document.getElementById("offlineProgressFill");
   pBox.style.display = "block";
-
   const totalChaps = 1189;
   let done = 0;
-
   try {
     for (const [, bookName, count] of BOOKS) {
       for (let start = 1; start <= count; start += 10) {
@@ -2236,17 +3074,14 @@ async function downloadCommentaryOffline(allBooks) {
   const slug = document.getElementById("offlineCommSource").value;
   const labelName = slug === "matthew-henry" ? "Matthew Henry" : "John Gill";
   const selectedBook = document.getElementById("offlineCommBook").value;
-
   const targetBooks = allBooks ? BOOKS : BOOKS.filter(b => b[1] === selectedBook);
   const totalChaps = targetBooks.reduce((sum, b) => sum + b[2], 0);
   let done = 0;
   let skippedChaps = 0;
-
   const pBox = document.getElementById("offlineProgressBox");
   const pTxt = document.getElementById("offlineProgressText");
   const pFill = document.getElementById("offlineProgressFill");
   pBox.style.display = "block";
-
   try {
     for (const [, bookName, count, usfm] of targetBooks) {
       for (let start = 1; start <= count; start += 3) {
@@ -2282,23 +3117,22 @@ async function downloadStrongsAndRefOffline() {
   const pTxt = document.getElementById("offlineProgressText");
   const pFill = document.getElementById("offlineProgressFill");
   pBox.style.display = "block";
-  pFill.style.width = "20%";
+  pFill.style.width = "15%";
   pTxt.textContent = "Downloading Strong's Greek & Hebrew Lexicon...";
-
   try {
     await ensureStrongsLoaded();
-    pFill.style.width = "60%";
+    pFill.style.width = "45%";
     pTxt.textContent = "Caching core Bible Encyclopedia & Webster 1828 terms...";
-
     const coreTopics = [
       "Grace", "Faith", "Justification", "Sanctification", "Propitiation", "Atonement",
       "Covenant", "Tabernacle", "Melchizedek", "Jerusalem", "Apostle", "Bishop",
       "Deacon", "Baptism", "Resurrection", "Redemption", "Righteousness", "Holiness",
       "Intercession", "Gospel", "Kingdom", "Passover", "Pentecost", "Temple"
     ];
-
     const refStore = (await idbGet("meta", "offline_ref")) || {};
-    for (const term of coreTopics) {
+    let savedCount = 0;
+    for (let i = 0; i < coreTopics.length; i++) {
+      const term = coreTopics[i];
       if (!refStore[term.toLowerCase()]) {
         try {
           const eRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${term}`)}&format=json&origin=*`, 6000);
@@ -2316,14 +3150,22 @@ async function downloadStrongsAndRefOffline() {
           if (Array.isArray(dData) && dData[0]?.meanings) {
             webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("\n");
           }
-          refStore[term.toLowerCase()] = { term, encycl, webster };
+          if (encycl || webster) {
+            refStore[term.toLowerCase()] = { term, encycl, webster };
+            savedCount++;
+          }
         } catch (err) {}
+      } else {
+        savedCount++;
       }
+      const pct = Math.min(98, 45 + Math.round(((i + 1) / coreTopics.length) * 53));
+      pFill.style.width = pct + "%";
     }
     await idbSet("meta", "offline_ref", refStore);
-
     pFill.style.width = "100%";
-    pTxt.textContent = "✓ Strong's Concordance & Core Reference saved offline!";
+    pTxt.textContent = savedCount === coreTopics.length
+      ? `✓ Strong's Concordance & all ${savedCount} Reference entries saved offline!`
+      : `✓ Strong's Concordance & ${savedCount}/${coreTopics.length} Reference entries saved offline.`;
     await addPackBadge("Strong's + Core Ref");
   } catch (e) {
     pTxt.textContent = "Could not complete download. Check your internet connection.";
@@ -2356,13 +3198,10 @@ async function onVersionChange(nextVer = null) {
   const preservedFrom = fromEl ? parseInt(fromEl.value) : null;
   const preservedTo = toEl ? parseInt(toEl.value) : null;
   const readerAnchor = captureScrollAnchor("readScripture");
-
   const planAnchor = captureScrollAnchor("planScripture");
   const preservedPlanVerse = selectedPlanVerse;
-
   const studyAnchor = captureScrollAnchor("studyScripture");
   const preservedStudyVerse = selectedStudyVerse;
-
   await Promise.all([
     loadPlanDay({ targetVerse: preservedPlanVerse, anchor: planAnchor, silentLoad: true }),
     loadStudyDay({ targetVerse: preservedStudyVerse, anchor: studyAnchor, silentLoad: true }),
@@ -2404,21 +3243,21 @@ function selectPlanVerse(vNum) {
 }
 
 async function loadPlanDay(preserveOpts = null) {
-  document.getElementById("planDayTitle").textContent = `📅 Day ${planDay} of 365`;
+  document.getElementById("planDayTitle").innerHTML = `${ICON_CALENDAR}<span>Day ${planDay} of 365</span>`;
   const pct = Math.round((completedDays.length / 365) * 100);
   document.getElementById("planProgressText").textContent = `3 OT + 2 NT Daily • ${completedDays.length}/365 completed (${pct}%)`;
-
   const todays = getTodaysFiveChapters(planDay);
   if (activePlanIndex >= todays.length) activePlanIndex = 0;
-
   document.getElementById("planPills").innerHTML = todays.map((item, idx) =>
     `<span class="chap-pill ${item.tag === "NT" ? "nt" : ""} ${idx === activePlanIndex ? "active" : ""}" onclick="selectPlanChapter(${idx})">${item.name} ${item.c}</span>`
   ).join("");
-
   const done = completedDays.includes(planDay);
   const btn = document.getElementById("completeDayBtn");
-  btn.textContent = done ? "Day Completed ✓ (Tap to Undo)" : "Mark Day Complete ✓";
-  btn.style.background = done ? "#334155" : "linear-gradient(135deg, #059669, #047857)";
+  btn.innerHTML = done
+    ? `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Day Completed (Tap to Undo)</span>`
+    : `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Mark Day Complete</span>`;
+  btn.style.background = done ? "var(--btn-sec-bg)" : "linear-gradient(135deg, #10b981, #059669)";
+  btn.style.color = done ? "var(--text-light)" : "#ffffff";
 
   const target = todays[activePlanIndex];
   const box = document.getElementById("planScripture");
@@ -2434,12 +3273,11 @@ async function loadPlanDay(preserveOpts = null) {
   currentPlanVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const activeV = preserveOpts?.targetVerse || selectedPlanVerse;
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${target.name} ${target.c} (${label})</h3>` +
+  box.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${target.name} ${target.c} (${label})</h3>` +
     verses.map(v => {
       const selClass = activeV === v.verse ? "selected-verse" : "";
       return `<p id="pv-${v.verse}" class="verse-p ${selClass}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
     }).join("");
-
   restoreScrollAnchorInstant("planScripture", "pv-", preserveOpts?.anchor, activeV);
 }
 
@@ -2482,10 +3320,9 @@ function onStudyVerseTap(weekNum, book, chap, verse) {
 async function loadStudyDay(preserveOpts = null) {
   const entry = DEEP_STUDY_365[studyDay - 1];
   const weekNum = Math.ceil(studyDay / 7);
-  document.getElementById("studyDayTitle").textContent = `📖 Deep Study • Day ${studyDay} (Week ${weekNum})`;
+  document.getElementById("studyDayTitle").innerHTML = `${ICON_BOOK}<span>Deep Study • Day ${studyDay} (W${weekNum})</span>`;
   document.getElementById("studyThemeBadge").textContent = entry.pillar;
   document.getElementById("studyNotes").value = localStorage.getItem(`dw_note_${studyDay}`) || "";
-
   const box = document.getElementById("studyScripture");
   if (!preserveOpts?.silentLoad) {
     box.innerHTML = `<p style="color:var(--text-muted);">Loading study chapter...</p>`;
@@ -2499,12 +3336,11 @@ async function loadStudyDay(preserveOpts = null) {
   currentStudyVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const activeV = preserveOpts?.targetVerse || selectedStudyVerse;
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.05em;">${entry.book} ${entry.chap} (${label})</h3>` +
+  box.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${entry.book} ${entry.chap} (${label})</h3>` +
     verses.map(v => {
       const selClass = activeV === v.verse ? "selected-verse" : "";
       return `<p id="sv-${v.verse}" class="verse-p ${selClass}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
     }).join("");
-
   restoreScrollAnchorInstant("studyScripture", "sv-", preserveOpts?.anchor, activeV);
 }
 
@@ -2514,7 +3350,7 @@ function pinAsWeeklyMemory(weekNum, book, chap, verse) {
   localStorage.setItem(`dw_custom_mem_${weekNum}`, JSON.stringify({ book, chap, verse }));
   memWeek = weekNum;
   localStorage.setItem("dw_memWeek", memWeek);
-  alert(`Pinned ${book} ${chap}:${verse} as Week ${weekNum}'s Memory Verse!`);
+  showToast(`Pinned ${book} ${chap}:${verse} as Week ${weekNum} Memory Verse`);
   loadMemoryWeek();
 }
 
@@ -2547,17 +3383,15 @@ async function loadMemoryWeek() {
   const target = getMemoryTargetForWeek(memWeek);
   const sundayDay = target.sundayDay || ((memWeek - 1) * 7 + 1);
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
-  document.getElementById("memWeekTitle").textContent = `💡 Week ${memWeek} Memory Verse`;
+  document.getElementById("memWeekTitle").innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span>Week ${memWeek} Memory Verse</span>`;
   document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
   document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
-  document.getElementById("headerMemRef").textContent = `💡 Week ${memWeek} Memory • ${target.book} ${target.chap}:${target.verse}`;
-
+  document.getElementById("headerMemRef").innerHTML = `${ICON_STAR}<span>Week ${memWeek} Memory • ${target.book} ${target.chap}:${target.verse}</span>`;
   const box = document.getElementById("memText");
   const hdrTxt = document.getElementById("headerMemText");
   box.classList.toggle("blur", verseHidden);
   box.textContent = "Loading verse...";
   hdrTxt.textContent = "Loading weekly memory verse...";
-
   const verses = await fetchChapter(target.book, target.chap);
   const found = verses && verses.find(v => v.verse === target.verse);
   const displayTxt = found ? `"${found.text}"` : "Connect online once or download this translation in Tools → Offline Packs.";
@@ -2633,7 +3467,6 @@ async function loadReadChapter(preserveOpts = null) {
   const c = document.getElementById("readChap").value;
   document.getElementById("toolBook").value = b;
   document.getElementById("toolChap").value = c;
-
   const box = document.getElementById("readScripture");
   if (!preserveOpts?.silentLoad) {
     box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
@@ -2647,18 +3480,15 @@ async function loadReadChapter(preserveOpts = null) {
   currentLoadedVerses = verses;
   const maxVerse = verses[verses.length - 1].verse;
   const minVerse = verses[0].verse;
-
   const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
   const fromSelect = document.getElementById("readVerseFrom");
   const toSelect = document.getElementById("readVerseTo");
   fromSelect.innerHTML = vOpts;
   toSelect.innerHTML = vOpts;
-
   const hasCustomRange = preserveOpts &&
     Number.isInteger(preserveOpts.rangeFrom) &&
     Number.isInteger(preserveOpts.rangeTo) &&
     !(preserveOpts.rangeFrom === minVerse && preserveOpts.rangeTo === maxVerse);
-
   if (hasCustomRange) {
     const start = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeFrom));
     const end = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeTo));
@@ -2676,7 +3506,6 @@ async function loadReadChapter(preserveOpts = null) {
     fromSelect.value = selectedReaderVerse;
     renderVerses(verses);
   }
-
   restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, preserveOpts?.targetVerse);
 }
 
@@ -2686,7 +3515,7 @@ function selectReaderVerse(vNum) {
   document.querySelectorAll("#readScripture .verse-p").forEach(el => {
     el.classList.toggle("selected-verse", el.id === `rv-${vNum}`);
   });
-  setTtsStatus("reader", `Selected Verse ${vNum} (Copy, Highlight or ▶ Verse)`);
+  setTtsStatus("reader", `Selected Verse ${vNum}`);
 }
 
 function renderVerses(list) {
@@ -2696,10 +3525,10 @@ function renderVerses(list) {
   const hlMap = getChapterHighlights(b, c, ver);
   const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver;
   const hint = ver === "KJV"
-    ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-bottom:8px;">Tip: Tap a verse to select it to Copy, Highlight, Listen, or tap blue Strong's tags.</div>`
-    : `<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:8px;">Tip: Tap any verse to select it to Copy, Highlight, or read with ▶ Verse.</div>`;
+    ? `<div style="font-size:0.74rem;color:var(--blue-accent);margin-bottom:10px;">Tap a verse to Copy, Highlight, Listen, or tap Strong's links.</div>`
+    : `<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:10px;">Tap any verse to Copy, Highlight, or Listen.</div>`;
   const box = document.getElementById("readScripture");
-  box.innerHTML = `<h3 style="margin:0 0 6px;color:var(--gold-glow);font-size:1.05em;">${b} ${c} (${label})</h3>` + hint +
+  box.innerHTML = `<h3 style="margin:0 0 6px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${b} ${c} (${label})</h3>` + hint +
     list.map(v => {
       const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
       const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
@@ -2812,7 +3641,6 @@ async function searchBible() {
   const resBox = document.getElementById("searchResults");
   if (!query) return;
   resBox.innerHTML = "<p style='color:var(--text-muted);'>Searching Bible...</p>";
-
   const activeVer = getVersion();
   const localMatches = await searchOfflineIndexedDB(query, activeVer);
   if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
@@ -2823,7 +3651,6 @@ async function searchBible() {
     resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer} (tap to open):`, cards);
     return;
   }
-
   const ver = activeVer === "YOR" ? "KJV" : activeVer;
   try {
     const res = await fetchWithTimeout(`https://bolls.life/v2/find/${ver}/?search=${encodeURIComponent(query)}`, 8000);
@@ -2865,17 +3692,14 @@ async function jumpToPassage(book, chap, verse) {
   document.getElementById("toolBook").value = book;
   updateToolChapters(false);
   document.getElementById("toolChap").value = chap;
-
   const targetVerse = verse ? Number(verse) : 1;
   selectedReaderVerse = targetVerse;
   await loadReadChapter({ targetVerse });
-
   if (currentLoadedVerses && currentLoadedVerses.length > 0) {
     const maxVerse = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
     document.getElementById("readVerseFrom").value = targetVerse;
     document.getElementById("readVerseTo").value = maxVerse;
     selectReaderVerse(targetVerse);
-
     const verseEl = document.getElementById(`rv-${targetVerse}`);
     const box = document.getElementById("readScripture");
     if (verseEl && box) {
@@ -2897,16 +3721,13 @@ function switchTool(tool) {
   currentTool = tool;
   document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
   document.getElementById(`tab-${tool}`).classList.add("active");
-
   const isCommentary = (tool === "mh" || tool === "jg");
   const isOffline = (tool === "offline");
-
   document.getElementById("tool-commentary-controls").style.display = isCommentary ? "block" : "none";
   document.getElementById("tool-search-row").style.display = (!isCommentary && !isOffline) ? "flex" : "none";
   document.getElementById("tool-offline-panel").style.display = isOffline ? "block" : "none";
   document.getElementById("toolHeader").style.display = isOffline ? "none" : "block";
   document.getElementById("toolContent").style.display = isOffline ? "none" : "block";
-
   if (isOffline) {
     refreshOfflineStatus();
   } else if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
@@ -2918,16 +3739,13 @@ function renderCommentarySections() {
   const box = document.getElementById("toolContent");
   const sel = document.getElementById("toolSectionSelect").value;
   const q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
-
   let list = currentCommentarySections;
   if (sel !== "ALL") list = list.filter(s => s.id === sel);
   if (q) list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
-
   if (list.length === 0) {
     box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>";
     return;
   }
-
   box.innerHTML = list.map(s => `
     <div class="tool-entry">
       <strong style="color:var(--gold-glow);">${s.label}</strong>
@@ -2944,7 +3762,6 @@ async function loadCurrentTool() {
   const [, , , usfm] = getBookMeta(b);
   const box = document.getElementById("toolContent");
   const hdr = document.getElementById("toolHeader");
-
   if (currentTool === "mh" || currentTool === "jg") {
     const slug = currentTool === "mh" ? "matthew-henry" : "john-gill";
     const isMH = currentTool === "mh";
@@ -2954,14 +3771,12 @@ async function loadCurrentTool() {
     if (fsLbl) fsLbl.textContent = `${title} — ${b} ${c}`;
     box.innerHTML = `<p style='color:var(--text-muted);'>Loading ${title} for ${b} ${c}...</p>`;
     document.getElementById("toolCommFilter").value = "";
-
     try {
       currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c, 2);
       const secSelect = document.getElementById("toolSectionSelect");
       const allLabel = isMH ? "All Paragraphs in Chapter" : "All Verses in Chapter";
       secSelect.innerHTML = `<option value="ALL">${allLabel} (${currentCommentarySections.length})</option>` +
         currentCommentarySections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
-
       renderCommentarySections();
     } catch (e) {
       box.innerHTML = "<p>This commentary chapter is not cached offline yet. Connect to internet once or download it in <strong>Tools → Offline Packs</strong>.</p>";
@@ -2982,7 +3797,6 @@ async function ensureStrongsLoaded() {
   if (strongsCache) return strongsCache;
   const cached = await idbGet("meta", "strongs_dict");
   if (cached) { strongsCache = cached; return strongsCache; }
-
   const [gRes, hRes] = await Promise.all([
     fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js", 12000),
     fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js", 12000)
@@ -2999,10 +3813,8 @@ async function runToolSearch() {
   const q = document.getElementById("toolQuery").value.trim();
   const box = document.getElementById("toolContent");
   if (!q) return;
-
   const refStore = (await idbGet("meta", "offline_ref")) || {};
   const localRef = refStore[q.toLowerCase()];
-
   if (currentTool === "strong") {
     document.getElementById("toolHeader").textContent = `Strong's Concordance — ${q.toUpperCase()}`;
     box.innerHTML = `<p style='color:var(--text-muted);'>Loading Strong's Lexicon for "${q}"...</p>`;
@@ -3044,7 +3856,6 @@ async function runToolSearch() {
       const wsData = await wsRes.json();
       const dictRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 6000);
       const dictData = await dictRes.json();
-
       let html = "";
       if (wsData?.query?.search?.length > 0) {
         html += wsData.query.search.slice(0, 4).map(s => `
@@ -3081,7 +3892,6 @@ async function runToolSearch() {
       const eastonData = await eastonRes.json();
       const wikiRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${q} Bible`)}&format=json&origin=*`, 6000);
       const wikiData = await wikiRes.json();
-
       let html = "";
       if (eastonData?.query?.search?.length > 0) {
         const topE = eastonData.query.search[0];
@@ -3129,6 +3939,7 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => populateAndroidVoices();
   setTimeout(populateAndroidVoices, 500);
 }
+populateVersionSelects();
 syncVersionSelects(getVersion());
 syncTtsRate(ttsRate);
 updateNetBadge();
