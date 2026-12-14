@@ -7,9 +7,11 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#090c14" />
   <meta name="background-color" content="#090c14" />
+  <meta name="color-scheme" content="dark" />
   <style>
-    html {
-      background-color: #090c14;
+    html, body {
+      background-color: #090c14 !important;
+      margin: 0;
     }
     :root {
       /* 1. Midnight Obsidian (Default Dark Theme) */
@@ -39,6 +41,7 @@
     }
     /* 2. Warm Parchment (White Theme) */
     body.theme-white {
+      background-color: #faf8f5 !important;
       --bg-body: linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%);
       --header-bg: rgba(250, 248, 245, 0.9);
       --card-bg: #ffffff;
@@ -63,6 +66,7 @@
     }
     /* 3. Slate Graphite (Gray Theme) */
     body.theme-gray {
+      background-color: #23252b !important;
       --bg-body: radial-gradient(circle at 20% 0%, #32353d 0%, #23252b 60%, #1c1e23 100%);
       --header-bg: rgba(35, 37, 43, 0.9);
       --card-bg: linear-gradient(165deg, #2d3038 0%, #262830 100%);
@@ -87,6 +91,7 @@
     }
     /* 4. Sapphire Night */
     body.theme-sapphire {
+      background-color: #071324 !important;
       --bg-body: radial-gradient(circle at 18% 0%, #0e294b 0%, #071324 58%, #040b16 100%);
       --header-bg: rgba(7, 19, 36, 0.9);
       --card-bg: linear-gradient(165deg, rgba(13, 33, 62, 0.95) 0%, rgba(8, 20, 40, 0.98) 100%);
@@ -111,6 +116,7 @@
     }
     /* 5. Olive Sanctuary */
     body.theme-olive {
+      background-color: #121811 !important;
       --bg-body: radial-gradient(circle at 15% 0%, #243022 0%, #121811 58%, #0b0f0a 100%);
       --header-bg: rgba(18, 24, 17, 0.9);
       --card-bg: linear-gradient(165deg, rgba(29, 39, 27, 0.95) 0%, rgba(19, 26, 18, 0.98) 100%);
@@ -135,6 +141,7 @@
     }
     /* 6. Rosewood Dawn */
     body.theme-rosewood {
+      background-color: #1b0d12 !important;
       --bg-body: radial-gradient(circle at 18% 0%, #3b1c26 0%, #1b0d12 58%, #10070a 100%);
       --header-bg: rgba(27, 13, 18, 0.9);
       --card-bg: linear-gradient(165deg, rgba(46, 22, 30, 0.95) 0%, rgba(29, 14, 19, 0.98) 100%);
@@ -165,7 +172,7 @@
     body {
       margin: 0;
       padding: 0 12px 92px 12px;
-      background: #090c14;
+      background-color: #090c14;
       background-image: var(--bg-body);
       background-attachment: fixed;
       color: var(--text-light);
@@ -192,6 +199,7 @@
     .ico-xl { width: 28px; height: 28px; }
     .landing-splash {
       position: fixed; inset: 0; z-index: 5000;
+      background-color: #090c14;
       background: radial-gradient(circle at 50% 25%, #16223b 0%, #090c14 65%, #05070c 100%);
       color: #f8fafc; display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 28px 22px; text-align: center;
@@ -260,6 +268,11 @@
       color: #f3ce7a; padding: 8px 18px; border-radius: 999px;
       font-size: 0.78rem; font-weight: 700; box-shadow: none;
     }
+    .splash-exit-btn {
+      background: rgba(96, 165, 250, 0.18); border: 1px solid rgba(96, 165, 250, 0.48);
+      color: #93c5fd; padding: 8px 22px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; box-shadow: none;
+    }
     header {
       position: sticky; top: 0; z-index: 900; background: var(--header-bg);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -325,25 +338,30 @@
     .menu-bars-btn:hover { border-color: var(--gold-primary); }
     .display-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--card-border); flex-wrap: wrap;
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--card-border); flex-wrap: nowrap;
     }
     .size-group {
-      display: inline-flex; align-items: center; gap: 2px; background: var(--input-bg);
-      padding: 2px; border-radius: 10px; border: 1px solid var(--card-border);
+      display: inline-flex; align-items: center; gap: 1px; background: var(--input-bg);
+      padding: 2px; border-radius: 10px; border: 1px solid var(--card-border); flex-shrink: 0;
     }
     .disp-btn {
-      padding: 4px 8px; border-radius: 8px; background: transparent; border: none;
-      color: var(--text-light); font-size: 0.72rem; font-weight: 700; cursor: pointer; box-shadow: none;
+      padding: 4px 6px; border-radius: 8px; background: transparent; border: none;
+      color: var(--text-light); font-size: 0.7rem; font-weight: 700; cursor: pointer; box-shadow: none;
     }
     .disp-btn:hover { background: var(--btn-sec-bg); }
     select.font-sel {
-      width: auto; max-width: 132px; padding: 5px 8px; border-radius: 10px;
-      font-size: 0.71rem; font-weight: 600; background: var(--input-bg);
+      width: auto; max-width: 105px; min-width: 0; padding: 5px 6px; border-radius: 10px;
+      font-size: 0.69rem; font-weight: 600; background: var(--input-bg);
       color: var(--text-light); border: 1px solid var(--card-border);
+      text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
+    }
+    .theme-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 8px;
     }
     .theme-dots {
       display: flex; align-items: center; gap: 6px; background: var(--input-bg);
-      padding: 4px 8px; border-radius: 999px; border: 1px solid var(--card-border); flex-wrap: wrap;
+      padding: 4px 8px; border-radius: 999px; border: 1px solid var(--card-border); flex-shrink: 0;
     }
     .theme-dot {
       width: 15px; height: 15px; border-radius: 50%; cursor: pointer;
@@ -974,7 +992,7 @@
     .dw-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
-<body>
+<body style="background-color:#090c14;">
 <div id="landingSplash" class="landing-splash" role="dialog" aria-label="Welcome to Daily Word 365">
   <div class="splash-glow"></div>
   <div class="splash-card">
@@ -992,11 +1010,11 @@
       <div class="splash-org-amp">&amp;</div>
       <div class="splash-org-item">Stature of Fullness of Christ (SFC) Fellowship</div>
     </div>
-    <div class="splash-bar-track"><div id="splashBarFill" class="splash-bar-fill"></div></div>
-    <button class="splash-enter-btn" onclick="dismissLandingSplash()">Enter Study App →</button>
+    <div id="splashBarTrack" class="splash-bar-track"><div id="splashBarFill" class="splash-bar-fill"></div></div>
+    <button id="splashEnterBtn" class="splash-enter-btn" onclick="dismissLandingSplash()">Enter Study App →</button>
+    <button id="splashExitBtn" class="splash-exit-btn" style="display:none;" onclick="dismissLandingSplash()">Exit</button>
   </div>
 </div>
-
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
   <div class="guide-sheet" role="dialog" aria-labelledby="guideModalTitle">
     <div class="guide-header">
@@ -1005,7 +1023,7 @@
         <span>App Features &amp; User Guide</span>
       </h2>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button class="sm secondary" onclick="closeAppGuide(); showLandingSplash();">About</button>
+        <button class="sm secondary" onclick="closeAppGuide(); showAboutStatic();">About</button>
         <button class="sm secondary" onclick="closeAppGuide()">✕ Close</button>
       </div>
     </div>
@@ -1081,7 +1099,6 @@
     </div>
   </div>
 </div>
-
 <div class="app">
   <header>
     <div class="header-top">
@@ -1109,7 +1126,7 @@
     <div class="display-bar">
       <div class="size-group">
         <button class="disp-btn" onclick="changeFontSize(-0.08)">A−</button>
-        <span id="fontSizeLabel" style="font-size:0.68rem;color:var(--text-muted);min-width:32px;text-align:center;font-weight:700;">100%</span>
+        <span id="fontSizeLabel" style="font-size:0.68rem;color:var(--text-muted);min-width:30px;text-align:center;font-weight:700;">100%</span>
         <button class="disp-btn" onclick="changeFontSize(0.08)">A+</button>
       </div>
       <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)" aria-label="Font Family">
@@ -1119,6 +1136,9 @@
         <option value="humanist">Humanist Clean</option>
         <option value="mono">Clear Mono</option>
       </select>
+      <select id="versionSelect" class="ver" style="max-width:118px;flex-shrink:0;" onchange="onVersionChange(this.value)" aria-label="Bible Translation"></select>
+    </div>
+    <div class="theme-row">
       <div class="theme-dots" title="Display Theme">
         <div class="theme-dot dot-black active" id="th-black" onclick="setTheme('black')" title="Midnight Obsidian"></div>
         <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="Warm Parchment"></div>
@@ -1127,9 +1147,6 @@
         <div class="theme-dot dot-olive" id="th-olive" onclick="setTheme('olive')" title="Olive Sanctuary"></div>
         <div class="theme-dot dot-rosewood" id="th-rosewood" onclick="setTheme('rosewood')" title="Rosewood Dawn"></div>
       </div>
-    </div>
-    <div style="display:flex;justify-content:center;margin-top:8px;">
-      <select id="versionSelect" class="ver" style="max-width:210px;" onchange="onVersionChange(this.value)" aria-label="Bible Translation"></select>
     </div>
     <div class="header-mem-strip" onclick="switchTab('memory')" title="Tap to open Memory Verse tab">
       <div class="header-mem-body">
@@ -1142,7 +1159,6 @@
       <button class="header-mem-toggle" id="headerMemToggleBtn" onclick="event.stopPropagation(); toggleHeaderMemExpand()">Expand</button>
     </div>
   </header>
-
   <!-- SECTION 1: BIBLE & SEARCH -->
   <div id="view-reader" class="card">
     <div class="fs-mini-hud">
@@ -1161,7 +1177,6 @@
         <button class="fs-exit-mini" onclick="toggleSectionFullscreen('reader')">✕ Exit</button>
       </div>
     </div>
-
     <div class="sec-head">
       <h2>
         <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -1173,7 +1188,6 @@
         </button>
       </div>
     </div>
-
     <div class="reader-sticky-hud">
       <span class="reader-active-chap" id="readerActiveChapterBadge">John 1</span>
       <div class="reader-hud-controls">
@@ -1187,7 +1201,6 @@
         <button class="sm secondary" onclick="stepReadChap(1)" title="Next Chapter">›</button>
       </div>
     </div>
-
     <div id="navMode-dropdown">
       <div class="grid-2" style="margin-bottom:6px;">
         <select id="readBook" onchange="updateReadChapters()"></select>
@@ -1198,7 +1211,6 @@
         <select id="readVerseTo" onchange="filterPassageRange()" aria-label="To Verse"></select>
       </div>
     </div>
-
     <div id="navMode-wheeler" style="display:none;">
       <div class="wheeler-grid">
         <div class="wheel-box">
@@ -1211,14 +1223,12 @@
         </div>
       </div>
     </div>
-
     <div id="navMode-type" style="display:none;">
       <div class="row" style="margin-bottom:8px;">
         <input type="text" id="typePassageInput" placeholder="Type e.g. John 3:16 or Psalm 23" onkeydown="if(event.key==='Enter')goTypedPassage()">
         <button class="sm" onclick="goTypedPassage()">Go</button>
       </div>
     </div>
-
     <div id="navMode-voice" style="display:none;">
       <div class="row" style="margin-bottom:8px;">
         <button class="sm" onclick="startVoicePassageInput()">
@@ -1228,7 +1238,6 @@
         <span id="voiceNavStatus" style="font-size:0.75rem;color:var(--text-muted);flex:1;">Say e.g. "John chapter 3" or "Romans 8"</span>
       </div>
     </div>
-
     <!-- BIBLE SEARCH BAR PLACED DIRECTLY BELOW NAVIGATOR -->
     <div class="reader-search-box fs-hide-in-fs">
       <div class="row">
@@ -1240,7 +1249,6 @@
       </div>
       <div id="searchResults"></div>
     </div>
-
     <div class="action-strip">
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
         <select id="passageActionMode" class="hud-sel" onchange="onPassageActionModeChange(this.value)" title="Copy or Highlight">
@@ -1261,7 +1269,6 @@
         <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
       </div>
     </div>
-
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-reader">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -1287,11 +1294,9 @@
         </button>
       </div>
     </div>
-
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
   </div>
-
   <!-- SECTION 2: 5-CHAP PLAN -->
   <div id="view-plan5" class="card" style="display:none;">
     <div class="fs-mini-hud">
@@ -1309,7 +1314,6 @@
         <button class="fs-exit-mini" onclick="toggleSectionFullscreen('plan5')">✕ Exit</button>
       </div>
     </div>
-
     <div class="sec-head">
       <h2 id="planDayTitle">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -1327,7 +1331,6 @@
         </button>
       </div>
     </div>
-
     <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
     <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 12px;"></div>
     <div class="tts-bar">
@@ -1380,7 +1383,6 @@
       <div id="notifHelpText" style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;line-height:1.45;"></div>
     </div>
   </div>
-
   <!-- SECTION 3: MEMORY -->
   <div id="view-memory" class="card" style="display:none;">
     <div class="fs-mini-hud">
@@ -1398,7 +1400,6 @@
         <button class="fs-exit-mini" onclick="toggleSectionFullscreen('memory')">✕ Exit</button>
       </div>
     </div>
-
     <div class="sec-head">
       <h2 id="memWeekTitle">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
@@ -1435,7 +1436,6 @@
       Compare All 7 Translations
     </button>
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
-
     <!-- THREE MEMORY VERSE EXERCISES -->
     <div class="mem-exercises-wrap fs-hide-in-fs">
       <div class="mem-ex-header">
@@ -1450,7 +1450,6 @@
         <div class="mem-ex-tab" id="memExTab-firstletter" onclick="switchMemExercise('firstletter')">2. First Letters</div>
         <div class="mem-ex-tab" id="memExTab-order" onclick="switchMemExercise('order')">3. Word Order</div>
       </div>
-
       <!-- Exercise 1: Fill in the Missing Words -->
       <div id="memExPanel-blanks" class="mem-ex-panel">
         <div class="mem-ex-desc">Type the missing key words from memory, then tap <strong>Check Answers</strong>.</div>
@@ -1461,7 +1460,6 @@
         </div>
         <div id="memBlanksFeedback" class="mem-ex-feedback"></div>
       </div>
-
       <!-- Exercise 2: First-Letter Recall Cue + Type From Memory -->
       <div id="memExPanel-firstletter" class="mem-ex-panel" style="display:none;">
         <div class="mem-ex-desc">Use the first-letter cues to recite or <strong>type the verse from memory</strong> below.</div>
@@ -1474,7 +1472,6 @@
         </div>
         <div id="memFirstLetterFeedback" class="mem-ex-feedback"></div>
       </div>
-
       <!-- Exercise 3: Tap Words in Order -->
       <div id="memExPanel-order" class="mem-ex-panel" style="display:none;">
         <div class="mem-ex-desc">Tap the shuffled words below in the exact order of the verse (tap a placed word to remove it).</div>
@@ -1488,7 +1485,6 @@
       </div>
     </div>
   </div>
-
   <!-- SECTION 4: DEEP STUDY -->
   <div id="view-study1" class="card" style="display:none;">
     <div class="fs-mini-hud">
@@ -1509,7 +1505,6 @@
         <button class="fs-exit-mini" onclick="toggleSectionFullscreen('study1')">✕ Exit</button>
       </div>
     </div>
-
     <div class="sec-head">
       <h2 id="studyDayTitle">
         <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -1530,7 +1525,6 @@
         </button>
       </div>
     </div>
-
     <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-study">
@@ -1568,7 +1562,6 @@
       </button>
     </div>
   </div>
-
   <!-- SECTION 5: TOOLS -->
   <div id="view-tools" class="card" style="display:none;">
     <div class="fs-mini-hud">
@@ -1595,7 +1588,6 @@
         <button class="fs-exit-mini" onclick="toggleSectionFullscreen('tools')">✕ Exit</button>
       </div>
     </div>
-
     <div class="sec-head">
       <h2>
         <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
@@ -1607,7 +1599,6 @@
         </button>
       </div>
     </div>
-
     <div class="tools-nav">
       <div class="tool-tab active" id="tab-mh" onclick="switchTool('mh')">Matthew Henry</div>
       <div class="tool-tab" id="tab-jg" onclick="switchTool('jg')">John Gill</div>
@@ -1615,7 +1606,6 @@
       <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
       <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
     </div>
-
     <div id="tool-commentary-controls">
       <div class="grid-2" style="margin-bottom:8px;">
         <select id="toolBook" onchange="updateToolChapters()"></select>
@@ -1628,12 +1618,10 @@
         <input type="text" id="toolCommFilter" placeholder="Filter within chapter..." oninput="filterCommentarySection()">
       </div>
     </div>
-
     <div class="row" id="tool-search-row" style="display:none;">
       <input type="text" id="toolQuery" placeholder="Enter Strong's # (G26, H430) or topic (Melchizedek, Tabernacle)" onkeydown="if(event.key==='Enter')runToolSearch()">
       <button onclick="runToolSearch()">Look Up</button>
     </div>
-
     <!-- PLAY & STOP MENU FOR COMMENTARY, DICTIONARY & CONCORDANCE -->
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-tools">
@@ -1657,13 +1645,11 @@
         </button>
       </div>
     </div>
-
     <div id="toolHeader" style="font-size:0.84rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
       Matthew Henry's Commentary
     </div>
     <div id="toolContent" class="tool-content">Loading commentary...</div>
   </div>
-
   <!-- SECTION 6: DOWNLOAD -->
   <div id="view-download" class="card" style="display:none;">
     <div class="sec-head">
@@ -1743,7 +1729,6 @@
       </div>
     </div>
   </div>
-
   <!-- FLOATING GLASS BOTTOM DOCK -->
   <nav class="dock">
     <div class="nav-item active" id="n-reader" onclick="switchTab('reader')">
@@ -1784,9 +1769,7 @@
     </div>
   </nav>
 </div>
-
 <div id="dwToast" class="dw-toast" role="status" aria-live="polite"></div>
-
 <script>
 let splashTimeout = null;
 function dismissLandingSplash() {
@@ -1794,10 +1777,28 @@ function dismissLandingSplash() {
   const el = document.getElementById("landingSplash");
   if (el) el.classList.add("hidden");
 }
+function showAboutStatic() {
+  clearTimeout(splashTimeout);
+  const el = document.getElementById("landingSplash");
+  const track = document.getElementById("splashBarTrack");
+  const enterBtn = document.getElementById("splashEnterBtn");
+  const exitBtn = document.getElementById("splashExitBtn");
+  if (!el) return;
+  if (track) track.style.display = "none";
+  if (enterBtn) enterBtn.style.display = "none";
+  if (exitBtn) exitBtn.style.display = "inline-flex";
+  el.classList.remove("hidden");
+}
 function showLandingSplash() {
   const el = document.getElementById("landingSplash");
+  const track = document.getElementById("splashBarTrack");
   const fill = document.getElementById("splashBarFill");
+  const enterBtn = document.getElementById("splashEnterBtn");
+  const exitBtn = document.getElementById("splashExitBtn");
   if (!el) return;
+  if (track) track.style.display = "block";
+  if (enterBtn) enterBtn.style.display = "inline-flex";
+  if (exitBtn) exitBtn.style.display = "none";
   if (fill) {
     fill.style.animation = "none";
     fill.offsetHeight;
@@ -1808,7 +1809,6 @@ function showLandingSplash() {
   splashTimeout = setTimeout(dismissLandingSplash, 2400);
 }
 splashTimeout = setTimeout(dismissLandingSplash, 2400);
-
 function openAppGuide() {
   const modal = document.getElementById("guideModal");
   if (modal) modal.classList.add("open");
@@ -1821,18 +1821,15 @@ function guideGoToTab(tab) {
   closeAppGuide();
   switchTab(tab);
 }
-
 // --- SCREEN WAKE LOCK ("SCREEN STAYS ON") ---
 let screenWakeLock = null;
 let wakeLockDesired = localStorage.getItem("dw_wakeLock") === "true";
-
 function updateWakeLockUI(isActive) {
   const btn = document.getElementById("wakeLockBtn");
   const lbl = document.getElementById("wakeLockLabel");
   if (btn) btn.classList.toggle("active", isActive);
   if (lbl) lbl.textContent = isActive ? "Screen On" : "Screen";
 }
-
 async function requestScreenWakeLock(silent = false) {
   if (!("wakeLock" in navigator)) {
     if (!silent) showToast("Keep Screen On is not supported on this browser.");
@@ -1854,7 +1851,6 @@ async function requestScreenWakeLock(silent = false) {
     return false;
   }
 }
-
 async function toggleScreenWakeLock() {
   if (screenWakeLock || wakeLockDesired) {
     wakeLockDesired = false;
@@ -1875,13 +1871,11 @@ async function toggleScreenWakeLock() {
     }
   }
 }
-
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && wakeLockDesired && !screenWakeLock) {
     requestScreenWakeLock(true);
   }
 });
-
 const TRANSLATIONS = [
   ["KJV", "KJV (King James + Strong's)"],
   ["NKJV", "NKJV (New King James)"],
@@ -1907,7 +1901,6 @@ function showToast(msg, duration = 2600) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), duration);
 }
-
 const BOOKS = [
   [1,"Genesis",50,"GEN"],[2,"Exodus",40,"EXO"],[3,"Leviticus",27,"LEV"],[4,"Numbers",36,"NUM"],[5,"Deuteronomy",34,"DEU"],
   [6,"Joshua",24,"JOS"],[7,"Judges",21,"JDG"],[8,"Ruth",4,"RUT"],[9,"1 Samuel",31,"1SA"],[10,"2 Samuel",24,"2SA"],
@@ -1930,7 +1923,6 @@ BOOKS.forEach(([id, name, count]) => {
     else NT_CHAPS.push({ id, name, c, tag: "NT" });
   }
 });
-
 const MONTHLY_PILLARS = [
   { title: "Month 1: Foundations of Faith & Creation", list: [
     ["Genesis",1,27],["Genesis",2,7],["Genesis",3,15],["Genesis",12,2],["Genesis",15,6],["Genesis",22,14],
@@ -2023,7 +2015,6 @@ MONTHLY_PILLARS.forEach(m => {
     DEEP_STUDY_365.push({ pillar: m.title, book, chap, anchorVerse });
   });
 });
-
 let planDay = Number(localStorage.getItem("dw_planDay") || 1);
 let completedDays = JSON.parse(localStorage.getItem("dw_completed") || "[]");
 let activePlanIndex = 0;
@@ -2049,14 +2040,12 @@ let wheelSyncTimer = null;
 let suppressChapWheelSync = false;
 let compareTarget = null;
 let compareRequestSeq = 0;
-
 const ICON_EXPAND = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
 const ICON_EXIT = `<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
 const ICON_SPEAKER = `<svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
 const ICON_STAR = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>`;
 const ICON_CALENDAR = `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
 const ICON_BOOK = `<svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
-
 function attachSwipeListener(el, onSwipeLeftPrev, onSwipeRightNext, stopParentBubble = false) {
   if (!el) return;
   let startX = 0, startY = 0, tracking = false;
@@ -2079,7 +2068,6 @@ function attachSwipeListener(el, onSwipeLeftPrev, onSwipeRightNext, stopParentBu
     }
   }, { passive: true });
 }
-
 // --- SWIPE FROM SECTION TO SECTION ---
 const ALL_SECTIONS = ["reader", "plan5", "memory", "study1", "tools", "download"];
 function setupSectionSwipeNavigation() {
@@ -2097,7 +2085,6 @@ function setupSectionSwipeNavigation() {
     startY = e.touches[0].clientY;
     tracking = true;
   }, { passive: true });
-
   appEl.addEventListener("touchend", (e) => {
     if (!tracking || activeFullscreenSection || !e.changedTouches || e.changedTouches.length !== 1) return;
     tracking = false;
@@ -2114,7 +2101,6 @@ function setupSectionSwipeNavigation() {
     }
   }, { passive: true });
 }
-
 function syncFsMiniHudControls() {
   syncVersionSelects(getVersion());
   const rBook = document.getElementById("readBook")?.value || "John";
@@ -2202,7 +2188,6 @@ function onFsToolSelectChange(toolVal) { switchTool(toolVal); syncFsMiniHudContr
 function onFsToolBookChange(bookName) { document.getElementById("toolBook").value = bookName; updateToolChapters(true); syncFsMiniHudControls(); }
 function onFsToolChapChange(chapNum) { document.getElementById("toolChap").value = chapNum; loadCurrentTool(); syncFsMiniHudControls(); }
 function runFsToolSearch() { document.getElementById("toolQuery").value = document.getElementById("fsToolQuery")?.value || ""; runToolSearch(); }
-
 // --- LINK FROM DEEP STUDY TO COMMENTARY ---
 function openCommentaryFromDeepStudy() {
   const entry = DEEP_STUDY_365[studyDay - 1];
@@ -2215,7 +2200,6 @@ function openCommentaryFromDeepStudy() {
   switchTool(targetTool);
   showToast(`Opened Commentary for ${entry.book} ${entry.chap}`);
 }
-
 // --- NAVIGATOR MODES (DROPDOWN, WHEELER, TYPE TEXT, VOICE TYPING) ---
 function onNavigatorModeChange(mode) {
   currentNavigatorMode = mode;
@@ -2298,7 +2282,7 @@ function onWheelScroll(kind) {
   }, 150);
 }
 function parseAndJumpPassageText(rawText) {
-  const cleaned = String(rawText || "").replace(/\b(chapter|verse)\b/gi, " ").replace(/\s+/g, " ").trim();
+  const cleaned = String(rawText || "").replace(/(chapter|verse)/gi, " ").replace(/\s+/g, " ").trim();
   if (!cleaned) return false;
   const sortedBooks = [...BOOKS].sort((a, b) => b[1].length - a[1].length);
   const lower = cleaned.toLowerCase();
@@ -2346,7 +2330,6 @@ function startVoicePassageInput() {
   };
   rec.start();
 }
-
 function captureScrollAnchor(boxId) {
   const box = document.getElementById(boxId);
   if (!box) return { verseNum: null, offsetWithinVerse: 0 };
@@ -2375,7 +2358,6 @@ function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
   box.scrollTop = Math.max(0, el.offsetTop - box.offsetTop + offset);
   requestAnimationFrame(() => { box.style.scrollBehavior = prevBehavior || ""; });
 }
-
 function exitAllFullscreenModes() {
   activeFullscreenSection = null;
   document.body.classList.remove("any-fullscreen");
@@ -2402,7 +2384,6 @@ function toggleSectionFullscreen(sectionId) {
   if (btn) btn.innerHTML = `${ICON_EXIT}Exit`;
   card.scrollTop = 0;
 }
-
 function onPassageActionModeChange(mode) {
   const wrap = document.getElementById("highlightSwatchesWrap");
   if (wrap) wrap.style.display = mode === "highlight" ? "inline-flex" : "none";
@@ -2474,7 +2455,6 @@ function highlightPassageRange() {
   saveChapterHighlights(b, c, ver, map);
   showToast(currentHighlightColor ? `Highlighted ${b} ${c}:${start}–${end}` : `Cleared highlights ${b} ${c}:${start}–${end}`);
 }
-
 async function copyTextToClipboard(text, statusMsg) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2495,7 +2475,8 @@ function copySelectedVerse() {
   const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
   const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
-  copyTextToClipboard(`${b} ${c}:${found.verse} (${verLabel})\n${found.text}`, `Copied ${b} ${c}:${found.verse}`);
+  copyTextToClipboard(`${b} ${c}:${found.verse} (${verLabel})
+${found.text}`, `Copied ${b} ${c}:${found.verse}`);
 }
 function copyPassageRange() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
@@ -2509,10 +2490,11 @@ function copyPassageRange() {
   const slice = currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end);
   if (slice.length === 0) return;
   const header = start === end ? `${b} ${c}:${start} (${verLabel})` : `${b} ${c}:${start}–${end} (${verLabel})`;
-  const body = slice.map(v => `${v.verse}. ${v.text}`).join("\n");
-  copyTextToClipboard(`${header}\n${body}`, `Copied ${header}`);
+  const body = slice.map(v => `${v.verse}. ${v.text}`).join("
+");
+  copyTextToClipboard(`${header}
+${body}`, `Copied ${header}`);
 }
-
 function toggleHeaderMemExpand() {
   headerMemExpanded = !headerMemExpanded;
   const txtEl = document.getElementById("headerMemText");
@@ -2520,7 +2502,6 @@ function toggleHeaderMemExpand() {
   txtEl.classList.toggle("clamped", !headerMemExpanded);
   btnEl.textContent = headerMemExpanded ? "Compact" : "Expand";
 }
-
 let reminderTime = localStorage.getItem("dw_reminderTime") || "06:30";
 let remindersEnabled = localStorage.getItem("dw_remindersEnabled") === "true";
 function updateNotifBadge() {
@@ -2597,13 +2578,11 @@ function checkDueDailyReminder() {
     showNativeNotification(`Daily Word 365 • Day ${planDay}`, `Time for today's study: ${readingList}`);
   }
 }
-
 // --- TEXT-TO-SPEECH ENGINE ---
 let ttsQueue = [], ttsIndex = 0, ttsActiveContext = null;
 let ttsRate = Number(localStorage.getItem("dw_ttsRate") || 1.0);
 let ttsPreferredVoice = localStorage.getItem("dw_ttsVoice") || "AUTO";
 let ttsIsPaused = false, ttsSessionId = 0;
-
 function populateAndroidVoices() {
   if (!("speechSynthesis" in window)) return;
   const voices = window.speechSynthesis.getVoices() || [];
@@ -2744,7 +2723,6 @@ function playMemoryAudio() {
   if (voice) utter.voice = voice;
   window.speechSynthesis.speak(utter);
 }
-
 // --- PLAY & STOP FOR COMMENTARY, DICTIONARY & CONCORDANCE ---
 function playToolsAudio() {
   const box = document.getElementById("toolContent");
@@ -2772,7 +2750,6 @@ function playToolsAudio() {
   if (!plain || plain.startsWith("Loading")) return;
   startTtsSequence("tools", [{ verse: 1, domId: "toolContent", label: document.getElementById("toolHeader")?.textContent || "Study Tool", text: plain }], "toolContent", "tool-read-", true);
 }
-
 let cachedDbInstance = null;
 function openOfflineDB() {
   if (cachedDbInstance) return Promise.resolve(cachedDbInstance);
@@ -2827,7 +2804,6 @@ function updateNetBadge() {
 }
 window.addEventListener("online", updateNetBadge);
 window.addEventListener("offline", updateNetBadge);
-
 let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.04);
 let currentFontType = localStorage.getItem("dw_fontType") || "sans";
 let currentTheme = localStorage.getItem("dw_theme") || "black";
@@ -2849,8 +2825,11 @@ function applyDisplaySettings() {
   document.getElementById("fontSelect").value = currentFontType;
   document.body.classList.remove("theme-white", "theme-gray", "theme-sapphire", "theme-olive", "theme-rosewood");
   if (currentTheme && currentTheme !== "black") document.body.classList.add(`theme-${currentTheme}`);
+  const activeBg = THEME_META_COLORS[currentTheme] || "#090c14";
+  document.documentElement.style.backgroundColor = activeBg;
+  document.body.style.backgroundColor = activeBg;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute("content", THEME_META_COLORS[currentTheme] || "#090c14");
+  if (metaTheme) metaTheme.setAttribute("content", activeBg);
   ["black", "white", "gray", "sapphire", "olive", "rosewood"].forEach(t => {
     const dot = document.getElementById(`th-${t}`);
     if (dot) dot.classList.toggle("active", t === currentTheme);
@@ -3067,7 +3046,8 @@ async function downloadStrongsAndRefOffline() {
           const dRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term.toLowerCase())}`, 6000);
           const dData = await dRes.json();
           let webster = "";
-          if (Array.isArray(dData) && dData[0]?.meanings) webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("\n");
+          if (Array.isArray(dData) && dData[0]?.meanings) webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("
+");
           if (encycl || webster) { refStore[term.toLowerCase()] = { term, encycl, webster }; savedCount++; }
         } catch (err) {}
       } else { savedCount++; }
@@ -3078,9 +3058,7 @@ async function downloadStrongsAndRefOffline() {
     await addPackBadge("Strong's + Core Ref");
   } catch (e) { pTxt.textContent = "Could not complete download. Check your internet connection."; }
 }
-
 function openStrongEntry(code) { switchTab("tools"); switchTool("strong"); document.getElementById("toolQuery").value = code; runToolSearch(); }
-
 function switchTab(tab) {
   stopTts();
   exitAllFullscreenModes();
@@ -3094,7 +3072,6 @@ function switchTab(tab) {
   if (tab === "tools") loadCurrentTool();
   if (tab === "download") refreshOfflineStatus();
 }
-
 async function onVersionChange(nextVer = null) {
   stopTts();
   if (nextVer) syncVersionSelects(nextVer);
@@ -3111,7 +3088,6 @@ async function onVersionChange(nextVer = null) {
     loadReadChapter({ targetVerse: preservedReaderVerse, rangeFrom: preservedFrom, rangeTo: preservedTo, anchor: readerAnchor, silentLoad: true })
   ]);
 }
-
 function getTodaysFiveChapters(day) {
   const otStart = Math.floor(((day - 1) * OT_CHAPS.length) / 365);
   const otEnd = Math.floor((day * OT_CHAPS.length) / 365);
@@ -3157,7 +3133,6 @@ function toggleDayComplete() {
 function addCalendarReminder() {
   window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Daily Word: 5-Chapter & Deep Bible Study")}&details=${encodeURIComponent("Time for today's Bible reading and deep study: " + window.location.href)}&recur=RRULE:FREQ=DAILY`, "_blank");
 }
-
 function changeStudyDay(delta) { stopTts(); studyDay = Math.min(365, Math.max(1, studyDay + delta)); localStorage.setItem("dw_studyDay", studyDay); selectedStudyVerse = null; loadStudyDay(); }
 function onStudyVerseTap(weekNum, book, chap, verse) {
   selectedStudyVerse = verse;
@@ -3189,9 +3164,12 @@ function pinAsWeeklyMemory(weekNum, book, chap, verse) {
 }
 function shareStudy() {
   const entry = DEEP_STUDY_365[studyDay - 1], note = document.getElementById("studyNotes").value.trim();
-  window.open(`https://wa.me/?text=${encodeURIComponent(`*Daily Bible Deep Study — Day ${studyDay}*\n*${entry.book} ${entry.chap}*\n_${entry.pillar}_\n\n${note || "Meditating on God's Word today!"}`)}`, "_blank");
-}
+  window.open(`https://wa.me/?text=${encodeURIComponent(`*Daily Bible Deep Study — Day ${studyDay}*
+*${entry.book} ${entry.chap}*
+_${entry.pillar}_
 
+${note || "Meditating on God's Word today!"}`)}`, "_blank");
+}
 function changeMemWeek(delta) { stopTts(); memWeek = ((memWeek - 1 + delta + 52) % 52) + 1; localStorage.setItem("dw_memWeek", memWeek); verseHidden = false; document.getElementById("memCompareBox").style.display = "none"; loadMemoryWeek(); }
 function getMemoryTargetForWeek(weekNum) {
   const custom = localStorage.getItem(`dw_custom_mem_${weekNum}`);
@@ -3215,7 +3193,6 @@ async function loadMemoryWeek() {
   box.textContent = displayTxt; hdrTxt.textContent = displayTxt;
   initMemoryExercises(found ? found.text : "");
 }
-
 // --- THREE MEMORY VERSE EXERCISES ---
 let currentMemPlainText = "";
 let activeMemExercise = "blanks";
@@ -3224,7 +3201,6 @@ let memFirstLetterPeeking = false;
 let memOrderOriginalTokens = [];
 let memOrderShuffledTokens = [];
 let memOrderChosenIndices = [];
-
 function initMemoryExercises(rawVerseText) {
   currentMemPlainText = String(rawVerseText || "").replace(/\s+/g, " ").trim();
   memFirstLetterPeeking = false;
@@ -3232,7 +3208,6 @@ function initMemoryExercises(rawVerseText) {
   renderMemFirstLetterExercise(true);
   buildMemOrderExercise();
 }
-
 function switchMemExercise(mode) {
   activeMemExercise = mode;
   ["blanks", "firstletter", "order"].forEach(m => {
@@ -3242,7 +3217,6 @@ function switchMemExercise(mode) {
     if (panel) panel.style.display = m === mode ? "block" : "none";
   });
 }
-
 function resetCurrentMemExercise() {
   if (activeMemExercise === "blanks") buildMemBlanksExercise();
   else if (activeMemExercise === "firstletter") {
@@ -3250,11 +3224,9 @@ function resetCurrentMemExercise() {
     renderMemFirstLetterExercise(true);
   } else if (activeMemExercise === "order") buildMemOrderExercise();
 }
-
 function normalizeMemWord(w) {
   return String(w || "").toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 }
-
 // Exercise 1: Fill in the Missing Words
 function buildMemBlanksExercise() {
   const container = document.getElementById("memBlanksContainer");
@@ -3292,7 +3264,6 @@ function buildMemBlanksExercise() {
     return `${lead}<input type="text" class="mem-blank-input" id="memBlankIn-${curBlank}" style="width:${widthPx}px;" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Missing word ${curBlank + 1}">${trail}`;
   }).join(" ");
 }
-
 function checkMemBlanks() {
   const fb = document.getElementById("memBlanksFeedback");
   if (!memBlankTargets.length) return;
@@ -3314,7 +3285,6 @@ function checkMemBlanks() {
       : `${correct} of ${memBlankTargets.length} words matched. Adjust any highlighted boxes and check again.`;
   }
 }
-
 // Exercise 2: First-Letter Recall Prompt + Typed Recall Check
 function renderMemFirstLetterExercise(clearInput = false) {
   const box = document.getElementById("memFirstLetterBox");
@@ -3345,7 +3315,6 @@ function renderMemFirstLetterExercise(clearInput = false) {
   }).join(" ");
   box.textContent = cue;
 }
-
 function checkMemFirstLetterTyped() {
   const inp = document.getElementById("memFirstLetterInput");
   const fb = document.getElementById("memFirstLetterFeedback");
@@ -3366,12 +3335,10 @@ function checkMemFirstLetterTyped() {
     fb.textContent = `Matched ${matched} of ${targetWords.length} words (typed ${typedWords.length} words). Check spelling or word order and try again.`;
   }
 }
-
 function toggleFirstLetterPeek() {
   memFirstLetterPeeking = !memFirstLetterPeeking;
   renderMemFirstLetterExercise(false);
 }
-
 // Exercise 3: Word Order Builder
 function buildMemOrderExercise() {
   const fb = document.getElementById("memOrderFeedback");
@@ -3384,7 +3351,6 @@ function buildMemOrderExercise() {
     return;
   }
   const rawWords = currentMemPlainText.split(" ");
-  // Group into manageable chunks if verse is very long so it stays smooth on a phone screen
   if (rawWords.length > 18) {
     const chunks = [];
     for (let i = 0; i < rawWords.length; i += 2) {
@@ -3400,7 +3366,6 @@ function buildMemOrderExercise() {
   memOrderChosenIndices = [];
   renderMemOrderExercise();
 }
-
 function renderMemOrderExercise() {
   const built = document.getElementById("memOrderBuilt");
   const pool = document.getElementById("memOrderPool");
@@ -3417,7 +3382,6 @@ function renderMemOrderExercise() {
     `<span class="mem-word-chip ${usedSet.has(sIdx) ? "used" : ""}" onclick="pickMemOrderToken(${sIdx})">${item.text}</span>`
   ).join("");
 }
-
 function pickMemOrderToken(sIdx) {
   if (!memOrderChosenIndices.includes(sIdx)) {
     memOrderChosenIndices.push(sIdx);
@@ -3426,510 +3390,483 @@ function pickMemOrderToken(sIdx) {
     renderMemOrderExercise();
   }
 }
-
 function removeMemOrderToken(pos) {
   memOrderChosenIndices.splice(pos, 1);
   const fb = document.getElementById("memOrderFeedback");
   if (fb) fb.textContent = "";
   renderMemOrderExercise();
 }
-
 function checkMemOrder() {
   const fb = document.getElementById("memOrderFeedback");
   if (!fb || !memOrderOriginalTokens.length) return;
   if (memOrderChosenIndices.length < memOrderOriginalTokens.length) {
-    fb.textContent = `Place all ${memOrderOriginalTokens.length} parts first (${memOrderChosenIndices.length}/${memOrderOriginalTokens.length} placed).`;
+    fb.textContent = `Place all ${memOrderOriginalTokens.length} segments first (${memOrderChosenIndices.length} placed so far).`;
     return;
   }
   const builtStr = memOrderChosenIndices.map(sIdx => memOrderShuffledTokens[sIdx].text).join(" ");
-  const targetStr = memOrderOriginalTokens.join(" ");
-  fb.textContent = builtStr === targetStr
-    ? "Well done! You assembled the entire memory verse in exact order."
-    : "Not quite in order yet — tap any misplaced word above to remove it and try again.";
+  if (builtStr === memOrderOriginalTokens.join(" ")) {
+    fb.textContent = "Perfect order! You reconstructed the entire memory verse accurately.";
+  } else {
+    fb.textContent = "Not quite in sequence yet—tap any misplaced segment above to remove and reorder.";
+  }
 }
 function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText").classList.toggle("blur", verseHidden); }
-function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
-function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEndlessSwipeHeader = false) {
-  const specs = [
-    ["KJV", "KJV (King James)", "var(--gold-glow)"],
-    ["NKJV", "NKJV (New King James)", "#fbbf24"],
-    ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
-    ["NLT", "NLT (New Living)", "#38bdf8"],
-    ["AMP", "AMP (Amplified)", "#c084fc"],
-    ["MSG", "MSG (The Message)", "#10b981"],
-    ["BSB", "BSB (Berean Standard)", "#f59e0b"]
-  ];
-  const headerHtml = showEndlessSwipeHeader
-    ? `<div class="cmp-head"><span class="cmp-title">${book} ${chap}:${vNum}</span><span class="cmp-swipe-hint">Swipe ← Prev • Next → (Endless)</span></div>`
-    : "";
-  return headerHtml + specs.map(([, title, color], idx) => {
-    const arr = resultsArr[idx];
-    const txt = (arr && arr.find(v => v.verse === vNum)?.text) || "Not cached offline yet";
-    return `<div class="cmp-item"><strong style="color:${color};">${title}:</strong><br>${txt}</div>`;
-  }).join("");
-}
-async function fetchAllSevenTranslations(book, chap) {
-  return Promise.all(["KJV", "NKJV", "YOR", "NLT", "AMP", "MSG", "BSB"].map(v => fetchChapter(book, chap, v)));
-}
-let memCompareOpen = false;
-let memCompareSeq = 0;
-function setMemCompareOpen(open) {
-  memCompareOpen = open;
-  const box = document.getElementById("memCompareBox");
-  const btn = document.getElementById("memCompareToggleBtn");
-  if (box) box.style.display = open ? "block" : "none";
-  if (btn) btn.classList.toggle("active-toggle", open);
-  if (!open) memCompareSeq++;
+function shareMemoryVerse() {
+  const ref = document.getElementById("memRef").textContent, txt = document.getElementById("memText").textContent;
+  window.open(`https://wa.me/?text=${encodeURIComponent(`*Weekly Memory Verse — Week ${memWeek}*
+*${ref}*
+${txt}`)}`, "_blank");
 }
 async function compareMemoryVersions() {
   const box = document.getElementById("memCompareBox");
-  if (memCompareOpen && box && box.style.display !== "none") {
-    setMemCompareOpen(false);
+  const btn = document.getElementById("memCompareToggleBtn");
+  if (box.style.display === "block") {
+    box.style.display = "none";
+    if (btn) btn.classList.remove("active-toggle");
     return;
   }
-  const seq = ++memCompareSeq;
   const target = getMemoryTargetForWeek(memWeek);
-  setMemCompareOpen(true);
-  box.innerHTML = "Loading all 7 translations...";
-  const all = await fetchAllSevenTranslations(target.book, target.chap);
-  if (seq !== memCompareSeq || !memCompareOpen) return;
-  box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all, false);
+  box.style.display = "block";
+  if (btn) btn.classList.add("active-toggle");
+  box.innerHTML = `<div style="color:var(--text-muted);">Loading 7 translations for ${target.book} ${target.chap}:${target.verse}...</div>`;
+  const [bId, , , usfm] = getBookMeta(target.book);
+  const vers = [["KJV","KJV"],["NKJV","NKJV"],["YOR","Yoruba"],["NLT","NLT"],["AMP","AMP"],["MSG","MSG"],["BSB","BSB"]];
+  const results = await Promise.all(vers.map(async ([code, name]) => {
+    const ch = await fetchChapter(target.book, target.chap, code);
+    const found = ch && ch.find(x => x.verse === target.verse);
+    if (found) return { name, text: found.text };
+    try {
+      const r = await fetchWithTimeout(`https://bolls.life/get-verse/${code}/${bId}/${target.chap}/${target.verse}/`, 5000);
+      const d = await r.json();
+      if (d && d.text) return { name, text: stripTags(d.text.replace(/<S>.*?<\/S>/gi, "")) };
+    } catch (e) {}
+    return { name, text: "Tap Download to save offline" };
+  }));
+  box.innerHTML = `<div class="cmp-head"><span class="cmp-title">${target.book} ${target.chap}:${target.verse}</span><button class="sm secondary" onclick="compareMemoryVersions()">✕ Close</button></div>` +
+    results.map(r => `<div class="cmp-item"><strong style="color:var(--gold-glow);">${r.name}:</strong> ${r.text}</div>`).join("");
 }
-
-// --- TAB 4: BIBLE READER & TOGGLEABLE ENDLESS COMPARE ---
-function populateBooks() {
-  const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  document.getElementById("readBook").innerHTML = opts;
-  document.getElementById("toolBook").innerHTML = opts;
-  document.getElementById("offlineCommBook").innerHTML = opts;
+function initReader() {
+  const bSel = document.getElementById("readBook"), tSel = document.getElementById("toolBook"), offCommBook = document.getElementById("offlineCommBook");
+  const opts = BOOKS.map(b => `<option value="${b[1]}">${b[1]}</option>`).join("");
+  bSel.innerHTML = opts; tSel.innerHTML = opts; offCommBook.innerHTML = opts;
+  bSel.value = "John"; tSel.value = "John"; offCommBook.value = "John";
+  updateReadChapters(); updateToolChapters();
+  onNavigatorModeChange(currentNavigatorMode);
 }
 function updateReaderHudLabel() {
   const b = document.getElementById("readBook")?.value || "John";
-  const c = document.getElementById("readChap")?.value || 1;
+  const c = document.getElementById("readChap")?.value || "1";
+  const v = selectedReaderVerse || 1;
   const badge = document.getElementById("readerActiveChapterBadge");
-  if (badge) badge.textContent = `${b} ${c}`;
+  if (badge) badge.textContent = `${b} ${c}:${v}`;
 }
-function updateReadChapters(preserveOpts = null) {
-  stopTts();
-  const b = document.getElementById("readBook").value;
-  const count = getBookMeta(b)[2];
-  document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
-  document.getElementById("toolBook").value = b;
-  updateToolChapters(false);
-  updateReaderHudLabel();
+function updateReadChapters(loadOpts = null) {
+  const b = document.getElementById("readBook").value, max = getBookMeta(b)[2], cSel = document.getElementById("readChap");
+  cSel.innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
+  selectedReaderVerse = loadOpts?.targetVerse || 1;
   syncFsMiniHudControls();
-  if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
-  loadReadChapter(preserveOpts);
+  renderWheelerControls(true);
+  loadReadChapter(loadOpts || { targetVerse: 1, scrollTop: true });
 }
-function setCompareBoxVisible(visible) {
-  const box = document.getElementById("compareBox");
-  const btn = document.getElementById("compareToggleBtn");
-  if (box) box.style.display = visible ? "block" : "none";
-  if (btn) btn.classList.toggle("active-toggle", visible);
-  if (!visible) compareTarget = null;
-}
-async function loadReadChapter(preserveOpts = null) {
+function stepReadChap(delta) {
   stopTts();
-  updateReaderHudLabel();
-  setCompareBoxVisible(false);
-  const b = document.getElementById("readBook").value;
-  const c = document.getElementById("readChap").value;
-  document.getElementById("toolBook").value = b;
-  document.getElementById("toolChap").value = c;
-  syncFsMiniHudControls();
-  const box = document.getElementById("readScripture");
-  if (!preserveOpts?.silentLoad) box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
-  const verses = await fetchChapter(b, c);
-  if (!verses || verses.length === 0) {
-    currentLoadedVerses = [];
-    box.innerHTML = "<p>Could not load chapter right now. Go to <strong>Download</strong> while online to save the full Bible.</p>";
-    return;
-  }
-  currentLoadedVerses = verses;
-  const maxVerse = verses[verses.length - 1].verse;
-  const minVerse = verses[0].verse;
-  const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
-  const fromSelect = document.getElementById("readVerseFrom");
-  const toSelect = document.getElementById("readVerseTo");
-  fromSelect.innerHTML = vOpts;
-  toSelect.innerHTML = vOpts;
-  const hasCustomRange = preserveOpts &&
-    Number.isInteger(preserveOpts.rangeFrom) &&
-    Number.isInteger(preserveOpts.rangeTo) &&
-    !(preserveOpts.rangeFrom === minVerse && preserveOpts.rangeTo === maxVerse);
-  if (hasCustomRange) {
-    const start = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeFrom));
-    const end = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeTo));
-    fromSelect.value = Math.min(start, end);
-    toSelect.value = Math.max(start, end);
-    selectedReaderVerse = (preserveOpts.targetVerse && preserveOpts.targetVerse >= Math.min(start, end) && preserveOpts.targetVerse <= Math.max(start, end))
-      ? preserveOpts.targetVerse : Math.min(start, end);
-    renderVerses(verses.filter(v => v.verse >= Math.min(start, end) && v.verse <= Math.max(start, end)));
-  } else {
-    fromSelect.value = minVerse;
-    toSelect.value = maxVerse;
-    const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
-    selectedReaderVerse = verses.some(v => v.verse === requestedVerse) ? requestedVerse : minVerse;
-    renderVerses(verses);
-  }
-  if (preserveOpts?.scrollTop) {
-    box.scrollTop = 0;
-  } else {
-    restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, preserveOpts?.targetVerse);
+  const bSel = document.getElementById("readBook");
+  const cSel = document.getElementById("readChap");
+  const curIdx = BOOKS.findIndex(item => item[1] === bSel.value);
+  const curChap = Number(cSel.value || 1);
+  const maxChap = getBookMeta(bSel.value)[2];
+  if (delta > 0) {
+    if (curChap < maxChap) {
+      cSel.value = String(curChap + 1);
+      selectedReaderVerse = 1;
+      syncFsMiniHudControls();
+      renderWheelerControls(true);
+      loadReadChapter({ targetVerse: 1, scrollTop: true });
+    } else if (curIdx >= 0 && curIdx < BOOKS.length - 1) {
+      bSel.value = BOOKS[curIdx + 1][1];
+      updateReadChapters({ targetVerse: 1, scrollTop: true });
+    }
+  } else if (delta < 0) {
+    if (curChap > 1) {
+      cSel.value = String(curChap - 1);
+      selectedReaderVerse = 1;
+      syncFsMiniHudControls();
+      renderWheelerControls(true);
+      loadReadChapter({ targetVerse: 1, scrollTop: true });
+    } else if (curIdx > 0) {
+      const prevBook = BOOKS[curIdx - 1];
+      bSel.value = prevBook[1];
+      const prevMax = prevBook[2];
+      cSel.innerHTML = Array.from({ length: prevMax }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
+      cSel.value = String(prevMax);
+      selectedReaderVerse = 1;
+      syncFsMiniHudControls();
+      renderWheelerControls(true);
+      loadReadChapter({ targetVerse: 1, scrollTop: true });
+    }
   }
 }
-function selectReaderVerse(vNum) {
+function onReaderVerseClick(vNum) {
   selectedReaderVerse = vNum;
   document.querySelectorAll("#readScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `rv-${vNum}`));
-  setTtsStatus("reader", `Selected Verse ${vNum}`);
+  const fromEl = document.getElementById("readVerseFrom");
+  const toEl = document.getElementById("readVerseTo");
+  if (fromEl) fromEl.value = String(vNum);
+  if (toEl && Number(toEl.value) < vNum) toEl.value = String(vNum);
+  updateReaderHudLabel();
+  const cmpBox = document.getElementById("compareBox");
+  if (cmpBox && cmpBox.style.display === "block") {
+    const b = document.getElementById("readBook").value;
+    const c = Number(document.getElementById("readChap").value);
+    compareTarget = { book: b, chap: c, verse: vNum };
+    renderCompareTranslations(b, c, vNum);
+  }
 }
-function renderVerses(list) {
-  const b = document.getElementById("readBook").value;
-  const c = Number(document.getElementById("readChap").value);
-  const ver = getVersion();
-  const hlMap = getChapterHighlights(b, c, ver);
-  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver;
-  const box = document.getElementById("readScripture");
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${b} ${c} (${label})</h3>` +
-    list.map(v => {
-      const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
-      const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-      return `<p id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
-    }).join("");
+function populateVerseSelectors(verses, preserveOpts = null) {
+  const fromEl = document.getElementById("readVerseFrom"), toEl = document.getElementById("readVerseTo");
+  if (!fromEl || !toEl) return;
+  fromEl.innerHTML = verses.map(v => `<option value="${v.verse}">From v.${v.verse}</option>`).join("");
+  toEl.innerHTML = verses.map(v => `<option value="${v.verse}">To v.${v.verse}</option>`).join("");
+  const maxV = verses[verses.length - 1]?.verse || 1;
+  const targetV = preserveOpts?.targetVerse || selectedReaderVerse || 1;
+  fromEl.value = preserveOpts?.rangeFrom && verses.some(v => v.verse === preserveOpts.rangeFrom) ? String(preserveOpts.rangeFrom) : (verses.some(v => v.verse === targetV) ? String(targetV) : "1");
+  toEl.value = preserveOpts?.rangeTo && verses.some(v => v.verse === preserveOpts.rangeTo) ? String(preserveOpts.rangeTo) : String(maxV);
 }
 function filterPassageRange() {
-  stopTts();
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
   const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
   const start = Math.min(fromV, toV), end = Math.max(fromV, toV);
   selectedReaderVerse = start;
-  renderVerses(currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end));
-  setTtsStatus("reader", `Range: Verses ${start}–${end}`);
+  updateReaderHudLabel();
+  document.querySelectorAll("#readScripture .verse-p").forEach(el => {
+    const vNum = parseInt(el.id.replace("rv-", ""));
+    el.style.display = (vNum >= start && vNum <= end) ? "block" : "none";
+    el.classList.toggle("selected-verse", vNum === selectedReaderVerse);
+  });
+  const targetEl = document.getElementById(`rv-${start}`);
+  if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-function stepReadChap(delta) {
-  const bEl = document.getElementById("readBook"), cEl = document.getElementById("readChap");
-  const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = BOOKS[bookIdx][2];
-  const nextChap = Number(cEl.value) + delta;
-  selectedReaderVerse = 1;
-  if (nextChap >= 1 && nextChap <= maxChap) {
-    cEl.value = nextChap;
-    if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
-    loadReadChapter({ targetVerse: 1, scrollTop: true });
-  } else if (nextChap < 1 && bookIdx > 0) {
-    const prevBook = BOOKS[bookIdx - 1];
-    bEl.value = prevBook[1];
-    cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
-    cEl.value = prevBook[2];
-    if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
-    loadReadChapter({ targetVerse: 1, scrollTop: true });
-  } else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) {
-    const nextBook = BOOKS[bookIdx + 1];
-    bEl.value = nextBook[1];
-    cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
-    cEl.value = 1;
-    if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
-    loadReadChapter({ targetVerse: 1, scrollTop: true });
+async function loadReadChapter(preserveOpts = null) {
+  const b = document.getElementById("readBook").value, c = Number(document.getElementById("readChap").value);
+  syncFsMiniHudControls();
+  updateReaderHudLabel();
+  if (currentNavigatorMode === "wheeler") renderWheelerControls(false);
+  const box = document.getElementById("readScripture");
+  if (!preserveOpts?.silentLoad) box.innerHTML = `<p style="color:var(--text-muted);">Loading ${b} ${c}...</p>`;
+  const verses = await fetchChapter(b, c);
+  if (!verses) { currentLoadedVerses = []; box.innerHTML = "<p>Could not load chapter right now.</p>"; return; }
+  currentLoadedVerses = verses;
+  const targetV = preserveOpts?.targetVerse || selectedReaderVerse || 1;
+  selectedReaderVerse = verses.some(v => v.verse === targetV) ? targetV : (verses[0]?.verse || 1);
+  updateReaderHudLabel();
+  populateVerseSelectors(verses, preserveOpts);
+  const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion(), hlMap = getChapterHighlights(b, c, getVersion());
+  box.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${b} ${c} (${label})</h3>` +
+    verses.map(v => {
+      const hlColor = hlMap[String(v.verse)] || "", hlClass = hlColor ? ` hl-${hlColor}` : "";
+      return `<p id="rv-${v.verse}" class="verse-p${hlClass} ${v.verse === selectedReaderVerse ? "selected-verse" : ""}" onclick="onReaderVerseClick(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
+    }).join("");
+  if (preserveOpts?.rangeFrom || preserveOpts?.rangeTo) filterPassageRange();
+  if (preserveOpts?.anchor) restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts.anchor, selectedReaderVerse);
+  else if (preserveOpts?.scrollTop) box.scrollTop = 0;
+  else {
+    const el = document.getElementById(`rv-${selectedReaderVerse}`);
+    if (el) {
+      const prevBehavior = box.style.scrollBehavior;
+      box.style.scrollBehavior = "auto";
+      box.scrollTop = Math.max(0, el.offsetTop - box.offsetTop - 8);
+      requestAnimationFrame(() => { box.style.scrollBehavior = prevBehavior || ""; });
+    }
   }
 }
-async function renderCompareTarget(bookName, chapNum, verseNum) {
-  const seq = ++compareRequestSeq;
-  compareTarget = { book: bookName, chap: chapNum, verse: verseNum };
-  setCompareBoxVisible(true);
+function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\]/g, "\$&"); }
+function highlightQueryMatch(text, query) {
+  if (!query) return text;
+  try { return text.replace(new RegExp(`(${escapeRegex(query)})`, "gi"), `<mark class="search-hit">$1</mark>`); } catch (e) { return text; }
+}
+function closeSearchResults() {
+  const resBox = document.getElementById("searchResults");
+  if (resBox) resBox.innerHTML = "";
+}
+async function searchBible() {
+  const q = document.getElementById("searchInput").value.trim(), ver = getVersion(), resBox = document.getElementById("searchResults");
+  if (!q) return;
+  resBox.innerHTML = `<p style='color:var(--text-muted);font-size:0.84rem;'>Searching ${ver}...</p>`;
+  try {
+    let matches = [];
+    if (ver === "YOR") {
+      const db = await openOfflineDB();
+      const allKeys = await new Promise(resolve => { const tx = db.transaction("chapters", "readonly"); const req = tx.objectStore("chapters").getAllKeys(); req.onsuccess = () => resolve(req.result || []); req.onerror = () => resolve([]); });
+      const yorKeys = allKeys.filter(k => String(k).startsWith("ch_YOR_"));
+      const qLow = q.toLowerCase();
+      for (const k of yorKeys) {
+        const [, , bIdStr, cStr] = String(k).split("_");
+        const bMeta = BOOKS.find(b => b[0] === Number(bIdStr));
+        if (!bMeta) continue;
+        const chVerses = await idbGet("chapters", k);
+        if (Array.isArray(chVerses)) {
+          for (const v of chVerses) {
+            if (v.text.toLowerCase().includes(qLow)) { matches.push({ bookName: bMeta[1], chapter: Number(cStr), verse: v.verse, text: v.text }); if (matches.length >= 25) break; }
+          }
+        }
+        if (matches.length >= 25) break;
+      }
+      if (matches.length === 0) { resBox.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);">No cached Yoruba matches for "${q}".</p>`; return; }
+    } else {
+      const res = await fetchWithTimeout(`https://bolls.life/find/${ver}/?search=${encodeURIComponent(q)}`, 6000);
+      const data = await res.json();
+      if (!data || data.length === 0) { resBox.innerHTML = `<p style="font-size:0.84rem;">No results found for "${q}".</p>`; return; }
+      matches = data.slice(0, 20).map(item => {
+        const bookName = BOOKS.find(b => b[0] === item.book)?.[1] || "Genesis";
+        return { bookName, chapter: item.chapter, verse: item.verse, text: stripTags(item.text.replace(/<S>.*?<\/S>/gi, "")) };
+      });
+    }
+    resBox.innerHTML = `<div class="res-header"><span style="font-size:0.78rem;color:var(--gold-glow);font-weight:700;">Results for "${q}" (${matches.length})</span><button class="sm secondary" onclick="closeSearchResults()">✕ Close</button></div>` +
+      matches.map(item => `<div class="res-item" onclick="jumpToPassage('${item.bookName}', ${item.chapter}, ${item.verse})"><strong style="color:var(--gold-glow);">${item.bookName} ${item.chapter}:${item.verse}</strong><div style="font-size:0.84rem;margin-top:3px;color:var(--text-light);">${highlightQueryMatch(item.text, q)}</div></div>`).join("");
+  } catch (e) { resBox.innerHTML = "<p style='font-size:0.84rem;'>Search needs internet for uncached books.</p>"; }
+}
+async function jumpToPassage(bookName, chap, verse) {
+  stopTts();
+  switchTab("reader");
+  document.getElementById("readBook").value = bookName;
+  const max = getBookMeta(bookName)[2];
+  document.getElementById("readChap").innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
+  document.getElementById("readChap").value = String(chap);
+  selectedReaderVerse = Number(verse) || 1;
+  syncFsMiniHudControls();
+  renderWheelerControls(true);
+  await loadReadChapter({ targetVerse: selectedReaderVerse });
+  const el = document.getElementById(`rv-${selectedReaderVerse}`);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+async function renderCompareTranslations(bookName, chapNum, verseNum) {
   const box = document.getElementById("compareBox");
-  box.innerHTML = `<div class="cmp-head"><span class="cmp-title">${bookName} ${chapNum}:${verseNum}</span><span class="cmp-swipe-hint">Loading all 7 translations...</span></div>`;
-  const all = await fetchAllSevenTranslations(bookName, chapNum);
-  if (seq !== compareRequestSeq) return;
-  const primaryList = all[0] || all.find(a => Array.isArray(a) && a.length > 0) || [];
-  let resolvedVerse = verseNum;
-  if (primaryList.length > 0 && !primaryList.some(v => v.verse === verseNum)) {
-    resolvedVerse = verseNum < primaryList[0].verse ? primaryList[primaryList.length - 1].verse : primaryList[0].verse;
-    compareTarget.verse = resolvedVerse;
+  if (!box) return;
+  const reqId = ++compareRequestSeq;
+  box.style.display = "block";
+  box.innerHTML = `<div style="color:var(--text-muted);">Loading 7 translations for ${bookName} ${chapNum}:${verseNum}...</div>`;
+  const [bId] = getBookMeta(bookName);
+  const vers = [["KJV","KJV"],["NKJV","NKJV"],["YOR","Yoruba"],["NLT","NLT"],["AMP","AMP"],["MSG","MSG"],["BSB","BSB"]];
+  const results = await Promise.all(vers.map(async ([code, name]) => {
+    const ch = await fetchChapter(bookName, chapNum, code);
+    const found = ch && ch.find(x => x.verse === verseNum);
+    if (found) return { name, text: found.text };
+    try {
+      const r = await fetchWithTimeout(`https://bolls.life/get-verse/${code}/${bId}/${chapNum}/${verseNum}/`, 5000);
+      const d = await r.json();
+      if (d && d.text) return { name, text: stripTags(d.text.replace(/<S>.*?<\/S>/gi, "")) };
+    } catch (e) {}
+    return { name, text: "Tap Download to save offline" };
+  }));
+  if (reqId !== compareRequestSeq) return;
+  box.innerHTML = `
+    <div class="cmp-head">
+      <div>
+        <div class="cmp-title">${bookName} ${chapNum}:${verseNum}</div>
+        <div class="cmp-swipe-hint">Swipe L/R here for prev/next verse • Tap Compare again to close</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button class="sm secondary" onclick="stepCompareVerse(-1)" title="Previous Verse">‹</button>
+        <button class="sm secondary" onclick="stepCompareVerse(1)" title="Next Verse">›</button>
+        <button class="sm secondary" onclick="closeCompareBox()">✕</button>
+      </div>
+    </div>` +
+    results.map(r => `<div class="cmp-item"><strong style="color:var(--gold-glow);">${r.name}:</strong> ${r.text}</div>`).join("");
+}
+function closeCompareBox() {
+  const box = document.getElementById("compareBox");
+  const btn = document.getElementById("compareToggleBtn");
+  if (box) box.style.display = "none";
+  if (btn) btn.classList.remove("active-toggle");
+}
+async function stepCompareVerse(delta) {
+  if (!compareTarget) return;
+  let bIdx = BOOKS.findIndex(b => b[1] === compareTarget.book);
+  if (bIdx < 0) bIdx = 0;
+  let chap = compareTarget.chap;
+  let verse = compareTarget.verse + delta;
+  if (verse >= 1) {
+    const chVerses = await fetchChapter(BOOKS[bIdx][1], chap, getVersion());
+    const maxV = chVerses && chVerses.length > 0 ? chVerses[chVerses.length - 1].verse : 35;
+    if (verse > maxV) {
+      if (chap < BOOKS[bIdx][2]) {
+        chap++;
+        verse = 1;
+      } else if (bIdx < BOOKS.length - 1) {
+        bIdx++;
+        chap = 1;
+        verse = 1;
+      } else {
+        return;
+      }
+    }
+  } else {
+    if (chap > 1) {
+      chap--;
+    } else if (bIdx > 0) {
+      bIdx--;
+      chap = BOOKS[bIdx][2];
+    } else {
+      return;
+    }
+    const prevChVerses = await fetchChapter(BOOKS[bIdx][1], chap, getVersion());
+    verse = prevChVerses && prevChVerses.length > 0 ? prevChVerses[prevChVerses.length - 1].verse : 1;
   }
-  box.innerHTML = buildAllTranslationsComparisonHtml(bookName, chapNum, resolvedVerse, all, true);
+  const nextBook = BOOKS[bIdx][1];
+  compareTarget = { book: nextBook, chap, verse };
+  if (document.getElementById("readBook").value !== nextBook) {
+    document.getElementById("readBook").value = nextBook;
+    const max = getBookMeta(nextBook)[2];
+    document.getElementById("readChap").innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
+  }
+  document.getElementById("readChap").value = String(chap);
+  selectedReaderVerse = verse;
+  await loadReadChapter({ targetVerse: verse });
+  await renderCompareTranslations(nextBook, chap, verse);
 }
 async function compareVerseOne() {
   const box = document.getElementById("compareBox");
+  const btn = document.getElementById("compareToggleBtn");
+  if (box && box.style.display === "block") {
+    closeCompareBox();
+    return;
+  }
   const b = document.getElementById("readBook").value;
   const c = Number(document.getElementById("readChap").value);
-  const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
-  if (box && box.style.display !== "none" && compareTarget &&
-      compareTarget.book === b && compareTarget.chap === c && compareTarget.verse === vNum) {
-    compareRequestSeq++;
-    setCompareBoxVisible(false);
-    return;
-  }
-  await renderCompareTarget(b, c, vNum);
+  const v = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
+  compareTarget = { book: b, chap: c, verse: v };
+  if (btn) btn.classList.add("active-toggle");
+  await renderCompareTranslations(b, c, v);
 }
-async function stepCompareVerseEndless(delta) {
-  if (!compareTarget) return;
-  let { book, chap, verse } = compareTarget;
-  let bIdx = BOOKS.findIndex(item => item[1] === book);
-  if (bIdx < 0) bIdx = 0;
-  let chapVerses = await fetchChapter(book, chap, "KJV") || await fetchChapter(book, chap, getVersion());
-  const pos = chapVerses ? chapVerses.findIndex(v => v.verse === verse) : -1;
-  if (delta > 0) {
-    if (chapVerses && pos >= 0 && pos + 1 < chapVerses.length) verse = chapVerses[pos + 1].verse;
-    else if (chap < BOOKS[bIdx][2]) { chap += 1; const nv = await fetchChapter(book, chap, "KJV") || await fetchChapter(book, chap, getVersion()); verse = nv?.[0]?.verse || 1; }
-    else { bIdx = (bIdx + 1) % BOOKS.length; book = BOOKS[bIdx][1]; chap = 1; const nv = await fetchChapter(book, chap, "KJV") || await fetchChapter(book, chap, getVersion()); verse = nv?.[0]?.verse || 1; }
-  } else {
-    if (chapVerses && pos > 0) verse = chapVerses[pos - 1].verse;
-    else if (chap > 1) { chap -= 1; const pv = await fetchChapter(book, chap, "KJV") || await fetchChapter(book, chap, getVersion()); verse = pv?.[pv.length - 1]?.verse || 1; }
-    else { bIdx = (bIdx - 1 + BOOKS.length) % BOOKS.length; book = BOOKS[bIdx][1]; chap = BOOKS[bIdx][2]; const pv = await fetchChapter(book, chap, "KJV") || await fetchChapter(book, chap, getVersion()); verse = pv?.[pv.length - 1]?.verse || 1; }
-  }
-  await renderCompareTarget(book, chap, verse);
-}
-
-function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
-function highlightSearchTerms(text, query) {
-  const safeText = stripTags(text), terms = query.trim().split(/\s+/).filter(Boolean).map(escapeRegExp);
-  if (terms.length === 0) return safeText;
-  return safeText.replace(new RegExp(`(${terms.join("|")})`, "gi"), `<mark class="search-hit">$1</mark>`);
-}
-function clearSearchResults() { const resBox = document.getElementById("searchResults"); if (resBox) resBox.innerHTML = ""; }
-function renderSearchItems(headingText, items) {
-  return `<div class="res-header"><span style="font-size:0.78rem;color:var(--gold-glow);font-weight:700;">${headingText}</span><button class="sm secondary" onclick="clearSearchResults()">✕ Clear</button></div>` + items.join("");
-}
-async function searchOfflineIndexedDB(query, ver) {
-  const lower = query.toLowerCase();
-  try {
-    const db = await openOfflineDB();
-    return await new Promise((resolve) => {
-      const matches = [], timer = setTimeout(() => resolve(matches), 2500);
-      const req = db.transaction("chapters", "readonly").objectStore("chapters").openCursor();
-      req.onsuccess = (e) => {
-        const cursor = e.target.result;
-        if (cursor && matches.length < 20) {
-          const key = String(cursor.key);
-          if (key.startsWith(`ch_${ver}_`)) {
-            const parts = key.split("_"), bName = BOOKS.find(x => x[0] === Number(parts[2]))?.[1] || "Genesis", chap = Number(parts[3]);
-            for (const v of cursor.value) {
-              if (v.text && v.text.toLowerCase().includes(lower)) { matches.push({ bName, chap, verse: v.verse, text: v.text }); if (matches.length >= 20) break; }
-            }
-          }
-          cursor.continue();
-        } else { clearTimeout(timer); resolve(matches); }
-      };
-      req.onerror = () => { clearTimeout(timer); resolve(matches); };
-    });
-  } catch (e) { return []; }
-}
-async function searchBible() {
-  const query = document.getElementById("searchInput").value.trim(), resBox = document.getElementById("searchResults");
-  if (!query) return;
-  resBox.innerHTML = "<p style='color:var(--text-muted);font-size:0.8rem;'>Searching Bible...</p>";
-  const activeVer = getVersion(), localMatches = await searchOfflineIndexedDB(query, activeVer);
-  if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
-    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer}:`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`));
-    return;
-  }
-  const ver = activeVer === "YOR" ? "KJV" : activeVer;
-  try {
-    const res = await fetchWithTimeout(`https://bolls.life/v2/find/${ver}/?search=${encodeURIComponent(query)}`, 8000);
-    const data = await res.json();
-    if (data?.results?.length > 0) {
-      resBox.innerHTML = renderSearchItems("Top matches (tap verse to open full chapter):", data.results.slice(0, 12).map(r => {
-        const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
-        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})"><strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(stripTags(r.text.replace(/<S>.*?<\/S>/gi, "")), query)}</span></div>`;
-      }));
-    } else if (localMatches.length > 0) {
-      resBox.innerHTML = renderSearchItems("Local matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`));
-    } else resBox.innerHTML = renderSearchItems("No matching verses found.", []);
-  } catch (e) {
-    resBox.innerHTML = localMatches.length > 0
-      ? renderSearchItems("Offline matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`))
-      : renderSearchItems("Offline search only searches downloaded/cached chapters.", []);
-  }
-}
-async function jumpToPassage(book, chap, verse) {
-  document.getElementById("readBook").value = book;
-  const count = getBookMeta(book)[2];
-  document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
-  document.getElementById("readChap").value = chap;
-  document.getElementById("toolBook").value = book;
-  updateToolChapters(false);
-  document.getElementById("toolChap").value = chap;
-  const targetVerse = verse ? Number(verse) : 1;
-  selectedReaderVerse = targetVerse;
-  if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
-  await loadReadChapter({ targetVerse });
-  if (currentLoadedVerses?.length > 0) {
-    document.getElementById("readVerseFrom").value = currentLoadedVerses[0].verse;
-    document.getElementById("readVerseTo").value = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
-    renderVerses(currentLoadedVerses);
-    selectReaderVerse(targetVerse);
-    const verseEl = document.getElementById(`rv-${targetVerse}`), box = document.getElementById("readScripture");
-    if (verseEl && box) box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 12);
-    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-}
-
-function updateToolChapters(reload = true) {
-  const b = document.getElementById("toolBook").value, count = getBookMeta(b)[2];
-  document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+function updateToolChapters(autoLoad = true) {
+  const b = document.getElementById("toolBook").value, max = getBookMeta(b)[2];
+  document.getElementById("toolChap").innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
   syncFsMiniHudControls();
-  if (reload) loadCurrentTool();
+  if (autoLoad) loadCurrentTool();
 }
 function switchTool(tool) {
   stopTts();
   currentTool = tool;
-  document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
-  document.getElementById(`tab-${tool}`).classList.add("active");
-  const isCommentary = (tool === "mh" || tool === "jg");
-  document.getElementById("tool-commentary-controls").style.display = isCommentary ? "block" : "none";
-  document.getElementById("tool-search-row").style.display = !isCommentary ? "flex" : "none";
+  ["mh", "jg", "strong", "webster", "isbe"].forEach(t => { const tab = document.getElementById(`tab-${t}`); if (tab) tab.classList.toggle("active", t === tool); });
+  const isComm = tool === "mh" || tool === "jg";
+  document.getElementById("tool-commentary-controls").style.display = isComm ? "block" : "none";
+  document.getElementById("tool-search-row").style.display = isComm ? "none" : "flex";
   syncFsMiniHudControls();
-  if (isCommentary || !document.getElementById("toolQuery").value.trim()) loadCurrentTool();
-  else runToolSearch();
+  loadCurrentTool();
 }
-function highlightActiveCommentaryItem() {
+function renderCommentarySections(sections, titleLabel, selectedIdx = 0) {
   const box = document.getElementById("toolContent");
-  if (!box) return;
-  const items = box.querySelectorAll(".tool-entry");
-  items.forEach((el, idx) => el.classList.toggle("active-comm-item", idx === activeCommIndex));
-  const target = items[activeCommIndex];
-  if (target) box.scrollTop = Math.max(0, target.offsetTop - box.offsetTop - 10);
+  const filterQ = (document.getElementById("toolCommFilter")?.value || "").trim().toLowerCase();
+  const filtered = filterQ ? sections.filter(s => s.label.toLowerCase().includes(filterQ) || s.text.toLowerCase().includes(filterQ)) : sections;
+  if (filtered.length === 0) { box.innerHTML = `<p style="color:var(--text-muted);">No matching paragraphs for "${filterQ}" in this chapter.</p>`; return; }
+  activeCommIndex = Math.min(Math.max(0, selectedIdx), filtered.length - 1);
+  box.innerHTML = filtered.map((sec, idx) => `<div id="comm-sec-${idx}" class="tool-entry ${idx === activeCommIndex ? "active-comm-item" : ""}" onclick="selectCommentaryItem(${idx})"><strong style="color:var(--gold-glow);display:block;margin-bottom:4px;">${sec.label}</strong><div style="font-size:0.9rem;">${sec.text}</div></div>`).join("");
+  const activeEl = document.getElementById(`comm-sec-${activeCommIndex}`);
+  if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
-function renderCommentarySections() {
-  const box = document.getElementById("toolContent"), sel = document.getElementById("toolSectionSelect").value, q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
-  let list = currentCommentarySections;
-  if (sel !== "ALL") list = list.filter(s => s.id === sel);
-  if (q) list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
-  if (list.length === 0) { box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>"; return; }
-  box.innerHTML = list.map((s, idx) => `<div id="comm-item-${idx}" class="tool-entry ${idx === activeCommIndex ? "active-comm-item" : ""}" onclick="activeCommIndex=${idx}; highlightActiveCommentaryItem();"><strong style="color:var(--gold-glow);">${s.label}</strong><div style="margin-top:4px;white-space:pre-line;">${s.text}</div></div>`).join("");
-  highlightActiveCommentaryItem();
+function selectCommentaryItem(idx) { activeCommIndex = idx; const sel = document.getElementById("toolSectionSelect"); if (sel && sel.options[idx + 1]) sel.selectedIndex = idx + 1; document.querySelectorAll("#toolContent .tool-entry").forEach((el, i) => el.classList.toggle("active-comm-item", i === idx)); }
+function filterCommentarySection() {
+  if (!currentCommentarySections || currentCommentarySections.length === 0) return;
+  const selVal = document.getElementById("toolSectionSelect")?.value || "ALL";
+  const targetIdx = selVal === "ALL" ? 0 : Math.max(0, currentCommentarySections.findIndex(s => s.id === selVal));
+  renderCommentarySections(currentCommentarySections, "", targetIdx);
 }
-function filterCommentarySection() { activeCommIndex = 0; renderCommentarySections(); }
-async function stepCommentaryContinuous(delta) {
-  if (currentTool !== "mh" && currentTool !== "jg") return;
-  const nextIdx = activeCommIndex + delta;
-  if (nextIdx >= 0 && nextIdx < currentCommentarySections.length) { activeCommIndex = nextIdx; highlightActiveCommentaryItem(); return; }
-  const bEl = document.getElementById("toolBook"), cEl = document.getElementById("toolChap");
-  const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = BOOKS[bookIdx][2], nextChap = Number(cEl.value) + delta;
-  if (nextChap >= 1 && nextChap <= maxChap) { cEl.value = nextChap; await loadCurrentTool(delta < 0); }
-  else if (nextChap < 1 && bookIdx > 0) { const prevBook = BOOKS[bookIdx - 1]; bEl.value = prevBook[1]; cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join(""); cEl.value = prevBook[2]; await loadCurrentTool(true); }
-  else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) { const nextBook = BOOKS[bookIdx + 1]; bEl.value = nextBook[1]; cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join(""); cEl.value = 1; await loadCurrentTool(false); }
-}
-async function loadCurrentTool(jumpToEnd = false) {
+async function loadCurrentTool() {
   const header = document.getElementById("toolHeader"), box = document.getElementById("toolContent");
-  syncFsMiniHudControls();
   if (currentTool === "mh" || currentTool === "jg") {
     const b = document.getElementById("toolBook").value, c = document.getElementById("toolChap").value, [, , , usfm] = getBookMeta(b);
-    const slug = currentTool === "mh" ? "matthew-henry" : "john-gill", title = currentTool === "mh" ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition of the Entire Bible";
-    header.textContent = `${title} — ${b} ${c} (Swipe L/R to continue)`;
-    box.innerHTML = "<p style='color:var(--text-muted);'>Loading commentary...</p>";
-    document.getElementById("toolCommFilter").value = "";
+    const slug = currentTool === "mh" ? "matthew-henry" : "john-gill", name = currentTool === "mh" ? "Matthew Henry's Commentary" : "John Gill's Exposition";
+    header.textContent = `${name} — ${b} ${c}`;
+    box.innerHTML = `<p style="color:var(--text-muted);">Loading ${name}...</p>`;
     try {
       const sections = await fetchCommentaryChapter(slug, usfm, c, 2);
-      currentCommentarySections = sections; activeCommIndex = jumpToEnd && sections.length > 0 ? sections.length - 1 : 0;
+      currentCommentarySections = sections;
       const secSel = document.getElementById("toolSectionSelect");
-      secSel.innerHTML = `<option value="ALL">All Sections / Verses (${sections.length})</option>` + sections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
-      if (sections.length === 0) { box.innerHTML = "<p>No commentary notes listed for this specific chapter.</p>"; return; }
-      renderCommentarySections();
-    } catch (e) { box.innerHTML = `<p>Could not load commentary right now. Tap below to retry or save offline in <strong>Download</strong>.</p><button class="sm" onclick="loadCurrentTool()">Retry Loading</button>`; }
-  } else if (currentTool === "strong") {
-    header.textContent = "Strong's Hebrew & Greek Concordance";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Tap any blue Strong's tag (e.g. <strong>G26</strong>, <strong>H430</strong>) in KJV text, or search a number/English word above.</p>";
-  } else if (currentTool === "webster") {
-    header.textContent = "Noah Webster's 1828 & Classic English Dictionary";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Type a theological or classic KJV word above (e.g. <em>Propitiation, Grace, Sanctification</em>) and tap <strong>Look Up</strong>.</p>";
-  } else if (currentTool === "isbe") {
-    header.textContent = "Bible Encyclopedia (Easton's & Classic Reference)";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Type a Bible person, place, or doctrine above (e.g. <em>Melchizedek, Tabernacle, Covenant</em>) and tap <strong>Look Up</strong>.</p>";
+      if (secSel) secSel.innerHTML = `<option value="ALL">All Sections / Verses (${sections.length})</option>` + sections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+      if (!sections || sections.length === 0) { box.innerHTML = `<p>No commentary notes listed for ${b} ${c}.</p>`; return; }
+      renderCommentarySections(sections, name, 0);
+    } catch (e) { box.innerHTML = "<p>Connect online or download this commentary in Download to read offline.</p>"; }
+    return;
   }
+  const labels = { strong: "Strong's Hebrew & Greek Dictionary (e.g. G26, H430, love)", webster: "Noah Webster's 1828 & Classic Dictionary", isbe: "International Standard Bible Encyclopedia (ISBE)" };
+  header.textContent = labels[currentTool];
+  if (!document.getElementById("toolQuery").value.trim()) {
+    box.innerHTML = currentTool === "strong" ? "<p>Type a Strong's number (<strong>G26</strong>, <strong>H430</strong>) or tap any blue code in KJV.</p>"
+      : currentTool === "webster" ? "<p>Type any English or theological word (e.g. <strong>grace</strong>, <strong>justification</strong>) to view its definition.</p>"
+      : "<p>Type a biblical person, place, or topic (e.g. <strong>Melchizedek</strong>, <strong>Tabernacle</strong>) to search the Bible Encyclopedia.</p>";
+  } else runToolSearch();
 }
 async function ensureStrongsLoaded() {
   if (strongsCache) return strongsCache;
   const cached = await idbGet("meta", "strongs_dict");
   if (cached) { strongsCache = cached; return strongsCache; }
-  const res = await fetchWithTimeout("https://bolls.life/static/dictionaries/BDBT.json", 20000);
-  const arr = await res.json(), map = {};
-  arr.forEach(item => { if (item.topic) map[item.topic.toUpperCase()] = item; });
-  strongsCache = map; idbSet("meta", "strongs_dict", map);
+  const res = await fetchWithTimeout("https://bolls.life/static/dictionaries/BDBT.json", 12000);
+  strongsCache = await res.json();
+  idbSet("meta", "strongs_dict", strongsCache);
   return strongsCache;
 }
 async function runToolSearch() {
-  const q = document.getElementById("toolQuery").value.trim(), box = document.getElementById("toolContent"), header = document.getElementById("toolHeader");
+  const q = document.getElementById("toolQuery").value.trim();
   if (!q) return;
-  stopTts();
-  box.innerHTML = "<p style='color:var(--text-muted);'>Looking up...</p>";
+  const box = document.getElementById("toolContent");
+  box.innerHTML = `<p style="color:var(--text-muted);">Searching for "${q}"...</p>`;
   if (currentTool === "strong") {
-    header.textContent = `Strong's Concordance: "${q.toUpperCase()}"`;
     try {
       const dict = await ensureStrongsLoaded(), upper = q.toUpperCase();
-      if (dict[upper]) { const e = dict[upper]; box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${e.topic}</strong> — <span style="color:var(--blue-accent);">${e.lexeme || ""}</span> <em>(${e.transliteration || ""})</em><div style="margin-top:8px;">${e.definition || ""}</div></div>`; return; }
-      const lower = q.toLowerCase(), matches = Object.values(dict).filter(e => (e.definition && e.definition.toLowerCase().includes(lower)) || (e.transliteration && e.transliteration.toLowerCase().includes(lower))).slice(0, 15);
-      box.innerHTML = matches.length === 0 ? "<p>No matching Strong's entry found.</p>" : matches.map(e => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${e.topic}</strong> (${e.lexeme || ""} • ${e.transliteration || ""})<div style="margin-top:4px;font-size:0.88rem;">${e.definition || ""}</div></div>`).join("");
-    } catch (e) { box.innerHTML = "<p>Could not load Strong's dictionary. Please check internet or download it in <strong>Download</strong>.</p>"; }
+      let matches = [];
+      if (/^[HG]\d+$/.test(upper)) matches = dict.filter(x => x.topic && x.topic.toUpperCase() === upper);
+      else { const low = q.toLowerCase(); matches = dict.filter(x => (x.lexeme && x.lexeme.toLowerCase().includes(low)) || (x.definition && x.definition.toLowerCase().includes(low))).slice(0, 15); }
+      if (matches.length === 0) { box.innerHTML = `<p>No Strong's entry found for "${q}". Try G26 or H430.</p>`; return; }
+      box.innerHTML = matches.map(m => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${m.topic}</strong> — <span style="font-size:1.1rem;">${m.lexeme || ""}</span> <em>(${m.transliteration || ""})</em><div style="margin-top:6px;">${m.definition || ""}</div></div>`).join("");
+    } catch (e) { box.innerHTML = "<p>Connect online or download Strong's Concordance in Download.</p>"; }
   } else if (currentTool === "webster") {
-    header.textContent = `Dictionary Definition: "${q}"`;
-    const refStore = (await idbGet("meta", "offline_ref")) || {}, saved = refStore[q.toLowerCase()];
     try {
-      const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 7000);
+      const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 6000);
       const data = await res.json();
-      if (Array.isArray(data) && data[0]) {
-        const entry = data[0];
-        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${entry.word}</strong> ${entry.phonetic ? `<span style="color:var(--blue-accent);">${entry.phonetic}</span>` : ""}</div>` +
-          entry.meanings.map(m => `<div class="tool-entry"><em style="color:var(--gold-glow);">${m.partOfSpeech}</em><ul style="margin:6px 0 0 18px;padding:0;">${m.definitions.slice(0, 4).map(d => `<li style="margin-bottom:5px;">${d.definition}</li>`).join("")}</ul></div>`).join("");
-      } else if (saved?.webster) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>`;
-      else box.innerHTML = "<p>No dictionary entry found for that word.</p>";
+      if (!Array.isArray(data)) throw new Error("Not found");
+      box.innerHTML = data.map(entry => `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05rem;">${entry.word}</strong> ${entry.phonetic || ""}` + entry.meanings.map(m => `<div style="margin-top:6px;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 3).map(d => d.definition).join("; ")}</div>`).join("") + `</div>`).join("");
     } catch (e) {
-      box.innerHTML = saved?.webster ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>` : "<p>Offline: word not in core offline cache. Download Core Reference in <strong>Download</strong>.</p>";
+      const refStore = (await idbGet("meta", "offline_ref")) || {}, saved = refStore[q.toLowerCase()];
+      if (saved && saved.webster) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>`;
+      else box.innerHTML = `<p>No dictionary definition found for "${q}".</p>`;
     }
   } else if (currentTool === "isbe") {
-    header.textContent = `Bible Encyclopedia: "${q}"`;
-    const refStore = (await idbGet("meta", "offline_ref")) || {}, saved = refStore[q.toLowerCase()];
     try {
-      const searchUrl = `https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`;
-      const sRes = await fetchWithTimeout(searchUrl, 7000), sData = await sRes.json(), hits = sData?.query?.search || [];
-      if (hits.length > 0) {
-        const top = hits[0], pageUrl = `https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2400&pageids=${top.pageid}&format=json&origin=*`;
-        const pRes = await fetchWithTimeout(pageUrl, 7000), pData = await pRes.json(), extract = pData?.query?.pages?.[top.pageid]?.extract || stripTags(top.snippet);
-        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.02em;">${top.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong><div style="margin-top:8px;white-space:pre-line;">${extract}</div></div>`;
-      } else if (saved?.encycl) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${saved.encycl}</div></div>`;
-      else box.innerHTML = "<p>No encyclopedia article found. Try a broader biblical term.</p>";
+      const res = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`, 6000);
+      const data = await res.json();
+      const hits = data?.query?.search || [];
+      if (hits.length === 0) throw new Error("No online hits");
+      const top = hits[0];
+      const pageRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${top.pageid}&format=json&origin=*`, 6000);
+      const pageData = await pageRes.json();
+      const fullText = pageData?.query?.pages?.[top.pageid]?.extract || stripTags(top.snippet);
+      box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${top.title}</strong><div style="margin-top:8px;white-space:pre-line;">${fullText}</div></div>` + hits.slice(1, 5).map(h => `<div class="tool-entry"><strong>${h.title}</strong><div style="font-size:0.84rem;color:var(--text-muted);">${stripTags(h.snippet)}...</div></div>`).join("");
     } catch (e) {
-      box.innerHTML = saved?.encycl ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${saved.encycl}</div></div>` : "<p>Offline: topic not in core offline cache. Download Core Reference in <strong>Download</strong>.</p>";
+      const refStore = (await idbGet("meta", "offline_ref")) || {}, saved = refStore[q.toLowerCase()];
+      if (saved && saved.encycl) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} — Bible Encyclopedia (Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${saved.encycl}</div></div>`;
+      else box.innerHTML = "<p>Connect online or download Core Reference in Download.</p>";
     }
   }
 }
-
-// --- INITIALIZATION ---
+if ("speechSynthesis" in window) { populateAndroidVoices(); window.speechSynthesis.onvoiceschanged = populateAndroidVoices; }
 populateVersionSelects();
 applyDisplaySettings();
 updateNetBadge();
-populateBooks();
-onNavigatorModeChange(currentNavigatorMode);
-document.getElementById("readBook").value = "John";
-updateReadChapters();
-syncTtsRate(ttsRate);
 updateNotifBadge();
-setTimeout(checkDueDailyReminder, 1500);
-
-if ("speechSynthesis" in window) {
-  populateAndroidVoices();
-  window.speechSynthesis.onvoiceschanged = populateAndroidVoices;
-}
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
-}
-
-// Inner scripture & tool swipe handlers (stop propagation so section swipe doesn't fire simultaneously)
-attachSwipeListener(document.getElementById("planScripture"), () => swipePlanChapter(1), () => swipePlanChapter(-1), true);
-attachSwipeListener(document.getElementById("studyScripture"), () => changeStudyDay(1), () => changeStudyDay(-1), true);
-attachSwipeListener(document.getElementById("readScripture"), () => stepReadChap(1), () => stepReadChap(-1), true);
-attachSwipeListener(document.getElementById("toolContent"), () => stepCommentaryContinuous(1), () => stepCommentaryContinuous(-1), true);
-attachSwipeListener(document.getElementById("compareBox"), () => stepCompareVerseEndless(1), () => stepCompareVerseEndless(-1), true);
-
-// Section-to-section horizontal swipe navigation
-setupSectionSwipeNavigation();
-
-if (wakeLockDesired) {
-  requestScreenWakeLock(true);
-}
-
+syncTtsRate(ttsRate);
+initReader();
 loadPlanDay();
 loadStudyDay();
 loadMemoryWeek();
+checkDueDailyReminder();
+setInterval(checkDueDailyReminder, 60000);
+setupSectionSwipeNavigation();
+attachSwipeListener(document.getElementById("planScripture"), () => swipePlanChapter(1), () => swipePlanChapter(-1), true);
+attachSwipeListener(document.getElementById("studyScripture"), () => changeStudyDay(1), () => changeStudyDay(-1), true);
+attachSwipeListener(document.getElementById("readScripture"), () => stepReadChap(1), () => stepReadChap(-1), true);
+attachSwipeListener(document.getElementById("compareBox"), () => stepCompareVerse(1), () => stepCompareVerse(-1), true);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 </script>
 </body>
 </html>
