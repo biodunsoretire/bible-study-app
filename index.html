@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="background-color:#090c14;">
+<html lang="en" style="background-color:#090c14;color-scheme:dark;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -345,6 +345,12 @@
       display: flex; align-items: center; gap: 6px; background: var(--input-bg);
       padding: 4px 8px; border-radius: 999px; border: 1px solid var(--card-border); flex-wrap: wrap;
     }
+    .theme-version-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 8px; min-width: 0;
+    }
+    .theme-version-row .theme-dots { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; gap: 5px; padding: 4px 7px; }
+    .theme-version-row select.ver { flex: 0 1 210px; min-width: 0; width: auto; max-width: 210px; }
     .theme-dot {
       width: 15px; height: 15px; border-radius: 50%; cursor: pointer;
       border: 1.5px solid rgba(148, 163, 184, 0.45);
@@ -359,6 +365,12 @@
     .dot-sapphire { background: #0284c7; }
     .dot-olive { background: #65a30d; }
     .dot-rosewood { background: #db2777; }
+    @media (max-width: 380px) {
+      .theme-version-row { gap: 5px; }
+      .theme-version-row .theme-dots { gap: 3px; padding: 4px 5px; }
+      .theme-dot { width: 13px; height: 13px; }
+      .theme-version-row select.ver { max-width: 132px; font-size: 0.64rem; padding: 6px 5px; }
+    }
     .header-mem-strip {
       margin-top: 9px; padding: 8px 11px; border-radius: 14px;
       background: var(--mem-strip-bg); border: 1px solid var(--card-border-accent);
@@ -598,6 +610,9 @@
       display: none; align-items: flex-end; justify-content: center; padding: 12px;
     }
     .guide-modal.open { display: flex; }
+    .about-modal { align-items: center; }
+    .about-sheet { max-height: min(78vh, 620px); }
+    .about-body { flex: 1; }
     .guide-sheet {
       width: 100%; max-width: 600px; max-height: 88vh; background: var(--card-bg);
       border: 1px solid var(--card-border-accent); border-radius: 26px;
@@ -974,7 +989,7 @@
     .dw-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
-<body>
+<body style="background-color:#090c14;">
 <div id="landingSplash" class="landing-splash" role="dialog" aria-label="Welcome to Daily Word 365">
   <div class="splash-glow"></div>
   <div class="splash-card">
@@ -1005,7 +1020,7 @@
         <span>App Features &amp; User Guide</span>
       </h2>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button class="sm secondary" onclick="closeAppGuide(); showLandingSplash();">About</button>
+        <button class="sm secondary" onclick="openAboutPage()">About</button>
         <button class="sm secondary" onclick="closeAppGuide()">✕ Close</button>
       </div>
     </div>
@@ -1082,6 +1097,33 @@
   </div>
 </div>
 
+<div id="aboutModal" class="guide-modal about-modal" onclick="if(event.target===this)closeAboutPage()" aria-hidden="true">
+  <section class="guide-sheet about-sheet" role="dialog" aria-modal="true" aria-labelledby="aboutPageTitle">
+    <div class="guide-header">
+      <h2 id="aboutPageTitle" style="margin:0;font-family:Georgia,serif;color:var(--gold-glow);">About Daily Word 365</h2>
+      <button class="sm secondary" onclick="closeAboutPage()" aria-label="Exit About">✕ Exit</button>
+    </div>
+    <div class="guide-body about-body">
+      <div class="guide-section" style="border-color:var(--card-border-accent);background:var(--mem-strip-bg);">
+        <div class="guide-sec-title">Daily Word 365 — Bible Study &amp; Ministry Companion</div>
+        <p style="margin:0;font-size:0.86rem;color:var(--text-light);line-height:1.65;">
+          Developed by <strong>Abiodun Soretire</strong> for <strong>Biodun Soretire Ministries (BSM)</strong> and <strong>Stature of Fullness of Christ (SFC) Fellowship</strong> to support daily Scripture reading, meditation, and sound biblical study.
+        </p>
+      </div>
+      <div class="guide-section">
+        <div class="guide-sec-title">Copyright &amp; Ministry Notice</div>
+        <p style="margin:0;font-size:0.84rem;color:var(--text-light);line-height:1.65;">
+          &copy; 2026 <strong>Abiodun Soretire</strong>. All rights reserved. Daily Word 365 is developed and prepared exclusively for Biodun Soretire Ministries (BSM) and Stature of Fullness of Christ (SFC) Fellowship.
+        </p>
+      </div>
+      <p style="margin:0;text-align:center;color:var(--text-muted);font-size:0.76rem;">Thank you for using Daily Word 365.</p>
+    </div>
+    <div style="padding:12px 18px 18px;border-top:1px solid var(--card-border);">
+      <button class="sm" style="width:100%;" onclick="closeAboutPage()">Exit About</button>
+    </div>
+  </section>
+</div>
+
 <div class="app">
   <header>
     <div class="header-top">
@@ -1119,7 +1161,9 @@
         <option value="humanist">Humanist Clean</option>
         <option value="mono">Clear Mono</option>
       </select>
-      <div class="theme-dots" title="Display Theme">
+    </div>
+    <div class="theme-version-row">
+      <div class="theme-dots" title="Display Theme" aria-label="Display Theme">
         <div class="theme-dot dot-black active" id="th-black" onclick="setTheme('black')" title="Midnight Obsidian"></div>
         <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="Warm Parchment"></div>
         <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Slate Graphite"></div>
@@ -1127,8 +1171,6 @@
         <div class="theme-dot dot-olive" id="th-olive" onclick="setTheme('olive')" title="Olive Sanctuary"></div>
         <div class="theme-dot dot-rosewood" id="th-rosewood" onclick="setTheme('rosewood')" title="Rosewood Dawn"></div>
       </div>
-    </div>
-    <div style="display:flex;justify-content:center;margin-top:8px;">
       <select id="versionSelect" class="ver" style="max-width:210px;" onchange="onVersionChange(this.value)" aria-label="Bible Translation"></select>
     </div>
     <div class="header-mem-strip" onclick="switchTab('memory')" title="Tap to open Memory Verse tab">
@@ -1816,6 +1858,21 @@ function openAppGuide() {
 function closeAppGuide() {
   const modal = document.getElementById("guideModal");
   if (modal) modal.classList.remove("open");
+}
+function openAboutPage() {
+  closeAppGuide();
+  const page = document.getElementById("aboutModal");
+  if (page) {
+    page.classList.add("open");
+    page.setAttribute("aria-hidden", "false");
+  }
+}
+function closeAboutPage() {
+  const page = document.getElementById("aboutModal");
+  if (page) {
+    page.classList.remove("open");
+    page.setAttribute("aria-hidden", "true");
+  }
 }
 function guideGoToTab(tab) {
   closeAppGuide();
