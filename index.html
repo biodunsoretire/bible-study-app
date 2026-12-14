@@ -1,12 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background-color:#090c14;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Daily Word — 365 Bible Study</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#090c14" />
+  <meta name="background-color" content="#090c14" />
   <style>
+    html {
+      background-color: #090c14;
+    }
     :root {
       /* 1. Midnight Obsidian (Default Dark Theme) */
       --bg-body: radial-gradient(circle at 15% 0%, #131c31 0%, #090c14 55%, #06080e 100%);
@@ -33,7 +37,6 @@
       --scripture-size: 1.04rem;
       --scripture-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
-
     /* 2. Warm Parchment (White Theme) */
     body.theme-white {
       --bg-body: linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%);
@@ -58,7 +61,6 @@
       --mem-strip-bg: linear-gradient(120deg, rgba(217, 119, 6, 0.09), rgba(29, 78, 216, 0.06));
       --shadow-card: 0 12px 30px -10px rgba(28, 25, 23, 0.08), 0 1px 3px rgba(28, 25, 23, 0.04);
     }
-
     /* 3. Slate Graphite (Gray Theme) */
     body.theme-gray {
       --bg-body: radial-gradient(circle at 20% 0%, #32353d 0%, #23252b 60%, #1c1e23 100%);
@@ -83,7 +85,6 @@
       --mem-strip-bg: linear-gradient(120deg, rgba(229, 184, 75, 0.14), rgba(125, 211, 252, 0.1));
       --shadow-card: 0 16px 36px -12px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
     }
-
     /* 4. Sapphire Night */
     body.theme-sapphire {
       --bg-body: radial-gradient(circle at 18% 0%, #0e294b 0%, #071324 58%, #040b16 100%);
@@ -108,7 +109,6 @@
       --mem-strip-bg: linear-gradient(120deg, rgba(56, 189, 248, 0.14), rgba(243, 206, 122, 0.1));
       --shadow-card: 0 18px 42px -12px rgba(2, 8, 20, 0.65), 0 1px 0 rgba(186, 230, 253, 0.08) inset;
     }
-
     /* 5. Olive Sanctuary */
     body.theme-olive {
       --bg-body: radial-gradient(circle at 15% 0%, #243022 0%, #121811 58%, #0b0f0a 100%);
@@ -133,7 +133,6 @@
       --mem-strip-bg: linear-gradient(120deg, rgba(163, 190, 110, 0.15), rgba(243, 206, 122, 0.09));
       --shadow-card: 0 18px 40px -12px rgba(4, 8, 3, 0.62), 0 1px 0 rgba(217, 249, 157, 0.06) inset;
     }
-
     /* 6. Rosewood Dawn */
     body.theme-rosewood {
       --bg-body: radial-gradient(circle at 18% 0%, #3b1c26 0%, #1b0d12 58%, #10070a 100%);
@@ -158,24 +157,22 @@
       --mem-strip-bg: linear-gradient(120deg, rgba(244, 114, 182, 0.15), rgba(243, 206, 122, 0.1));
       --shadow-card: 0 18px 40px -12px rgba(10, 3, 6, 0.65), 0 1px 0 rgba(251, 207, 232, 0.07) inset;
     }
-
     * {
       box-sizing: border-box;
       font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-
     body {
       margin: 0;
       padding: 0 12px 92px 12px;
-      background: var(--bg-body);
+      background: #090c14;
+      background-image: var(--bg-body);
       background-attachment: fixed;
       color: var(--text-light);
       line-height: 1.65;
       min-height: 100vh;
       transition: background 0.3s ease, color 0.25s ease;
     }
-
     body.any-fullscreen header,
     body.any-fullscreen nav.dock {
       display: none !important;
@@ -184,9 +181,7 @@
       padding: 0 !important;
       overflow: hidden !important;
     }
-
     .app { max-width: 600px; margin: 0 auto; }
-
     .ico {
       width: 15px; height: 15px; stroke: currentColor; fill: none;
       stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
@@ -195,13 +190,12 @@
     .ico-sm { width: 13px; height: 13px; }
     .ico-lg { width: 18px; height: 18px; }
     .ico-xl { width: 28px; height: 28px; }
-
     .landing-splash {
       position: fixed; inset: 0; z-index: 5000;
       background: radial-gradient(circle at 50% 25%, #16223b 0%, #090c14 65%, #05070c 100%);
       color: #f8fafc; display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 28px 22px; text-align: center;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
     }
     .landing-splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .splash-glow {
@@ -266,18 +260,17 @@
       color: #f3ce7a; padding: 8px 18px; border-radius: 999px;
       font-size: 0.78rem; font-weight: 700; box-shadow: none;
     }
-
     header {
       position: sticky; top: 0; z-index: 900; background: var(--header-bg);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--card-border-accent); border-top: none;
-      border-radius: 0 0 24px 24px; padding: 12px 14px; margin-bottom: 16px;
+      border-radius: 0 0 24px 24px; padding: 11px 13px; margin-bottom: 16px;
       box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.32);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .brand-emblem {
-      width: 36px; height: 36px; border-radius: 11px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(140deg, var(--gold-glow), var(--gold-dark)); color: #0b0f19;
       display: flex; align-items: center; justify-content: center;
       box-shadow: 0 4px 14px rgba(217, 168, 78, 0.32), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
@@ -285,44 +278,53 @@
     }
     h1 {
       font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
-      font-size: 1.18rem; font-weight: 700; margin: 0; letter-spacing: -0.01em;
+      font-size: 1.12rem; font-weight: 700; margin: 0; letter-spacing: -0.01em;
       background: var(--h1-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      line-height: 1.15;
+      line-height: 1.15; white-space: nowrap;
     }
     .brand-subtitle {
-      font-size: 0.61rem; color: var(--text-muted); font-weight: 600;
-      letter-spacing: 0.07em; text-transform: uppercase; margin-top: 2px;
-      display: flex; align-items: center; gap: 5px;
+      font-size: 0.58rem; color: var(--text-muted); font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px;
+      display: flex; align-items: center; gap: 4px;
     }
     .status-dot {
       width: 6px; height: 6px; border-radius: 50%; background: #10b981;
-      box-shadow: 0 0 8px #10b981; display: inline-block;
+      box-shadow: 0 0 8px #10b981; display: inline-block; flex-shrink: 0;
     }
     .status-dot.offline { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     select.ver {
-      width: auto; max-width: 148px; padding: 6px 9px; border-radius: 11px;
+      width: auto; max-width: 122px; padding: 6px 7px; border-radius: 10px;
       border: 1px solid var(--card-border-accent); background: var(--input-bg);
-      color: var(--gold-glow); font-weight: 700; font-size: 0.72rem; cursor: pointer;
+      color: var(--gold-glow); font-weight: 700; font-size: 0.7rem; cursor: pointer;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
-
+    .wakelock-btn {
+      height: 34px; padding: 0 8px; border-radius: 10px;
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      color: var(--text-muted); font-size: 0.66rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+      box-shadow: none; flex-shrink: 0; transition: all 0.2s ease;
+    }
+    .wakelock-btn.active {
+      background: var(--gold-soft); border-color: var(--gold-primary);
+      color: var(--gold-glow); box-shadow: 0 0 10px rgba(217, 168, 78, 0.22);
+    }
     .menu-bars-btn {
-      width: 36px; height: 36px; padding: 0; border-radius: 11px;
+      width: 34px; height: 34px; padding: 0; border-radius: 10px;
       background: var(--gold-soft); border: 1px solid var(--card-border-accent);
       color: var(--gold-glow); display: inline-flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 4px; cursor: pointer;
       box-shadow: none; flex-shrink: 0;
     }
     .menu-bars-btn span {
-      display: block; width: 16px; height: 2px; border-radius: 2px;
+      display: block; width: 15px; height: 2px; border-radius: 2px;
       background: currentColor; transition: transform 0.2s ease;
     }
     .menu-bars-btn:hover { border-color: var(--gold-primary); }
-
     .display-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--card-border); flex-wrap: wrap;
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--card-border); flex-wrap: wrap;
     }
     .size-group {
       display: inline-flex; align-items: center; gap: 2px; background: var(--input-bg);
@@ -356,9 +358,8 @@
     .dot-sapphire { background: #0284c7; }
     .dot-olive { background: #65a30d; }
     .dot-rosewood { background: #db2777; }
-
     .header-mem-strip {
-      margin-top: 10px; padding: 8px 11px; border-radius: 14px;
+      margin-top: 9px; padding: 8px 11px; border-radius: 14px;
       background: var(--mem-strip-bg); border: 1px solid var(--card-border-accent);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       cursor: pointer; transition: border-color 0.2s ease, transform 0.15s ease;
@@ -379,7 +380,6 @@
       background: var(--blue-soft); border: 1px solid rgba(96, 165, 250, 0.28);
       border-radius: 9px; padding: 4px 9px; flex-shrink: 0; box-shadow: none;
     }
-
     .card {
       background: var(--card-bg); padding: 20px; border-radius: 24px;
       border: 1px solid var(--card-border); box-shadow: var(--shadow-card);
@@ -407,41 +407,50 @@
       background: var(--blue-soft); border: 1px solid rgba(96, 165, 250, 0.32);
       color: var(--blue-accent); cursor: pointer; box-shadow: none;
     }
-
+    .comm-link-btn {
+      padding: 6px 9px; border-radius: 10px; font-size: 0.72rem; font-weight: 700;
+      background: var(--gold-soft); border: 1px solid var(--card-border-accent);
+      color: var(--gold-glow); cursor: pointer; box-shadow: none;
+    }
     .fs-mini-hud {
-      display: none; align-items: center; justify-content: space-between; gap: 5px;
+      display: none; align-items: center; justify-content: space-between; gap: 4px;
       background: var(--header-bg); border: 1px solid var(--card-border-accent);
-      border-radius: 12px; padding: 4px 7px; margin-bottom: 6px; flex-shrink: 0;
+      border-radius: 12px; padding: 4px 6px; margin-bottom: 6px; flex-shrink: 0;
     }
     .card.is-fullscreen .fs-mini-hud { display: flex !important; }
-    .fs-mini-left { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; }
+    .fs-mini-left { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; }
+    .fs-mini-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     select.fs-abbr-sel {
-      width: auto; padding: 4px 6px; border-radius: 8px;
+      width: auto; padding: 4px 5px; border-radius: 8px;
       border: 1px solid var(--card-border-accent); background: var(--input-bg);
-      color: var(--gold-glow); font-weight: 800; font-size: 0.72rem; flex-shrink: 0;
+      color: var(--gold-glow); font-weight: 800; font-size: 0.7rem; flex-shrink: 0;
     }
     select.fs-mini-nav {
-      width: auto; max-width: 132px; padding: 4px 6px; border-radius: 8px;
+      width: auto; max-width: 118px; padding: 4px 5px; border-radius: 8px;
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
-      color: var(--text-light); font-weight: 700; font-size: 0.72rem; min-width: 0;
+      color: var(--text-light); font-weight: 700; font-size: 0.7rem; min-width: 0;
     }
     select.fs-mini-chap {
-      width: auto; max-width: 66px; padding: 4px 5px; border-radius: 8px;
+      width: auto; max-width: 58px; padding: 4px 4px; border-radius: 8px;
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
-      color: var(--gold-glow); font-weight: 700; font-size: 0.72rem; flex-shrink: 0;
+      color: var(--gold-glow); font-weight: 700; font-size: 0.7rem; flex-shrink: 0;
     }
     input.fs-mini-search {
-      flex: 1; min-width: 0; padding: 4px 8px; border-radius: 8px;
+      flex: 1; min-width: 0; padding: 4px 6px; border-radius: 8px;
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
-      color: var(--text-light); font-size: 0.74rem;
+      color: var(--text-light); font-size: 0.72rem;
     }
-    .fs-go-mini { padding: 4px 8px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; flex-shrink: 0; box-shadow: none; }
+    .fs-mini-ico-btn {
+      width: 26px; height: 26px; padding: 0; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: none;
+    }
+    .fs-go-mini { padding: 4px 7px; border-radius: 8px; font-size: 0.68rem; font-weight: 800; flex-shrink: 0; box-shadow: none; }
     .fs-exit-mini {
-      padding: 4px 8px; border-radius: 8px; font-size: 0.7rem; font-weight: 800;
+      padding: 4px 7px; border-radius: 8px; font-size: 0.68rem; font-weight: 800;
       background: var(--blue-soft); border: 1px solid rgba(96, 165, 250, 0.35);
       color: var(--blue-accent); box-shadow: none; flex-shrink: 0;
     }
-
     .card.is-fullscreen {
       position: fixed !important; inset: 0 !important; z-index: 2000 !important;
       width: 100vw !important; max-width: 100vw !important; height: 100vh !important;
@@ -474,14 +483,12 @@
       overflow-y: auto !important; margin: 0 !important; padding: 12px 12px 24px 12px !important;
       border-radius: 14px !important;
     }
-
     .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
     .pill-badge {
       display: inline-flex; align-items: center; gap: 6px; background: var(--gold-soft);
       border: 1px solid var(--card-border-accent); color: var(--gold-glow);
       font-size: 0.74rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
     }
-
     .reader-sticky-hud {
       position: sticky; top: 0; z-index: 20; background: var(--header-bg);
       backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -499,7 +506,6 @@
       font-weight: 700; background: var(--input-bg); color: var(--text-light);
       border: 1px solid var(--btn-sec-border);
     }
-
     .wheeler-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; margin-bottom: 10px; }
     .wheel-box {
       background: var(--surface-bg); border: 1px solid var(--card-border-accent);
@@ -520,7 +526,28 @@
       background: var(--gold-soft); color: var(--gold-glow); font-weight: 800;
       border: 1px solid var(--card-border-accent);
     }
-
+    .reader-search-box {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 13px;
+      padding: 7px 8px;
+      margin-bottom: 10px;
+    }
+    .reader-search-box .row {
+      margin-bottom: 0;
+    }
+    .reader-search-box input {
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+    .reader-search-box button {
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+    #searchResults {
+      margin-top: 8px;
+    }
     .tts-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--input-bg); border: 1px solid var(--card-border);
@@ -536,7 +563,6 @@
       font-weight: 700; background: var(--btn-sec-bg); color: var(--text-light);
       border: 1px solid var(--btn-sec-border);
     }
-
     .action-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       background: var(--input-bg); border: 1px solid var(--card-border);
@@ -561,12 +587,10 @@
     .hl-green { background: #10b981; }
     .hl-rose { background: #f43f5e; }
     .hl-clear { background: #64748b; }
-
     .notif-box {
       margin-top: 14px; padding: 14px; border-radius: 16px;
       background: var(--input-bg); border: 1px solid var(--card-border);
     }
-
     .guide-modal {
       position: fixed; inset: 0; z-index: 2500; background: rgba(5, 8, 15, 0.72);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -596,11 +620,9 @@
     .guide-list li { margin-bottom: 4px; }
     .guide-list li:last-child { margin-bottom: 0; }
     .guide-jump { margin-top: 9px; font-size: 0.73rem; padding: 5px 11px; }
-
     .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-
     select, input, textarea {
       width: 100%; padding: 10px 12px; border-radius: 12px;
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
@@ -611,7 +633,6 @@
       border-color: var(--gold-primary); box-shadow: 0 0 0 3px var(--gold-soft);
     }
     textarea { min-height: 104px; resize: vertical; line-height: 1.55; }
-
     button {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 10px 15px; border: none; border-radius: 12px;
@@ -625,11 +646,9 @@
       outline: 2px solid var(--blue-accent);
       box-shadow: 0 0 0 3px var(--blue-soft);
     }
-
-    body.theme-white button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle):not(.fs-btn):not(.fs-exit-mini):not(.menu-bars-btn) {
+    body.theme-white button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle):not(.fs-btn):not(.fs-exit-mini):not(.menu-bars-btn):not(.wakelock-btn):not(.comm-link-btn) {
       background: linear-gradient(135deg, #c27419, #9a540c); color: #ffffff;
     }
-
     button.success {
       background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
       width: 100%; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
@@ -641,7 +660,6 @@
     button.secondary:hover { border-color: var(--gold-primary); }
     button.sm { padding: 6px 11px; font-size: 0.76rem; border-radius: 10px; }
     button.full { width: 100%; }
-
     .chap-pill {
       display: inline-flex; align-items: center; padding: 7px 12px; margin: 3px 5px 3px 0;
       border-radius: 11px; background: var(--input-bg); border: 1px solid var(--card-border);
@@ -657,18 +675,15 @@
     body.theme-white .chap-pill.active {
       background: linear-gradient(135deg, #c27419, #9a540c); color: #ffffff;
     }
-
     .scripture, .tool-content, .mem-box {
       font-size: var(--scripture-size); font-family: var(--scripture-font);
     }
     .scripture *, .tool-content *, .mem-box * { font-family: var(--scripture-font); }
-
     .scripture {
       background: var(--surface-bg); padding: 18px 16px; border-radius: 18px;
       border: 1px solid var(--card-border); margin-top: 8px; max-height: 46vh;
       overflow-y: auto; line-height: 1.9; scroll-behavior: smooth;
     }
-
     .verse-p {
       margin: 0 0 11px; padding: 6px 10px; border-radius: 11px;
       border-left: 3px solid transparent; cursor: pointer;
@@ -676,7 +691,6 @@
     }
     .verse-p:hover { background: var(--gold-soft); }
     .verse-p.selected-verse { background: var(--blue-soft); border-left-color: var(--blue-accent); }
-
     .verse-p.hl-gold { background: rgba(234, 179, 8, 0.22); color: #fef9c3; }
     .verse-p.hl-blue { background: rgba(56, 189, 248, 0.22); color: #e0f2fe; }
     .verse-p.hl-green { background: rgba(16, 185, 129, 0.22); color: #d1fae5; }
@@ -685,24 +699,21 @@
     body.theme-white .verse-p.hl-blue { background: rgba(56, 189, 248, 0.26); color: #1c1917; }
     body.theme-white .verse-p.hl-green { background: rgba(16, 185, 129, 0.24); color: #1c1917; }
     body.theme-white .verse-p.hl-rose { background: rgba(244, 63, 94, 0.22); color: #1c1917; }
-
-    .verse-p.speaking-verse {
+    .verse-p.speaking-verse,
+    .tool-entry.speaking-verse {
       background: rgba(217, 168, 78, 0.28) !important; border-left-color: var(--gold-glow);
       box-shadow: 0 2px 12px rgba(217, 168, 78, 0.18);
     }
-
     .verse-num {
       color: var(--gold-glow); font-weight: 800; font-size: 0.78em;
       margin-right: 8px; font-variant-numeric: tabular-nums;
     }
-
     .strong-link {
       display: inline-block; color: var(--blue-accent); background: var(--blue-soft);
       border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 6px; padding: 0 5px;
       margin: 0 2px; font-size: 0.7em; font-weight: 700; text-decoration: none;
       vertical-align: super; cursor: pointer;
     }
-
     .tools-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
     .tools-nav::-webkit-scrollbar { display: none; }
     .tool-tab {
@@ -712,18 +723,16 @@
       gap: 5px; transition: all 0.18s ease;
     }
     .tool-tab.active { background: var(--gold-soft); border-color: var(--gold-primary); color: var(--gold-glow); }
-
     .tool-content {
       background: var(--surface-bg); border-radius: 18px; border: 1px solid var(--card-border);
       padding: 16px; max-height: 45vh; overflow-y: auto; line-height: 1.75;
     }
-    .tool-entry { border-bottom: 1px solid var(--card-border); padding-bottom: 12px; margin-bottom: 12px; }
+    .tool-entry { border-bottom: 1px solid var(--card-border); padding-bottom: 12px; margin-bottom: 12px; border-left: 3px solid transparent; padding-left: 8px; border-radius: 8px; }
     .tool-entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
     .tool-entry.active-comm-item {
       background: var(--gold-soft); border-left: 3px solid var(--gold-glow);
       padding: 10px 12px; border-radius: 12px;
     }
-
     .mem-box {
       background: var(--surface-bg); padding: 20px 18px; border-radius: 18px;
       border: 1px solid var(--card-border); border-left: 4px solid var(--gold-primary);
@@ -731,7 +740,6 @@
       line-height: 1.8; margin: 12px 0 14px;
     }
     .blur { filter: blur(6px); user-select: none; }
-
     nav.dock {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--dock-bg);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -754,7 +762,6 @@
     }
     .nav-item.active { color: var(--gold-glow); }
     .nav-item.active .nav-icon-wrap { background: var(--gold-soft); transform: translateY(-1px); }
-
     .cmp-box {
       margin-top: 12px; font-size: 0.86rem; background: var(--surface-bg);
       padding: 14px; border-radius: 16px; border: 1px solid var(--card-border-accent);
@@ -767,21 +774,18 @@
     .cmp-swipe-hint { font-size: 0.68rem; color: var(--text-muted); font-weight: 600; }
     .cmp-item { margin-bottom: 10px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
     .cmp-item:last-child { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
-
     .res-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .res-item {
-      padding: 11px 13px; border-radius: 13px; background: var(--surface-bg);
-      border: 1px solid var(--card-border); margin-bottom: 8px; cursor: pointer;
+      padding: 10px 12px; border-radius: 12px; background: var(--surface-bg);
+      border: 1px solid var(--card-border); margin-bottom: 7px; cursor: pointer;
       transition: border-color 0.18s ease;
     }
     .res-item:hover { border-color: var(--gold-primary); }
-
     mark.search-hit {
       background: rgba(234, 179, 8, 0.32); color: #fef08a; padding: 0 3px;
       border-radius: 4px; font-weight: 700;
     }
     body.theme-white mark.search-hit { background: rgba(250, 204, 21, 0.55); color: #78350f; }
-
     .progress-track {
       width: 100%; height: 8px; background: var(--input-bg); border-radius: 999px;
       overflow: hidden; border: 1px solid var(--card-border); margin: 8px 0;
@@ -790,7 +794,6 @@
       height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-glow));
       transition: width 0.25s ease;
     }
-
     .dw-toast {
       position: fixed; bottom: 84px; left: 50%;
       transform: translateX(-50%) translateY(20px); background: rgba(15, 23, 42, 0.96);
@@ -804,7 +807,6 @@
   </style>
 </head>
 <body>
-
 <div id="landingSplash" class="landing-splash" role="dialog" aria-label="Welcome to Daily Word 365">
   <div class="splash-glow"></div>
   <div class="splash-card">
@@ -839,7 +841,6 @@
         <button class="sm secondary" onclick="closeAppGuide()">✕ Close</button>
       </div>
     </div>
-
     <div class="guide-body">
       <div class="guide-section">
         <div class="guide-sec-title">
@@ -847,23 +848,22 @@
           1. Bible &amp; Search + Toggleable Endless Compare
         </div>
         <ul class="guide-list">
-          <li><strong>Toggle Compare:</strong> Tap <strong>Compare</strong> to show all 7 translations, or tap again to close it and free space for the Bible text.</li>
-          <li><strong>Wheeler Chapter Jump:</strong> Picking or snapping a chapter in the wheeler goes straight to <strong>Verse 1</strong> of that chapter.</li>
+          <li><strong>Search Directly Under Navigator:</strong> Search any word or phrase right below the book/chapter navigator.</li>
+          <li><strong>Toggle Compare:</strong> Tap <strong>Compare</strong> to show all 7 translations, or tap again to close it.</li>
+          <li><strong>Section Swipe:</strong> Swipe left or right on any card header/body (outside text scroll boxes) to move between sections.</li>
         </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('reader')">Open Bible &amp; Search</button>
       </div>
-
       <div class="guide-section">
         <div class="guide-sec-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           2. 5-Chapter Daily Reading Plan (365 Days)
         </div>
         <ul class="guide-list">
-          <li>Swipe left/right between chapters or tap any chapter pill.</li>
+          <li>Swipe left/right inside the scripture box between chapters or tap any chapter pill.</li>
         </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('plan5')">Open 5-Chap Plan</button>
       </div>
-
       <div class="guide-section">
         <div class="guide-sec-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
@@ -871,28 +871,34 @@
         </div>
         <button class="sm guide-jump" onclick="guideGoToTab('memory')">Open Memory Verse</button>
       </div>
-
       <div class="guide-section">
         <div class="guide-sec-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          4. 1-Chapter Deep Study &amp; Journal Notes
+          4. 1-Chapter Deep Study &amp; Direct Commentary Link
         </div>
+        <ul class="guide-list">
+          <li>Tap the <strong>Commentary</strong> icon in Deep Study (normal or Full view) to jump straight into Matthew Henry / John Gill for that exact chapter.</li>
+        </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('study1')">Open Deep Study</button>
       </div>
-
       <div class="guide-section">
         <div class="guide-sec-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
-          5. Tools (Commentary, Dictionaries &amp; Encyclopedia)
+          5. Tools (Commentary, Dictionaries &amp; Encyclopedia + Audio)
         </div>
+        <ul class="guide-list">
+          <li>Use <strong>Listen / Pause / Stop</strong> to hear Matthew Henry, John Gill, Strong's, Webster 1828, or Bible Encyclopedia entries read aloud.</li>
+        </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('tools')">Open Tools</button>
       </div>
-
       <div class="guide-section">
         <div class="guide-sec-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          6. Download Offline Packs &amp; Voice Settings
+          6. Download Offline Packs &amp; Screen Wake Lock
         </div>
+        <ul class="guide-list">
+          <li>Tap <strong>Screen On</strong> in the top masthead anytime to keep your phone display awake while studying.</li>
+        </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('download')">Open Download</button>
       </div>
     </div>
@@ -914,13 +920,16 @@
         </div>
       </div>
       <div class="header-right">
+        <button id="wakeLockBtn" class="wakelock-btn" onclick="toggleScreenWakeLock()" title="Keep Screen Awake While Studying" aria-label="Keep Screen On">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <span id="wakeLockLabel">Screen</span>
+        </button>
         <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)"></select>
         <button class="menu-bars-btn" onclick="openAppGuide()" title="Open App Guide & Manual" aria-label="Open App Guide and Menu">
           <span></span><span></span><span></span>
         </button>
       </div>
     </div>
-
     <div class="display-bar">
       <div class="size-group">
         <button class="disp-btn" onclick="changeFontSize(-0.08)">A−</button>
@@ -943,7 +952,6 @@
         <div class="theme-dot dot-rosewood" id="th-rosewood" onclick="setTheme('rosewood')" title="Rosewood Dawn"></div>
       </div>
     </div>
-
     <div class="header-mem-strip" onclick="switchTab('memory')" title="Tap to open Memory Verse tab">
       <div class="header-mem-body">
         <div class="header-mem-ref" id="headerMemRef">
@@ -964,7 +972,15 @@
         <select id="fsReadBook" class="fs-mini-nav" onchange="onFsReadBookChange(this.value)" aria-label="Book"></select>
         <select id="fsReadChap" class="fs-mini-chap" onchange="onFsReadChapChange(this.value)" aria-label="Chapter"></select>
       </div>
-      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('reader')">✕ Exit</button>
+      <div class="fs-mini-right">
+        <button class="fs-mini-ico-btn" onclick="playReaderFullChapterAudio()" title="Play Chapter Audio" aria-label="Play">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Audio" aria-label="Stop">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button class="fs-exit-mini" onclick="toggleSectionFullscreen('reader')">✕ Exit</button>
+      </div>
     </div>
 
     <div class="sec-head">
@@ -1034,6 +1050,18 @@
       </div>
     </div>
 
+    <!-- BIBLE SEARCH BAR PLACED DIRECTLY BELOW NAVIGATOR -->
+    <div class="reader-search-box fs-hide-in-fs">
+      <div class="row">
+        <input type="text" id="searchInput" placeholder="Search Bible word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
+        <button onclick="searchBible()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Search
+        </button>
+      </div>
+      <div id="searchResults"></div>
+    </div>
+
     <div class="action-strip">
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
         <select id="passageActionMode" class="hud-sel" onchange="onPassageActionModeChange(this.value)" title="Copy or Highlight">
@@ -1082,20 +1110,7 @@
     </div>
 
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
-
     <div id="readScripture" class="scripture">Loading...</div>
-
-    <div class="fs-hide-in-fs" style="margin-top: 14px; border-top: 1px solid var(--card-border); padding-top: 14px;">
-      <h3 style="font-size:0.88rem; color:var(--gold-glow); margin:0 0 8px; display:flex; align-items:center; gap:6px;">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        Search Bible (Online &amp; Offline)
-      </h3>
-      <div class="row">
-        <input type="text" id="searchInput" placeholder="Enter word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
-        <button onclick="searchBible()">Search</button>
-      </div>
-      <div id="searchResults"></div>
-    </div>
   </div>
 
   <!-- SECTION 2: 5-CHAP PLAN -->
@@ -1103,9 +1118,17 @@
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
         <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
-        <select id="fsPlanJumpSelect" class="fs-mini-nav" style="max-width:190px;" onchange="onFsPlanJump(this.value)" aria-label="Plan Chapter"></select>
+        <select id="fsPlanJumpSelect" class="fs-mini-nav" style="max-width:165px;" onchange="onFsPlanJump(this.value)" aria-label="Plan Chapter"></select>
       </div>
-      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('plan5')">✕ Exit</button>
+      <div class="fs-mini-right">
+        <button class="fs-mini-ico-btn" onclick="playPlanChapterAudio()" title="Play Chapter Audio" aria-label="Play">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Audio" aria-label="Stop">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button class="fs-exit-mini" onclick="toggleSectionFullscreen('plan5')">✕ Exit</button>
+      </div>
     </div>
 
     <div class="sec-head">
@@ -1128,7 +1151,6 @@
 
     <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
     <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 12px;"></div>
-
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-plan">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -1151,14 +1173,11 @@
         </button>
       </div>
     </div>
-
     <div id="planScripture" class="scripture">Loading chapters...</div>
-
     <button id="completeDayBtn" class="success fs-hide-in-fs" onclick="toggleDayComplete()" style="margin-top: 14px;">
       <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
       <span>Mark Day Complete</span>
     </button>
-
     <div class="notif-box fs-hide-in-fs">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
         <strong style="font-size:0.84rem;color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">
@@ -1188,9 +1207,17 @@
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
         <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
-        <select id="fsMemWeekSelect" class="fs-mini-nav" style="max-width:170px;" onchange="onFsMemWeekChange(this.value)" aria-label="Memory Week"></select>
+        <select id="fsMemWeekSelect" class="fs-mini-nav" style="max-width:155px;" onchange="onFsMemWeekChange(this.value)" aria-label="Memory Week"></select>
       </div>
-      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('memory')">✕ Exit</button>
+      <div class="fs-mini-right">
+        <button class="fs-mini-ico-btn" onclick="playMemoryAudio()" title="Play Memory Verse" aria-label="Play">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Audio" aria-label="Stop">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button class="fs-exit-mini" onclick="toggleSectionFullscreen('memory')">✕ Exit</button>
+      </div>
     </div>
 
     <div class="sec-head">
@@ -1210,11 +1237,9 @@
         </button>
       </div>
     </div>
-
     <div class="pill-badge fs-hide-in-fs" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
     <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700; font-size:0.9rem;">Genesis 1:1</div>
     <div id="memText" class="mem-box">Loading verse...</div>
-
     <div class="grid-3 fs-hide-in-fs">
       <button class="secondary" onclick="playMemoryAudio()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Listen
@@ -1226,7 +1251,6 @@
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
       </button>
     </div>
-
     <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">
       <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
       Compare All 7 Translations
@@ -1239,9 +1263,20 @@
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
         <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
-        <select id="fsStudyDaySelect" class="fs-mini-nav" style="max-width:195px;" onchange="onFsStudyDayChange(this.value)" aria-label="Deep Study Day"></select>
+        <select id="fsStudyDaySelect" class="fs-mini-nav" style="max-width:142px;" onchange="onFsStudyDayChange(this.value)" aria-label="Deep Study Day"></select>
       </div>
-      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('study1')">✕ Exit</button>
+      <div class="fs-mini-right">
+        <button class="fs-mini-ico-btn secondary" onclick="openCommentaryFromDeepStudy()" title="Open Chapter Commentary" aria-label="Open Commentary">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
+        </button>
+        <button class="fs-mini-ico-btn" onclick="playStudyChapterAudio()" title="Play Chapter Audio" aria-label="Play">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Audio" aria-label="Stop">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button class="fs-exit-mini" onclick="toggleSectionFullscreen('study1')">✕ Exit</button>
+      </div>
     </div>
 
     <div class="sec-head">
@@ -1250,6 +1285,9 @@
         <span>Deep Study • Day 1</span>
       </h2>
       <div class="sec-head-actions">
+        <button class="comm-link-btn" onclick="openCommentaryFromDeepStudy()" title="Read Commentary for this chapter">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>Comm.
+        </button>
         <button class="sm secondary" onclick="changeStudyDay(-1)">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
         </button>
@@ -1263,7 +1301,6 @@
     </div>
 
     <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
-
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-study">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -1286,10 +1323,8 @@
         </button>
       </div>
     </div>
-
     <div class="sub fs-hide-in-fs">Tap any verse below to pin it as this week's Memory Verse.</div>
     <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
-
     <div class="fs-hide-in-fs">
       <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; margin:14px 0 7px; color:var(--gold-glow);">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -1316,10 +1351,18 @@
         </select>
         <select id="fsToolBook" class="fs-mini-nav" onchange="onFsToolBookChange(this.value)" aria-label="Book"></select>
         <select id="fsToolChap" class="fs-mini-chap" onchange="onFsToolChapChange(this.value)" aria-label="Chapter"></select>
-        <input type="text" id="fsToolQuery" class="fs-mini-search" style="display:none;" placeholder="Word or G26/H430..." onkeydown="if(event.key==='Enter')runFsToolSearch()">
+        <input type="text" id="fsToolQuery" class="fs-mini-search" style="display:none;" placeholder="Word or G26..." onkeydown="if(event.key==='Enter')runFsToolSearch()">
         <button id="fsToolGoBtn" class="fs-go-mini" style="display:none;" onclick="runFsToolSearch()">Go</button>
       </div>
-      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('tools')">✕ Exit</button>
+      <div class="fs-mini-right">
+        <button class="fs-mini-ico-btn" onclick="playToolsAudio()" title="Play Tool Audio" aria-label="Play">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Audio" aria-label="Stop">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button class="fs-exit-mini" onclick="toggleSectionFullscreen('tools')">✕ Exit</button>
+      </div>
     </div>
 
     <div class="sec-head">
@@ -1360,6 +1403,30 @@
       <button onclick="runToolSearch()">Look Up</button>
     </div>
 
+    <!-- PLAY & STOP MENU FOR COMMENTARY, DICTIONARY & CONCORDANCE -->
+    <div class="tts-bar">
+      <span class="tts-status" id="ttsStatus-tools">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span>Listen to Commentary / Reference</span>
+      </span>
+      <div class="tts-controls">
+        <select class="tts-rate" id="ttsRate-tools" onchange="syncTtsRate(this.value)">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <button class="sm" onclick="playToolsAudio()" title="Play Commentary or Dictionary Entry">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
+        </button>
+        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="sm secondary" onclick="stopTts()" title="Stop">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+      </div>
+    </div>
+
     <div id="toolHeader" style="font-size:0.84rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
       Matthew Henry's Commentary
     </div>
@@ -1374,11 +1441,9 @@
         <span>Download Offline Assets</span>
       </h2>
     </div>
-
     <div id="tool-offline-panel">
       <div class="sub">Download complete Bible translations, commentaries, and choose your preferred Android TTS voice.</div>
       <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
-
       <div class="tool-entry" style="background:var(--blue-soft);padding:14px;border-radius:16px;border:1px solid rgba(96,165,250,0.3);">
         <strong style="color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -1396,7 +1461,6 @@
           </button>
         </div>
       </div>
-
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">1. Full English Bible (1-Tap)</strong>
         <div class="row" style="margin-top:8px;">
@@ -1411,7 +1475,6 @@
           <button onclick="downloadFullEnglishOffline()">Download</button>
         </div>
       </div>
-
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">2. Full Bíbélì Mímọ́ (Yoruba — 66 Books)</strong>
         <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Saves all 1,189 chapters of the Yoruba Bible onto your phone.</p>
@@ -1420,7 +1483,6 @@
           Download All 66 Books (Yoruba)
         </button>
       </div>
-
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">3. Commentaries (Matthew Henry &amp; John Gill)</strong>
         <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Download a single book fast or save the entire 66-book commentary:</p>
@@ -1436,7 +1498,6 @@
           <button onclick="downloadCommentaryOffline(true)">All 66 Books</button>
         </div>
       </div>
-
       <div class="tool-entry">
         <strong style="color:var(--gold-glow);">4. Strong's Greek &amp; Hebrew + Core Reference</strong>
         <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Saves the complete Strong's Concordance plus 24 foundational Bible Encyclopedia &amp; Webster 1828 entries offline.</p>
@@ -1445,7 +1506,6 @@
           Download Strong's &amp; Core Reference
         </button>
       </div>
-
       <div id="offlineProgressBox" style="display:none;margin-top:12px;">
         <div id="offlineProgressText" style="font-size:0.8rem;color:var(--gold-glow);font-weight:700;">Preparing download...</div>
         <div class="progress-track"><div id="offlineProgressFill" class="progress-fill"></div></div>
@@ -1531,6 +1591,66 @@ function guideGoToTab(tab) {
   switchTab(tab);
 }
 
+// --- SCREEN WAKE LOCK ("SCREEN STAYS ON") ---
+let screenWakeLock = null;
+let wakeLockDesired = localStorage.getItem("dw_wakeLock") === "true";
+
+function updateWakeLockUI(isActive) {
+  const btn = document.getElementById("wakeLockBtn");
+  const lbl = document.getElementById("wakeLockLabel");
+  if (btn) btn.classList.toggle("active", isActive);
+  if (lbl) lbl.textContent = isActive ? "Screen On" : "Screen";
+}
+
+async function requestScreenWakeLock(silent = false) {
+  if (!("wakeLock" in navigator)) {
+    if (!silent) showToast("Keep Screen On is not supported on this browser.");
+    updateWakeLockUI(false);
+    return false;
+  }
+  try {
+    screenWakeLock = await navigator.wakeLock.request("screen");
+    updateWakeLockUI(true);
+    screenWakeLock.addEventListener("release", () => {
+      screenWakeLock = null;
+      if (!wakeLockDesired) updateWakeLockUI(false);
+    });
+    if (!silent) showToast("Screen will stay on while studying");
+    return true;
+  } catch (e) {
+    updateWakeLockUI(false);
+    if (!silent) showToast("Could not lock screen awake right now.");
+    return false;
+  }
+}
+
+async function toggleScreenWakeLock() {
+  if (screenWakeLock || wakeLockDesired) {
+    wakeLockDesired = false;
+    localStorage.setItem("dw_wakeLock", "false");
+    if (screenWakeLock) {
+      try { await screenWakeLock.release(); } catch (e) {}
+      screenWakeLock = null;
+    }
+    updateWakeLockUI(false);
+    showToast("Screen auto-sleep restored");
+  } else {
+    wakeLockDesired = true;
+    localStorage.setItem("dw_wakeLock", "true");
+    const ok = await requestScreenWakeLock(false);
+    if (!ok) {
+      wakeLockDesired = false;
+      localStorage.setItem("dw_wakeLock", "false");
+    }
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && wakeLockDesired && !screenWakeLock) {
+    requestScreenWakeLock(true);
+  }
+});
+
 const TRANSLATIONS = [
   ["KJV", "KJV (King James + Strong's)"],
   ["NKJV", "NKJV (New King James)"],
@@ -1540,7 +1660,6 @@ const TRANSLATIONS = [
   ["MSG", "MSG (The Message)"],
   ["BSB", "BSB (Modern Clear)"]
 ];
-
 function populateVersionSelects() {
   const fullOpts = TRANSLATIONS.map(([val, label]) => `<option value="${val}">${label}</option>`).join("");
   const abbrOpts = TRANSLATIONS.map(([val]) => `<option value="${val}">${val}</option>`).join("");
@@ -1548,7 +1667,6 @@ function populateVersionSelects() {
   if (mainSel) mainSel.innerHTML = fullOpts;
   document.querySelectorAll("select[data-ver-abbr]").forEach(sel => { sel.innerHTML = abbrOpts; });
 }
-
 let toastTimer = null;
 function showToast(msg, duration = 2600) {
   const el = document.getElementById("dwToast");
@@ -1581,6 +1699,7 @@ BOOKS.forEach(([id, name, count]) => {
     else NT_CHAPS.push({ id, name, c, tag: "NT" });
   }
 });
+
 const MONTHLY_PILLARS = [
   { title: "Month 1: Foundations of Faith & Creation", list: [
     ["Genesis",1,27],["Genesis",2,7],["Genesis",3,15],["Genesis",12,2],["Genesis",15,6],["Genesis",22,14],
@@ -1693,10 +1812,10 @@ let strongsCache = null;
 let currentCommentarySections = [];
 let activeCommIndex = 0;
 let activeFullscreenSection = null;
+let activeSectionTab = "reader";
 let currentNavigatorMode = localStorage.getItem("dw_navMode") || "dropdown";
 let wheelSyncTimer = null;
 let suppressChapWheelSync = false;
-
 let compareTarget = null;
 let compareRequestSeq = 0;
 
@@ -1707,23 +1826,60 @@ const ICON_STAR = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.
 const ICON_CALENDAR = `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
 const ICON_BOOK = `<svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
 
-function attachSwipeListener(el, onSwipeLeftPrev, onSwipeRightNext) {
+function attachSwipeListener(el, onSwipeLeftPrev, onSwipeRightNext, stopParentBubble = false) {
   if (!el) return;
   let startX = 0, startY = 0, tracking = false;
   el.addEventListener("touchstart", (e) => {
     if (!e.touches || e.touches.length !== 1) return;
+    if (stopParentBubble) e.stopPropagation();
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
     tracking = true;
   }, { passive: true });
   el.addEventListener("touchend", (e) => {
     if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+    if (stopParentBubble) e.stopPropagation();
     tracking = false;
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
       if (dx < 0 && typeof onSwipeLeftPrev === "function") onSwipeLeftPrev();
       else if (dx > 0 && typeof onSwipeRightNext === "function") onSwipeRightNext();
+    }
+  }, { passive: true });
+}
+
+// --- SWIPE FROM SECTION TO SECTION ---
+const ALL_SECTIONS = ["reader", "plan5", "memory", "study1", "tools", "download"];
+function setupSectionSwipeNavigation() {
+  const appEl = document.querySelector(".app");
+  if (!appEl) return;
+  let startX = 0, startY = 0, tracking = false;
+  appEl.addEventListener("touchstart", (e) => {
+    if (activeFullscreenSection || !e.touches || e.touches.length !== 1) return;
+    const target = e.target;
+    if (target && target.closest(".scripture, .tool-content, #compareBox, .tools-nav, .wheel-scroll, input, textarea, select")) {
+      tracking = false;
+      return;
+    }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, { passive: true });
+
+  appEl.addEventListener("touchend", (e) => {
+    if (!tracking || activeFullscreenSection || !e.changedTouches || e.changedTouches.length !== 1) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+      const idx = ALL_SECTIONS.indexOf(activeSectionTab);
+      if (idx < 0) return;
+      if (dx < 0 && idx < ALL_SECTIONS.length - 1) {
+        switchTab(ALL_SECTIONS[idx + 1]);
+      } else if (dx > 0 && idx > 0) {
+        switchTab(ALL_SECTIONS[idx - 1]);
+      }
     }
   }, { passive: true });
 }
@@ -1789,7 +1945,6 @@ function syncFsMiniHudControls() {
     fsTChap.value = tChap;
   }
 }
-
 function onFsReadBookChange(bookName) { document.getElementById("readBook").value = bookName; updateReadChapters(); syncFsMiniHudControls(); }
 function onFsReadChapChange(chapNum) { document.getElementById("readChap").value = chapNum; selectedReaderVerse = 1; loadReadChapter({ targetVerse: 1, scrollTop: true }); syncFsMiniHudControls(); }
 function onFsPlanJump(val) {
@@ -1817,6 +1972,19 @@ function onFsToolBookChange(bookName) { document.getElementById("toolBook").valu
 function onFsToolChapChange(chapNum) { document.getElementById("toolChap").value = chapNum; loadCurrentTool(); syncFsMiniHudControls(); }
 function runFsToolSearch() { document.getElementById("toolQuery").value = document.getElementById("fsToolQuery")?.value || ""; runToolSearch(); }
 
+// --- LINK FROM DEEP STUDY TO COMMENTARY ---
+function openCommentaryFromDeepStudy() {
+  const entry = DEEP_STUDY_365[studyDay - 1];
+  if (!entry) return;
+  const targetTool = (currentTool === "jg") ? "jg" : "mh";
+  switchTab("tools");
+  document.getElementById("toolBook").value = entry.book;
+  updateToolChapters(false);
+  document.getElementById("toolChap").value = String(entry.chap);
+  switchTool(targetTool);
+  showToast(`Opened Commentary for ${entry.book} ${entry.chap}`);
+}
+
 // --- NAVIGATOR MODES (DROPDOWN, WHEELER, TYPE TEXT, VOICE TYPING) ---
 function onNavigatorModeChange(mode) {
   currentNavigatorMode = mode;
@@ -1829,23 +1997,19 @@ function onNavigatorModeChange(mode) {
   });
   if (mode === "wheeler") renderWheelerControls(true);
 }
-
 function renderWheelerControls(repositionScroll = true) {
   const bName = document.getElementById("readBook").value || "John";
   const cNum = Number(document.getElementById("readChap").value || 1);
   const bScroll = document.getElementById("wheelBookScroll");
   const cScroll = document.getElementById("wheelChapScroll");
   if (!bScroll || !cScroll) return;
-
   bScroll.innerHTML = BOOKS.map(([, name]) =>
     `<div class="wheel-item ${name === bName ? "active" : ""}" data-book="${name}" onclick="pickWheelBook('${name}')">${name}</div>`
   ).join("");
-
   const maxChap = getBookMeta(bName)[2];
   cScroll.innerHTML = Array.from({ length: maxChap }, (_, i) => i + 1).map(ch =>
     `<div class="wheel-item ${ch === cNum ? "active" : ""}" data-chap="${ch}" onclick="pickWheelChap(${ch})">Ch ${ch}</div>`
   ).join("");
-
   if (repositionScroll) {
     suppressChapWheelSync = true;
     const activeBookEl = bScroll.querySelector(".wheel-item.active");
@@ -1855,7 +2019,6 @@ function renderWheelerControls(repositionScroll = true) {
     setTimeout(() => { suppressChapWheelSync = false; }, 180);
   }
 }
-
 function pickWheelBook(name) {
   clearTimeout(wheelSyncTimer);
   suppressChapWheelSync = true;
@@ -1864,7 +2027,6 @@ function pickWheelBook(name) {
   updateReadChapters({ targetVerse: 1, scrollTop: true });
   renderWheelerControls(true);
 }
-
 function pickWheelChap(ch) {
   clearTimeout(wheelSyncTimer);
   suppressChapWheelSync = true;
@@ -1874,7 +2036,6 @@ function pickWheelChap(ch) {
   renderWheelerControls(true);
   loadReadChapter({ targetVerse: 1, scrollTop: true });
 }
-
 function onWheelScroll(kind) {
   if (kind === "chap" && suppressChapWheelSync) return;
   clearTimeout(wheelSyncTimer);
@@ -1905,7 +2066,6 @@ function onWheelScroll(kind) {
     }
   }, 150);
 }
-
 function parseAndJumpPassageText(rawText) {
   const cleaned = String(rawText || "").replace(/\b(chapter|verse)\b/gi, " ").replace(/\s+/g, " ").trim();
   if (!cleaned) return false;
@@ -1924,14 +2084,12 @@ function parseAndJumpPassageText(rawText) {
   }
   return false;
 }
-
 function goTypedPassage() {
   const input = document.getElementById("typePassageInput");
   if (!input || !input.value.trim()) return;
   const ok = parseAndJumpPassageText(input.value.trim());
   if (!ok) showToast("Try e.g. 'John 3:16' or 'Psalm 23'");
 }
-
 function startVoicePassageInput() {
   const statusEl = document.getElementById("voiceNavStatus");
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1973,7 +2131,6 @@ function captureScrollAnchor(boxId) {
   }
   return { verseNum: null, offsetWithinVerse: 0 };
 }
-
 function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
   const box = document.getElementById(boxId);
   if (!box) return;
@@ -1988,8 +2145,6 @@ function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
   requestAnimationFrame(() => { box.style.scrollBehavior = prevBehavior || ""; });
 }
 
-const ALL_SECTIONS = ["reader", "plan5", "memory", "study1", "tools", "download"];
-
 function exitAllFullscreenModes() {
   activeFullscreenSection = null;
   document.body.classList.remove("any-fullscreen");
@@ -2000,7 +2155,6 @@ function exitAllFullscreenModes() {
     if (btn) btn.innerHTML = `${ICON_EXPAND}Full`;
   });
 }
-
 function toggleSectionFullscreen(sectionId) {
   const card = document.getElementById(`view-${sectionId}`);
   const btn = document.getElementById(`fsBtn-${sectionId}`);
@@ -2022,7 +2176,6 @@ function onPassageActionModeChange(mode) {
   const wrap = document.getElementById("highlightSwatchesWrap");
   if (wrap) wrap.style.display = mode === "highlight" ? "inline-flex" : "none";
 }
-
 function runPassageAction(scope) {
   const mode = document.getElementById("passageActionMode")?.value || "copy";
   if (mode === "highlight") {
@@ -2033,7 +2186,6 @@ function runPassageAction(scope) {
     else copyPassageRange();
   }
 }
-
 function selectHighlightColor(color) {
   currentHighlightColor = color;
   ["gold", "blue", "green", "rose", ""].forEach(c => {
@@ -2042,7 +2194,6 @@ function selectHighlightColor(color) {
     if (dot) dot.classList.toggle("active", c === color);
   });
 }
-
 function getChapterHighlightKey(bookName, chapNum, ver) {
   const [bookId] = getBookMeta(bookName);
   return `dw_hl_${ver}_${bookId}_${chapNum}`;
@@ -2059,7 +2210,6 @@ function applyHighlightClassToVerseEl(el, color) {
   el.classList.remove("hl-gold", "hl-blue", "hl-green", "hl-rose");
   if (color) el.classList.add(`hl-${color}`);
 }
-
 function highlightSelectedVerse() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const b = document.getElementById("readBook").value;
@@ -2073,7 +2223,6 @@ function highlightSelectedVerse() {
   applyHighlightClassToVerseEl(document.getElementById(`rv-${vNum}`), currentHighlightColor);
   showToast(currentHighlightColor ? `Highlighted ${b} ${c}:${vNum}` : `Cleared highlight on ${b} ${c}:${vNum}`);
 }
-
 function highlightPassageRange() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const b = document.getElementById("readBook").value;
@@ -2108,7 +2257,6 @@ async function copyTextToClipboard(text, statusMsg) {
     showToast(statusMsg);
   } catch (e) { setTtsStatus("reader", "Copy failed on this browser"); }
 }
-
 function copySelectedVerse() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const b = document.getElementById("readBook").value;
@@ -2118,7 +2266,6 @@ function copySelectedVerse() {
   const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
   copyTextToClipboard(`${b} ${c}:${found.verse} (${verLabel})\n${found.text}`, `Copied ${b} ${c}:${found.verse}`);
 }
-
 function copyPassageRange() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const b = document.getElementById("readBook").value;
@@ -2145,7 +2292,6 @@ function toggleHeaderMemExpand() {
 
 let reminderTime = localStorage.getItem("dw_reminderTime") || "06:30";
 let remindersEnabled = localStorage.getItem("dw_remindersEnabled") === "true";
-
 function updateNotifBadge() {
   const badge = document.getElementById("notifPermBadge");
   const help = document.getElementById("notifHelpText");
@@ -2164,13 +2310,11 @@ function updateNotifBadge() {
     help.textContent = "Enable Alerts for study reminders, or tap Calendar Sync for recurring daily alarms.";
   }
 }
-
 function saveReminderTime(val) {
   reminderTime = val || "06:30";
   localStorage.setItem("dw_reminderTime", reminderTime);
   updateNotifBadge();
 }
-
 async function showNativeNotification(title, body) {
   if (!("Notification" in window) || Notification.permission !== "granted") return false;
   try {
@@ -2181,7 +2325,6 @@ async function showNativeNotification(title, body) {
     try { new Notification(title, { body, icon: "./icon-192.png" }); return true; } catch (err) { return false; }
   }
 }
-
 async function enableNativeNotifications() {
   if (!("Notification" in window)) { showToast("Notifications are not supported on this device."); return; }
   const perm = await Notification.requestPermission();
@@ -2202,7 +2345,6 @@ async function enableNativeNotifications() {
     showToast("Allow notifications in Android App Settings first.", 4000);
   }
 }
-
 async function sendTestNotification() {
   if (Notification.permission !== "granted") { await enableNativeNotifications(); return; }
   const todays = getTodaysFiveChapters(planDay);
@@ -2210,7 +2352,6 @@ async function sendTestNotification() {
   await showNativeNotification(`Day ${planDay} Reading Ready`, `Today's 5 Chapters: ${readingList}`);
   showToast("Test notification sent");
 }
-
 function checkDueDailyReminder() {
   if (!remindersEnabled || Notification.permission !== "granted") return;
   const now = new Date();
@@ -2226,6 +2367,7 @@ function checkDueDailyReminder() {
   }
 }
 
+// --- TEXT-TO-SPEECH ENGINE ---
 let ttsQueue = [], ttsIndex = 0, ttsActiveContext = null;
 let ttsRate = Number(localStorage.getItem("dw_ttsRate") || 1.0);
 let ttsPreferredVoice = localStorage.getItem("dw_ttsVoice") || "AUTO";
@@ -2263,7 +2405,7 @@ function testSelectedVoice() {
 function syncTtsRate(val) {
   ttsRate = Number(val) || 1.0;
   localStorage.setItem("dw_ttsRate", ttsRate);
-  ["plan", "study", "reader"].forEach(id => {
+  ["plan", "study", "reader", "tools"].forEach(id => {
     const el = document.getElementById(`ttsRate-${id}`);
     if (el) el.value = String(ttsRate);
   });
@@ -2273,7 +2415,7 @@ function setTtsStatus(context, text) {
   if (el) el.innerHTML = `${ICON_SPEAKER}<span>${text}</span>`;
 }
 function clearSpeakingHighlights() {
-  document.querySelectorAll(".verse-p.speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
+  document.querySelectorAll(".speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
 }
 function stopTts() {
   ttsSessionId++; ttsQueue = []; ttsIndex = 0; ttsIsPaused = false;
@@ -2288,7 +2430,10 @@ function pauseResumeTts() {
     if (ttsActiveContext) setTtsStatus(ttsActiveContext, "Paused");
   } else if (window.speechSynthesis.paused || ttsIsPaused) {
     window.speechSynthesis.resume(); ttsIsPaused = false;
-    if (ttsActiveContext && ttsQueue[ttsIndex]) setTtsStatus(ttsActiveContext, `Reading Verse ${ttsQueue[ttsIndex].verse}`);
+    if (ttsActiveContext && ttsQueue[ttsIndex]) {
+      const label = ttsQueue[ttsIndex].label || `Verse ${ttsQueue[ttsIndex].verse}`;
+      setTtsStatus(ttsActiveContext, `Reading ${label}`);
+    }
   }
 }
 function pickBestAndroidVoice(ver) {
@@ -2306,13 +2451,13 @@ function pickBestAndroidVoice(ver) {
   return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en") && v.default) ||
          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
 }
-function startTtsSequence(context, versesList, containerId, idPrefix) {
+function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglish = false) {
   if (!("speechSynthesis" in window)) { showToast("Text-to-Speech is not supported in this browser."); return; }
-  if (!versesList || versesList.length === 0) return;
+  if (!itemsList || itemsList.length === 0) return;
   stopTts();
   const session = ++ttsSessionId;
-  ttsActiveContext = context; ttsQueue = versesList; ttsIndex = 0;
-  const ver = getVersion();
+  ttsActiveContext = context; ttsQueue = itemsList; ttsIndex = 0;
+  const ver = forceEnglish ? "KJV" : getVersion();
   const voice = pickBestAndroidVoice(ver);
   const hasNativeYor = voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
   function speakNext() {
@@ -2322,9 +2467,11 @@ function startTtsSequence(context, versesList, containerId, idPrefix) {
     }
     const item = ttsQueue[ttsIndex];
     clearSpeakingHighlights();
-    const verseEl = document.getElementById(`${idPrefix}${item.verse}`);
+    const domId = item.domId || `${idPrefix}${item.verse}`;
+    const verseEl = document.getElementById(domId);
     if (verseEl) { verseEl.classList.add("speaking-verse"); verseEl.scrollIntoView({ behavior: "smooth", block: "center" }); }
-    setTtsStatus(context, `Reading Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`);
+    const statusLabel = item.label || `Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`;
+    setTtsStatus(context, `Reading ${statusLabel}`);
     const spokenText = (ver === "YOR" && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text;
     const utter = new SpeechSynthesisUtterance(spokenText);
     utter.rate = ttsRate;
@@ -2348,6 +2495,10 @@ function playReaderRangeAudio() {
   const slice = currentLoadedVerses.filter(v => v.verse >= Math.min(fromV, toV) && v.verse <= Math.max(fromV, toV));
   startTtsSequence("reader", slice, "readScripture", "rv-");
 }
+function playReaderFullChapterAudio() {
+  if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
+  startTtsSequence("reader", currentLoadedVerses, "readScripture", "rv-");
+}
 function playPlanChapterAudio() { if (currentPlanVerses?.length) startTtsSequence("plan", currentPlanVerses, "planScripture", "pv-"); }
 function playStudyChapterAudio() { if (currentStudyVerses?.length) startTtsSequence("study", currentStudyVerses, "studyScripture", "sv-"); }
 function playMemoryAudio() {
@@ -2361,6 +2512,34 @@ function playMemoryAudio() {
   utter.rate = ttsRate;
   if (voice) utter.voice = voice;
   window.speechSynthesis.speak(utter);
+}
+
+// --- PLAY & STOP FOR COMMENTARY, DICTIONARY & CONCORDANCE ---
+function playToolsAudio() {
+  const box = document.getElementById("toolContent");
+  if (!box) return;
+  const entries = Array.from(box.querySelectorAll(".tool-entry"));
+  if (entries.length > 0) {
+    const startIdx = (currentTool === "mh" || currentTool === "jg") ? Math.max(0, activeCommIndex) : 0;
+    const queue = entries.slice(startIdx).map((el, i) => {
+      const actualIdx = startIdx + i;
+      if (!el.id) el.id = `tool-read-${actualIdx}`;
+      const heading = el.querySelector("strong")?.textContent?.trim() || `Section ${actualIdx + 1}`;
+      return {
+        verse: actualIdx + 1,
+        domId: el.id,
+        label: heading,
+        text: el.textContent.replace(/\s+/g, " ").trim()
+      };
+    }).filter(item => item.text.length > 0);
+    if (queue.length > 0) {
+      startTtsSequence("tools", queue, "toolContent", "tool-read-", true);
+      return;
+    }
+  }
+  const plain = box.textContent.replace(/\s+/g, " ").trim();
+  if (!plain || plain.startsWith("Loading")) return;
+  startTtsSequence("tools", [{ verse: 1, domId: "toolContent", label: document.getElementById("toolHeader")?.textContent || "Study Tool", text: plain }], "toolContent", "tool-read-", true);
 }
 
 let cachedDbInstance = null;
@@ -2408,7 +2587,6 @@ async function idbSet(storeName, key, val) {
     });
   } catch (e) { return false; }
 }
-
 function updateNetBadge() {
   const el = document.getElementById("netStatus");
   if (!el) return;
@@ -2422,12 +2600,10 @@ window.addEventListener("offline", updateNetBadge);
 let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.04);
 let currentFontType = localStorage.getItem("dw_fontType") || "sans";
 let currentTheme = localStorage.getItem("dw_theme") || "black";
-
 const THEME_META_COLORS = {
   black: "#090c14", white: "#faf8f5", gray: "#23252b",
   sapphire: "#071324", olive: "#121811", rosewood: "#1b0d12"
 };
-
 function applyDisplaySettings() {
   document.documentElement.style.setProperty("--scripture-size", currentFontSize.toFixed(2) + "rem");
   document.getElementById("fontSizeLabel").textContent = Math.round((currentFontSize / 1.04) * 100) + "%";
@@ -2440,13 +2616,10 @@ function applyDisplaySettings() {
   };
   document.documentElement.style.setProperty("--scripture-font", fontMap[currentFontType] || fontMap.sans);
   document.getElementById("fontSelect").value = currentFontType;
-
   document.body.classList.remove("theme-white", "theme-gray", "theme-sapphire", "theme-olive", "theme-rosewood");
   if (currentTheme && currentTheme !== "black") document.body.classList.add(`theme-${currentTheme}`);
-
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.setAttribute("content", THEME_META_COLORS[currentTheme] || "#090c14");
-
   ["black", "white", "gray", "sapphire", "olive", "rosewood"].forEach(t => {
     const dot = document.getElementById(`th-${t}`);
     if (dot) dot.classList.toggle("active", t === currentTheme);
@@ -2562,7 +2735,6 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   }
   throw lastErr || new Error("Failed to fetch commentary");
 }
-
 async function refreshOfflineStatus() {
   populateAndroidVoices();
   const downloaded = (await idbGet("meta", "downloaded_packs")) || [];
@@ -2677,8 +2849,11 @@ async function downloadStrongsAndRefOffline() {
 }
 
 function openStrongEntry(code) { switchTab("tools"); switchTool("strong"); document.getElementById("toolQuery").value = code; runToolSearch(); }
+
 function switchTab(tab) {
-  stopTts(); exitAllFullscreenModes();
+  stopTts();
+  exitAllFullscreenModes();
+  activeSectionTab = tab;
   ALL_SECTIONS.forEach(t => {
     const navEl = document.getElementById(`n-${t}`), viewEl = document.getElementById(`view-${t}`);
     if (navEl) navEl.classList.toggle("active", t === tab);
@@ -2810,7 +2985,6 @@ async function loadMemoryWeek() {
 }
 function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText").classList.toggle("blur", verseHidden); }
 function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
-
 function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEndlessSwipeHeader = false) {
   const specs = [
     ["KJV", "KJV (King James)", "var(--gold-glow)"],
@@ -2865,7 +3039,6 @@ function updateReadChapters(preserveOpts = null) {
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
   loadReadChapter(preserveOpts);
 }
-
 function setCompareBoxVisible(visible) {
   const box = document.getElementById("compareBox");
   const btn = document.getElementById("compareToggleBtn");
@@ -2873,7 +3046,6 @@ function setCompareBoxVisible(visible) {
   if (btn) btn.classList.toggle("active-toggle", visible);
   if (!visible) compareTarget = null;
 }
-
 async function loadReadChapter(preserveOpts = null) {
   stopTts();
   updateReaderHudLabel();
@@ -2899,12 +3071,10 @@ async function loadReadChapter(preserveOpts = null) {
   const toSelect = document.getElementById("readVerseTo");
   fromSelect.innerHTML = vOpts;
   toSelect.innerHTML = vOpts;
-
   const hasCustomRange = preserveOpts &&
     Number.isInteger(preserveOpts.rangeFrom) &&
     Number.isInteger(preserveOpts.rangeTo) &&
     !(preserveOpts.rangeFrom === minVerse && preserveOpts.rangeTo === maxVerse);
-
   if (hasCustomRange) {
     const start = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeFrom));
     const end = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeTo));
@@ -2920,20 +3090,17 @@ async function loadReadChapter(preserveOpts = null) {
     selectedReaderVerse = verses.some(v => v.verse === requestedVerse) ? requestedVerse : minVerse;
     renderVerses(verses);
   }
-
   if (preserveOpts?.scrollTop) {
     box.scrollTop = 0;
   } else {
     restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, preserveOpts?.targetVerse);
   }
 }
-
 function selectReaderVerse(vNum) {
   selectedReaderVerse = vNum;
   document.querySelectorAll("#readScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `rv-${vNum}`));
   setTtsStatus("reader", `Selected Verse ${vNum}`);
 }
-
 function renderVerses(list) {
   const b = document.getElementById("readBook").value;
   const c = Number(document.getElementById("readChap").value);
@@ -2948,7 +3115,6 @@ function renderVerses(list) {
       return `<p id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
     }).join("");
 }
-
 function filterPassageRange() {
   stopTts();
   const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
@@ -2958,7 +3124,6 @@ function filterPassageRange() {
   renderVerses(currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end));
   setTtsStatus("reader", `Range: Verses ${start}–${end}`);
 }
-
 function stepReadChap(delta) {
   const bEl = document.getElementById("readBook"), cEl = document.getElementById("readChap");
   const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = BOOKS[bookIdx][2];
@@ -2984,7 +3149,6 @@ function stepReadChap(delta) {
     loadReadChapter({ targetVerse: 1, scrollTop: true });
   }
 }
-
 async function renderCompareTarget(bookName, chapNum, verseNum) {
   const seq = ++compareRequestSeq;
   compareTarget = { book: bookName, chap: chapNum, verse: verseNum };
@@ -3001,8 +3165,6 @@ async function renderCompareTarget(bookName, chapNum, verseNum) {
   }
   box.innerHTML = buildAllTranslationsComparisonHtml(bookName, chapNum, resolvedVerse, all, true);
 }
-
-// Toggles Compare box ON/OFF so Bible text gets full space when closed
 async function compareVerseOne() {
   const box = document.getElementById("compareBox");
   const b = document.getElementById("readBook").value;
@@ -3016,7 +3178,6 @@ async function compareVerseOne() {
   }
   await renderCompareTarget(b, c, vNum);
 }
-
 async function stepCompareVerseEndless(delta) {
   if (!compareTarget) return;
   let { book, chap, verse } = compareTarget;
@@ -3073,7 +3234,7 @@ async function searchOfflineIndexedDB(query, ver) {
 async function searchBible() {
   const query = document.getElementById("searchInput").value.trim(), resBox = document.getElementById("searchResults");
   if (!query) return;
-  resBox.innerHTML = "<p style='color:var(--text-muted);'>Searching Bible...</p>";
+  resBox.innerHTML = "<p style='color:var(--text-muted);font-size:0.8rem;'>Searching Bible...</p>";
   const activeVer = getVersion(), localMatches = await searchOfflineIndexedDB(query, activeVer);
   if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
     resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer}:`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`));
@@ -3127,6 +3288,7 @@ function updateToolChapters(reload = true) {
   if (reload) loadCurrentTool();
 }
 function switchTool(tool) {
+  stopTts();
   currentTool = tool;
   document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
   document.getElementById(`tab-${tool}`).classList.add("active");
@@ -3160,129 +3322,132 @@ async function stepCommentaryContinuous(delta) {
   const nextIdx = activeCommIndex + delta;
   if (nextIdx >= 0 && nextIdx < currentCommentarySections.length) { activeCommIndex = nextIdx; highlightActiveCommentaryItem(); return; }
   const bEl = document.getElementById("toolBook"), cEl = document.getElementById("toolChap");
-  let bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), chapNum = Number(cEl.value);
-  if (nextIdx >= currentCommentarySections.length) {
-    if (chapNum < BOOKS[bookIdx][2]) chapNum++; else { bookIdx = (bookIdx + 1) % BOOKS.length; chapNum = 1; }
-    bEl.value = BOOKS[bookIdx][1];
-    cEl.innerHTML = Array.from({ length: BOOKS[bookIdx][2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
-    cEl.value = chapNum; syncFsMiniHudControls(); await loadCurrentTool({ startAtEnd: false });
-  } else if (nextIdx < 0) {
-    if (chapNum > 1) chapNum--; else { bookIdx = (bookIdx - 1 + BOOKS.length) % BOOKS.length; chapNum = BOOKS[bookIdx][2]; }
-    bEl.value = BOOKS[bookIdx][1];
-    cEl.innerHTML = Array.from({ length: BOOKS[bookIdx][2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
-    cEl.value = chapNum; syncFsMiniHudControls(); await loadCurrentTool({ startAtEnd: true });
-  }
+  const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = BOOKS[bookIdx][2], nextChap = Number(cEl.value) + delta;
+  if (nextChap >= 1 && nextChap <= maxChap) { cEl.value = nextChap; await loadCurrentTool(delta < 0); }
+  else if (nextChap < 1 && bookIdx > 0) { const prevBook = BOOKS[bookIdx - 1]; bEl.value = prevBook[1]; cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join(""); cEl.value = prevBook[2]; await loadCurrentTool(true); }
+  else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) { const nextBook = BOOKS[bookIdx + 1]; bEl.value = nextBook[1]; cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join(""); cEl.value = 1; await loadCurrentTool(false); }
 }
-async function loadCurrentTool(opts = {}) {
-  const b = document.getElementById("toolBook").value || "John", c = document.getElementById("toolChap").value || 1, [, , , usfm] = getBookMeta(b);
-  const box = document.getElementById("toolContent"), hdr = document.getElementById("toolHeader");
+async function loadCurrentTool(jumpToEnd = false) {
+  const header = document.getElementById("toolHeader"), box = document.getElementById("toolContent");
   syncFsMiniHudControls();
   if (currentTool === "mh" || currentTool === "jg") {
-    const slug = currentTool === "mh" ? "matthew-henry" : "john-gill", isMH = currentTool === "mh";
-    const title = isMH ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition (Verse-by-Verse)";
-    hdr.textContent = `${title} — ${b} ${c}`;
-    box.innerHTML = `<p style='color:var(--text-muted);'>Loading ${title} for ${b} ${c}...</p>`;
+    const b = document.getElementById("toolBook").value, c = document.getElementById("toolChap").value, [, , , usfm] = getBookMeta(b);
+    const slug = currentTool === "mh" ? "matthew-henry" : "john-gill", title = currentTool === "mh" ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition of the Entire Bible";
+    header.textContent = `${title} — ${b} ${c} (Swipe L/R to continue)`;
+    box.innerHTML = "<p style='color:var(--text-muted);'>Loading commentary...</p>";
     document.getElementById("toolCommFilter").value = "";
     try {
-      currentCommentarySections = await fetchCommentaryChapter(slug, usfm, c, 2);
-      if (!currentCommentarySections?.length) currentCommentarySections = [{ id: "EMPTY", label: `${b} ${c}`, text: "No commentary entry available for this chapter." }];
-      activeCommIndex = opts.startAtEnd ? Math.max(0, currentCommentarySections.length - 1) : 0;
-      document.getElementById("toolSectionSelect").innerHTML = `<option value="ALL">${isMH ? "All Paragraphs" : "All Verses"} (${currentCommentarySections.length})</option>` + currentCommentarySections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+      const sections = await fetchCommentaryChapter(slug, usfm, c, 2);
+      currentCommentarySections = sections; activeCommIndex = jumpToEnd && sections.length > 0 ? sections.length - 1 : 0;
+      const secSel = document.getElementById("toolSectionSelect");
+      secSel.innerHTML = `<option value="ALL">All Sections / Verses (${sections.length})</option>` + sections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
+      if (sections.length === 0) { box.innerHTML = "<p>No commentary notes listed for this specific chapter.</p>"; return; }
       renderCommentarySections();
-    } catch (e) { box.innerHTML = "<p>This commentary chapter is not cached offline yet. Download it in <strong>Download</strong> while online.</p>"; }
+    } catch (e) { box.innerHTML = `<p>Could not load commentary right now. Tap below to retry or save offline in <strong>Download</strong>.</p><button class="sm" onclick="loadCurrentTool()">Retry Loading</button>`; }
   } else if (currentTool === "strong") {
-    hdr.textContent = "Strong's Exhaustive Hebrew & Greek Dictionary";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Tap any blue Strong's link (e.g. <strong>G26</strong>, <strong>H430</strong>) in KJV, or type a code/word above and tap <strong>Look Up</strong>.</p>";
+    header.textContent = "Strong's Hebrew & Greek Concordance";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Tap any blue Strong's tag (e.g. <strong>G26</strong>, <strong>H430</strong>) in KJV text, or search a number/English word above.</p>";
   } else if (currentTool === "webster") {
-    hdr.textContent = "Noah Webster's 1828 Dictionary";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Type any English or KJV word above and tap <strong>Look Up</strong>.</p>";
+    header.textContent = "Noah Webster's 1828 & Classic English Dictionary";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Type a theological or classic KJV word above (e.g. <em>Propitiation, Grace, Sanctification</em>) and tap <strong>Look Up</strong>.</p>";
   } else if (currentTool === "isbe") {
-    hdr.textContent = "Bible Encyclopedia (Easton's & Biblical Reference)";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Search any biblical person, place, or doctrine above and tap <strong>Look Up</strong>.</p>";
+    header.textContent = "Bible Encyclopedia (Easton's & Classic Reference)";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Type a Bible person, place, or doctrine above (e.g. <em>Melchizedek, Tabernacle, Covenant</em>) and tap <strong>Look Up</strong>.</p>";
   }
 }
 async function ensureStrongsLoaded() {
   if (strongsCache) return strongsCache;
   const cached = await idbGet("meta", "strongs_dict");
   if (cached) { strongsCache = cached; return strongsCache; }
-  const [gRes, hRes] = await Promise.all([
-    fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/greek/strongs-greek-dictionary.js", 12000),
-    fetchWithTimeout("https://raw.githubusercontent.com/openscriptures/strongs/master/hebrew/strongs-hebrew-dictionary.js", 12000)
-  ]);
-  const [gTxt, hTxt] = await Promise.all([gRes.text(), hRes.text()]);
-  strongsCache = { ...JSON.parse(gTxt.substring(gTxt.indexOf("{"), gTxt.lastIndexOf("}") + 1)), ...JSON.parse(hTxt.substring(hTxt.indexOf("{"), hTxt.lastIndexOf("}") + 1)) };
-  idbSet("meta", "strongs_dict", strongsCache);
+  const res = await fetchWithTimeout("https://bolls.life/static/dictionaries/BDBT.json", 20000);
+  const arr = await res.json(), map = {};
+  arr.forEach(item => { if (item.topic) map[item.topic.toUpperCase()] = item; });
+  strongsCache = map; idbSet("meta", "strongs_dict", map);
   return strongsCache;
 }
 async function runToolSearch() {
-  const q = document.getElementById("toolQuery").value.trim(), box = document.getElementById("toolContent");
+  const q = document.getElementById("toolQuery").value.trim(), box = document.getElementById("toolContent"), header = document.getElementById("toolHeader");
   if (!q) return;
-  const offlineRef = (await idbGet("meta", "offline_ref")) || {}, localMatch = offlineRef[q.toLowerCase()];
+  stopTts();
+  box.innerHTML = "<p style='color:var(--text-muted);'>Looking up...</p>";
   if (currentTool === "strong") {
-    box.innerHTML = "<p style='color:var(--text-muted);'>Searching Strong's Greek & Hebrew Concordance...</p>";
+    header.textContent = `Strong's Concordance: "${q.toUpperCase()}"`;
     try {
       const dict = await ensureStrongsLoaded(), upper = q.toUpperCase();
-      if (dict[upper]) {
-        const item = dict[upper];
-        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${upper} — ${item.lemma || ""}</strong><br><span style="color:var(--blue-accent);font-size:0.84rem;">Transliteration: ${item.xlit || item.translit || ""} • Pron: ${item.pron || ""}</span><p style="margin:8px 0;"><strong>Definition:</strong> ${item.strongs_def || ""}</p><p style="margin:0;"><strong>Usage / KJV:</strong> ${item.kjv_def || ""}</p></div>`;
-        return;
-      }
-      const lower = q.toLowerCase();
-      const hits = Object.entries(dict).filter(([, v]) => (v.strongs_def && v.strongs_def.toLowerCase().includes(lower)) || (v.kjv_def && v.kjv_def.toLowerCase().includes(lower)) || (v.lemma && v.lemma.toLowerCase().includes(lower))).slice(0, 10);
-      box.innerHTML = hits.length > 0 ? hits.map(([code, item]) => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${code} (${item.lemma || ""})</strong> — <span style="color:var(--blue-accent);">${item.xlit || ""}</span><br>${item.strongs_def || item.kjv_def || ""}</div>`).join("") : "<p>No matching Strong's entry found.</p>";
-    } catch (e) { box.innerHTML = "<p>Could not load Strong's dictionary offline yet.</p>"; }
+      if (dict[upper]) { const e = dict[upper]; box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${e.topic}</strong> — <span style="color:var(--blue-accent);">${e.lexeme || ""}</span> <em>(${e.transliteration || ""})</em><div style="margin-top:8px;">${e.definition || ""}</div></div>`; return; }
+      const lower = q.toLowerCase(), matches = Object.values(dict).filter(e => (e.definition && e.definition.toLowerCase().includes(lower)) || (e.transliteration && e.transliteration.toLowerCase().includes(lower))).slice(0, 15);
+      box.innerHTML = matches.length === 0 ? "<p>No matching Strong's entry found.</p>" : matches.map(e => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${e.topic}</strong> (${e.lexeme || ""} • ${e.transliteration || ""})<div style="margin-top:4px;font-size:0.88rem;">${e.definition || ""}</div></div>`).join("");
+    } catch (e) { box.innerHTML = "<p>Could not load Strong's dictionary. Please check internet or download it in <strong>Download</strong>.</p>"; }
   } else if (currentTool === "webster") {
-    box.innerHTML = "<p style='color:var(--text-muted);'>Looking up definition...</p>";
+    header.textContent = `Dictionary Definition: "${q}"`;
+    const refStore = (await idbGet("meta", "offline_ref")) || {}, saved = refStore[q.toLowerCase()];
     try {
-      const data = await (await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 7000)).json();
-      if (Array.isArray(data) && data.length > 0) {
-        box.innerHTML = data[0].meanings.slice(0, 4).map(m => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${data[0].word}</strong> <em>(${m.partOfSpeech})</em><br>${m.definitions.slice(0, 2).map((d, i) => `${i + 1}. ${d.definition}`).join("<br>")}</div>`).join("");
-      } else if (localMatch?.webster) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${localMatch.term} (Saved Offline)</strong><br><div style="white-space:pre-line;margin-top:6px;">${localMatch.webster}</div></div>`;
-      else box.innerHTML = `<p>No definition found for "<strong>${q}</strong>".</p>`;
-    } catch (e) { box.innerHTML = localMatch?.webster ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${localMatch.term} (Saved Offline)</strong><br><div style="white-space:pre-line;margin-top:6px;">${localMatch.webster}</div></div>` : `<p>"<strong>${q}</strong>" is not saved offline yet.</p>`; }
+      const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 7000);
+      const data = await res.json();
+      if (Array.isArray(data) && data[0]) {
+        const entry = data[0];
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${entry.word}</strong> ${entry.phonetic ? `<span style="color:var(--blue-accent);">${entry.phonetic}</span>` : ""}</div>` +
+          entry.meanings.map(m => `<div class="tool-entry"><em style="color:var(--gold-glow);">${m.partOfSpeech}</em><ul style="margin:6px 0 0 18px;padding:0;">${m.definitions.slice(0, 4).map(d => `<li style="margin-bottom:5px;">${d.definition}</li>`).join("")}</ul></div>`).join("");
+      } else if (saved?.webster) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>`;
+      else box.innerHTML = "<p>No dictionary entry found for that word.</p>";
+    } catch (e) {
+      box.innerHTML = saved?.webster ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>` : "<p>Offline: word not in core offline cache. Download Core Reference in <strong>Download</strong>.</p>";
+    }
   } else if (currentTool === "isbe") {
-    box.innerHTML = "<p style='color:var(--text-muted);'>Searching Bible Encyclopedia...</p>";
+    header.textContent = `Bible Encyclopedia: "${q}"`;
+    const refStore = (await idbGet("meta", "offline_ref")) || {}, saved = refStore[q.toLowerCase()];
     try {
-      const wsData = await (await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`, 7000)).json();
-      if (wsData?.query?.search?.length > 0) {
-        const top = wsData.query.search[0], pageData = await (await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${top.pageid}&format=json&origin=*`, 7000)).json();
-        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1rem;">${top.title}</strong><div style="margin-top:8px;white-space:pre-line;">${pageData?.query?.pages?.[top.pageid]?.extract || stripTags(top.snippet)}</div></div>`;
-        return;
-      }
-      const wpData = await (await fetchWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`, 7000)).json();
-      if (wpData?.extract) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1rem;">${wpData.title}</strong><p style="margin-top:8px;">${wpData.extract}</p></div>`;
-      else if (localMatch?.encycl) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${localMatch.term} (Saved Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${localMatch.encycl}</div></div>`;
-      else box.innerHTML = `<p>No encyclopedia entry found for "<strong>${q}</strong>".</p>`;
-    } catch (e) { box.innerHTML = localMatch?.encycl ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${localMatch.term} (Saved Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${localMatch.encycl}</div></div>` : `<p>"<strong>${q}</strong>" is not saved offline yet.</p>`; }
+      const searchUrl = `https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`;
+      const sRes = await fetchWithTimeout(searchUrl, 7000), sData = await sRes.json(), hits = sData?.query?.search || [];
+      if (hits.length > 0) {
+        const top = hits[0], pageUrl = `https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2400&pageids=${top.pageid}&format=json&origin=*`;
+        const pRes = await fetchWithTimeout(pageUrl, 7000), pData = await pRes.json(), extract = pData?.query?.pages?.[top.pageid]?.extract || stripTags(top.snippet);
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.02em;">${top.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong><div style="margin-top:8px;white-space:pre-line;">${extract}</div></div>`;
+      } else if (saved?.encycl) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${saved.encycl}</div></div>`;
+      else box.innerHTML = "<p>No encyclopedia article found. Try a broader biblical term.</p>";
+    } catch (e) {
+      box.innerHTML = saved?.encycl ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${saved.encycl}</div></div>` : "<p>Offline: topic not in core offline cache. Download Core Reference in <strong>Download</strong>.</p>";
+    }
   }
 }
 
+// --- INITIALIZATION ---
 populateVersionSelects();
-populateBooks();
 applyDisplaySettings();
 updateNetBadge();
-updateNotifBadge();
+populateBooks();
 onNavigatorModeChange(currentNavigatorMode);
 document.getElementById("readBook").value = "John";
-updateReadChapters({ targetVerse: 1, scrollTop: true });
-loadPlanDay();
-loadStudyDay();
-loadMemoryWeek();
-checkDueDailyReminder();
-
-attachSwipeListener(document.getElementById("planScripture"), () => swipePlanChapter(-1), () => swipePlanChapter(1));
-attachSwipeListener(document.getElementById("studyScripture"), () => changeStudyDay(-1), () => changeStudyDay(1));
-attachSwipeListener(document.getElementById("readScripture"), () => stepReadChap(-1), () => stepReadChap(1));
-attachSwipeListener(document.getElementById("toolContent"), () => stepCommentaryContinuous(-1), () => stepCommentaryContinuous(1));
-attachSwipeListener(document.getElementById("compareBox"), () => stepCompareVerseEndless(-1), () => stepCompareVerseEndless(1));
+updateReadChapters();
+syncTtsRate(ttsRate);
+updateNotifBadge();
+setTimeout(checkDueDailyReminder, 1500);
 
 if ("speechSynthesis" in window) {
   populateAndroidVoices();
   window.speechSynthesis.onvoiceschanged = populateAndroidVoices;
 }
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
+
+// Inner scripture & tool swipe handlers (stop propagation so section swipe doesn't fire simultaneously)
+attachSwipeListener(document.getElementById("planScripture"), () => swipePlanChapter(1), () => swipePlanChapter(-1), true);
+attachSwipeListener(document.getElementById("studyScripture"), () => changeStudyDay(1), () => changeStudyDay(-1), true);
+attachSwipeListener(document.getElementById("readScripture"), () => stepReadChap(1), () => stepReadChap(-1), true);
+attachSwipeListener(document.getElementById("toolContent"), () => stepCommentaryContinuous(1), () => stepCommentaryContinuous(-1), true);
+attachSwipeListener(document.getElementById("compareBox"), () => stepCompareVerseEndless(1), () => stepCompareVerseEndless(-1), true);
+
+// Section-to-section horizontal swipe navigation
+setupSectionSwipeNavigation();
+
+if (wakeLockDesired) {
+  requestScreenWakeLock(true);
+}
+
+loadPlanDay();
+loadStudyDay();
+loadMemoryWeek();
 </script>
 </body>
 </html>
