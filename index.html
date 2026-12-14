@@ -1097,7 +1097,6 @@
         </div>
       </div>
       <div class="header-right">
-        <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)"></select>
         <button id="wakeLockBtn" class="wakelock-btn" onclick="toggleScreenWakeLock()" title="Keep Screen Awake While Studying" aria-label="Keep Screen On">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <span id="wakeLockLabel">Screen</span>
@@ -1128,6 +1127,9 @@
         <div class="theme-dot dot-olive" id="th-olive" onclick="setTheme('olive')" title="Olive Sanctuary"></div>
         <div class="theme-dot dot-rosewood" id="th-rosewood" onclick="setTheme('rosewood')" title="Rosewood Dawn"></div>
       </div>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:8px;">
+      <select id="versionSelect" class="ver" style="max-width:210px;" onchange="onVersionChange(this.value)" aria-label="Bible Translation"></select>
     </div>
     <div class="header-mem-strip" onclick="switchTab('memory')" title="Tap to open Memory Verse tab">
       <div class="header-mem-body">
