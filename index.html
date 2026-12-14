@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#090c14" />
   <style>
     :root {
-      /* Midnight Obsidian (Default Dark Theme) */
+      /* 1. Midnight Obsidian (Default Dark Theme) */
       --bg-body: radial-gradient(circle at 15% 0%, #131c31 0%, #090c14 55%, #06080e 100%);
       --header-bg: rgba(11, 15, 25, 0.88);
       --card-bg: linear-gradient(165deg, rgba(20, 27, 45, 0.94) 0%, rgba(13, 18, 31, 0.97) 100%);
@@ -34,7 +34,7 @@
       --scripture-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
-    /* Warm Parchment (White Theme) */
+    /* 2. Warm Parchment (White Theme) */
     body.theme-white {
       --bg-body: linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%);
       --header-bg: rgba(250, 248, 245, 0.9);
@@ -59,7 +59,7 @@
       --shadow-card: 0 12px 30px -10px rgba(28, 25, 23, 0.08), 0 1px 3px rgba(28, 25, 23, 0.04);
     }
 
-    /* Slate Graphite (Gray Theme) */
+    /* 3. Slate Graphite (Gray Theme) */
     body.theme-gray {
       --bg-body: radial-gradient(circle at 20% 0%, #32353d 0%, #23252b 60%, #1c1e23 100%);
       --header-bg: rgba(35, 37, 43, 0.9);
@@ -82,6 +82,81 @@
       --h1-grad: linear-gradient(110deg, #fef08a 0%, #ffffff 50%, #bae6fd 100%);
       --mem-strip-bg: linear-gradient(120deg, rgba(229, 184, 75, 0.14), rgba(125, 211, 252, 0.1));
       --shadow-card: 0 16px 36px -12px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+    }
+
+    /* 4. Sapphire Night (New Theme) */
+    body.theme-sapphire {
+      --bg-body: radial-gradient(circle at 18% 0%, #0e294b 0%, #071324 58%, #040b16 100%);
+      --header-bg: rgba(7, 19, 36, 0.9);
+      --card-bg: linear-gradient(165deg, rgba(13, 33, 62, 0.95) 0%, rgba(8, 20, 40, 0.98) 100%);
+      --surface-bg: rgba(5, 13, 27, 0.9);
+      --input-bg: rgba(10, 25, 48, 0.94);
+      --card-border: rgba(125, 211, 252, 0.16);
+      --card-border-accent: rgba(56, 189, 248, 0.38);
+      --gold-primary: #38bdf8;
+      --gold-glow: #bae6fd;
+      --gold-dark: #0284c7;
+      --gold-soft: rgba(56, 189, 248, 0.16);
+      --blue-accent: #f3ce7a;
+      --blue-soft: rgba(243, 206, 122, 0.14);
+      --text-light: #f0f9ff;
+      --text-muted: #93c5fd;
+      --dock-bg: rgba(6, 16, 31, 0.95);
+      --btn-sec-bg: rgba(16, 42, 78, 0.8);
+      --btn-sec-border: rgba(125, 211, 252, 0.24);
+      --h1-grad: linear-gradient(110deg, #e0f2fe 0%, #7dd3fc 52%, #f3ce7a 100%);
+      --mem-strip-bg: linear-gradient(120deg, rgba(56, 189, 248, 0.14), rgba(243, 206, 122, 0.1));
+      --shadow-card: 0 18px 42px -12px rgba(2, 8, 20, 0.65), 0 1px 0 rgba(186, 230, 253, 0.08) inset;
+    }
+
+    /* 5. Olive Sanctuary (New Theme) */
+    body.theme-olive {
+      --bg-body: radial-gradient(circle at 15% 0%, #243022 0%, #121811 58%, #0b0f0a 100%);
+      --header-bg: rgba(18, 24, 17, 0.9);
+      --card-bg: linear-gradient(165deg, rgba(29, 39, 27, 0.95) 0%, rgba(19, 26, 18, 0.98) 100%);
+      --surface-bg: rgba(12, 17, 11, 0.9);
+      --input-bg: rgba(22, 30, 21, 0.94);
+      --card-border: rgba(163, 177, 138, 0.16);
+      --card-border-accent: rgba(163, 190, 110, 0.36);
+      --gold-primary: #a3be6e;
+      --gold-glow: #d9f99d;
+      --gold-dark: #65a30d;
+      --gold-soft: rgba(163, 190, 110, 0.16);
+      --blue-accent: #f3ce7a;
+      --blue-soft: rgba(243, 206, 122, 0.13);
+      --text-light: #f4f7f2;
+      --text-muted: #a3b18a;
+      --dock-bg: rgba(14, 19, 13, 0.95);
+      --btn-sec-bg: rgba(36, 48, 34, 0.82);
+      --btn-sec-border: rgba(163, 177, 138, 0.24);
+      --h1-grad: linear-gradient(110deg, #ecfccb 0%, #a3be6e 52%, #f3ce7a 100%);
+      --mem-strip-bg: linear-gradient(120deg, rgba(163, 190, 110, 0.15), rgba(243, 206, 122, 0.09));
+      --shadow-card: 0 18px 40px -12px rgba(4, 8, 3, 0.62), 0 1px 0 rgba(217, 249, 157, 0.06) inset;
+    }
+
+    /* 6. Rosewood Dawn (New Theme) */
+    body.theme-rosewood {
+      --bg-body: radial-gradient(circle at 18% 0%, #3b1c26 0%, #1b0d12 58%, #10070a 100%);
+      --header-bg: rgba(27, 13, 18, 0.9);
+      --card-bg: linear-gradient(165deg, rgba(46, 22, 30, 0.95) 0%, rgba(29, 14, 19, 0.98) 100%);
+      --surface-bg: rgba(18, 8, 12, 0.9);
+      --input-bg: rgba(36, 17, 24, 0.94);
+      --card-border: rgba(251, 182, 206, 0.15);
+      --card-border-accent: rgba(244, 114, 182, 0.36);
+      --gold-primary: #f472b6;
+      --gold-glow: #fbcfe8;
+      --gold-dark: #db2777;
+      --gold-soft: rgba(244, 114, 182, 0.16);
+      --blue-accent: #f3ce7a;
+      --blue-soft: rgba(243, 206, 122, 0.13);
+      --text-light: #fdf2f8;
+      --text-muted: #f9a8d4;
+      --dock-bg: rgba(21, 10, 14, 0.95);
+      --btn-sec-bg: rgba(56, 26, 36, 0.82);
+      --btn-sec-border: rgba(251, 182, 206, 0.24);
+      --h1-grad: linear-gradient(110deg, #fce7f3 0%, #f472b6 52%, #f3ce7a 100%);
+      --mem-strip-bg: linear-gradient(120deg, rgba(244, 114, 182, 0.15), rgba(243, 206, 122, 0.1));
+      --shadow-card: 0 18px 40px -12px rgba(10, 3, 6, 0.65), 0 1px 0 rgba(251, 207, 232, 0.07) inset;
     }
 
     * {
@@ -360,7 +435,7 @@
 
     select.ver {
       width: auto;
-      max-width: 144px;
+      max-width: 148px;
       padding: 6px 9px;
       border-radius: 11px;
       border: 1px solid var(--card-border-accent);
@@ -406,7 +481,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin-top: 10px;
       padding-top: 9px;
       border-top: 1px solid var(--card-border);
@@ -416,7 +491,7 @@
     .size-group {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       background: var(--input-bg);
       padding: 2px;
       border-radius: 10px;
@@ -424,7 +499,7 @@
     }
 
     .disp-btn {
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 8px;
       background: transparent;
       border: none;
@@ -438,9 +513,10 @@
 
     select.font-sel {
       width: auto;
-      padding: 5px 9px;
+      max-width: 132px;
+      padding: 5px 8px;
       border-radius: 10px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 600;
       background: var(--input-bg);
       color: var(--text-light);
@@ -450,16 +526,17 @@
     .theme-dots {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       background: var(--input-bg);
       padding: 4px 8px;
       border-radius: 999px;
       border: 1px solid var(--card-border);
+      flex-wrap: wrap;
     }
 
     .theme-dot {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
       cursor: pointer;
       border: 1.5px solid rgba(148, 163, 184, 0.45);
@@ -473,6 +550,9 @@
     .dot-black { background: #090c14; }
     .dot-white { background: #faf8f5; }
     .dot-gray { background: #52525b; }
+    .dot-sapphire { background: #0284c7; }
+    .dot-olive { background: #65a30d; }
+    .dot-rosewood { background: #db2777; }
 
     /* PINNED WEEKLY MEMORY VERSE BANNER */
     .header-mem-strip {
@@ -591,7 +671,7 @@
       box-shadow: none;
     }
 
-    /* ULTRA-MINIMISED FULL-SCREEN TOP BAR (VERSION ABBR + MINI NAVIGATOR + EXIT ONLY) */
+    /* ULTRA-MINIMISED FULL-SCREEN TOP BAR */
     .fs-mini-hud {
       display: none;
       align-items: center;
@@ -604,8 +684,7 @@
       margin-bottom: 6px;
       flex-shrink: 0;
     }
-    .card.is-fullscreen .fs-mini-hud,
-    .card.comm-box-fullscreen .fs-mini-hud {
+    .card.is-fullscreen .fs-mini-hud {
       display: flex !important;
     }
     .fs-mini-left {
@@ -650,6 +729,24 @@
       font-size: 0.72rem;
       flex-shrink: 0;
     }
+    input.fs-mini-search {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--btn-sec-border);
+      background: var(--input-bg);
+      color: var(--text-light);
+      font-size: 0.74rem;
+    }
+    .fs-go-mini {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: none;
+    }
     .fs-exit-mini {
       padding: 4px 8px;
       border-radius: 8px;
@@ -663,8 +760,7 @@
     }
 
     /* FULL-SCREEN CARD SHELL — MAXIMISING TEXT SPACE */
-    .card.is-fullscreen,
-    .card.comm-box-fullscreen {
+    .card.is-fullscreen {
       position: fixed !important;
       inset: 0 !important;
       z-index: 2000 !important;
@@ -680,12 +776,10 @@
       flex-direction: column !important;
       padding: 6px 8px 8px 8px !important;
     }
-    .card.is-fullscreen::before,
-    .card.comm-box-fullscreen::before {
+    .card.is-fullscreen::before {
       display: none !important;
     }
 
-    /* Hide all normal headers, TTS bars, action strips, and secondary controls in full view */
     .card.is-fullscreen .sec-head,
     .card.is-fullscreen .tts-bar,
     .card.is-fullscreen .pill-badge,
@@ -697,19 +791,16 @@
     .card.is-fullscreen #navMode-wheeler,
     .card.is-fullscreen #navMode-type,
     .card.is-fullscreen #navMode-voice,
-    .card.comm-box-fullscreen .sec-head,
-    .card.comm-box-fullscreen .tools-nav,
-    .card.comm-box-fullscreen #tool-commentary-controls,
-    .card.comm-box-fullscreen #tool-search-row,
-    .card.comm-box-fullscreen #tool-offline-panel,
-    .card.comm-box-fullscreen #toolHeader {
+    .card.is-fullscreen .tools-nav,
+    .card.is-fullscreen #tool-commentary-controls,
+    .card.is-fullscreen #tool-search-row,
+    .card.is-fullscreen #toolHeader {
       display: none !important;
     }
 
     .card.is-fullscreen .scripture,
     .card.is-fullscreen .tool-content,
-    .card.is-fullscreen .mem-box,
-    .card.comm-box-fullscreen #toolContent.tool-content {
+    .card.is-fullscreen .mem-box {
       max-height: none !important;
       flex: 1 1 auto !important;
       min-height: 0 !important;
@@ -1251,7 +1342,7 @@
     }
     .blur { filter: blur(6px); user-select: none; }
 
-    /* FLOATING GLASS BOTTOM NAVIGATION DOCK */
+    /* FLOATING GLASS BOTTOM NAVIGATION DOCK (6 REARRANGED SECTIONS) */
     nav.dock {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -1261,7 +1352,7 @@
       border-top: 1px solid var(--card-border);
       display: flex;
       justify-content: space-around;
-      padding: 7px 6px calc(9px + env(safe-area-inset-bottom)) 6px;
+      padding: 6px 2px calc(8px + env(safe-area-inset-bottom)) 2px;
       z-index: 950;
     }
 
@@ -1269,21 +1360,25 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       color: var(--text-muted);
-      font-size: 0.66rem;
+      font-size: 0.6rem;
       font-weight: 700;
       cursor: pointer;
       flex: 1;
+      min-width: 0;
       text-align: center;
-      padding: 4px 2px;
-      border-radius: 12px;
+      padding: 4px 1px;
+      border-radius: 11px;
       transition: color 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .nav-icon-wrap {
-      width: 38px;
-      height: 26px;
+      width: 32px;
+      height: 24px;
       border-radius: 999px;
       display: flex;
       align-items: center;
@@ -1292,8 +1387,8 @@
     }
 
     .nav-item svg {
-      width: 19px;
-      height: 19px;
+      width: 17px;
+      height: 17px;
       stroke: currentColor;
       fill: none;
       stroke-width: 1.9;
@@ -1315,6 +1410,27 @@
       padding: 14px;
       border-radius: 16px;
       border: 1px solid var(--card-border-accent);
+    }
+    .cmp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--card-border);
+      flex-wrap: wrap;
+    }
+    .cmp-title {
+      font-family: Georgia, serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold-glow);
+    }
+    .cmp-swipe-hint {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
     .cmp-item {
       margin-bottom: 10px;
@@ -1439,28 +1555,26 @@
     <div class="guide-body">
       <div class="guide-section">
         <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          1. 5-Chapter Daily Reading Plan (365 Days)
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          1. Bible &amp; Search + Endless Verse Compare
         </div>
         <ul class="guide-list">
-          <li><strong>How to access:</strong> Tap <strong>5-Chap Plan</strong> on the bottom navigation bar.</li>
-          <li><strong>Swipe &amp; Pills:</strong> Swipe <strong>left</strong> for previous chapter and <strong>right</strong> for next chapter directly on the scripture text, or tap any chapter pill at the top.</li>
-          <li><strong>Full View:</strong> Tap <strong>Full</strong> to hide the general top header and all extra bars, leaving only the translation abbreviation, compact chapter picker, and Exit button.</li>
+          <li><strong>Compare All 7 Translations:</strong> Tap <strong>Compare</strong> to view KJV, NKJV, Yoruba, NLT, AMP, MSG, and BSB together.</li>
+          <li><strong>Endless Verse Swipe:</strong> Swipe <strong>left</strong> on the comparison card for the previous verse and <strong>right</strong> for the next verse—rolling endlessly across chapters and books.</li>
         </ul>
-        <button class="sm guide-jump" onclick="guideGoToTab('plan5')">Open 5-Chap Plan</button>
+        <button class="sm guide-jump" onclick="guideGoToTab('reader')">Open Bible &amp; Search</button>
       </div>
 
       <div class="guide-section">
         <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          2. 1-Chapter Deep Study &amp; Journal Notes
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          2. 5-Chapter Daily Reading Plan (365 Days)
         </div>
         <ul class="guide-list">
-          <li><strong>How to access:</strong> Tap <strong>Deep Study</strong> on the bottom dock.</li>
-          <li><strong>Full View:</strong> Hides all toolbars and the main top header, leaving only the version abbreviation, compact Day/Chapter picker, and Exit.</li>
-          <li><strong>Notes &amp; Sharing:</strong> Write observations and prayer points in the notes box (saved automatically) and tap <strong>Share Study Note to WhatsApp</strong>.</li>
+          <li><strong>Swipe &amp; Pills:</strong> Swipe <strong>left</strong> for previous chapter and <strong>right</strong> for next chapter, or tap any chapter pill.</li>
+          <li><strong>Full View:</strong> Tap <strong>Full</strong> to hide the general top header and all extra bars.</li>
         </ul>
-        <button class="sm guide-jump" onclick="guideGoToTab('study1')">Open Deep Study</button>
+        <button class="sm guide-jump" onclick="guideGoToTab('plan5')">Open 5-Chap Plan</button>
       </div>
 
       <div class="guide-section">
@@ -1469,35 +1583,42 @@
           3. Weekly Memory Verse &amp; Top Banner
         </div>
         <ul class="guide-list">
-          <li><strong>How to access:</strong> Tap <strong>Memory</strong> in the bottom dock or tap the pinned memory verse strip in the top header.</li>
-          <li><strong>How to use:</strong> Use <strong>Expand / Compact</strong> in the header to read the full verse anywhere. Inside the Memory tab, use <strong>Hide/Show</strong>, <strong>Listen</strong>, or <strong>Compare All 6 Translations</strong>.</li>
+          <li>Tap the pinned banner in the header to expand/compact, or open <strong>Memory</strong> to hide/show, listen, or compare across translations.</li>
         </ul>
         <button class="sm guide-jump" onclick="guideGoToTab('memory')">Open Memory Verse</button>
       </div>
 
       <div class="guide-section">
         <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          4. Bible Reader, 4 Navigators, Full View &amp; Search
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          4. 1-Chapter Deep Study &amp; Journal Notes
         </div>
         <ul class="guide-list">
-          <li><strong>Navigator Modes:</strong> Pick <strong>Dropdown</strong>, <strong>Wheeler</strong>, <strong>Type Text</strong>, or <strong>Voice Typing</strong> from the navigator dropdown.</li>
-          <li><strong>Ultra-Clean Full View:</strong> Hides the general top header and extra bars, showing only the <strong>Version Abbreviation</strong> (`KJV`, `YOR`, etc.) and minimised dropdown navigator to maximize text area.</li>
-          <li><strong>Full-Chapter Search Jump:</strong> Tap any search result to open the <strong>entire chapter</strong> scrolled to that verse so you can scroll up or down freely.</li>
+          <li>Swipe left/right across study days, save notes automatically, and share to WhatsApp.</li>
         </ul>
-        <button class="sm guide-jump" onclick="guideGoToTab('reader')">Open Bible &amp; Search</button>
+        <button class="sm guide-jump" onclick="guideGoToTab('study1')">Open Deep Study</button>
       </div>
 
       <div class="guide-section">
         <div class="guide-sec-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
-          5. Commentaries (Continuous Swipe), Dictionaries &amp; Offline Packs
+          5. Tools (Commentary, Dictionaries &amp; Encyclopedia)
         </div>
         <ul class="guide-list">
-          <li><strong>Continuous Commentary Swipe:</strong> Swipe left/right in <strong>Matthew Henry</strong> (paragraph to paragraph) or <strong>John Gill</strong> (verse to verse)—automatically rolling continuously across chapters.</li>
-          <li><strong>Minimised Full View:</strong> Both <strong>Comm. Full</strong> and <strong>Full</strong> show only the commentary source (`MH`/`JG`), compact Book/Chapter dropdown, and Exit.</li>
+          <li>Switch between Matthew Henry, John Gill, Strong's Dictionary, Webster 1828, and Bible Encyclopedia with a single unified Full View.</li>
         </ul>
-        <button class="sm guide-jump" onclick="guideGoToTab('tools')">Open Ministry Tools</button>
+        <button class="sm guide-jump" onclick="guideGoToTab('tools')">Open Tools</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          6. Download Offline Packs &amp; Voice Settings
+        </div>
+        <ul class="guide-list">
+          <li>Download full English/Yoruba Bibles, commentaries, and Strong's + Core Reference for offline study, and choose your Android TTS voice.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('download')">Open Download</button>
       </div>
     </div>
   </div>
@@ -1531,18 +1652,23 @@
     <div class="display-bar">
       <div class="size-group">
         <button class="disp-btn" onclick="changeFontSize(-0.08)">A−</button>
-        <span id="fontSizeLabel" style="font-size:0.7rem;color:var(--text-muted);min-width:34px;text-align:center;font-weight:700;">100%</span>
+        <span id="fontSizeLabel" style="font-size:0.68rem;color:var(--text-muted);min-width:32px;text-align:center;font-weight:700;">100%</span>
         <button class="disp-btn" onclick="changeFontSize(0.08)">A+</button>
       </div>
-      <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)">
+      <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)" aria-label="Font Family">
         <option value="sans">Modern Sans</option>
         <option value="serif">Classic Serif</option>
+        <option value="editorial">Editorial Serif</option>
+        <option value="humanist">Humanist Clean</option>
         <option value="mono">Clear Mono</option>
       </select>
       <div class="theme-dots" title="Display Theme">
         <div class="theme-dot dot-black active" id="th-black" onclick="setTheme('black')" title="Midnight Obsidian"></div>
         <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="Warm Parchment"></div>
         <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Slate Graphite"></div>
+        <div class="theme-dot dot-sapphire" id="th-sapphire" onclick="setTheme('sapphire')" title="Sapphire Night"></div>
+        <div class="theme-dot dot-olive" id="th-olive" onclick="setTheme('olive')" title="Olive Sanctuary"></div>
+        <div class="theme-dot dot-rosewood" id="th-rosewood" onclick="setTheme('rosewood')" title="Rosewood Dawn"></div>
       </div>
     </div>
 
@@ -1559,219 +1685,8 @@
     </div>
   </header>
 
-  <!-- VIEW 1: 5-CHAPTER PLAN -->
-  <div id="view-plan5" class="card">
-    <!-- MINIMISED FULL-SCREEN BAR (VERSION ABBR + COMPACT PLAN NAVIGATOR + EXIT) -->
-    <div class="fs-mini-hud">
-      <div class="fs-mini-left">
-        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
-        <select id="fsPlanJumpSelect" class="fs-mini-nav" style="max-width:190px;" onchange="onFsPlanJump(this.value)" aria-label="Plan Chapter"></select>
-      </div>
-      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('plan5')">✕ Exit</button>
-    </div>
-
-    <div class="sec-head">
-      <h2 id="planDayTitle">
-        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        <span>Day 1 of 365</span>
-      </h2>
-      <div class="sec-head-actions">
-        <button class="sm secondary" onclick="changePlanDay(-1)">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
-        </button>
-        <button class="sm" onclick="changePlanDay(1)">
-          Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-        <button class="fs-btn" id="fsBtn-plan5" onclick="toggleSectionFullscreen('plan5')">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
-        </button>
-      </div>
-    </div>
-
-    <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
-    <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 12px;"></div>
-
-    <!-- AUDIO TTS BAR FOR 5-CHAP PLAN -->
-    <div class="tts-bar">
-      <span class="tts-status" id="ttsStatus-plan">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        <span>Swipe L/R chapters • Voice Ready</span>
-      </span>
-      <div class="tts-controls">
-        <select class="tts-rate" id="ttsRate-plan" onchange="syncTtsRate(this.value)">
-          <option value="0.85">0.85×</option>
-          <option value="1" selected>1.0×</option>
-          <option value="1.25">1.25×</option>
-        </select>
-        <button class="sm" onclick="playPlanChapterAudio()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
-        </button>
-        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        </button>
-        <button class="sm secondary" onclick="stopTts()" title="Stop">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div id="planScripture" class="scripture">Loading chapters...</div>
-
-    <button id="completeDayBtn" class="success fs-hide-in-fs" onclick="toggleDayComplete()" style="margin-top: 14px;">
-      <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-      <span>Mark Day Complete</span>
-    </button>
-
-    <!-- NATIVE ANDROID NOTIFICATIONS PANEL -->
-    <div class="notif-box fs-hide-in-fs">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-        <strong style="font-size:0.84rem;color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Daily Study Reminders
-        </strong>
-        <span id="notifPermBadge" style="font-size:0.72rem;color:var(--gold-glow);font-weight:700;">Checking...</span>
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <input type="time" id="reminderTimeInput" value="06:30" onchange="saveReminderTime(this.value)">
-        <button class="sm" onclick="enableNativeNotifications()">Enable Alerts</button>
-      </div>
-      <div class="grid-2" style="margin-bottom:0;">
-        <button class="sm secondary" onclick="sendTestNotification()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Test Alert
-        </button>
-        <button class="sm secondary" onclick="addCalendarReminder()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar Sync
-        </button>
-      </div>
-      <div id="notifHelpText" style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;line-height:1.45;"></div>
-    </div>
-  </div>
-
-  <!-- VIEW 2: 1-CHAPTER DEEP STUDY -->
-  <div id="view-study1" class="card" style="display:none;">
-    <!-- MINIMISED FULL-SCREEN BAR (VERSION ABBR + COMPACT STUDY DAY NAVIGATOR + EXIT) -->
-    <div class="fs-mini-hud">
-      <div class="fs-mini-left">
-        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
-        <select id="fsStudyDaySelect" class="fs-mini-nav" style="max-width:195px;" onchange="onFsStudyDayChange(this.value)" aria-label="Deep Study Day"></select>
-      </div>
-      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('study1')">✕ Exit</button>
-    </div>
-
-    <div class="sec-head">
-      <h2 id="studyDayTitle">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span>Deep Study • Day 1</span>
-      </h2>
-      <div class="sec-head-actions">
-        <button class="sm secondary" onclick="changeStudyDay(-1)">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
-        </button>
-        <button class="sm" onclick="changeStudyDay(1)">
-          Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-        <button class="fs-btn" id="fsBtn-study1" onclick="toggleSectionFullscreen('study1')">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
-        </button>
-      </div>
-    </div>
-
-    <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
-
-    <!-- AUDIO TTS BAR FOR DEEP STUDY -->
-    <div class="tts-bar">
-      <span class="tts-status" id="ttsStatus-study">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        <span>Listen & Follow Along</span>
-      </span>
-      <div class="tts-controls">
-        <select class="tts-rate" id="ttsRate-study" onchange="syncTtsRate(this.value)">
-          <option value="0.85">0.85×</option>
-          <option value="1" selected>1.0×</option>
-          <option value="1.25">1.25×</option>
-        </select>
-        <button class="sm" onclick="playStudyChapterAudio()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
-        </button>
-        <button class="sm secondary" onclick="pauseResumeTts()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        </button>
-        <button class="sm secondary" onclick="stopTts()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="sub fs-hide-in-fs">Tap any verse below to pin it as this week's Memory Verse.</div>
-    <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
-
-    <div class="fs-hide-in-fs">
-      <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; margin:14px 0 7px; color:var(--gold-glow);">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        My Observation, Doctrine & Prayer Notes
-      </label>
-      <textarea id="studyNotes" placeholder="1. What does this chapter reveal about God & Ministry?&#10;2. Personal application / Observation:&#10;3. Prayer points & Action steps:" oninput="saveNotes()"></textarea>
-      <button class="success" onclick="shareStudy()" style="margin-top: 12px;">
-        <svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        Share Study Note to WhatsApp
-      </button>
-    </div>
-  </div>
-
-  <!-- VIEW 3: WEEKLY MEMORY VERSE -->
-  <div id="view-memory" class="card" style="display:none;">
-    <!-- MINIMISED FULL-SCREEN BAR (VERSION ABBR + WEEK DROPDOWN + EXIT) -->
-    <div class="fs-mini-hud">
-      <div class="fs-mini-left">
-        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
-        <select id="fsMemWeekSelect" class="fs-mini-nav" style="max-width:170px;" onchange="onFsMemWeekChange(this.value)" aria-label="Memory Week"></select>
-      </div>
-      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('memory')">✕ Exit</button>
-    </div>
-
-    <div class="sec-head">
-      <h2 id="memWeekTitle">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
-        <span>Week 1 Memory Verse</span>
-      </h2>
-      <div class="sec-head-actions">
-        <button class="sm secondary" onclick="changeMemWeek(-1)">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <button class="sm" onclick="changeMemWeek(1)">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-        <button class="fs-btn" id="fsBtn-memory" onclick="toggleSectionFullscreen('memory')">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
-        </button>
-      </div>
-    </div>
-
-    <div class="pill-badge fs-hide-in-fs" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
-    <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700; font-size:0.9rem;">Genesis 1:1</div>
-    <div id="memText" class="mem-box">Loading verse...</div>
-
-    <div class="grid-3 fs-hide-in-fs">
-      <button class="secondary" onclick="playMemoryAudio()">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Listen
-      </button>
-      <button class="secondary" onclick="toggleHideVerse()">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Hide/Show
-      </button>
-      <button onclick="shareMemoryVerse()">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
-      </button>
-    </div>
-
-    <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
-      Compare All 6 Translations
-    </button>
-    <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
-  </div>
-
-  <!-- VIEW 4: BIBLE READER, 4 NAVIGATORS, COMPACT ACTION DROPDOWN & TTS -->
-  <div id="view-reader" class="card" style="display:none;">
+  <!-- SECTION 1: BIBLE READER, 4 NAVIGATORS, COMPACT ACTION DROPDOWN & ENDLESS VERSE COMPARE -->
+  <div id="view-reader" class="card">
     <!-- MINIMISED FULL-SCREEN BAR (VERSION ABBR + MINIMISED DROPDOWN NAVIGATOR + EXIT ONLY) -->
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
@@ -1785,7 +1700,7 @@
     <div class="sec-head">
       <h2>
         <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>Bible &amp; Passage Picker</span>
+        <span>Bible &amp; Search</span>
       </h2>
       <div class="sec-head-actions">
         <button class="fs-btn" id="fsBtn-reader" onclick="toggleSectionFullscreen('reader')">
@@ -1903,6 +1818,7 @@
       </div>
     </div>
 
+    <!-- ENDLESS SWIPEABLE ALL-TRANSLATIONS COMPARISON BOX -->
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
 
     <div id="readScripture" class="scripture">Loading...</div>
@@ -1920,30 +1836,236 @@
     </div>
   </div>
 
-  <!-- VIEW 5: STUDY TOOLS, COMMENTARY & OFFLINE DOWNLOADER -->
-  <div id="view-tools" class="card" style="display:none;">
-    <!-- MINIMISED FULL-SCREEN BAR FOR COMMENTARY (SOURCE ABBR + BOOK/CHAP + EXIT) -->
+  <!-- SECTION 2: 5-CHAPTER PLAN -->
+  <div id="view-plan5" class="card" style="display:none;">
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
-        <select id="fsCommSource" class="fs-abbr-sel" onchange="onFsCommSourceChange(this.value)" aria-label="Commentary Source">
+        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
+        <select id="fsPlanJumpSelect" class="fs-mini-nav" style="max-width:190px;" onchange="onFsPlanJump(this.value)" aria-label="Plan Chapter"></select>
+      </div>
+      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('plan5')">✕ Exit</button>
+    </div>
+
+    <div class="sec-head">
+      <h2 id="planDayTitle">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Day 1 of 365</span>
+      </h2>
+      <div class="sec-head-actions">
+        <button class="sm secondary" onclick="changePlanDay(-1)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
+        </button>
+        <button class="sm" onclick="changePlanDay(1)">
+          Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="fs-btn" id="fsBtn-plan5" onclick="toggleSectionFullscreen('plan5')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
+        </button>
+      </div>
+    </div>
+
+    <div class="sub fs-hide-in-fs" id="planProgressText">3 OT + 2 NT Daily • 0 of 365 days completed (0%)</div>
+    <div id="planPills" class="fs-hide-in-fs" style="margin-bottom: 12px;"></div>
+
+    <div class="tts-bar">
+      <span class="tts-status" id="ttsStatus-plan">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span>Swipe L/R chapters • Voice Ready</span>
+      </span>
+      <div class="tts-controls">
+        <select class="tts-rate" id="ttsRate-plan" onchange="syncTtsRate(this.value)">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <button class="sm" onclick="playPlanChapterAudio()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
+        </button>
+        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="sm secondary" onclick="stopTts()" title="Stop">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="planScripture" class="scripture">Loading chapters...</div>
+
+    <button id="completeDayBtn" class="success fs-hide-in-fs" onclick="toggleDayComplete()" style="margin-top: 14px;">
+      <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      <span>Mark Day Complete</span>
+    </button>
+
+    <div class="notif-box fs-hide-in-fs">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <strong style="font-size:0.84rem;color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Daily Study Reminders
+        </strong>
+        <span id="notifPermBadge" style="font-size:0.72rem;color:var(--gold-glow);font-weight:700;">Checking...</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="time" id="reminderTimeInput" value="06:30" onchange="saveReminderTime(this.value)">
+        <button class="sm" onclick="enableNativeNotifications()">Enable Alerts</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <button class="sm secondary" onclick="sendTestNotification()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Test Alert
+        </button>
+        <button class="sm secondary" onclick="addCalendarReminder()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar Sync
+        </button>
+      </div>
+      <div id="notifHelpText" style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;line-height:1.45;"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: WEEKLY MEMORY VERSE -->
+  <div id="view-memory" class="card" style="display:none;">
+    <div class="fs-mini-hud">
+      <div class="fs-mini-left">
+        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
+        <select id="fsMemWeekSelect" class="fs-mini-nav" style="max-width:170px;" onchange="onFsMemWeekChange(this.value)" aria-label="Memory Week"></select>
+      </div>
+      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('memory')">✕ Exit</button>
+    </div>
+
+    <div class="sec-head">
+      <h2 id="memWeekTitle">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+        <span>Week 1 Memory Verse</span>
+      </h2>
+      <div class="sec-head-actions">
+        <button class="sm secondary" onclick="changeMemWeek(-1)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="sm" onclick="changeMemWeek(1)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="fs-btn" id="fsBtn-memory" onclick="toggleSectionFullscreen('memory')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
+        </button>
+      </div>
+    </div>
+
+    <div class="pill-badge fs-hide-in-fs" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
+    <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700; font-size:0.9rem;">Genesis 1:1</div>
+    <div id="memText" class="mem-box">Loading verse...</div>
+
+    <div class="grid-3 fs-hide-in-fs">
+      <button class="secondary" onclick="playMemoryAudio()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Listen
+      </button>
+      <button class="secondary" onclick="toggleHideVerse()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Hide/Show
+      </button>
+      <button onclick="shareMemoryVerse()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
+      </button>
+    </div>
+
+    <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
+      Compare All 7 Translations
+    </button>
+    <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
+  </div>
+
+  <!-- SECTION 4: 1-CHAPTER DEEP STUDY -->
+  <div id="view-study1" class="card" style="display:none;">
+    <div class="fs-mini-hud">
+      <div class="fs-mini-left">
+        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
+        <select id="fsStudyDaySelect" class="fs-mini-nav" style="max-width:195px;" onchange="onFsStudyDayChange(this.value)" aria-label="Deep Study Day"></select>
+      </div>
+      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('study1')">✕ Exit</button>
+    </div>
+
+    <div class="sec-head">
+      <h2 id="studyDayTitle">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Deep Study • Day 1</span>
+      </h2>
+      <div class="sec-head-actions">
+        <button class="sm secondary" onclick="changeStudyDay(-1)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
+        </button>
+        <button class="sm" onclick="changeStudyDay(1)">
+          Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button class="fs-btn" id="fsBtn-study1" onclick="toggleSectionFullscreen('study1')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
+        </button>
+      </div>
+    </div>
+
+    <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
+
+    <div class="tts-bar">
+      <span class="tts-status" id="ttsStatus-study">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span>Swipe L/R days • Listen &amp; Follow</span>
+      </span>
+      <div class="tts-controls">
+        <select class="tts-rate" id="ttsRate-study" onchange="syncTtsRate(this.value)">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.25">1.25×</option>
+        </select>
+        <button class="sm" onclick="playStudyChapterAudio()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
+        </button>
+        <button class="sm secondary" onclick="pauseResumeTts()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="sm secondary" onclick="stopTts()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sub fs-hide-in-fs">Tap any verse below to pin it as this week's Memory Verse.</div>
+    <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
+
+    <div class="fs-hide-in-fs">
+      <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; margin:14px 0 7px; color:var(--gold-glow);">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        My Observation, Doctrine & Prayer Notes
+      </label>
+      <textarea id="studyNotes" placeholder="1. What does this chapter reveal about God & Ministry?&#10;2. Personal application / Observation:&#10;3. Prayer points & Action steps:" oninput="saveNotes()"></textarea>
+      <button class="success" onclick="shareStudy()" style="margin-top: 12px;">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share Study Note to WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <!-- SECTION 5: STUDY TOOLS (COMMENTARY, DICTIONARY & ENCYCLOPEDIA) -->
+  <div id="view-tools" class="card" style="display:none;">
+    <div class="fs-mini-hud">
+      <div class="fs-mini-left">
+        <select id="fsToolSelect" class="fs-abbr-sel" onchange="onFsToolSelectChange(this.value)" aria-label="Study Tool">
           <option value="mh">MH</option>
           <option value="jg">JG</option>
+          <option value="strong">Strong's</option>
+          <option value="webster">Webster</option>
+          <option value="isbe">Encycl.</option>
         </select>
         <select id="fsToolBook" class="fs-mini-nav" onchange="onFsToolBookChange(this.value)" aria-label="Book"></select>
         <select id="fsToolChap" class="fs-mini-chap" onchange="onFsToolChapChange(this.value)" aria-label="Chapter"></select>
+        <input type="text" id="fsToolQuery" class="fs-mini-search" style="display:none;" placeholder="Word or G26/H430..." onkeydown="if(event.key==='Enter')runFsToolSearch()">
+        <button id="fsToolGoBtn" class="fs-go-mini" style="display:none;" onclick="runFsToolSearch()">Go</button>
       </div>
-      <button class="fs-exit-mini" onclick="exitAllFullscreenModes()">✕ Exit</button>
+      <button class="fs-exit-mini" onclick="toggleSectionFullscreen('tools')">✕ Exit</button>
     </div>
 
     <div class="sec-head">
       <h2>
         <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
-        <span>Ministry Study &amp; Offline</span>
+        <span>Ministry Study Tools</span>
       </h2>
       <div class="sec-head-actions">
-        <button class="fs-btn" id="fsBtn-commBox" onclick="toggleCommentaryBoxFullscreen()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Comm. Full
-        </button>
         <button class="fs-btn" id="fsBtn-tools" onclick="toggleSectionFullscreen('tools')">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
         </button>
@@ -1956,10 +2078,6 @@
       <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Dict.</div>
       <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
       <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
-      <div class="tool-tab" id="tab-offline" onclick="switchTool('offline')">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Offline Packs
-      </div>
     </div>
 
     <div id="tool-commentary-controls">
@@ -1980,8 +2098,22 @@
       <button onclick="runToolSearch()">Look Up</button>
     </div>
 
-    <!-- OFFLINE PACK MANAGER & ANDROID VOICE SETTINGS -->
-    <div id="tool-offline-panel" style="display:none;">
+    <div id="toolHeader" style="font-size:0.84rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
+      Matthew Henry's Commentary
+    </div>
+    <div id="toolContent" class="tool-content">Loading commentary...</div>
+  </div>
+
+  <!-- SECTION 6: DOWNLOAD OFFLINE ASSETS & ANDROID VOICE SETTINGS -->
+  <div id="view-download" class="card" style="display:none;">
+    <div class="sec-head">
+      <h2>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download Offline Assets</span>
+      </h2>
+    </div>
+
+    <div id="tool-offline-panel">
       <div class="sub">Download complete Bible translations, commentaries, and choose your preferred Android TTS voice.</div>
       <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
 
@@ -2008,6 +2140,7 @@
         <div class="row" style="margin-top:8px;">
           <select id="offlineVerSelect">
             <option value="KJV">KJV (King James + Strong's)</option>
+            <option value="NKJV">NKJV (New King James)</option>
             <option value="NLT">NLT (New Living Translation)</option>
             <option value="AMP">AMP (Amplified Bible)</option>
             <option value="MSG">MSG (The Message)</option>
@@ -2056,26 +2189,21 @@
         <div class="progress-track"><div id="offlineProgressFill" class="progress-fill"></div></div>
       </div>
     </div>
-
-    <div id="toolHeader" style="font-size:0.84rem; color:var(--gold-glow); font-weight:700; margin-bottom:8px;">
-      Matthew Henry's Commentary
-    </div>
-    <div id="toolContent" class="tool-content">Loading commentary...</div>
   </div>
 
-  <!-- FLOATING GLASS BOTTOM DOCK -->
+  <!-- FLOATING GLASS BOTTOM DOCK (6 REARRANGED SECTIONS) -->
   <nav class="dock">
-    <div class="nav-item active" id="n-plan5" onclick="switchTab('plan5')">
+    <div class="nav-item active" id="n-reader" onclick="switchTab('reader')">
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <span>Bible &amp; Search</span>
+    </div>
+    <div class="nav-item" id="n-plan5" onclick="switchTab('plan5')">
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
       </div>
       <span>5-Chap Plan</span>
-    </div>
-    <div class="nav-item" id="n-study1" onclick="switchTab('study1')">
-      <div class="nav-icon-wrap">
-        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-      </div>
-      <span>Deep Study</span>
     </div>
     <div class="nav-item" id="n-memory" onclick="switchTab('memory')">
       <div class="nav-icon-wrap">
@@ -2083,17 +2211,23 @@
       </div>
       <span>Memory</span>
     </div>
-    <div class="nav-item" id="n-reader" onclick="switchTab('reader')">
+    <div class="nav-item" id="n-study1" onclick="switchTab('study1')">
       <div class="nav-icon-wrap">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       </div>
-      <span>Bible &amp; Search</span>
+      <span>Deep Study</span>
     </div>
     <div class="nav-item" id="n-tools" onclick="switchTab('tools')">
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
       </div>
       <span>Tools</span>
+    </div>
+    <div class="nav-item" id="n-download" onclick="switchTab('download')">
+      <div class="nav-icon-wrap">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+      <span>Download</span>
     </div>
   </nav>
 </div>
@@ -2137,8 +2271,10 @@ function guideGoToTab(tab) {
   switchTab(tab);
 }
 
+// 1. NKJV ADDED AS #2 IN THE TRANSLATIONS LIST
 const TRANSLATIONS = [
   ["KJV", "KJV (King James + Strong's)"],
+  ["NKJV", "NKJV (New King James)"],
   ["YOR", "Bíbélì Mímọ́ (Yoruba)"],
   ["NLT", "NLT (New Living)"],
   ["AMP", "AMP (Amplified)"],
@@ -2298,9 +2434,12 @@ let strongsCache = null;
 let currentCommentarySections = [];
 let activeCommIndex = 0;
 let activeFullscreenSection = null;
-let isCommentaryBoxFullscreen = false;
 let currentNavigatorMode = localStorage.getItem("dw_navMode") || "dropdown";
 let wheelSyncTimer = null;
+
+// Endless verse compare state
+let compareTarget = null; // { book, chap, verse }
+let compareRequestSeq = 0;
 
 const ICON_EXPAND = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`;
 const ICON_EXIT = `<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
@@ -2309,8 +2448,8 @@ const ICON_STAR = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.
 const ICON_CALENDAR = `<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`;
 const ICON_BOOK = `<svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`;
 
-// --- SWIPE GESTURE HELPER (LEFT = PREV, RIGHT = NEXT) ---
-function attachSwipeListener(el, onSwipeLeft, onSwipeRight) {
+// --- SWIPE GESTURE HELPER (SWIPE LEFT = PREVIOUS, SWIPE RIGHT = NEXT) ---
+function attachSwipeListener(el, onSwipeLeftPrev, onSwipeRightNext) {
   if (!el) return;
   let startX = 0, startY = 0, tracking = false;
   el.addEventListener("touchstart", (e) => {
@@ -2324,9 +2463,9 @@ function attachSwipeListener(el, onSwipeLeft, onSwipeRight) {
     tracking = false;
     const dx = e.changedTouches[0].clientX - startX;
     const dy = e.changedTouches[0].clientY - startY;
-    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.45) {
-      if (dx < 0 && typeof onSwipeLeft === "function") onSwipeLeft();
-      else if (dx > 0 && typeof onSwipeRight === "function") onSwipeRight();
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+      if (dx < 0 && typeof onSwipeLeftPrev === "function") onSwipeLeftPrev();
+      else if (dx > 0 && typeof onSwipeRightNext === "function") onSwipeRightNext();
     }
   }, { passive: true });
 }
@@ -2335,7 +2474,6 @@ function attachSwipeListener(el, onSwipeLeft, onSwipeRight) {
 function syncFsMiniHudControls() {
   syncVersionSelects(getVersion());
 
-  // 1. Reader mini dropdown navigator
   const rBook = document.getElementById("readBook")?.value || "John";
   const rChap = document.getElementById("readChap")?.value || "1";
   const fsRBook = document.getElementById("fsReadBook");
@@ -2352,7 +2490,6 @@ function syncFsMiniHudControls() {
     fsRChap.value = rChap;
   }
 
-  // 2. 5-Chap Plan mini navigator (select any chapter of current day or adjacent days)
   const fsPlanSel = document.getElementById("fsPlanJumpSelect");
   if (fsPlanSel) {
     const todays = getTodaysFiveChapters(planDay);
@@ -2365,7 +2502,6 @@ function syncFsMiniHudControls() {
     fsPlanSel.value = `CUR_${activePlanIndex}`;
   }
 
-  // 3. Deep Study mini navigator (Day 1–365 with Book & Chapter)
   const fsStudySel = document.getElementById("fsStudyDaySelect");
   if (fsStudySel) {
     if (!fsStudySel.options.length) {
@@ -2376,7 +2512,6 @@ function syncFsMiniHudControls() {
     fsStudySel.value = String(studyDay);
   }
 
-  // 4. Memory Week mini navigator
   const fsMemSel = document.getElementById("fsMemWeekSelect");
   if (fsMemSel) {
     if (!fsMemSel.options.length) {
@@ -2387,13 +2522,26 @@ function syncFsMiniHudControls() {
     fsMemSel.value = String(memWeek);
   }
 
-  // 5. Commentary mini navigator (Source MH/JG + Book + Chapter)
-  const tBook = document.getElementById("toolBook")?.value || "John";
-  const tChap = document.getElementById("toolChap")?.value || "1";
-  const fsSrc = document.getElementById("fsCommSource");
+  const fsToolSel = document.getElementById("fsToolSelect");
   const fsTBook = document.getElementById("fsToolBook");
   const fsTChap = document.getElementById("fsToolChap");
-  if (fsSrc && (currentTool === "mh" || currentTool === "jg")) fsSrc.value = currentTool;
+  const fsTQuery = document.getElementById("fsToolQuery");
+  const fsTGo = document.getElementById("fsToolGoBtn");
+
+  if (fsToolSel) fsToolSel.value = currentTool;
+
+  const isComm = currentTool === "mh" || currentTool === "jg";
+  if (fsTBook) fsTBook.style.display = isComm ? "inline-block" : "none";
+  if (fsTChap) fsTChap.style.display = isComm ? "inline-block" : "none";
+  if (fsTQuery) {
+    fsTQuery.style.display = isComm ? "none" : "inline-block";
+    const mainQ = document.getElementById("toolQuery")?.value || "";
+    if (fsTQuery.value !== mainQ) fsTQuery.value = mainQ;
+  }
+  if (fsTGo) fsTGo.style.display = isComm ? "none" : "inline-flex";
+
+  const tBook = document.getElementById("toolBook")?.value || "John";
+  const tChap = document.getElementById("toolChap")?.value || "1";
   if (fsTBook) {
     if (!fsTBook.options.length) {
       fsTBook.innerHTML = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
@@ -2442,8 +2590,8 @@ function onFsMemWeekChange(weekVal) {
   loadMemoryWeek();
 }
 
-function onFsCommSourceChange(src) {
-  switchTool(src);
+function onFsToolSelectChange(toolVal) {
+  switchTool(toolVal);
   syncFsMiniHudControls();
 }
 
@@ -2457,6 +2605,12 @@ function onFsToolChapChange(chapNum) {
   document.getElementById("toolChap").value = chapNum;
   loadCurrentTool();
   syncFsMiniHudControls();
+}
+
+function runFsToolSearch() {
+  const fsQ = document.getElementById("fsToolQuery")?.value || "";
+  document.getElementById("toolQuery").value = fsQ;
+  runToolSearch();
 }
 
 // --- NAVIGATOR MODES (DROPDOWN, WHEELER, TYPE TEXT, VOICE TYPING) ---
@@ -2619,18 +2773,17 @@ function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
 }
 
 // --- FULL-SCREEN TOGGLES (HIDES GENERAL TOP HEADER & MINIMISES HUD) ---
+const ALL_SECTIONS = ["reader", "plan5", "memory", "study1", "tools", "download"];
+
 function exitAllFullscreenModes() {
   activeFullscreenSection = null;
-  isCommentaryBoxFullscreen = false;
   document.body.classList.remove("any-fullscreen");
-  ["plan5", "study1", "memory", "reader", "tools"].forEach(id => {
+  ALL_SECTIONS.forEach(id => {
     const card = document.getElementById(`view-${id}`);
     const btn = document.getElementById(`fsBtn-${id}`);
-    if (card) card.classList.remove("is-fullscreen", "comm-box-fullscreen");
+    if (card) card.classList.remove("is-fullscreen");
     if (btn) btn.innerHTML = `${ICON_EXPAND}Full`;
   });
-  const commBtn = document.getElementById("fsBtn-commBox");
-  if (commBtn) commBtn.innerHTML = `${ICON_EXPAND}Comm. Full`;
 }
 
 function toggleSectionFullscreen(sectionId) {
@@ -2644,34 +2797,10 @@ function toggleSectionFullscreen(sectionId) {
   exitAllFullscreenModes();
   activeFullscreenSection = sectionId;
   document.body.classList.add("any-fullscreen");
-  if (sectionId === "tools" && currentTool !== "mh" && currentTool !== "jg") {
-    switchTool("mh");
-  }
   syncFsMiniHudControls();
   card.classList.add("is-fullscreen");
   if (btn) btn.innerHTML = `${ICON_EXIT}Exit`;
   card.scrollTop = 0;
-}
-
-function toggleCommentaryBoxFullscreen() {
-  const card = document.getElementById("view-tools");
-  const commBtn = document.getElementById("fsBtn-commBox");
-  if (!card) return;
-  if (isCommentaryBoxFullscreen) {
-    exitAllFullscreenModes();
-    return;
-  }
-  exitAllFullscreenModes();
-  isCommentaryBoxFullscreen = true;
-  document.body.classList.add("any-fullscreen");
-  if (currentTool !== "mh" && currentTool !== "jg") {
-    switchTool("mh");
-  }
-  syncFsMiniHudControls();
-  card.classList.add("comm-box-fullscreen");
-  if (commBtn) commBtn.innerHTML = `${ICON_EXIT}Exit`;
-  const box = document.getElementById("toolContent");
-  if (box) box.scrollTop = 0;
 }
 
 // --- COMPACT ACTION DROPDOWN (COPY OR HIGHLIGHT) ---
@@ -3200,10 +3329,19 @@ function updateNetBadge() {
 window.addEventListener("online", updateNetBadge);
 window.addEventListener("offline", updateNetBadge);
 
-// --- DISPLAY SETTINGS ---
+// --- DISPLAY SETTINGS (FONTS & 6 THEMES) ---
 let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.04);
 let currentFontType = localStorage.getItem("dw_fontType") || "sans";
 let currentTheme = localStorage.getItem("dw_theme") || "black";
+
+const THEME_META_COLORS = {
+  black: "#090c14",
+  white: "#faf8f5",
+  gray: "#23252b",
+  sapphire: "#071324",
+  olive: "#121811",
+  rosewood: "#1b0d12"
+};
 
 function applyDisplaySettings() {
   document.documentElement.style.setProperty("--scripture-size", currentFontSize.toFixed(2) + "rem");
@@ -3211,18 +3349,26 @@ function applyDisplaySettings() {
   const fontMap = {
     sans: "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif",
     serif: "Georgia, 'Palatino Linotype', 'Times New Roman', serif",
+    editorial: "'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif",
+    humanist: "'Trebuchet MS', 'Gill Sans', 'Segoe UI', sans-serif",
     mono: "'JetBrains Mono', 'Courier New', Courier, monospace"
   };
   document.documentElement.style.setProperty("--scripture-font", fontMap[currentFontType] || fontMap.sans);
   document.getElementById("fontSelect").value = currentFontType;
-  document.body.classList.remove("theme-white", "theme-gray");
-  if (currentTheme === "white") document.body.classList.add("theme-white");
-  if (currentTheme === "gray") document.body.classList.add("theme-gray");
+
+  document.body.classList.remove(
+    "theme-white", "theme-gray", "theme-sapphire", "theme-olive", "theme-rosewood"
+  );
+  if (currentTheme && currentTheme !== "black") {
+    document.body.classList.add(`theme-${currentTheme}`);
+  }
+
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute("content", currentTheme === "white" ? "#faf8f5" : currentTheme === "gray" ? "#23252b" : "#090c14");
+    metaTheme.setAttribute("content", THEME_META_COLORS[currentTheme] || "#090c14");
   }
-  ["black", "white", "gray"].forEach(t => {
+
+  ["black", "white", "gray", "sapphire", "olive", "rosewood"].forEach(t => {
     const dot = document.getElementById(`th-${t}`);
     if (dot) dot.classList.toggle("active", t === currentTheme);
   });
@@ -3350,7 +3496,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
       }
     }
   } catch (e) {}
-  const fallbackMap = { KJV: "eng_kjv", BSB: "eng_bsb", NLT: "eng_bsb", AMP: "eng_kjv", MSG: "eng_bsb" };
+  const fallbackMap = { KJV: "eng_kjv", NKJV: "eng_kjv", BSB: "eng_bsb", NLT: "eng_bsb", AMP: "eng_kjv", MSG: "eng_bsb" };
   const fallbackVerses = await fetchFromHelloAo(fallbackMap[ver] || "eng_kjv", usfm, chapNum);
   if (fallbackVerses) { idbSet("chapters", key, fallbackVerses); return fallbackVerses; }
   return null;
@@ -3587,15 +3733,18 @@ function openStrongEntry(code) {
 function switchTab(tab) {
   stopTts();
   exitAllFullscreenModes();
-  ["plan5", "study1", "memory", "reader", "tools"].forEach(t => {
-    document.getElementById(`n-${t}`).classList.toggle("active", t === tab);
-    document.getElementById(`view-${t}`).style.display = t === tab ? "block" : "none";
+  ALL_SECTIONS.forEach(t => {
+    const navEl = document.getElementById(`n-${t}`);
+    const viewEl = document.getElementById(`view-${t}`);
+    if (navEl) navEl.classList.toggle("active", t === tab);
+    if (viewEl) viewEl.style.display = t === tab ? "block" : "none";
   });
   if (tab === "reader") {
     onNavigatorModeChange(currentNavigatorMode);
     updateReaderHudLabel();
   }
   if (tab === "tools") loadCurrentTool();
+  if (tab === "download") refreshOfflineStatus();
 }
 
 async function onVersionChange(nextVer = null) {
@@ -3702,7 +3851,7 @@ async function loadPlanDay(preserveOpts = null) {
   const verses = await fetchChapter(target.name, target.c);
   if (!verses) {
     currentPlanVerses = [];
-    box.innerHTML = "<p>Could not load chapter right now. Check your connection or download this translation in <strong>Tools → Offline Packs</strong>.</p>";
+    box.innerHTML = "<p>Could not load chapter right now. Check your connection or download this translation in <strong>Download</strong>.</p>";
     return;
   }
   currentPlanVerses = verses;
@@ -3766,7 +3915,7 @@ async function loadStudyDay(preserveOpts = null) {
   const verses = await fetchChapter(entry.book, entry.chap);
   if (!verses) {
     currentStudyVerses = [];
-    box.innerHTML = "<p>Could not load chapter right now. Connect once or download in <strong>Tools → Offline Packs</strong>.</p>";
+    box.innerHTML = "<p>Could not load chapter right now. Connect once or download in <strong>Download</strong>.</p>";
     return;
   }
   currentStudyVerses = verses;
@@ -3831,7 +3980,7 @@ async function loadMemoryWeek() {
   hdrTxt.textContent = "Loading weekly memory verse...";
   const verses = await fetchChapter(target.book, target.chap);
   const found = verses && verses.find(v => v.verse === target.verse);
-  const displayTxt = found ? `"${found.text}"` : "Connect online once or download this translation in Tools → Offline Packs.";
+  const displayTxt = found ? `"${found.text}"` : "Connect online once or download this translation in Download.";
   box.textContent = displayTxt;
   hdrTxt.textContent = displayTxt;
 }
@@ -3847,39 +3996,51 @@ function shareMemoryVerse() {
   window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${ref}\n${txt}`)}`, "_blank");
 }
 
-function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr) {
+function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEndlessSwipeHeader = false) {
   const specs = [
     ["KJV", "KJV (King James)", "var(--gold-glow)"],
+    ["NKJV", "NKJV (New King James)", "#fbbf24"],
     ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
     ["NLT", "NLT (New Living)", "#38bdf8"],
     ["AMP", "AMP (Amplified)", "#c084fc"],
     ["MSG", "MSG (The Message)", "#10b981"],
     ["BSB", "BSB (Berean Standard)", "#f59e0b"]
   ];
-  return specs.map(([code, title, color], idx) => {
+  const headerHtml = showEndlessSwipeHeader
+    ? `<div class="cmp-head">
+        <span class="cmp-title">${book} ${chap}:${vNum}</span>
+        <span class="cmp-swipe-hint">Swipe ← Prev • Next → (Endless)</span>
+      </div>`
+    : "";
+  return headerHtml + specs.map(([code, title, color], idx) => {
     const arr = resultsArr[idx];
     const txt = (arr && arr.find(v => v.verse === vNum)?.text) || "Not cached offline yet";
     return `<div class="cmp-item"><strong style="color:${color};">${title}:</strong><br>${txt}</div>`;
   }).join("");
 }
 
+async function fetchAllSevenTranslations(book, chap) {
+  return Promise.all([
+    fetchChapter(book, chap, "KJV"),
+    fetchChapter(book, chap, "NKJV"),
+    fetchChapter(book, chap, "YOR"),
+    fetchChapter(book, chap, "NLT"),
+    fetchChapter(book, chap, "AMP"),
+    fetchChapter(book, chap, "MSG"),
+    fetchChapter(book, chap, "BSB")
+  ]);
+}
+
 async function compareMemoryVersions() {
   const target = getMemoryTargetForWeek(memWeek);
   const box = document.getElementById("memCompareBox");
   box.style.display = "block";
-  box.innerHTML = "Loading all 6 translations...";
-  const all = await Promise.all([
-    fetchChapter(target.book, target.chap, "KJV"),
-    fetchChapter(target.book, target.chap, "YOR"),
-    fetchChapter(target.book, target.chap, "NLT"),
-    fetchChapter(target.book, target.chap, "AMP"),
-    fetchChapter(target.book, target.chap, "MSG"),
-    fetchChapter(target.book, target.chap, "BSB")
-  ]);
-  box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all);
+  box.innerHTML = "Loading all 7 translations...";
+  const all = await fetchAllSevenTranslations(target.book, target.chap);
+  box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all, false);
 }
 
-// --- TAB 4: BIBLE READER ---
+// --- TAB 4: BIBLE READER & ENDLESS SWIPEABLE COMPARE ---
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
   document.getElementById("readBook").innerHTML = opts;
@@ -3911,6 +4072,7 @@ async function loadReadChapter(preserveOpts = null) {
   stopTts();
   updateReaderHudLabel();
   document.getElementById("compareBox").style.display = "none";
+  compareTarget = null;
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
   document.getElementById("toolBook").value = b;
@@ -3923,7 +4085,7 @@ async function loadReadChapter(preserveOpts = null) {
   const verses = await fetchChapter(b, c);
   if (!verses || verses.length === 0) {
     currentLoadedVerses = [];
-    box.innerHTML = "<p>Could not load chapter right now. Go to <strong>Tools → Offline Packs</strong> while online to download the full Bible.</p>";
+    box.innerHTML = "<p>Could not load chapter right now. Go to <strong>Download</strong> while online to save the full Bible.</p>";
     return;
   }
   currentLoadedVerses = verses;
@@ -4021,22 +4183,80 @@ function stepReadChap(delta) {
   }
 }
 
-async function compareVerseOne() {
-  const b = document.getElementById("readBook").value;
-  const c = document.getElementById("readChap").value;
-  const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
+async function renderCompareTarget(bookName, chapNum, verseNum) {
+  const seq = ++compareRequestSeq;
+  compareTarget = { book: bookName, chap: chapNum, verse: verseNum };
   const box = document.getElementById("compareBox");
   box.style.display = "block";
-  box.innerHTML = `Comparing ${b} ${c}:${vNum} across all 6 translations...`;
-  const all = await Promise.all([
-    fetchChapter(b, c, "KJV"),
-    fetchChapter(b, c, "YOR"),
-    fetchChapter(b, c, "NLT"),
-    fetchChapter(b, c, "AMP"),
-    fetchChapter(b, c, "MSG"),
-    fetchChapter(b, c, "BSB")
-  ]);
-  box.innerHTML = buildAllTranslationsComparisonHtml(b, c, vNum, all);
+  box.innerHTML = `<div class="cmp-head"><span class="cmp-title">${bookName} ${chapNum}:${verseNum}</span><span class="cmp-swipe-hint">Loading all 7 translations...</span></div>`;
+
+  const all = await fetchAllSevenTranslations(bookName, chapNum);
+  if (seq !== compareRequestSeq) return;
+
+  const primaryList = all[0] || all.find(a => Array.isArray(a) && a.length > 0) || [];
+  let resolvedVerse = verseNum;
+  if (primaryList.length > 0 && !primaryList.some(v => v.verse === verseNum)) {
+    resolvedVerse = verseNum < primaryList[0].verse
+      ? primaryList[primaryList.length - 1].verse
+      : primaryList[0].verse;
+    compareTarget.verse = resolvedVerse;
+  }
+
+  box.innerHTML = buildAllTranslationsComparisonHtml(bookName, chapNum, resolvedVerse, all, true);
+}
+
+async function compareVerseOne() {
+  const b = document.getElementById("readBook").value;
+  const c = Number(document.getElementById("readChap").value);
+  const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
+  await renderCompareTarget(b, c, vNum);
+}
+
+// Endless verse step across chapters and books (Genesis 1:1 <-> Revelation 22:last)
+async function stepCompareVerseEndless(delta) {
+  if (!compareTarget) return;
+  let { book, chap, verse } = compareTarget;
+  let bIdx = BOOKS.findIndex(item => item[1] === book);
+  if (bIdx < 0) bIdx = 0;
+
+  let chapVerses = await fetchChapter(book, chap, "KJV");
+  if (!chapVerses || chapVerses.length === 0) {
+    chapVerses = await fetchChapter(book, chap, getVersion());
+  }
+
+  const pos = chapVerses ? chapVerses.findIndex(v => v.verse === verse) : -1;
+
+  if (delta > 0) {
+    if (chapVerses && pos >= 0 && pos + 1 < chapVerses.length) {
+      verse = chapVerses[pos + 1].verse;
+    } else if (chap < BOOKS[bIdx][2]) {
+      chap += 1;
+      const nextChapVerses = await fetchChapter(book, chap, "KJV") || await fetchChapter(book, chap, getVersion());
+      verse = (nextChapVerses && nextChapVerses[0]) ? nextChapVerses[0].verse : 1;
+    } else {
+      bIdx = (bIdx + 1) % BOOKS.length;
+      book = BOOKS[bIdx][1];
+      chap = 1;
+      const nextBookVerses = await fetchChapter(book, chap, "KJV") || await fetchChapter(book, chap, getVersion());
+      verse = (nextBookVerses && nextBookVerses[0]) ? nextBookVerses[0].verse : 1;
+    }
+  } else {
+    if (chapVerses && pos > 0) {
+      verse = chapVerses[pos - 1].verse;
+    } else if (chap > 1) {
+      chap -= 1;
+      const prevChapVerses = await fetchChapter(book, chap, "KJV") || await fetchChapter(book, chap, getVersion());
+      verse = (prevChapVerses && prevChapVerses.length > 0) ? prevChapVerses[prevChapVerses.length - 1].verse : 1;
+    } else {
+      bIdx = (bIdx - 1 + BOOKS.length) % BOOKS.length;
+      book = BOOKS[bIdx][1];
+      chap = BOOKS[bIdx][2];
+      const prevBookVerses = await fetchChapter(book, chap, "KJV") || await fetchChapter(book, chap, getVersion());
+      verse = (prevBookVerses && prevBookVerses.length > 0) ? prevBookVerses[prevBookVerses.length - 1].verse : 1;
+    }
+  }
+
+  await renderCompareTarget(book, chap, verse);
 }
 
 function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
@@ -4182,17 +4402,13 @@ function switchTool(tool) {
   document.querySelectorAll(".tool-tab").forEach(el => el.classList.remove("active"));
   document.getElementById(`tab-${tool}`).classList.add("active");
   const isCommentary = (tool === "mh" || tool === "jg");
-  const isOffline = (tool === "offline");
   document.getElementById("tool-commentary-controls").style.display = isCommentary ? "block" : "none";
-  document.getElementById("tool-search-row").style.display = (!isCommentary && !isOffline) ? "flex" : "none";
-  document.getElementById("tool-offline-panel").style.display = isOffline ? "block" : "none";
-  document.getElementById("toolHeader").style.display = isOffline ? "none" : "block";
-  document.getElementById("toolContent").style.display = isOffline ? "none" : "block";
+  document.getElementById("tool-search-row").style.display = !isCommentary ? "flex" : "none";
   syncFsMiniHudControls();
-  if (isOffline) {
-    refreshOfflineStatus();
-  } else if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
+  if (isCommentary || !document.getElementById("toolQuery").value.trim()) {
     loadCurrentTool();
+  } else {
+    runToolSearch();
   }
 }
 
@@ -4300,7 +4516,7 @@ async function loadCurrentTool(opts = {}) {
         currentCommentarySections.map(s => `<option value="${s.id}">${s.label}</option>`).join("");
       renderCommentarySections();
     } catch (e) {
-      box.innerHTML = "<p>This commentary chapter is not cached offline yet. Connect to internet once or download it in <strong>Tools → Offline Packs</strong>.</p>";
+      box.innerHTML = "<p>This commentary chapter is not cached offline yet. Connect to internet once or download it in <strong>Download</strong>.</p>";
     }
   } else if (currentTool === "strong") {
     hdr.textContent = "Strong's Exhaustive Hebrew & Greek Dictionary";
@@ -4334,151 +4550,115 @@ async function runToolSearch() {
   const q = document.getElementById("toolQuery").value.trim();
   const box = document.getElementById("toolContent");
   if (!q) return;
-  const refStore = (await idbGet("meta", "offline_ref")) || {};
-  const localRef = refStore[q.toLowerCase()];
+  const offlineRef = (await idbGet("meta", "offline_ref")) || {};
+  const localMatch = offlineRef[q.toLowerCase()];
+
   if (currentTool === "strong") {
-    document.getElementById("toolHeader").textContent = `Strong's Concordance — ${q.toUpperCase()}`;
-    box.innerHTML = `<p style='color:var(--text-muted);'>Loading Strong's Lexicon for "${q}"...</p>`;
+    box.innerHTML = "<p style='color:var(--text-muted);'>Searching Strong's Greek & Hebrew Concordance...</p>";
     try {
       const dict = await ensureStrongsLoaded();
       const upper = q.toUpperCase();
-      let matches = [];
       if (dict[upper]) {
-        matches.push([upper, dict[upper]]);
-      } else {
-        const lower = q.toLowerCase();
-        for (const [code, entry] of Object.entries(dict)) {
-          const blob = `${entry.lemma || ""} ${entry.translit || ""} ${entry.xlit || ""} ${entry.strongs_def || ""} ${entry.kjv_def || ""}`.toLowerCase();
-          if (blob.includes(lower)) {
-            matches.push([code, entry]);
-            if (matches.length >= 15) break;
-          }
-        }
+        const item = dict[upper];
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${upper} — ${item.lemma || ""}</strong><br><span style="color:var(--blue-accent);font-size:0.84rem;">Transliteration: ${item.xlit || item.translit || ""} • Pron: ${item.pron || ""}</span><p style="margin:8px 0;"><strong>Definition:</strong> ${item.strongs_def || ""}</p><p style="margin:0;"><strong>Usage / KJV:</strong> ${item.kjv_def || ""}</p></div>`;
+        return;
       }
-      if (matches.length === 0) { box.innerHTML = `<p>No Strong's entry found for "${q}".</p>`; return; }
-      box.innerHTML = matches.map(([code, e]) => `
-        <div class="tool-entry">
-          <strong style="color:var(--gold-glow);">${code} — ${e.lemma || ""} (${e.translit || e.xlit || ""})</strong><br>
-          ${e.derivation ? `<div style="font-size:0.8rem;color:var(--text-muted);margin:4px 0;"><em>Origin:</em> ${e.derivation}</div>` : ""}
-          <div><strong>Definition:</strong> ${e.strongs_def || ""}</div>
-          ${e.kjv_def ? `<div style="margin-top:4px;"><strong>KJV Usage:</strong> ${e.kjv_def}</div>` : ""}
-        </div>
-      `).join("");
+      const lower = q.toLowerCase();
+      const hits = Object.entries(dict).filter(([, v]) => (v.strongs_def && v.strongs_def.toLowerCase().includes(lower)) || (v.kjv_def && v.kjv_def.toLowerCase().includes(lower)) || (v.lemma && v.lemma.toLowerCase().includes(lower))).slice(0, 10);
+      if (hits.length > 0) {
+        box.innerHTML = hits.map(([code, item]) => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${code} (${item.lemma || ""})</strong> — <span style="color:var(--blue-accent);">${item.xlit || ""}</span><br>${item.strongs_def || item.kjv_def || ""}</div>`).join("");
+      } else {
+        box.innerHTML = "<p>No matching Strong's entry found. Try codes like <strong>G26</strong>, <strong>G4102</strong>, <strong>H430</strong>, or <strong>H2617</strong>.</p>";
+      }
     } catch (e) {
-      box.innerHTML = "<p>Could not load Strong's Dictionary offline. Download it once in <strong>Tools → Offline Packs</strong>.</p>";
+      box.innerHTML = "<p>Could not load Strong's dictionary offline yet. Download it in <strong>Download</strong> while online.</p>";
     }
   } else if (currentTool === "webster") {
-    box.innerHTML = `<p style='color:var(--text-muted);'>Looking up "${q}" in Webster's 1828 &amp; Historical Lexicon...</p>`;
+    box.innerHTML = "<p style='color:var(--text-muted);'>Looking up definition...</p>";
     try {
-      const wsRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Webster's 1828 Dictionary" ${q}`)}&format=json&origin=*`, 6000);
-      const wsData = await wsRes.json();
-      const dictRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 6000);
-      const dictData = await dictRes.json();
-      let html = "";
-      if (wsData?.query?.search?.length > 0) {
-        html += wsData.query.search.slice(0, 4).map(s => `
-          <div class="tool-entry">
-            <strong style="color:var(--gold-glow);">Webster's 1828 — ${s.title}</strong><br>
-            <span>${stripTags(s.snippet)}...</span>
-          </div>
-        `).join("");
-      }
-      if (Array.isArray(dictData) && dictData[0]?.meanings) {
-        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Classical English Definitions (${dictData[0].word}):</strong>` +
-          dictData[0].meanings.map(m => `<p style="margin:6px 0;"><em>(${m.partOfSpeech})</em> ${m.definitions.slice(0, 2).map(d => d.definition).join(" • ")}</p>`).join("") +
-          `</div>`;
-      }
-      if (html) {
-        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, websterHtml: html };
-        idbSet("meta", "offline_ref", refStore);
-        box.innerHTML = html;
-      } else { box.innerHTML = `<p>No definition found for "${q}".</p>`; }
-    } catch (e) {
-      if (localRef && (localRef.websterHtml || localRef.webster)) {
-        box.innerHTML = localRef.websterHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Offline Saved Definition — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.webster}</p></div>`;
+      const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 7000);
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        const entry = data[0];
+        const defs = entry.meanings.slice(0, 4).map(m => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${entry.word}</strong> <em>(${m.partOfSpeech})</em><br>${m.definitions.slice(0, 2).map((d, i) => `${i + 1}. ${d.definition}`).join("<br>")}</div>`).join("");
+        box.innerHTML = defs;
+      } else if (localMatch && localMatch.webster) {
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${localMatch.term} (Saved Offline)</strong><br><div style="white-space:pre-line;margin-top:6px;">${localMatch.webster}</div></div>`;
       } else {
-        box.innerHTML = "<p>Dictionary lookup unavailable offline for new words. Previously searched words and Core Reference terms work offline.</p>";
+        box.innerHTML = `<p>No definition found for "<strong>${q}</strong>".</p>`;
+      }
+    } catch (e) {
+      if (localMatch && localMatch.webster) {
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${localMatch.term} (Saved Offline)</strong><br><div style="white-space:pre-line;margin-top:6px;">${localMatch.webster}</div></div>`;
+      } else {
+        box.innerHTML = `<p>"<strong>${q}</strong>" is not saved offline yet. Download Core Reference in <strong>Download</strong> while online.</p>`;
       }
     }
   } else if (currentTool === "isbe") {
-    document.getElementById("toolHeader").textContent = `Bible Encyclopedia — ${q}`;
-    box.innerHTML = `<p style='color:var(--text-muted);'>Searching Bible Encyclopedia for "${q}"...</p>`;
+    box.innerHTML = "<p style='color:var(--text-muted);'>Searching Bible Encyclopedia (Easton's & Biblical Reference)...</p>";
     try {
-      const eastonRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`, 6000);
-      const eastonData = await eastonRes.json();
-      const wikiRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`${q} Bible`)}&format=json&origin=*`, 6000);
-      const wikiData = await wikiRes.json();
-      let html = "";
-      if (eastonData?.query?.search?.length > 0) {
-        const topE = eastonData.query.search[0];
-        const ePageRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${topE.pageid}&format=json&origin=*`, 6000);
-        const ePageData = await ePageRes.json();
-        const eExtract = ePageData?.query?.pages?.[topE.pageid]?.extract || stripTags(topE.snippet);
-        html += `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia — ${topE.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong><p style="white-space:pre-line;margin-top:6px;">${eExtract}</p></div>`;
+      const wsRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`, 7000);
+      const wsData = await wsRes.json();
+      if (wsData?.query?.search?.length > 0) {
+        const top = wsData.query.search[0];
+        const pageRes = await fetchWithTimeout(`https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2200&pageids=${top.pageid}&format=json&origin=*`, 7000);
+        const pageData = await pageRes.json();
+        const fullExtract = pageData?.query?.pages?.[top.pageid]?.extract || stripTags(top.snippet);
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1rem;">${top.title}</strong><div style="margin-top:8px;white-space:pre-line;">${fullExtract}</div></div>`;
+        return;
       }
-      if (wikiData?.query?.search?.length > 0) {
-        const topW = wikiData.query.search[0];
-        const wPageRes = await fetchWithTimeout(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1600&pageids=${topW.pageid}&format=json&origin=*`, 6000);
-        const wPageData = await wPageRes.json();
-        const wExtract = wPageData?.query?.pages?.[topW.pageid]?.extract || stripTags(topW.snippet);
-        html += `<div class="tool-entry"><strong style="color:var(--blue-accent);">Biblical &amp; Historical Reference — ${topW.title}</strong><p style="white-space:pre-line;margin-top:6px;">${wExtract}</p></div>`;
-      }
-      if (html) {
-        refStore[q.toLowerCase()] = { ...(localRef || {}), term: q, encyclHtml: html };
-        idbSet("meta", "offline_ref", refStore);
-        box.innerHTML = html;
-      } else { box.innerHTML = `<p>No encyclopedia article found for "${q}".</p>`; }
-    } catch (e) {
-      if (localRef && (localRef.encyclHtml || localRef.encycl)) {
-        box.innerHTML = localRef.encyclHtml || `<div class="tool-entry"><strong style="color:var(--gold-glow);">Easton's Bible Encyclopedia (Offline) — ${localRef.term}</strong><p style="white-space:pre-line;">${localRef.encycl}</p></div>`;
+      const wpRes = await fetchWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`, 7000);
+      const wpData = await wpRes.json();
+      if (wpData && wpData.extract) {
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1rem;">${wpData.title}</strong><p style="margin-top:8px;">${wpData.extract}</p></div>`;
+      } else if (localMatch && localMatch.encycl) {
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${localMatch.term} (Saved Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${localMatch.encycl}</div></div>`;
       } else {
-        box.innerHTML = "<p>Encyclopedia lookup unavailable offline for new topics. Previously viewed topics and Core Reference entries work offline.</p>";
+        box.innerHTML = `<p>No encyclopedia entry found for "<strong>${q}</strong>".</p>`;
+      }
+    } catch (e) {
+      if (localMatch && localMatch.encycl) {
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${localMatch.term} (Saved Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${localMatch.encycl}</div></div>`;
+      } else {
+        box.innerHTML = `<p>"<strong>${q}</strong>" is not saved offline yet. Download Core Reference in <strong>Download</strong> while online.</p>`;
       }
     }
   }
 }
 
-// Initialize
-if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = () => populateAndroidVoices();
-  setTimeout(populateAndroidVoices, 500);
-}
+// --- INITIALIZATION & SWIPE LISTENERS ---
 populateVersionSelects();
-syncVersionSelects(getVersion());
-syncTtsRate(ttsRate);
+populateBooks();
+applyDisplaySettings();
 updateNetBadge();
 updateNotifBadge();
-applyDisplaySettings();
-populateBooks();
-document.getElementById("readBook").value = "John";
-document.getElementById("toolBook").value = "John";
-document.getElementById("offlineCommBook").value = "John";
 onNavigatorModeChange(currentNavigatorMode);
+document.getElementById("readBook").value = "John";
 updateReadChapters();
 loadPlanDay();
 loadStudyDay();
 loadMemoryWeek();
-syncFsMiniHudControls();
+checkDueDailyReminder();
 
-// Attach swipe listeners (Swipe left = previous, Swipe right = next)
-attachSwipeListener(
-  document.getElementById("planScripture"),
-  () => swipePlanChapter(-1),
-  () => swipePlanChapter(1)
-);
-attachSwipeListener(
-  document.getElementById("readScripture"),
-  () => stepReadChap(-1),
-  () => stepReadChap(1)
-);
-attachSwipeListener(
-  document.getElementById("toolContent"),
-  () => stepCommentaryContinuous(-1),
-  () => stepCommentaryContinuous(1)
-);
+// Swipe left = previous chapter, Swipe right = next chapter
+attachSwipeListener(document.getElementById("planScripture"), () => swipePlanChapter(-1), () => swipePlanChapter(1));
+attachSwipeListener(document.getElementById("studyScripture"), () => changeStudyDay(-1), () => changeStudyDay(1));
+attachSwipeListener(document.getElementById("readScripture"), () => stepReadChap(-1), () => stepReadChap(1));
+attachSwipeListener(document.getElementById("toolContent"), () => stepCommentaryContinuous(-1), () => stepCommentaryContinuous(1));
 
-setTimeout(checkDueDailyReminder, 1500);
+// Swipe on endless all-translation comparison card: swipe left = previous verse, swipe right = next verse
+attachSwipeListener(document.getElementById("compareBox"), () => stepCompareVerseEndless(-1), () => stepCompareVerseEndless(1));
+
+if ("speechSynthesis" in window) {
+  populateAndroidVoices();
+  window.speechSynthesis.onvoiceschanged = populateAndroidVoices;
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
 </body>
 </html>
