@@ -849,6 +849,20 @@
       margin-bottom: 10px;
       user-select: none;
     }
+    .mem-fl-type-box {
+      min-height: 68px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border-accent);
+      background: var(--input-bg);
+      color: var(--text-light);
+      font-family: Georgia, serif;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      margin-bottom: 10px;
+      resize: vertical;
+    }
     .mem-builder-zone {
       min-height: 54px;
       padding: 9px;
@@ -1414,7 +1428,7 @@
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
       </button>
     </div>
-    <button class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">
+    <button id="memCompareToggleBtn" class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">
       <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
       Compare All 7 Translations
     </button>
@@ -1446,14 +1460,17 @@
         <div id="memBlanksFeedback" class="mem-ex-feedback"></div>
       </div>
 
-      <!-- Exercise 2: First-Letter Recall Cue -->
+      <!-- Exercise 2: First-Letter Recall Cue + Type From Memory -->
       <div id="memExPanel-firstletter" class="mem-ex-panel" style="display:none;">
-        <div class="mem-ex-desc">Recite the verse aloud using only the first letter of each word as your prompt.</div>
+        <div class="mem-ex-desc">Use the first-letter cues to recite or <strong>type the verse from memory</strong> below.</div>
         <div id="memFirstLetterBox" class="mem-firstletter-box">Loading cue...</div>
+        <textarea id="memFirstLetterInput" class="mem-fl-type-box" placeholder="Type the full verse from memory using the first-letter clues above..."></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="sm" onclick="checkMemFirstLetterTyped()">Check Verse</button>
           <button class="sm secondary" onclick="toggleFirstLetterPeek()" id="memPeekBtn">Peek Full Verse</button>
-          <button class="sm" onclick="playMemoryAudio()">Listen &amp; Verify</button>
+          <button class="sm secondary" onclick="playMemoryAudio()">Listen &amp; Verify</button>
         </div>
+        <div id="memFirstLetterFeedback" class="mem-ex-feedback"></div>
       </div>
 
       <!-- Exercise 3: Tap Words in Order -->
@@ -3210,7 +3227,7 @@ function initMemoryExercises(rawVerseText) {
   currentMemPlainText = String(rawVerseText || "").replace(/\s+/g, " ").trim();
   memFirstLetterPeeking = false;
   buildMemBlanksExercise();
-  renderMemFirstLetterExercise();
+  renderMemFirstLetterExercise(true);
   buildMemOrderExercise();
 }
 
@@ -3228,7 +3245,7 @@ function resetCurrentMemExercise() {
   if (activeMemExercise === "blanks") buildMemBlanksExercise();
   else if (activeMemExercise === "firstletter") {
     memFirstLetterPeeking = false;
-    renderMemFirstLetterExercise();
+    renderMemFirstLetterExercise(true);
   } else if (activeMemExercise === "order") buildMemOrderExercise();
 }
 
@@ -3296,10 +3313,16 @@ function checkMemBlanks() {
   }
 }
 
-// Exercise 2: First-Letter Recall Prompt
-function renderMemFirstLetterExercise() {
+// Exercise 2: First-Letter Recall Prompt + Typed Recall Check
+function renderMemFirstLetterExercise(clearInput = false) {
   const box = document.getElementById("memFirstLetterBox");
   const btn = document.getElementById("memPeekBtn");
+  const inp = document.getElementById("memFirstLetterInput");
+  const fb = document.getElementById("memFirstLetterFeedback");
+  if (clearInput) {
+    if (inp) inp.value = "";
+    if (fb) fb.textContent = "";
+  }
   if (!box) return;
   if (!currentMemPlainText) {
     box.textContent = "Load a verse to generate the first-letter memory cue.";
@@ -3321,9 +3344,30 @@ function renderMemFirstLetterExercise() {
   box.textContent = cue;
 }
 
+function checkMemFirstLetterTyped() {
+  const inp = document.getElementById("memFirstLetterInput");
+  const fb = document.getElementById("memFirstLetterFeedback");
+  if (!inp || !fb || !currentMemPlainText) return;
+  const targetWords = currentMemPlainText.split(" ").map(normalizeMemWord).filter(Boolean);
+  const typedWords = inp.value.trim().split(/\s+/).map(normalizeMemWord).filter(Boolean);
+  if (!typedWords.length) {
+    fb.textContent = "Type the verse in the box above first, then tap Check Verse.";
+    return;
+  }
+  let matched = 0;
+  for (let i = 0; i < targetWords.length; i++) {
+    if (typedWords[i] === targetWords[i]) matched++;
+  }
+  if (matched === targetWords.length && typedWords.length === targetWords.length) {
+    fb.textContent = `Spot on! Matched all ${targetWords.length} words of the memory verse.`;
+  } else {
+    fb.textContent = `Matched ${matched} of ${targetWords.length} words (typed ${typedWords.length} words). Check spelling or word order and try again.`;
+  }
+}
+
 function toggleFirstLetterPeek() {
   memFirstLetterPeeking = !memFirstLetterPeeking;
-  renderMemFirstLetterExercise();
+  renderMemFirstLetterExercise(false);
 }
 
 // Exercise 3: Word Order Builder
@@ -3425,10 +3469,28 @@ function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEn
 async function fetchAllSevenTranslations(book, chap) {
   return Promise.all(["KJV", "NKJV", "YOR", "NLT", "AMP", "MSG", "BSB"].map(v => fetchChapter(book, chap, v)));
 }
+let memCompareOpen = false;
+let memCompareSeq = 0;
+function setMemCompareOpen(open) {
+  memCompareOpen = open;
+  const box = document.getElementById("memCompareBox");
+  const btn = document.getElementById("memCompareToggleBtn");
+  if (box) box.style.display = open ? "block" : "none";
+  if (btn) btn.classList.toggle("active-toggle", open);
+  if (!open) memCompareSeq++;
+}
 async function compareMemoryVersions() {
-  const target = getMemoryTargetForWeek(memWeek), box = document.getElementById("memCompareBox");
-  box.style.display = "block"; box.innerHTML = "Loading all 7 translations...";
+  const box = document.getElementById("memCompareBox");
+  if (memCompareOpen && box && box.style.display !== "none") {
+    setMemCompareOpen(false);
+    return;
+  }
+  const seq = ++memCompareSeq;
+  const target = getMemoryTargetForWeek(memWeek);
+  setMemCompareOpen(true);
+  box.innerHTML = "Loading all 7 translations...";
   const all = await fetchAllSevenTranslations(target.book, target.chap);
+  if (seq !== memCompareSeq || !memCompareOpen) return;
   box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all, false);
 }
 
