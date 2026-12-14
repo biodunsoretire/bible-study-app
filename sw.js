@@ -1,4 +1,4 @@
-const CACHE_NAME = "daily-word-365-v14";
+const CACHE_NAME = "daily-word-365-v15";
 const ASSETS = [
   "./",
   "./index.html",
@@ -26,7 +26,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-
   if (url.origin === location.origin) {
     event.respondWith(
       fetch(event.request)
@@ -39,7 +38,6 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
