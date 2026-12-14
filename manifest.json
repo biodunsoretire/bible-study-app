@@ -1,37 +1,28 @@
 {
   "name": "Daily Word — 365 Bible Study",
-  "short_name": "Daily Word 365",
-  "description": "365-day Bible study companion developed by Abiodun Soretire for Biodun Soretire Ministries (BSM) and Stature of Fullness of Christ (SFC) Fellowship.",
-  "start_url": "./",
+  "short_name": "Daily Word",
+  "description": "365-Day 5-Chapter Bible Reading Plan, Weekly Memory Verse, 1-Chapter Deep Study, and Offline Ministry Tools.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#090c14",
   "theme_color": "#090c14",
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
