@@ -1011,7 +1011,7 @@
       <div class="splash-org-item">Stature of Fullness of Christ (SFC) Fellowship</div>
     </div>
     <div id="splashBarTrack" class="splash-bar-track"><div id="splashBarFill" class="splash-bar-fill"></div></div>
-    <button id="splashEnterBtn" class="splash-enter-btn" onclick="dismissLandingSplash()">Enter Study App →</button>
+    <button id="splashEnterBtn" class="splash-enter-btn" onclick="document.getElementById('landingSplash').classList.add('hidden'); if(window.dismissLandingSplash) dismissLandingSplash();">Enter Study App →</button>
     <button id="splashExitBtn" class="splash-exit-btn" style="display:none;" onclick="dismissLandingSplash()">Exit</button>
   </div>
 </div>
@@ -2475,8 +2475,7 @@ function copySelectedVerse() {
   const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
   const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
-  copyTextToClipboard(`${b} ${c}:${found.verse} (${verLabel})
-${found.text}`, `Copied ${b} ${c}:${found.verse}`);
+  copyTextToClipboard(`${b} ${c}:${found.verse} (${verLabel})\n${found.text}`, `Copied ${b} ${c}:${found.verse}`);
 }
 function copyPassageRange() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
@@ -2490,10 +2489,8 @@ function copyPassageRange() {
   const slice = currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end);
   if (slice.length === 0) return;
   const header = start === end ? `${b} ${c}:${start} (${verLabel})` : `${b} ${c}:${start}–${end} (${verLabel})`;
-  const body = slice.map(v => `${v.verse}. ${v.text}`).join("
-");
-  copyTextToClipboard(`${header}
-${body}`, `Copied ${header}`);
+  const body = slice.map(v => `${v.verse}. ${v.text}`).join("\n");
+  copyTextToClipboard(`${header}\n${body}`, `Copied ${header}`);
 }
 function toggleHeaderMemExpand() {
   headerMemExpanded = !headerMemExpanded;
@@ -3046,8 +3043,7 @@ async function downloadStrongsAndRefOffline() {
           const dRes = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(term.toLowerCase())}`, 6000);
           const dData = await dRes.json();
           let webster = "";
-          if (Array.isArray(dData) && dData[0]?.meanings) webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("
-");
+          if (Array.isArray(dData) && dData[0]?.meanings) webster = dData[0].meanings.map(m => `(${m.partOfSpeech}) ${m.definitions[0]?.definition || ""}`).join("\n");
           if (encycl || webster) { refStore[term.toLowerCase()] = { term, encycl, webster }; savedCount++; }
         } catch (err) {}
       } else { savedCount++; }
@@ -3164,11 +3160,7 @@ function pinAsWeeklyMemory(weekNum, book, chap, verse) {
 }
 function shareStudy() {
   const entry = DEEP_STUDY_365[studyDay - 1], note = document.getElementById("studyNotes").value.trim();
-  window.open(`https://wa.me/?text=${encodeURIComponent(`*Daily Bible Deep Study — Day ${studyDay}*
-*${entry.book} ${entry.chap}*
-_${entry.pillar}_
-
-${note || "Meditating on God's Word today!"}`)}`, "_blank");
+  window.open(`https://wa.me/?text=${encodeURIComponent(`*Daily Bible Deep Study — Day ${studyDay}*\n*${entry.book} ${entry.chap}*\n_${entry.pillar}_\n\n${note || "Meditating on God's Word today!"}`)}`, "_blank");
 }
 function changeMemWeek(delta) { stopTts(); memWeek = ((memWeek - 1 + delta + 52) % 52) + 1; localStorage.setItem("dw_memWeek", memWeek); verseHidden = false; document.getElementById("memCompareBox").style.display = "none"; loadMemoryWeek(); }
 function getMemoryTargetForWeek(weekNum) {
@@ -3413,9 +3405,7 @@ function checkMemOrder() {
 function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText").classList.toggle("blur", verseHidden); }
 function shareMemoryVerse() {
   const ref = document.getElementById("memRef").textContent, txt = document.getElementById("memText").textContent;
-  window.open(`https://wa.me/?text=${encodeURIComponent(`*Weekly Memory Verse — Week ${memWeek}*
-*${ref}*
-${txt}`)}`, "_blank");
+  window.open(`https://wa.me/?text=${encodeURIComponent(`*Weekly Memory Verse — Week ${memWeek}*\n*${ref}*\n${txt}`)}`, "_blank");
 }
 async function compareMemoryVersions() {
   const box = document.getElementById("memCompareBox");
