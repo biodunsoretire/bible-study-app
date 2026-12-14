@@ -267,8 +267,9 @@
       border-radius: 0 0 24px 24px; padding: 11px 13px; margin-bottom: 16px;
       box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.32);
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; padding-right: 4px; }
+    .brand-text { min-width: 0; overflow: hidden; }
     .brand-emblem {
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(140deg, var(--gold-glow), var(--gold-dark)); color: #0b0f19;
@@ -278,31 +279,31 @@
     }
     h1 {
       font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
-      font-size: 1.12rem; font-weight: 700; margin: 0; letter-spacing: -0.01em;
+      font-size: 1.08rem; font-weight: 700; margin: 0; letter-spacing: -0.01em;
       background: var(--h1-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      line-height: 1.15; white-space: nowrap;
+      line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .brand-subtitle {
-      font-size: 0.58rem; color: var(--text-muted); font-weight: 600;
-      letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px;
-      display: flex; align-items: center; gap: 4px;
+      font-size: 0.56rem; color: var(--text-muted); font-weight: 600;
+      letter-spacing: 0.05em; text-transform: uppercase; margin-top: 2px;
+      display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .status-dot {
       width: 6px; height: 6px; border-radius: 50%; background: #10b981;
       box-shadow: 0 0 8px #10b981; display: inline-block; flex-shrink: 0;
     }
     .status-dot.offline { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-    .header-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
     select.ver {
-      width: auto; max-width: 122px; padding: 6px 7px; border-radius: 10px;
+      width: auto; max-width: 118px; padding: 6px 7px; border-radius: 10px;
       border: 1px solid var(--card-border-accent); background: var(--input-bg);
       color: var(--gold-glow); font-weight: 700; font-size: 0.7rem; cursor: pointer;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
     .wakelock-btn {
-      height: 34px; padding: 0 8px; border-radius: 10px;
+      height: 32px; padding: 0 8px; border-radius: 10px;
       background: var(--input-bg); border: 1px solid var(--card-border);
-      color: var(--text-muted); font-size: 0.66rem; font-weight: 700;
+      color: var(--text-muted); font-size: 0.65rem; font-weight: 700;
       display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
       box-shadow: none; flex-shrink: 0; transition: all 0.2s ease;
     }
@@ -740,6 +741,159 @@
       line-height: 1.8; margin: 12px 0 14px;
     }
     .blur { filter: blur(6px); user-select: none; }
+    .mem-exercises-wrap {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border-accent);
+    }
+    .mem-ex-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mem-ex-title {
+      font-family: Georgia, serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold-glow);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mem-ex-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mem-ex-tab {
+      padding: 7px 6px;
+      border-radius: 10px;
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mem-ex-tab.active {
+      background: var(--gold-soft);
+      border-color: var(--gold-primary);
+      color: var(--gold-glow);
+    }
+    .mem-ex-panel {
+      background: var(--surface-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .mem-ex-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .mem-blank-verse {
+      font-family: Georgia, serif;
+      font-size: 0.96rem;
+      line-height: 2.05;
+      color: var(--text-light);
+      margin-bottom: 10px;
+    }
+    .mem-blank-input {
+      display: inline-block;
+      width: auto;
+      min-width: 72px;
+      max-width: 130px;
+      padding: 2px 7px;
+      margin: 0 3px;
+      border-radius: 7px;
+      border: 1px dashed var(--gold-primary);
+      background: var(--input-bg);
+      color: var(--gold-glow);
+      font-family: Georgia, serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .mem-blank-input.ok {
+      border-style: solid;
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+    .mem-blank-input.err {
+      border-style: solid;
+      border-color: #f43f5e;
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+    }
+    body.theme-white .mem-blank-input.ok { color: #065f46; }
+    body.theme-white .mem-blank-input.err { color: #9f1239; }
+    .mem-firstletter-box {
+      font-family: Georgia, serif;
+      font-size: 1.02rem;
+      line-height: 1.85;
+      letter-spacing: 0.03em;
+      color: var(--gold-glow);
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      user-select: none;
+    }
+    .mem-builder-zone {
+      min-height: 54px;
+      padding: 9px;
+      border-radius: 12px;
+      border: 1px dashed var(--card-border-accent);
+      background: var(--input-bg);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .mem-chip-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .mem-word-chip {
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: var(--btn-sec-bg);
+      border: 1px solid var(--btn-sec-border);
+      color: var(--text-light);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .mem-word-chip:active { transform: scale(0.96); }
+    .mem-word-chip.placed {
+      background: var(--gold-soft);
+      border-color: var(--gold-primary);
+      color: var(--gold-glow);
+    }
+    .mem-word-chip.used {
+      opacity: 0.32;
+      pointer-events: none;
+    }
+    .mem-ex-feedback {
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 8px;
+      color: var(--gold-glow);
+    }
     nav.dock {
       position: fixed; bottom: 0; left: 0; right: 0; background: var(--dock-bg);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -842,6 +996,15 @@
       </div>
     </div>
     <div class="guide-body">
+      <div class="guide-section" style="border-color:var(--card-border-accent);background:var(--mem-strip-bg);">
+        <div class="guide-sec-title">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M14.83 14.83a4 4 0 1 1 0-5.66"/></svg>
+          Copyright &amp; Ministry Notice
+        </div>
+        <p style="margin:0;font-size:0.81rem;color:var(--text-light);line-height:1.58;">
+          &copy; 2026 <strong>Abiodun Soretire</strong>. All rights reserved. <strong>Daily Word 365</strong> is developed and prepared exclusively for <strong>Biodun Soretire Ministries (BSM)</strong> and <strong>Stature of Fullness of Christ (SFC) Fellowship</strong> to support daily Scripture reading, meditation, and sound biblical study.
+        </p>
+      </div>
       <div class="guide-section">
         <div class="guide-sec-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -912,7 +1075,7 @@
         <div class="brand-emblem" aria-hidden="true">
           <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M2 7l5 5 5-7 5 7 5-5-2 12H4L2 7z"/><path d="M4 19h16"/></svg>
         </div>
-        <div>
+        <div class="brand-text">
           <h1>Daily Word 365</h1>
           <div class="brand-subtitle" id="netStatus">
             <span class="status-dot"></span><span>ONLINE • AUTO-CACHING</span>
@@ -920,11 +1083,11 @@
         </div>
       </div>
       <div class="header-right">
+        <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)"></select>
         <button id="wakeLockBtn" class="wakelock-btn" onclick="toggleScreenWakeLock()" title="Keep Screen Awake While Studying" aria-label="Keep Screen On">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
           <span id="wakeLockLabel">Screen</span>
         </button>
-        <select id="versionSelect" class="ver" onchange="onVersionChange(this.value)"></select>
         <button class="menu-bars-btn" onclick="openAppGuide()" title="Open App Guide & Manual" aria-label="Open App Guide and Menu">
           <span></span><span></span><span></span>
         </button>
@@ -1256,6 +1419,55 @@
       Compare All 7 Translations
     </button>
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
+
+    <!-- THREE MEMORY VERSE EXERCISES -->
+    <div class="mem-exercises-wrap fs-hide-in-fs">
+      <div class="mem-ex-header">
+        <span class="mem-ex-title">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Memorization Exercises
+        </span>
+        <button class="sm secondary" onclick="resetCurrentMemExercise()">↻ Reset</button>
+      </div>
+      <div class="mem-ex-tabs">
+        <div class="mem-ex-tab active" id="memExTab-blanks" onclick="switchMemExercise('blanks')">1. Fill Blanks</div>
+        <div class="mem-ex-tab" id="memExTab-firstletter" onclick="switchMemExercise('firstletter')">2. First Letters</div>
+        <div class="mem-ex-tab" id="memExTab-order" onclick="switchMemExercise('order')">3. Word Order</div>
+      </div>
+
+      <!-- Exercise 1: Fill in the Missing Words -->
+      <div id="memExPanel-blanks" class="mem-ex-panel">
+        <div class="mem-ex-desc">Type the missing key words from memory, then tap <strong>Check Answers</strong>.</div>
+        <div id="memBlanksContainer" class="mem-blank-verse">Loading exercise...</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="sm" onclick="checkMemBlanks()">Check Answers</button>
+          <button class="sm secondary" onclick="buildMemBlanksExercise()">New Blanks</button>
+        </div>
+        <div id="memBlanksFeedback" class="mem-ex-feedback"></div>
+      </div>
+
+      <!-- Exercise 2: First-Letter Recall Cue -->
+      <div id="memExPanel-firstletter" class="mem-ex-panel" style="display:none;">
+        <div class="mem-ex-desc">Recite the verse aloud using only the first letter of each word as your prompt.</div>
+        <div id="memFirstLetterBox" class="mem-firstletter-box">Loading cue...</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="sm secondary" onclick="toggleFirstLetterPeek()" id="memPeekBtn">Peek Full Verse</button>
+          <button class="sm" onclick="playMemoryAudio()">Listen &amp; Verify</button>
+        </div>
+      </div>
+
+      <!-- Exercise 3: Tap Words in Order -->
+      <div id="memExPanel-order" class="mem-ex-panel" style="display:none;">
+        <div class="mem-ex-desc">Tap the shuffled words below in the exact order of the verse (tap a placed word to remove it).</div>
+        <div id="memOrderBuilt" class="mem-builder-zone"></div>
+        <div id="memOrderPool" class="mem-chip-pool"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="sm" onclick="checkMemOrder()">Verify Order</button>
+          <button class="sm secondary" onclick="buildMemOrderExercise()">Shuffle Again</button>
+        </div>
+        <div id="memOrderFeedback" class="mem-ex-feedback"></div>
+      </div>
+    </div>
   </div>
 
   <!-- SECTION 4: DEEP STUDY -->
@@ -2982,6 +3194,212 @@ async function loadMemoryWeek() {
   const found = verses && verses.find(v => v.verse === target.verse);
   const displayTxt = found ? `"${found.text}"` : "Connect online once or download this translation in Download.";
   box.textContent = displayTxt; hdrTxt.textContent = displayTxt;
+  initMemoryExercises(found ? found.text : "");
+}
+
+// --- THREE MEMORY VERSE EXERCISES ---
+let currentMemPlainText = "";
+let activeMemExercise = "blanks";
+let memBlankTargets = [];
+let memFirstLetterPeeking = false;
+let memOrderOriginalTokens = [];
+let memOrderShuffledTokens = [];
+let memOrderChosenIndices = [];
+
+function initMemoryExercises(rawVerseText) {
+  currentMemPlainText = String(rawVerseText || "").replace(/\s+/g, " ").trim();
+  memFirstLetterPeeking = false;
+  buildMemBlanksExercise();
+  renderMemFirstLetterExercise();
+  buildMemOrderExercise();
+}
+
+function switchMemExercise(mode) {
+  activeMemExercise = mode;
+  ["blanks", "firstletter", "order"].forEach(m => {
+    const tab = document.getElementById(`memExTab-${m}`);
+    const panel = document.getElementById(`memExPanel-${m}`);
+    if (tab) tab.classList.toggle("active", m === mode);
+    if (panel) panel.style.display = m === mode ? "block" : "none";
+  });
+}
+
+function resetCurrentMemExercise() {
+  if (activeMemExercise === "blanks") buildMemBlanksExercise();
+  else if (activeMemExercise === "firstletter") {
+    memFirstLetterPeeking = false;
+    renderMemFirstLetterExercise();
+  } else if (activeMemExercise === "order") buildMemOrderExercise();
+}
+
+function normalizeMemWord(w) {
+  return String(w || "").toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+}
+
+// Exercise 1: Fill in the Missing Words
+function buildMemBlanksExercise() {
+  const container = document.getElementById("memBlanksContainer");
+  const fb = document.getElementById("memBlanksFeedback");
+  if (fb) fb.textContent = "";
+  if (!container) return;
+  if (!currentMemPlainText) {
+    container.textContent = "Load a verse online or from offline storage to practice.";
+    return;
+  }
+  const tokens = currentMemPlainText.split(" ");
+  const candidates = [];
+  tokens.forEach((tok, idx) => {
+    const clean = normalizeMemWord(tok);
+    if (clean.length >= 3) candidates.push(idx);
+  });
+  const pool = candidates.length > 0 ? candidates : tokens.map((_, i) => i);
+  const blankCount = Math.min(pool.length, Math.max(2, Math.min(5, Math.round(tokens.length * 0.28))));
+  const chosenSet = new Set();
+  const shuffledPool = [...pool].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < blankCount && i < shuffledPool.length; i++) {
+    chosenSet.add(shuffledPool[i]);
+  }
+  memBlankTargets = [];
+  let blankIdx = 0;
+  container.innerHTML = tokens.map((tok, idx) => {
+    if (!chosenSet.has(idx)) return tok;
+    const match = tok.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}’'-]+)([^\p{L}\p{N}]*)$/u);
+    const lead = match ? match[1] : "";
+    const core = match ? match[2] : tok;
+    const trail = match ? match[3] : "";
+    const curBlank = blankIdx++;
+    memBlankTargets.push(core);
+    const widthPx = Math.min(135, Math.max(68, core.length * 11 + 18));
+    return `${lead}<input type="text" class="mem-blank-input" id="memBlankIn-${curBlank}" style="width:${widthPx}px;" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Missing word ${curBlank + 1}">${trail}`;
+  }).join(" ");
+}
+
+function checkMemBlanks() {
+  const fb = document.getElementById("memBlanksFeedback");
+  if (!memBlankTargets.length) return;
+  let correct = 0;
+  memBlankTargets.forEach((ans, idx) => {
+    const inp = document.getElementById(`memBlankIn-${idx}`);
+    if (!inp) return;
+    inp.classList.remove("ok", "err");
+    if (normalizeMemWord(inp.value) === normalizeMemWord(ans)) {
+      inp.classList.add("ok");
+      correct++;
+    } else {
+      inp.classList.add("err");
+    }
+  });
+  if (fb) {
+    fb.textContent = correct === memBlankTargets.length
+      ? `Excellent! All ${correct} missing words are correct.`
+      : `${correct} of ${memBlankTargets.length} words matched. Adjust any highlighted boxes and check again.`;
+  }
+}
+
+// Exercise 2: First-Letter Recall Prompt
+function renderMemFirstLetterExercise() {
+  const box = document.getElementById("memFirstLetterBox");
+  const btn = document.getElementById("memPeekBtn");
+  if (!box) return;
+  if (!currentMemPlainText) {
+    box.textContent = "Load a verse to generate the first-letter memory cue.";
+    return;
+  }
+  if (memFirstLetterPeeking) {
+    box.textContent = currentMemPlainText;
+    if (btn) btn.textContent = "Back to First Letters";
+    return;
+  }
+  if (btn) btn.textContent = "Peek Full Verse";
+  const cue = currentMemPlainText.split(" ").map(tok => {
+    const match = tok.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}])([\p{L}\p{N}’'-]*)([^\p{L}\p{N}]*)$/u);
+    if (!match) return tok;
+    const [, lead, first, rest, trail] = match;
+    const underscores = rest.length > 0 ? "_".repeat(Math.min(4, rest.length)) : "";
+    return `${lead}${first}${underscores}${trail}`;
+  }).join(" ");
+  box.textContent = cue;
+}
+
+function toggleFirstLetterPeek() {
+  memFirstLetterPeeking = !memFirstLetterPeeking;
+  renderMemFirstLetterExercise();
+}
+
+// Exercise 3: Word Order Builder
+function buildMemOrderExercise() {
+  const fb = document.getElementById("memOrderFeedback");
+  if (fb) fb.textContent = "";
+  if (!currentMemPlainText) {
+    const built = document.getElementById("memOrderBuilt");
+    const pool = document.getElementById("memOrderPool");
+    if (built) built.innerHTML = "";
+    if (pool) pool.innerHTML = "Load a verse to practice word ordering.";
+    return;
+  }
+  const rawWords = currentMemPlainText.split(" ");
+  // Group into manageable chunks if verse is very long so it stays smooth on a phone screen
+  if (rawWords.length > 18) {
+    const chunks = [];
+    for (let i = 0; i < rawWords.length; i += 2) {
+      chunks.push(rawWords.slice(i, i + 2).join(" "));
+    }
+    memOrderOriginalTokens = chunks;
+  } else {
+    memOrderOriginalTokens = rawWords;
+  }
+  memOrderShuffledTokens = memOrderOriginalTokens
+    .map((text, origIdx) => ({ text, origIdx }))
+    .sort(() => Math.random() - 0.5);
+  memOrderChosenIndices = [];
+  renderMemOrderExercise();
+}
+
+function renderMemOrderExercise() {
+  const built = document.getElementById("memOrderBuilt");
+  const pool = document.getElementById("memOrderPool");
+  if (!built || !pool) return;
+  if (memOrderChosenIndices.length === 0) {
+    built.innerHTML = `<span style="font-size:0.74rem;color:var(--text-muted);">Tap words below to build the verse here...</span>`;
+  } else {
+    built.innerHTML = memOrderChosenIndices.map((sIdx, pos) =>
+      `<span class="mem-word-chip placed" onclick="removeMemOrderToken(${pos})">${memOrderShuffledTokens[sIdx].text}</span>`
+    ).join("");
+  }
+  const usedSet = new Set(memOrderChosenIndices);
+  pool.innerHTML = memOrderShuffledTokens.map((item, sIdx) =>
+    `<span class="mem-word-chip ${usedSet.has(sIdx) ? "used" : ""}" onclick="pickMemOrderToken(${sIdx})">${item.text}</span>`
+  ).join("");
+}
+
+function pickMemOrderToken(sIdx) {
+  if (!memOrderChosenIndices.includes(sIdx)) {
+    memOrderChosenIndices.push(sIdx);
+    const fb = document.getElementById("memOrderFeedback");
+    if (fb) fb.textContent = "";
+    renderMemOrderExercise();
+  }
+}
+
+function removeMemOrderToken(pos) {
+  memOrderChosenIndices.splice(pos, 1);
+  const fb = document.getElementById("memOrderFeedback");
+  if (fb) fb.textContent = "";
+  renderMemOrderExercise();
+}
+
+function checkMemOrder() {
+  const fb = document.getElementById("memOrderFeedback");
+  if (!fb || !memOrderOriginalTokens.length) return;
+  if (memOrderChosenIndices.length < memOrderOriginalTokens.length) {
+    fb.textContent = `Place all ${memOrderOriginalTokens.length} parts first (${memOrderChosenIndices.length}/${memOrderOriginalTokens.length} placed).`;
+    return;
+  }
+  const builtStr = memOrderChosenIndices.map(sIdx => memOrderShuffledTokens[sIdx].text).join(" ");
+  const targetStr = memOrderOriginalTokens.join(" ");
+  fb.textContent = builtStr === targetStr
+    ? "Well done! You assembled the entire memory verse in exact order."
+    : "Not quite in order yet — tap any misplaced word above to remove it and try again.";
 }
 function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText").classList.toggle("blur", verseHidden); }
 function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
