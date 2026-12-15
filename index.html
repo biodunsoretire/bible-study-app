@@ -4680,6 +4680,21 @@ async function openISBEArticleByKey(key) {
   const articles = await ensureISBELoaded(), article = articles.find(a => a.key === key);
   if (article) { document.getElementById("toolHeader").textContent = `ISBE (1915): ${article.key}`; renderISBEArticle(article); }
 }
+const smithLetterCache = {};
+async function ensureSmithLetterLoaded(letter) {
+  const key = String(letter || "").toLowerCase();
+  if (!/^[a-z]$/.test(key)) return {};
+  if (smithLetterCache[key]) return smithLetterCache[key];
+  const saved = await idbGet("meta", `smith_dict_${key}`);
+  if (saved && typeof saved === "object") { smithLetterCache[key] = saved; return saved; }
+  const response = await fetchWithTimeout(`./dictionaries/smith/${key}.json`, 20000);
+  if (!response.ok) throw new Error(`Smith's Dictionary (${key.toUpperCase()}) is not available offline yet.`);
+  const data = await response.json();
+  if (!data || typeof data !== "object" || !Object.keys(data).length) throw new Error("Smith's Dictionary file is incomplete.");
+  smithLetterCache[key] = data;
+  await idbSet("meta", `smith_dict_${key}`, data);
+  return data;
+}
 async function runToolSearch() {
   const q = document.getElementById("toolQuery").value.trim(), box = document.getElementById("toolContent"), header = document.getElementById("toolHeader");
   if (!q) return;
@@ -4723,31 +4738,34 @@ async function runToolSearch() {
     }
   } else if (currentTool === "smith") {
     header.textContent = `Smith's Bible Dictionary: "${q}"`;
-    box.innerHTML = "<p style='color:var(--text-muted);'>Searching Smith's Dictionary...</p>";
-    const offlineSmithText = await idbGet("meta", "smith_dictionary_text");
-    if (typeof offlineSmithText === "string" && offlineSmithText.length > 100000) {
-      const offlineHits = searchSmithOfflineText(offlineSmithText, q);
-      if (offlineHits.length) {
-        box.innerHTML = `<p style="color:var(--text-muted);">Offline results from Smith's Bible Dictionary:</p>` + offlineHits.map((entry, i) => `<div class="tool-entry"><strong style="color:var(--gold-glow);">Smith's Dictionary — Match ${i + 1}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(entry)}</div></div>`).join("");
-      } else {
-        box.innerHTML = `<p>No offline Smith's Dictionary match for “${escapeHtml(q)}”. Try a shorter word or alternate spelling.</p>`;
-      }
-      return;
-    }
+    box.innerHTML = "<p style='color:var(--text-muted);'>Searching the bundled Smith's Dictionary...</p>";
     try {
-      const url = `https://myselahh.com/api/v1/dictionary?q=${encodeURIComponent(q)}&source=SMI&limit=8`;
-      const res = await fetchWithTimeout(url, 9000);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const payload = await res.json();
-      const entries = payload?.data ? (Array.isArray(payload.data) ? payload.data : [payload.data]) : [];
-      const html = entries.map(entry => {
-        const defs = (entry.definitions || []).filter(d => d.source === "SMI" || !d.source);
-        const definition = defs.map(d => d.definition).filter(Boolean).join("\n\n") || entry.definition || "";
-        return definition ? `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.02em;">${escapeHtml(entry.name || entry.slug || q)}</strong><div style="margin-top:8px;white-space:pre-line;">${escapeHtml(definition)}</div></div>` : "";
-      }).filter(Boolean).join("");
-      box.innerHTML = html || `<p>No Smith's Dictionary entry was returned for “${escapeHtml(q)}”. Try a shorter topic or alternate spelling.</p>`;
+      const dict = await ensureSmithLetterLoaded(q.trim()[0]);
+      const normalise = value => String(value || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
+      const needle = normalise(q);
+      let matches = [];
+      if (dict[needle]) matches = [[needle, dict[needle]]];
+      else matches = Object.entries(dict).filter(([name, entry]) =>
+        normalise(name).includes(needle) ||
+        (entry.definitions || []).some(def => String(def.text || "").toLowerCase().includes(q.toLowerCase()))
+      ).slice(0, 8);
+      if (!matches.length) {
+        box.innerHTML = `<p>No Smith's Dictionary entry found for “${escapeHtml(q)}”. Try another spelling or a shorter term.</p>`;
+        return;
+      }
+      box.innerHTML = matches.map(([name, entry]) => {
+        const definitions = (entry.definitions || []).map(def => def.text || "").filter(Boolean).join("\\n\\n");
+        const refs = (entry.scripture_refs || []).map(ref => ref.reference || ref.original || "").filter(Boolean);
+        return `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.02em;">${escapeHtml(entry.name || name)}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(definitions || "No definition text is available.")}</div>${refs.length ? `<div style="margin-top:8px;font-size:.78rem;color:var(--text-muted);">Scripture references: ${escapeHtml(refs.slice(0, 18).join("; "))}</div>` : ""}</div>`;
+      }).join("");
     } catch (e) {
-      box.innerHTML = `<p>Smith's Dictionary could not be reached right now. You can also consult William Smith's public-domain dictionary at <a href="https://www.ccel.org/ccel/smith_w/bibledict" target="_blank" rel="noopener">Christian Classics Ethereal Library</a>.</p>`;
+      const offlineSmithText = await idbGet("meta", "smith_dictionary_text");
+      if (typeof offlineSmithText === "string" && offlineSmithText.length > 100000) {
+        const hits = searchSmithOfflineText(offlineSmithText, q);
+        box.innerHTML = hits.length ? hits.map((entry, i) => `<div class="tool-entry"><strong>Smith's Dictionary — Match ${i+1}</strong><div style="white-space:pre-wrap;margin-top:8px;">${escapeHtml(entry)}</div></div>`).join("") : `<p>No offline Smith's Dictionary match for “${escapeHtml(q)}”.</p>`;
+      } else {
+        box.innerHTML = `<p>Smith's Dictionary could not be loaded. Connect once to cache its letter file for offline use. (${escapeHtml(e.message || "Load failed")})</p>`;
+      }
     }
   }
 }
