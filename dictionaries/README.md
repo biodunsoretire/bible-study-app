@@ -15,5 +15,6 @@
 
 ## Strong's Hebrew and Greek Lexicon
 
-- The app's current Strong's loader uses Bolls Life's BDBT dictionary data when no repository-bundled archive is present.
-- Source documentation: [Bolls Bible API](https://github.com/Bolls-Bible/bain/blob/master/docs/API.md).
+- Work: James Strong's Hebrew and Greek dictionaries (1890/1894).
+- Source: [openscriptures/strongs](https://github.com/openscriptures/strongs), public-domain dictionary text, digitised by the Open Scriptures project.
+- The app bundles a combined JSON extraction as `strongs.json` for offline lookups.
