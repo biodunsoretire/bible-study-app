@@ -4695,7 +4695,7 @@ async function loadWebsterDictionary() {
     const byLetter = {};
     let total = 0;
     for (const part of parts) {
-      for (const rawLine of part.split(/\\r?\\n/)) {
+      for (const rawLine of part.split(/\r?\n/)) {
         const line = rawLine.trim();
         if (!line.startsWith('"')) continue;
         const splitAt = line.indexOf('","');
@@ -4749,7 +4749,7 @@ async function openWebsterEntry(word) {
     const dict = await ensureWebsterLetterLoaded(word);
     const definition = dict[String(word).toLowerCase()];
     if (!definition) { body.textContent = `No Webster 1828 entry was found for “${word}”.`; return; }
-    body.textContent = stripTags(definition.replace(/<\\/p>\\s*<p[^>]*>/gi, "\\n\\n"));
+    body.textContent = stripTags(definition.replace(/<\/p>\s*<p[^>]*>/gi, "\n\n"));
   } catch (e) {
     body.textContent = `Webster 1828 could not be loaded. Connect once and save the dictionary from Download for offline use. (${e.message || "Load failed"})`;
   }
@@ -4760,12 +4760,12 @@ function linkifyWebsterWords(html) {
   let insideAnchor = false;
   return parts.map(part => {
     if (part.startsWith("<")) {
-      if (/^<a\\b/i.test(part)) insideAnchor = true;
-      if (/^<\\/a/i.test(part)) insideAnchor = false;
+      if (/^<a\b/i.test(part)) insideAnchor = true;
+      if (/^<\/a/i.test(part)) insideAnchor = false;
       return part;
     }
     if (insideAnchor || !part) return part;
-    return part.replace(/\\b[A-Za-z][A-Za-z'-]*\\b/g, word => {
+    return part.replace(/\b[A-Za-z][A-Za-z'-]*\b/g, word => {
       const encoded = encodeURIComponent(word.toLowerCase());
       return `<a class="webster-word-link" role="button" tabindex="0" title="Webster 1828: ${escapeHtml(word)}" onclick="event.stopPropagation();openWebsterEntry(decodeURIComponent('${encoded}'))" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openWebsterEntry(decodeURIComponent('${encoded}'));}">${word}</a>`;
     });
@@ -4806,7 +4806,7 @@ async function runToolSearch() {
       const dict = await ensureWebsterLetterLoaded(q);
       const definition = dict[q.toLowerCase()];
       if (definition) {
-        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${escapeHtml(q)}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(stripTags(definition.replace(/<\\/p>\\s*<p[^>]*>/gi, "\\n\\n")))}</div><div style="margin-top:10px;font-size:.72rem;color:var(--text-muted);">Noah Webster, *An American Dictionary of the English Language* (1828). Public-domain text; source data distributed under CC BY-SA 4.0.</div></div>`;
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${escapeHtml(q)}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(stripTags(definition.replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")))}</div><div style="margin-top:10px;font-size:.72rem;color:var(--text-muted);">Noah Webster, *An American Dictionary of the English Language* (1828). Public-domain text; source data distributed under CC BY-SA 4.0.</div></div>`;
       } else {
         const similar = Object.keys(dict).filter(word => word.includes(q.toLowerCase())).slice(0, 12);
         box.innerHTML = similar.length ? `<p>No exact entry. Similar headwords:</p>` + similar.map(word => `<div class="tool-entry" style="cursor:pointer;" onclick="document.getElementById('toolQuery').value='${escapeHtml(word)}';runToolSearch();"><strong>${escapeHtml(word)}</strong></div>`).join("") : `<p>No Webster 1828 entry found for “${escapeHtml(q)}”.</p>`;
