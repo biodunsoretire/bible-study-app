@@ -275,12 +275,6 @@
       "chapters": 22
     }
   ],
-  "notes": [
-    "KJV: public domain; text supplied by Bolls Life.",
-    "BSB: public domain (CC0); Berean Standard Bible.",
-    "John Gill and Matthew Henry: public-domain commentary texts.",
-    "Commentary API source: https://bible.helloao.org/ ; API terms: https://bible.helloao.org/docs/terms.html"
-  ],
   "assets": [
     "bible/BSB/1CH.json.gz",
     "bible/BSB/1CO.json.gz",
@@ -545,5 +539,11 @@
     "commentaries/matthew-henry/TIT.json.gz",
     "commentaries/matthew-henry/ZEC.json.gz",
     "commentaries/matthew-henry/ZEP.json.gz"
+  ],
+  "notes": [
+    "KJV: public domain; text supplied by Bolls Life.",
+    "BSB: public domain (CC0); Berean Standard Bible.",
+    "John Gill and Matthew Henry: public-domain commentary texts.",
+    "Commentary API source: https://bible.helloao.org/ ; API terms: https://bible.helloao.org/docs/terms.html"
   ]
 }
