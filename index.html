@@ -515,19 +515,6 @@
       overflow-y: auto !important; margin: 0 !important; padding: 12px 12px max(40px, env(safe-area-inset-bottom) + 28px) 12px !important; scroll-padding-bottom:48px;
       border-radius: 14px !important;
     }
-    /* Deep Study full view: keep the chapter readable and give opened Gill/Henry
-       commentary its own full, touch-scrollable area instead of clipping it. */
-    .card.is-fullscreen#view-study1 #studyScripture {
-      flex: 0 1 42% !important; min-height: 110px !important;
-      max-height: 42% !important; overflow-y: auto !important;
-      margin-bottom: 8px !important;
-    }
-    .card.is-fullscreen#view-study1 #studyCommentaryPanel {
-      flex: 1 1 58% !important; min-height: 0 !important;
-      max-height: none !important; overflow-y: auto !important;
-      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-      padding-bottom: max(44px, env(safe-area-inset-bottom) + 30px) !important;
-    }
     .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
     .pill-badge {
       display: inline-flex; align-items: center; gap: 6px; background: var(--gold-soft);
@@ -827,9 +814,6 @@
     .study-verse-links { display:inline-flex; gap:4px; margin:0 0 0 7px; vertical-align:middle; white-space:nowrap; }
     .study-verse-link { border:1px solid var(--card-border); border-radius:7px; padding:2px 6px; font:700 .62em/1.45 system-ui,sans-serif; color:var(--gold-glow); background:var(--surface-bg); cursor:pointer; }
     .study-verse-link:hover { background:var(--gold-soft); }
-    #studyCommentaryPanel { display:none; margin-top:10px; padding:13px; border:1px solid var(--card-border); border-radius:14px; background:var(--surface-bg); line-height:1.7; }
-    #studyCommentaryPanel .study-comm-source { margin:12px 0 5px; color:var(--gold-glow); font-weight:800; }
-    #studyCommentaryPanel .study-comm-text { white-space:pre-line; }
     .scripture.paragraph-mode .scripture-paragraph {
       display:block; margin:0 0 1.05em; line-height:1.9; text-align:left;
     }
@@ -1747,7 +1731,6 @@
     </div>
     <div class="sub fs-hide-in-fs">Tap a verse to pin it as this week's Memory Verse. Tap underlined gold Bible terms to open their ISBE article.</div>
     <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
-    <div id="studyCommentaryPanel" aria-live="polite"></div>
     <div class="fs-hide-in-fs">
       <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; margin:14px 0 7px; color:var(--gold-glow);">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -3798,27 +3781,37 @@ function studyCommentaryButtonMarkup(verseNum, includeHenry) {
 }
 async function openStudyVerseCommentary(verseNum, preferredSource = "jg") {
   const entry = DEEP_STUDY_365[studyDay - 1];
-  const panel = document.getElementById("studyCommentaryPanel");
-  if (!entry || !panel) return;
-  panel.style.display = "block";
-  panel.innerHTML = `<div style="font-weight:800;color:var(--gold-glow);">${escapeHtml(entry.book)} ${entry.chap}:${verseNum} — Study Commentaries</div><p style="color:var(--text-muted);">Loading John Gill and Matthew Henry...</p>`;
-  const [, , , usfm] = getBookMeta(entry.book);
-  const [gillResult, henryResult] = await Promise.allSettled([
-    fetchCommentaryChapter("john-gill", usfm, entry.chap, 2),
-    fetchCommentaryChapter("matthew-henry", usfm, entry.chap, 2)
-  ]);
-  const gill = gillResult.status === "fulfilled" ? gillResult.value.find(x => Number(x.startVerse) === Number(verseNum)) : null;
-  const henry = henryResult.status === "fulfilled" ? henryResult.value.find(x => Number(x.startVerse) === Number(verseNum)) : null;
-  const errorText = (gillResult.status === "rejected" || henryResult.status === "rejected")
-    ? `<p style="color:var(--text-muted);">One commentary could not be loaded. Check your connection and tap the verse link again.</p>` : "";
-  const gillHtml = gill
-    ? `<div class="study-comm-source">John Gill — ${escapeHtml(gill.label)}</div><div class="study-comm-text">${escapeHtml(gill.text)}</div>`
-    : `<div class="study-comm-source">John Gill</div><p style="color:var(--text-muted);">No separate Gill entry is listed for this verse in the source chapter.</p>`;
-  const henryHtml = henry
-    ? `<div class="study-comm-source">Matthew Henry — ${escapeHtml(henry.label)}</div><div class="study-comm-text">${escapeHtml(henry.text)}</div>`
-    : `<div class="study-comm-source">Matthew Henry</div><p style="color:var(--text-muted);">This verse does not begin a separately indexed Matthew Henry paragraph. Use the Henry link on the paragraph's starting verse.</p>`;
-  panel.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong style="color:var(--gold-glow);">${escapeHtml(entry.book)} ${entry.chap}:${verseNum}</strong><button class="sm secondary" onclick="document.getElementById('studyCommentaryPanel').style.display='none'">Close</button></div>${errorText}${preferredSource === "mh" ? henryHtml + gillHtml : gillHtml + henryHtml}`;
-  panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const modal = document.getElementById("isbeArticleModal");
+  const title = document.getElementById("isbeModalTitle");
+  const body = document.getElementById("isbeModalBody");
+  if (!entry || !modal || !title || !body) return;
+  const isHenry = preferredSource === "mh";
+  const sourceName = isHenry ? "Matthew Henry" : "John Gill";
+  const slug = isHenry ? "matthew-henry" : "john-gill";
+  modal.style.display = "flex";
+  title.textContent = `${sourceName}: ${entry.book} ${entry.chap}:${verseNum}`;
+  body.textContent = `Loading ${sourceName} commentary...`;
+  try {
+    const [, , , usfm] = getBookMeta(entry.book);
+    const sections = await fetchCommentaryChapter(slug, usfm, entry.chap, 2);
+    const section = sections.find(x => Number(x.startVerse) === Number(verseNum));
+    if (!section) {
+      body.textContent = isHenry
+        ? "This verse does not begin a separately indexed Matthew Henry paragraph. Please use the Henry button at the paragraph's starting verse."
+        : "No separate John Gill entry is listed for this verse in the source chapter.";
+      return;
+    }
+    body.innerHTML = "";
+    const heading = document.createElement("strong");
+    heading.style.cssText = "display:block;color:var(--gold-glow);margin-bottom:12px;";
+    heading.textContent = section.label || `${entry.book} ${entry.chap}:${verseNum}`;
+    const content = document.createElement("div");
+    content.style.whiteSpace = "pre-wrap";
+    content.textContent = section.text || "No commentary text is available.";
+    body.append(heading, content);
+  } catch (error) {
+    body.textContent = `${sourceName} commentary could not be loaded. If you have not saved this commentary offline, connect to the internet and try again. (${error.message || "Load failed"})`;
+  }
 }
 
 async function loadStudyDay(preserveOpts = null) {
@@ -3843,8 +3836,6 @@ async function loadStudyDay(preserveOpts = null) {
     studyMarkup += `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`;
   });
   box.innerHTML = studyMarkup;
-  const commPanel = document.getElementById("studyCommentaryPanel");
-  if (commPanel) { commPanel.style.display = "none"; commPanel.innerHTML = ""; }
   restoreScrollAnchorInstant("studyScripture", "sv-", preserveOpts?.anchor, activeV);
   // Fetch Henry's paragraph index after scripture is visible, so offline/slow networks
   // never hold the actual Bible chapter hostage. Henry links appear only at indexed starts.
