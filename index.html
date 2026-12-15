@@ -550,7 +550,22 @@
     }
 
 
-    /* Keep each section's heading and its first navigation/control row visible */
+    .action-label { font-size:.68rem; font-weight:800; white-space:nowrap; color:var(--text-muted); }
+    .reader-action-group .hl-swatches { display:inline-flex; align-items:center; gap:3px; }
+    .reader-action-group .range-end-select { min-width:52px; max-width:62px; }
+    .tts-controls #readerPlayMode { min-width:105px; }
+    .study-nav-row { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin:4px 0 8px; }
+    .study-nav-row button { padding:5px 8px; font-size:.7rem; }
+    .return-compact-label { display:none; }
+    @media (max-width:420px) {
+      .sec-head h2 { font-size:.82rem; }
+      .study-nav-row { justify-content:flex-start; }
+    }
+    .any-fullscreen #view-tools .return-full-label { display:none; }
+    .any-fullscreen #view-tools .return-compact-label { display:inline; }
+    .dock { display:flex !important; visibility:visible !important; opacity:1 !important; z-index:1000 !important; }
+    body.any-fullscreen .dock { display:none !important; }
+\n    /* Keep each section's heading and its first navigation/control row visible */
     #view-reader > .sec-head,
     #view-plan5 > .sec-head,
     #view-memory > .sec-head,
@@ -1333,17 +1348,17 @@
 
     <div class="action-strip reader-actions">
       <div class="reader-action-group">
-        <button class="sm secondary" onclick="runPassageAction('highlight')">Highlight</button>
+        <span class="action-label">Highlight</span>
         <span id="highlightSwatchesWrap" class="hl-swatches">
           <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold"></div>
           <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue"></div>
           <div class="hl-dot hl-green" id="hlDot-green" onclick="selectHighlightColor('green')" title="Green"></div>
           <div class="hl-dot hl-rose" id="hlDot-rose" onclick="selectHighlightColor('rose')" title="Rose"></div>
           <div class="hl-dot hl-clear" id="hlDot-clear" onclick="selectHighlightColor('')" title="Clear">✕</div>
-          <select id="highlightRangeEnd" class="range-end-select" aria-label="Highlight ending verse"></select>
+          <select id="highlightRangeEnd" class="range-end-select" aria-label="Highlight through verse" onchange="runPassageAction('highlight')"><option value="">End</option></select>
         </span>
-        <button class="sm secondary" onclick="runPassageAction('copy')">Copy</button>
-        <select id="copyRangeEnd" class="range-end-select" aria-label="Copy ending verse"></select>
+        <span class="action-label">Copy</span>
+        <select id="copyRangeEnd" class="range-end-select" aria-label="Copy through verse" onchange="runPassageAction('copy')"><option value="">End</option></select>
         <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
       </div>
     </div>
@@ -1359,10 +1374,9 @@
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option>
         </select>
-        <select id="readerPlayMode" class="tts-rate" aria-label="Playback mode"><option value="verse">▶ Verse</option><option value="continuous">▶ Continuous</option></select>
-        <button class="sm" onclick="playReaderMode()" title="Play selected verse or continuous reading">▶ Play</button>
-        <select id="audioRangeEnd" class="range-end-select" aria-label="Play range ending verse"></select>
-        <button class="sm secondary" onclick="playReaderRangeAudio()" title="Play selected verse through ending verse">▶ Range</button>
+        <select id="readerPlayMode" class="tts-rate" aria-label="Play select" onchange="onReaderPlayModeChange(this)">
+          <option value="">Play select</option><option value="verse">Verse</option><option value="continuous">Continuous</option>
+        </select>
         <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">Pause</button>
         <button class="sm secondary" onclick="stopTts()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
@@ -1482,7 +1496,7 @@
     <div class="sec-head">
       <h2 id="memWeekTitle">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
-        <span>Week 1 Memory Verse</span>
+        <span>Wk 1 M Verse</span>
       </h2>
       <div class="sec-head-actions">
         <button class="sm secondary" onclick="changeMemWeek(-1)">
@@ -1598,19 +1612,15 @@
         <span>Deep Study • Day 1</span>
       </h2>
       <div class="sec-head-actions">
-        <button class="comm-link-btn" onclick="openCommentaryFromDeepStudy()" title="Read Commentary for this chapter">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>Commentary
-        </button>
-        <button class="sm secondary" onclick="changeStudyDay(-1)">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
-        </button>
-        <button class="sm" onclick="changeStudyDay(1)">
-          Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
         <button class="fs-btn" id="fsBtn-study1" onclick="toggleSectionFullscreen('study1')">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
         </button>
       </div>
+    </div>
+    <div class="study-nav-row">
+      <button class="comm-link-btn" onclick="openCommentaryFromDeepStudy()" title="Read Commentary for this chapter">Commentary</button>
+      <button class="sm secondary" onclick="changeStudyDay(-1)">‹ Prev</button>
+      <button class="sm" onclick="changeStudyDay(1)">Next ›</button>
     </div>
 
     <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
@@ -1682,7 +1692,7 @@
         <span>Ministry Study Tools</span>
       </h2>
       <div class="sec-head-actions">
-        <button class="comm-link-btn" onclick="switchTab('study1')" title="Return to Deep Study">Deep Study</button>
+        <button class="comm-link-btn tools-return-study" onclick="switchTab('study1')" title="Return to Deep Study"><span class="return-full-label">Deep Study</span><span class="return-compact-label">‹ DS</span></button>
         <button class="fs-btn" id="fsBtn-tools" onclick="toggleSectionFullscreen('tools')">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
         </button>
@@ -1841,7 +1851,7 @@
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
       </div>
-      <span>Memory</span>
+      <span>M</span>
     </div>
     <div class="nav-item" id="n-study1" onclick="switchTab('study1')">
       <div class="nav-icon-wrap">
@@ -2523,13 +2533,10 @@ function runPassageAction(action) {
   const endId = isHighlight ? "highlightRangeEnd" : "copyRangeEnd";
   const range = getSelectedVerseRange(endId);
   if (!range) return;
-  if (isHighlight) {
-    if (range.start === range.end) highlightSelectedVerse();
-    else highlightPassageRange();
-  } else {
-    if (range.start === range.end) copySelectedVerse();
-    else copyPassageRange();
-  }
+  if (isHighlight) highlightPassageRange();
+  else copyPassageRange();
+  const control = document.getElementById(endId);
+  if (control && !isHighlight) control.value = "";
 }
 function selectHighlightColor(color) {
   currentHighlightColor = color;
@@ -2538,6 +2545,8 @@ function selectHighlightColor(color) {
     const dot = document.getElementById(id);
     if (dot) dot.classList.toggle("active", c === color);
   });
+  const end = document.getElementById("highlightRangeEnd");
+  if (end && end.value) runPassageAction("highlight");
 }
 function getChapterHighlightKey(bookName, chapNum, ver) {
   const [bookId] = getBookMeta(bookName);
@@ -2766,6 +2775,7 @@ function stopTts() {
   ttsSessionId++; ttsQueue=[]; ttsIndex=0; ttsIsPaused=false; readerContinuousActive=false;
   ttsCurrentText=""; ttsCurrentChar=0; ttsCurrentMeta=null; ttsResumeCurrent=null; ttsPauseCancel=false;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  const playSelect=document.getElementById("readerPlayMode"); if(playSelect) playSelect.value="";
   clearSpeakingHighlights();
   if (ttsActiveContext) { setTtsStatus(ttsActiveContext,"Stopped"); ttsActiveContext=null; }
 }
@@ -2830,7 +2840,9 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
     if(ttsIndex>=ttsQueue.length) {
       if(context==="reader" && readerContinuousActive) { loadNextReaderTtsChapter(session,speakNext); return; }
       clearSpeakingHighlights(); setTtsStatus(context,"Finished Reading"); ttsActiveContext=null;
-      ttsCurrentText=""; ttsResumeCurrent=null; return;
+      ttsCurrentText=""; ttsResumeCurrent=null;
+      const playSelect=document.getElementById("readerPlayMode"); if(playSelect) playSelect.value="";
+      return;
     }
     const item=ttsQueue[ttsIndex];
     clearSpeakingHighlights();
@@ -2858,9 +2870,17 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
   }
   speakNext();
 }
+function onReaderPlayModeChange(select) {
+  const mode = select?.value || "";
+  if (!mode) return;
+  if (mode === "continuous") playReaderContinuous();
+  else if (mode === "verse") playSelectedSingleVerse();
+  select.value = "";
+}
 function playReaderMode() {
-  const mode = document.getElementById("readerPlayMode")?.value || "verse";
-  if (mode === "continuous") playReaderContinuous(); else playSelectedSingleVerse();
+  const mode = document.getElementById("readerPlayMode")?.value || "";
+  if (mode === "continuous") playReaderContinuous();
+  else if (mode === "verse") playSelectedSingleVerse();
 }
 function playReaderContinuous() {
   if (!currentLoadedVerses?.length) return;
@@ -3306,8 +3326,10 @@ function pinFirstThreeSectionRows(sectionId) {
   const card=document.getElementById(`view-${sectionId}`);
   if(!card) return;
   card.classList.add("section-has-fixed-rows");
-  const rows=Array.from(card.children).filter(el=>{
-    if(el.classList.contains("fs-mini-hud")) return false;
+  const children=Array.from(card.children);
+  const headingIndex=children.findIndex(el=>el.classList.contains("sec-head"));
+  if(headingIndex<0) return;
+  const rows=children.slice(headingIndex).filter(el=>{
     const st=window.getComputedStyle(el);
     return st.display!=="none" && el.offsetHeight>0;
   }).slice(0,3);
@@ -3316,7 +3338,7 @@ function pinFirstThreeSectionRows(sectionId) {
     el.classList.add("section-pinned-row");
     el.style.position="sticky";
     el.style.top=`${top}px`;
-    el.style.zIndex=String(90-index);
+    el.style.zIndex=String(95-index);
     el.style.background="var(--card-bg)";
     top+=el.getBoundingClientRect().height;
   });
@@ -3451,7 +3473,7 @@ function getMemoryTargetForWeek(weekNum) {
 async function loadMemoryWeek() {
   const target = getMemoryTargetForWeek(memWeek), sundayDay = target.sundayDay || ((memWeek - 1) * 7 + 1);
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
-  document.getElementById("memWeekTitle").innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span>Week ${memWeek} Memory Verse</span>`;
+  document.getElementById("memWeekTitle").innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span>Wk ${memWeek} M Verse</span>`;
   document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
   document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
   document.getElementById("headerMemRef").innerHTML = `${ICON_STAR}<span>Week ${memWeek} Memory • ${target.book} ${target.chap}:${target.verse}</span>`;
@@ -3697,7 +3719,7 @@ function checkMemOrder() {
     : "Not quite in order yet — tap any misplaced word above to remove it and try again.";
 }
 function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText").classList.toggle("blur", verseHidden); }
-function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Week ${memWeek} Memory Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
+function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Wk ${memWeek} M Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
 function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEndlessSwipeHeader = false) {
   const specs = [
     ["KJV", "KJV (King James)", "var(--gold-glow)"],
@@ -3849,9 +3871,11 @@ function syncRangeEndOptions() {
     if (!el) return;
     const previous = Number(el.value);
     const options = (currentLoadedVerses || []).filter(v => v.verse >= start);
-    el.innerHTML = options.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
+    const isPlay = id === "audioRangeEnd";
+    el.innerHTML = isPlay ? "" : '<option value="">End</option>';
+    el.insertAdjacentHTML("beforeend", options.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join(""));
     const fallback = options.length ? options[options.length - 1].verse : start;
-    el.value = options.some(v => v.verse === previous) ? previous : fallback;
+    el.value = options.some(v => v.verse === previous) ? previous : (isPlay ? String(fallback) : "");
   });
 }
 function getSelectedVerseRange(endId) {
