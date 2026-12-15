@@ -3551,20 +3551,21 @@ async function downloadStrongsAndRefOffline() {
 async function downloadSmithDictionaryOffline() {
   const status = document.getElementById("smithOfflineStatus");
   const button = document.querySelector('button[onclick="downloadSmithDictionaryOffline()"]');
-  if (status) status.textContent = "Downloading the complete Smith's Dictionary text...";
+  const letters = "abcdefghijklmnopqrstuvwyz".split("");
+  if (status) status.textContent = "Saving the complete bundled Smith's Dictionary to this device...";
   if (button) button.disabled = true;
   try {
-    const url = "https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.txt";
-    const res = await fetchWithTimeout(url, 60000);
-    if (!res.ok) throw new Error(`Download failed (${res.status})`);
-    const text = await res.text();
-    if (text.length < 100000) throw new Error("The dictionary download was incomplete.");
-    const saved = await idbSet("meta", "smith_dictionary_text", text);
-    if (!saved) throw new Error("Phone storage did not accept the dictionary.");
+    let entries = 0;
+    for (let i = 0; i < letters.length; i++) {
+      const data = await ensureSmithLetterLoaded(letters[i]);
+      entries += Object.keys(data).length;
+      if (status) status.textContent = `Saving Smith's Dictionary offline... ${i + 1} of ${letters.length} letter files.`;
+    }
     await addPackBadge("Smith's Bible Dictionary");
-    if (status) status.textContent = `Saved for offline search (${(text.length / 1024 / 1024).toFixed(2)} MB of text).`;
+    if (status) status.textContent = `✓ Complete Smith's Dictionary saved offline (${entries.toLocaleString()} headwords).`;
+    if (button) button.textContent = "Smith's Dictionary Saved Offline";
   } catch (err) {
-    if (status) status.textContent = "The app could not save the text automatically (the host may block in-app downloads). Use Download TXT above, then keep the file in your phone's Downloads for offline reading.";
+    if (status) status.textContent = `Could not save Smith's Dictionary: ${err.message || "check your connection and try again."}`;
   } finally { if (button) button.disabled = false; }
 }
 function searchSmithOfflineText(text, query) {
