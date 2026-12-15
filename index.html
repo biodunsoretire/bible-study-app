@@ -515,6 +515,19 @@
       overflow-y: auto !important; margin: 0 !important; padding: 12px 12px max(40px, env(safe-area-inset-bottom) + 28px) 12px !important; scroll-padding-bottom:48px;
       border-radius: 14px !important;
     }
+    /* Deep Study full view: keep the chapter readable and give opened Gill/Henry
+       commentary its own full, touch-scrollable area instead of clipping it. */
+    .card.is-fullscreen#view-study1 #studyScripture {
+      flex: 0 1 42% !important; min-height: 110px !important;
+      max-height: 42% !important; overflow-y: auto !important;
+      margin-bottom: 8px !important;
+    }
+    .card.is-fullscreen#view-study1 #studyCommentaryPanel {
+      flex: 1 1 58% !important; min-height: 0 !important;
+      max-height: none !important; overflow-y: auto !important;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      padding-bottom: max(44px, env(safe-area-inset-bottom) + 30px) !important;
+    }
     .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
     .pill-badge {
       display: inline-flex; align-items: center; gap: 6px; background: var(--gold-soft);
