@@ -43,7 +43,98 @@ def write_pack(path, payload):
     with gzip.open(path, "wt", encoding="utf-8", compresslevel=9) as stream:
         json.dump(payload, stream, ensure_ascii=False, separators=(",", ":"))
 
-def build_bible(translation):
+def extract_text(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        return " ".join(extract_text(part) for part in value).strip()
+    if isinstance(value, dict):
+        return extract_text(value.get("text", value.get("content", "")))
+    return ""
+
+def has_paragraph_marker(value):
+    if isinstance(value, dict):
+        if value.get("type") == "line_break" or value.get("lineBreak") is True:
+            return isinstance(value.get("paragraph"), str) and bool(value.get("paragraph").strip())
+        return any(has_paragraph_marker(v) for v in value.values())
+    if isinstance(value, list):
+        return any(has_paragraph_marker(v) for v in value)
+    return False
+
+def resolve_bsb_id():
+    data = get_json(f"{BASE}/available_translations.json")
+    rows = data.get("translations", []) if isinstance(data, dict) else []
+    for row in rows:
+        if str(row.get("language", "")).lower() != "eng":
+            continue
+        hay = " ".join(str(row.get(k, "")) for k in ("id", "shortName", "englishName", "name")).lower()
+        if "berean standard bible" in hay or str(row.get("shortName", "")).lower() == "bsb":
+            return row.get("id")
+    raise RuntimeError("Could not resolve the Berean Standard Bible structure source")
+
+def parse_structure(content):
+    result = {}
+    heading = ""
+    heading_pending = False
+    paragraph_pending = True
+    for item in content if isinstance(content, list) else []:
+        if not isinstance(item, dict):
+            continue
+        kind = item.get("type")
+        if kind in ("heading", "hebrew_subtitle"):
+            value = extract_text(item.get("content", item.get("text", item.get("heading", ""))))
+            if value:
+                heading = value
+                heading_pending = True
+                paragraph_pending = True
+            continue
+        if kind == "line_break":
+            if isinstance(item.get("paragraph"), str) and item["paragraph"].strip():
+                paragraph_pending = True
+            continue
+        if kind != "verse":
+            continue
+        number = item.get("number")
+        try:
+            number = int(number)
+        except (TypeError, ValueError):
+            continue
+        value = extract_text(item.get("content", item.get("text", ""))).strip()
+        if not value:
+            continue
+        result[number] = {
+            "paragraphStart": bool(paragraph_pending),
+            "sectionHeading": heading if heading_pending else "",
+        }
+        heading_pending = False
+        paragraph_pending = False
+        if has_paragraph_marker(item.get("content", [])):
+            paragraph_pending = True
+    return result
+
+def build_structure():
+    translation_id = resolve_bsb_id()
+    jobs = [(book, chapter) for book, count in BOOKS for chapter in range(1, count + 1)]
+    structure = {book: {} for book, _ in BOOKS}
+    print(f"Fetching sectional headings and paragraph structure from {translation_id}…", flush=True)
+    def fetch(job):
+        book, chapter = job
+        return book, chapter, get_json(f"{BASE}/{translation_id}/{book}/{chapter}.json")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+        futures = [pool.submit(fetch, job) for job in jobs]
+        done = 0
+        for future in concurrent.futures.as_completed(futures):
+            book, chapter, data = future.result()
+            content = (data or {}).get("chapter", {}).get("content", [])
+            parsed = parse_structure(content)
+            if parsed:
+                structure[book][str(chapter)] = parsed
+            done += 1
+            if done % 100 == 0:
+                print(f"Structure: {done}/{len(jobs)} chapters checked", flush=True)
+    return structure
+
+def build_bible(translation, structure):
     print(f"Fetching complete {translation} text from Bolls Life…", flush=True)
     url = f"https://bolls.life/static/translations/{translation}.json"
     rows = get_json(url)
@@ -57,13 +148,21 @@ def build_bible(translation):
             "text": str(row.get("text", ""))
         })
     for book, _ in BOOKS:
-        payload = grouped.get(str(dict((b, i + 1) for i, (b, _) in enumerate(BOOKS)).get(book)), None)
-        # Bolls book numbers follow the standard 1–66 canonical order.
         book_number = next(i + 1 for i, item in enumerate(BOOKS) if item[0] == book)
-        payload = grouped.get(str(book_number), {})
-        if payload:
-            write_pack(ROOT / "bible" / translation / f"{book}.json.gz", payload)
-    print(f"{translation}: {len(rows):,} verses packaged.", flush=True)
+        chapters = grouped.get(str(book_number), {})
+        for chapter, verses in chapters.items():
+            metadata = structure.get(book, {}).get(str(chapter), {})
+            for verse in verses:
+                meta = metadata.get(int(verse["verse"]), {})
+                verse["paragraphStart"] = bool(meta.get("paragraphStart", False))
+                verse["sectionHeading"] = str(meta.get("sectionHeading", ""))
+                verse["headingSource"] = (
+                    "Berean Standard Bible sectional headings" if translation == "BSB"
+                    else "BSB sectional headings used as structural guide"
+                ) if verse["sectionHeading"] else ""
+        if chapters:
+            write_pack(ROOT / "bible" / translation / f"{book}.json.gz", chapters)
+    print(f"{translation}: {len(rows):,} verses packaged with sectional structure.", flush=True)
 
 def fetch_commentary_chapter(args):
     slug, book, chapter = args
@@ -91,8 +190,9 @@ def build_commentary(slug):
     print(f"{slug}: {count} commentary chapters packaged.", flush=True)
 
 def main():
-    build_bible("KJV")
-    build_bible("BSB")
+    structure = build_structure()
+    build_bible("KJV", structure)
+    build_bible("BSB", structure)
     build_commentary("john-gill")
     build_commentary("matthew-henry")
     manifest = {
