@@ -101,6 +101,7 @@ def main():
         "bibles": ["KJV", "BSB"],
         "commentaries": ["john-gill", "matthew-henry"],
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
+        "assets": [str(path.relative_to(ROOT)).replace("\\\\", "/") for path in sorted(ROOT.rglob("*.json.gz"))],
         "notes": [
             "KJV: public domain; text supplied by Bolls Life.",
             "BSB: public domain (CC0); Berean Standard Bible.",
