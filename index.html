@@ -687,6 +687,24 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
     }
     .guide-body { padding: 16px 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .guide-header h2 { font-size:0.82rem; line-height:1.1; white-space:nowrap; margin:0; display:flex; align-items:center; gap:5px; min-width:0; flex:1 1 auto; }
+    .guide-header h2 .ico { width:16px; height:16px; flex:0 0 auto; }
+    .guide-header > div { flex:0 0 auto; gap:4px !important; }
+    .guide-header button { padding:4px 7px; font-size:0.65rem; white-space:nowrap; }
+    .memory-control-row { display:grid; gap:8px; margin-bottom:8px; }
+    .memory-audio-row { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .memory-share-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .memory-control-row button { min-width:0; white-space:nowrap; padding:8px 5px; font-size:0.76rem; }
+    .tools-full-ds { min-width:36px; font-size:0.72rem; font-weight:800; }
+    @media (max-width:380px) {
+      .guide-header { padding:10px 9px 9px; gap:5px; }
+      .guide-header h2 { font-size:0.7rem; gap:3px; }
+      .guide-header h2 .ico { width:13px; height:13px; }
+      .guide-header button { padding:4px 5px; font-size:0.59rem; }
+      .memory-control-row { gap:5px; }
+      .memory-control-row button { font-size:0.68rem; padding:7px 3px; }
+    }
+
     .guide-section {
       background: var(--surface-bg); border: 1px solid var(--card-border); border-radius: 16px; padding: 14px;
     }
@@ -1083,7 +1101,7 @@
       </h2>
       <div style="display:flex;gap:6px;align-items:center;">
         <button class="sm secondary" onclick="openAboutPage()">About</button>
-        <button class="sm secondary" onclick="closeAppGuide()">✕ Close</button>
+        <button class="sm secondary" onclick="closeAppGuide()">Close</button>
       </div>
     </div>
     <div class="guide-body">
@@ -1348,17 +1366,15 @@
 
     <div class="action-strip reader-actions">
       <div class="reader-action-group">
-        <span class="action-label">Highlight</span>
         <span id="highlightSwatchesWrap" class="hl-swatches">
           <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold"></div>
           <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue"></div>
           <div class="hl-dot hl-green" id="hlDot-green" onclick="selectHighlightColor('green')" title="Green"></div>
           <div class="hl-dot hl-rose" id="hlDot-rose" onclick="selectHighlightColor('rose')" title="Rose"></div>
           <div class="hl-dot hl-clear" id="hlDot-clear" onclick="selectHighlightColor('')" title="Clear">✕</div>
-          <select id="highlightRangeEnd" class="range-end-select" aria-label="Highlight through verse" onchange="runPassageAction('highlight')"><option value="">End</option></select>
+          <select id="highlightRangeEnd" class="range-end-select" aria-label="Highlight through verse" onchange="runPassageAction('highlight')"><option value="">Highlight</option></select>
         </span>
-        <span class="action-label">Copy</span>
-        <select id="copyRangeEnd" class="range-end-select" aria-label="Copy through verse" onchange="runPassageAction('copy')"><option value="">End</option></select>
+        <select id="copyRangeEnd" class="range-end-select" aria-label="Copy through verse" onchange="runPassageAction('copy')"><option value="">Copy</option></select>
         <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
       </div>
     </div>
@@ -1513,12 +1529,14 @@
     <div class="pill-badge fs-hide-in-fs" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
     <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700; font-size:0.9rem;">Genesis 1:1</div>
     <div id="memText" class="mem-box">Loading verse...</div>
-    <div class="grid-2 fs-hide-in-fs">
+    <div class="memory-control-row memory-audio-row fs-hide-in-fs">
       <button class="secondary" onclick="playMemoryAudio()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Listen
       </button>
       <button class="secondary" onclick="pauseResumeTts()" title="Pause or resume from the current speaking position">Pause / Resume</button>
       <button class="secondary" onclick="stopTts()">Stop</button>
+    </div>
+    <div class="memory-control-row memory-share-row fs-hide-in-fs">
       <button class="secondary" onclick="toggleHideVerse()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Hide/Show
       </button>
@@ -1679,9 +1697,7 @@
         <button class="fs-mini-ico-btn" onclick="playToolsAudio()" title="Play Tool Audio" aria-label="Play">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </button>
-        <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Audio" aria-label="Stop">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
-        </button>
+        <button class="fs-mini-ico-btn secondary tools-full-ds" onclick="switchTab('study1');toggleSectionFullscreen('study1')" title="Return to Deep Study full view" aria-label="Deep Study">DS</button>
         <button class="fs-exit-mini" onclick="toggleSectionFullscreen('tools')">✕ Exit</button>
       </div>
     </div>
@@ -1851,7 +1867,7 @@
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
       </div>
-      <span>M</span>
+      <span>Memory</span>
     </div>
     <div class="nav-item" id="n-study1" onclick="switchTab('study1')">
       <div class="nav-icon-wrap">
