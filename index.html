@@ -811,6 +811,12 @@
       transition: background 0.18s ease, border-color 0.18s ease;
     }
     .verse-p:hover { background: var(--gold-soft); }
+    .study-verse-links { display:inline-flex; gap:4px; margin:0 0 0 7px; vertical-align:middle; white-space:nowrap; }
+    .study-verse-link { border:1px solid var(--card-border); border-radius:7px; padding:2px 6px; font:700 .62em/1.45 system-ui,sans-serif; color:var(--gold-glow); background:var(--surface-bg); cursor:pointer; }
+    .study-verse-link:hover { background:var(--gold-soft); }
+    #studyCommentaryPanel { display:none; margin-top:10px; padding:13px; border:1px solid var(--card-border); border-radius:14px; background:var(--surface-bg); line-height:1.7; }
+    #studyCommentaryPanel .study-comm-source { margin:12px 0 5px; color:var(--gold-glow); font-weight:800; }
+    #studyCommentaryPanel .study-comm-text { white-space:pre-line; }
     .scripture.paragraph-mode .scripture-paragraph {
       display:block; margin:0 0 1.05em; line-height:1.9; text-align:left;
     }
@@ -1720,6 +1726,7 @@
     </div>
     <div class="sub fs-hide-in-fs">Tap any verse below to pin it as this week's Memory Verse.</div>
     <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
+    <div id="studyCommentaryPanel" aria-live="polite"></div>
     <div class="fs-hide-in-fs">
       <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; margin:14px 0 7px; color:var(--gold-glow);">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -3365,7 +3372,8 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
 }
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
-  const cKey = `comm_${slug}_${usfm}_${chapNum}`;
+  // v2 stores explicit verse anchors so Deep Study can link commentary precisely.
+  const cKey = `comm_v2_${slug}_${usfm}_${chapNum}`;
   const cached = await idbGet("commentaries", cKey);
   if (Array.isArray(cached) && cached.length > 0) return cached;
   let lastErr = null;
@@ -3379,22 +3387,23 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
       const sections = [];
       const isMH = slug === "matthew-henry";
       if (data && data.chapter) {
-        if (data.chapter.introduction) sections.push({ id: "INTRO", label: "Chapter Introduction / Overview", text: String(data.chapter.introduction).trim() });
+        if (data.chapter.introduction) sections.push({ id: "INTRO", label: "Chapter Introduction / Overview", text: String(data.chapter.introduction).trim(), startVerse: null });
         if (Array.isArray(data.chapter.content)) {
           let paraIdx = 1;
-          data.chapter.content.forEach(item => {
-            if (item && item.type === "verse") {
-              const txt = extractHelloAoText(item.content);
-              if (txt) {
-                const vNum = item.number;
-                const label = isMH ? `Paragraph ${paraIdx++} (Starting at v. ${vNum})` : `Verse ${vNum} (${usfm} ${chapNum}:${vNum})`;
-                sections.push({ id: `SEC_${vNum}_${paraIdx}`, label, text: txt });
-              }
-            }
+          const entries = data.chapter.content.filter(item => item && item.type === "verse" && Number.isFinite(Number(item.number)))
+            .map(item => ({ verse: Number(item.number), text: extractHelloAoText(item.content) })).filter(item => item.text);
+          entries.forEach((entry, idx) => {
+            const vNum = entry.verse;
+            const nextVerse = entries[idx + 1]?.verse;
+            const endVerse = isMH && Number.isFinite(nextVerse) ? Math.max(vNum, nextVerse - 1) : vNum;
+            const label = isMH
+              ? `Paragraph ${paraIdx++} (Starting at v. ${vNum}${endVerse > vNum ? `; through v. ${endVerse}` : ""})`
+              : `Verse ${vNum} (${usfm} ${chapNum}:${vNum})`;
+            sections.push({ id: `SEC_${vNum}_${idx + 1}`, label, text: entry.text, startVerse: vNum, endVerse });
           });
         }
       }
-      if (sections.length > 0) idbSet("commentaries", cKey, sections);
+      if (sections.length > 0) await idbSet("commentaries", cKey, sections);
       return sections;
     } catch (e) { lastErr = e; if (attempt < retries) await sleep(450 * (attempt + 1)); }
   }
@@ -3704,6 +3713,34 @@ function onStudyVerseTap(weekNum, book, chap, verse) {
   document.querySelectorAll("#studyScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `sv-${verse}`));
   pinAsWeeklyMemory(weekNum, book, chap, verse);
 }
+function studyCommentaryButtonMarkup(verseNum, includeHenry) {
+  return `<span class="study-verse-links"><button type="button" class="study-verse-link" onclick="event.stopPropagation();openStudyVerseCommentary(${verseNum},'jg')" aria-label="John Gill commentary for verse ${verseNum}">Gill</button>${includeHenry ? `<button type="button" class="study-verse-link" onclick="event.stopPropagation();openStudyVerseCommentary(${verseNum},'mh')" aria-label="Matthew Henry paragraph beginning at verse ${verseNum}">Henry</button>` : ""}</span>`;
+}
+async function openStudyVerseCommentary(verseNum, preferredSource = "jg") {
+  const entry = DEEP_STUDY_365[studyDay - 1];
+  const panel = document.getElementById("studyCommentaryPanel");
+  if (!entry || !panel) return;
+  panel.style.display = "block";
+  panel.innerHTML = `<div style="font-weight:800;color:var(--gold-glow);">${escapeHtml(entry.book)} ${entry.chap}:${verseNum} — Study Commentaries</div><p style="color:var(--text-muted);">Loading John Gill and Matthew Henry...</p>`;
+  const [, , , usfm] = getBookMeta(entry.book);
+  const [gillResult, henryResult] = await Promise.allSettled([
+    fetchCommentaryChapter("john-gill", usfm, entry.chap, 2),
+    fetchCommentaryChapter("matthew-henry", usfm, entry.chap, 2)
+  ]);
+  const gill = gillResult.status === "fulfilled" ? gillResult.value.find(x => Number(x.startVerse) === Number(verseNum)) : null;
+  const henry = henryResult.status === "fulfilled" ? henryResult.value.find(x => Number(x.startVerse) === Number(verseNum)) : null;
+  const errorText = (gillResult.status === "rejected" || henryResult.status === "rejected")
+    ? `<p style="color:var(--text-muted);">One commentary could not be loaded. Check your connection and tap the verse link again.</p>` : "";
+  const gillHtml = gill
+    ? `<div class="study-comm-source">John Gill — ${escapeHtml(gill.label)}</div><div class="study-comm-text">${escapeHtml(gill.text)}</div>`
+    : `<div class="study-comm-source">John Gill</div><p style="color:var(--text-muted);">No separate Gill entry is listed for this verse in the source chapter.</p>`;
+  const henryHtml = henry
+    ? `<div class="study-comm-source">Matthew Henry — ${escapeHtml(henry.label)}</div><div class="study-comm-text">${escapeHtml(henry.text)}</div>`
+    : `<div class="study-comm-source">Matthew Henry</div><p style="color:var(--text-muted);">This verse does not begin a separately indexed Matthew Henry paragraph. Use the Henry link on the paragraph's starting verse.</p>`;
+  panel.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><strong style="color:var(--gold-glow);">${escapeHtml(entry.book)} ${entry.chap}:${verseNum}</strong><button class="sm secondary" onclick="document.getElementById('studyCommentaryPanel').style.display='none'">Close</button></div>${errorText}${preferredSource === "mh" ? henryHtml + gillHtml : gillHtml + henryHtml}`;
+  panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
 async function loadStudyDay(preserveOpts = null) {
   const entry = DEEP_STUDY_365[studyDay - 1], weekNum = Math.ceil(studyDay / 7);
   document.getElementById("studyDayTitle").innerHTML = `${ICON_BOOK}<span>Deep Study • Day ${studyDay} (W${weekNum})</span>`;
@@ -3716,9 +3753,28 @@ async function loadStudyDay(preserveOpts = null) {
   if (!verses) { currentStudyVerses = []; box.innerHTML = "<p>Could not load chapter right now.</p>"; return; }
   currentStudyVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion(), activeV = preserveOpts?.targetVerse || selectedStudyVerse;
+  const [, , , studyUsfm] = getBookMeta(entry.book);
   box.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${entry.book} ${entry.chap} (${label})</h3>` +
-    verses.map(v => `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
+    verses.map(v => `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`).join("");
+  const commPanel = document.getElementById("studyCommentaryPanel");
+  if (commPanel) { commPanel.style.display = "none"; commPanel.innerHTML = ""; }
   restoreScrollAnchorInstant("studyScripture", "sv-", preserveOpts?.anchor, activeV);
+  // Fetch Henry's paragraph index after scripture is visible, so offline/slow networks
+  // never hold the actual Bible chapter hostage. Henry links appear only at indexed starts.
+  fetchCommentaryChapter("matthew-henry", studyUsfm, entry.chap, 1).then(henrySections => {
+    henrySections.filter(x => x.startVerse != null && Number.isFinite(Number(x.startVerse))).forEach(section => {
+      const verseNode = document.getElementById(`sv-${Number(section.startVerse)}`);
+      if (verseNode && !verseNode.querySelector(`[data-henry-start="${Number(section.startVerse)}"]`)) {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "study-verse-link"; btn.dataset.henryStart = String(Number(section.startVerse));
+        btn.textContent = "Henry"; btn.setAttribute("aria-label", `Matthew Henry paragraph beginning at verse ${Number(section.startVerse)}`);
+        btn.onclick = event => { event.stopPropagation(); openStudyVerseCommentary(Number(section.startVerse), "mh"); };
+        let links = verseNode.querySelector(".study-verse-links");
+        if (!links) { links = document.createElement("span"); links.className = "study-verse-links"; verseNode.appendChild(links); }
+        links.appendChild(btn);
+      }
+    });
+  }).catch(() => { /* Gill remains available; Henry's panel reports a source/network error if opened. */ });
 }
 function saveNotes() { localStorage.setItem(`dw_note_${studyDay}`, document.getElementById("studyNotes").value); }
 function pinAsWeeklyMemory(weekNum, book, chap, verse) {
