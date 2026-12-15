@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/bundled-offline-library
+      - fix/offline-sectional-headings
     paths:
       - .github/workflows/build-offline-library.yml
       - scripts/build_offline_library.py
@@ -20,7 +21,7 @@ jobs:
       - name: Check out development branch
         uses: actions/checkout@v4
         with:
-          ref: feature/bundled-offline-library
+          ref: ${{ github.ref }}
           fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,5 +38,5 @@ jobs:
             echo "No generated library changes."
           else
             git commit -m "Add bundled KJV, BSB, Gill and Matthew Henry offline library"
-            git push origin HEAD:feature/bundled-offline-library
+            git push origin HEAD:${GITHUB_REF_NAME}
           fi
