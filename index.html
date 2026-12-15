@@ -4758,7 +4758,7 @@ async function runToolSearch() {
         const definitions = (entry.definitions || []).map(def => def.text || "").filter(Boolean).join("\n\n");
         const refs = (entry.scripture_refs || []).map(ref => ref.reference || ref.original || "").filter(Boolean);
         return `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.02em;">${escapeHtml(entry.name || name)}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(definitions || "No definition text is available.")}</div>${refs.length ? `<div style="margin-top:8px;font-size:.78rem;color:var(--text-muted);">Scripture references: ${escapeHtml(refs.slice(0, 18).join("; "))}</div>` : ""}</div>`;
-      }).join("");
+      }).join("") + '<div style="margin-top:10px;font-size:.72rem;color:var(--text-muted);">William Smith, 1863 (public-domain text); parsed dataset by NEUU, CC BY 4.0.</div>';
     } catch (e) {
       const offlineSmithText = await idbGet("meta", "smith_dictionary_text");
       if (typeof offlineSmithText === "string" && offlineSmithText.length > 100000) {
