@@ -4262,7 +4262,7 @@ function renderVerses(list) {
     } else if (v.paragraphStart && index > 0) flushParagraph();
     const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
     const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyISBEEntities(v.html || escapeHtml(v.text))}</span>`;
+    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
     paragraph.push(verseHtml);
     if (!paragraphMode) { flushParagraph(); }
   });
