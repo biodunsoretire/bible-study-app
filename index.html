@@ -539,8 +539,9 @@
       border: 1px solid var(--btn-sec-border);
     }
     .wheeler-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; margin-bottom: 10px; }
-    #readChap { min-width:132px; width:100%; padding-right:22px; text-overflow:clip; }
-    #readVerseFrom { min-width:48px; width:100%; padding-left:5px; padding-right:4px; font-size:0.76rem; }
+    #readBook { min-width:76px; width:100%; }
+    #readChap { min-width:112px; width:100%; padding-left:7px; padding-right:18px; text-overflow:clip; font-size:0.76rem; }
+    #readVerseFrom { min-width:82px; width:100%; padding-left:6px; padding-right:16px; font-size:0.70rem; white-space:nowrap; }
     #highlightRangeEnd { min-width:78px; }
 
 
@@ -776,6 +777,8 @@
       color: var(--text-light); box-shadow: none;
     }
     button.secondary:hover { border-color: var(--gold-primary); }
+    .button-link { display:flex; align-items:center; justify-content:center; text-align:center; padding:9px 8px; border-radius:11px; background:linear-gradient(135deg,var(--gold-glow),var(--gold-primary)); color:#0b0f19; font-size:.76rem; font-weight:800; text-decoration:none; }
+    .button-link.secondary-link { background:var(--btn-sec-bg); color:var(--text-light); border:1px solid var(--btn-sec-border); }
     button.sm { padding: 6px 11px; font-size: 0.76rem; border-radius: 10px; }
     button.full { width: 100%; }
     .chap-pill {
@@ -1364,7 +1367,7 @@
     </div>
 
     <div id="navMode-dropdown">
-      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(138px,1.55fr) minmax(52px,.65fr);gap:6px;margin-bottom:8px;">
+      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(76px,1fr) minmax(112px,1.2fr) minmax(82px,.9fr);gap:6px;margin-bottom:8px;">
         <select id="readBook" onchange="updateReadChapters()" aria-label="Book"></select>
         <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
         <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
@@ -1897,6 +1900,16 @@
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Download Strong's &amp; Core Reference
         </button>
+      </div>
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">5. Smith's Bible Dictionary — Full Offline Copy</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Download William Smith's complete dictionary as a searchable UTF-8 text file, or save a copy inside Daily Word 365 for offline lookups. The text edition is hosted by Christian Classics Ethereal Library.</p>
+        <div class="grid-2">
+          <a class="button-link" href="https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.txt" target="_blank" rel="noopener" download>Download TXT</a>
+          <a class="button-link secondary-link" href="https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.pdf" target="_blank" rel="noopener">Download PDF</a>
+        </div>
+        <button class="secondary full" style="margin-top:8px;" onclick="downloadSmithDictionaryOffline()">Save Smith's Dictionary in App Offline Storage</button>
+        <div id="smithOfflineStatus" style="font-size:0.76rem;color:var(--text-muted);margin-top:7px;">Not saved inside the app yet.</div>
       </div>
       <div id="offlineProgressBox" style="display:none;margin-top:12px;">
         <div id="offlineProgressText" style="font-size:0.8rem;color:var(--gold-glow);font-weight:700;">Preparing download...</div>
@@ -3189,6 +3202,11 @@ async function fetchWithTimeout(url, timeoutMs = 6000) {
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+function isHelloAoParagraphMarker(value) {
+  // The API represents paragraph markers as strings (p, m, pi1, mi, pc),
+  // not booleans. A plain line_break without this property is only a blank line.
+  return typeof value === "string" && value.trim().length > 0;
+}
 function parseHelloAoChapter(contentArr) {
   if (!Array.isArray(contentArr)) return [];
   const verses = [];
@@ -3196,54 +3214,113 @@ function parseHelloAoChapter(contentArr) {
   for (const item of contentArr) {
     if (!item) continue;
     if (item.type === "heading" || item.type === "hebrew_subtitle") {
-      const h = extractHelloAoText(item.content || item.text || []);
+      const h = extractHelloAoText(item.content || item.text || item.heading || "");
       if (h) { heading = h; headingPending = true; paragraphPending = true; }
       continue;
     }
     if (item.type === "line_break") {
-      const marker = String(item.marker || item.style || item.kind || item.breakType || "").toLowerCase();
-      const nestedParagraph = Array.isArray(item.content) && item.content.some(part => String(part?.type || part?.marker || "").toLowerCase() === "paragraph");
-      if (item.paragraph === true || marker === "paragraph" || marker === "p" || nestedParagraph) paragraphPending = true;
+      if (isHelloAoParagraphMarker(item.paragraph)) paragraphPending = true;
       continue;
     }
     if (item.type !== "verse") continue;
-    const txt = extractHelloAoText(item.content);
+    const txt = extractHelloAoText(item.content || item.text || "");
     const num = Number(item.number);
     if (!txt || !Number.isFinite(num)) continue;
-    const verse = { verse:num, text:txt, html:escapeHtml(txt), paragraphStart:paragraphPending, sectionHeading:headingPending ? heading : "", headingSource:"" };
-    verses.push(verse);
-    headingPending = false; paragraphPending = false;
-    // Some API versions encode paragraph boundaries inside verse content.
-    if (Array.isArray(item.content) && item.content.some(part => part && typeof part === "object" && (part.lineBreak || part.type === "line_break") && (part.paragraph || part.marker === "paragraph"))) paragraphPending = true;
+    verses.push({
+      verse:num, text:txt, html:escapeHtml(txt), paragraphStart:paragraphPending,
+      sectionHeading:headingPending ? heading : "", headingSource:""
+    });
+    headingPending = false;
+    paragraphPending = false;
+    // A paragraph can also begin in the middle of a verse. Start the next
+    // displayed verse in a new paragraph while keeping this verse intact.
+    if (Array.isArray(item.content) && item.content.some(part => part && typeof part === "object" &&
+      (part.lineBreak === true || part.type === "line_break") && isHelloAoParagraphMarker(part.paragraph))) {
+      paragraphPending = true;
+    }
   }
   return verses;
 }
 async function fetchFromHelloAo(translationId, usfm, chapNum) {
   try {
-    const res = await fetchWithTimeout(`https://bible.helloao.org/api/${translationId}/${usfm}/${chapNum}.json`, 8000);
+    const res = await fetchWithTimeout(`https://bible.helloao.org/api/${encodeURIComponent(translationId)}/${usfm}/${chapNum}.json`, 10000);
     if (!res.ok) return null;
     const data = await res.json();
     const parsed = parseHelloAoChapter(data?.chapter?.content);
     return parsed.length ? parsed : null;
   } catch (e) { return null; }
 }
+let helloAoTranslationsPromise = null;
+async function getHelloAoTranslations() {
+  if (!helloAoTranslationsPromise) {
+    helloAoTranslationsPromise = fetchWithTimeout("https://bible.helloao.org/api/available_translations.json", 12000)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => Array.isArray(data?.translations) ? data.translations : [])
+      .catch(() => []);
+  }
+  return helloAoTranslationsPromise;
+}
+async function resolveHelloAoStructureTranslation(ver) {
+  const rows = await getHelloAoTranslations();
+  const langRows = rows.filter(t => String(t.language || "").toLowerCase() === (ver === "YOR" ? "yor" : "eng"));
+  const descriptors = {
+    KJV: ["king james version", "authorized version", "kjv"],
+    NKJV: ["new king james", "nkjv"],
+    BSB: ["berean standard bible", "bsb"],
+    NLT: ["new living translation", "nlt"],
+    AMP: ["amplified bible", "amplified version", "amp"],
+    MSG: ["the message", "msg"],
+    YOR: ["yoruba", "bibeli mimo", "yor"]
+  };
+  const terms = descriptors[ver] || [];
+  const match = langRows.find(t => {
+    const hay = `${t.id || ""} ${t.shortName || ""} ${t.englishName || ""} ${t.name || ""}`.toLowerCase();
+    return terms.some(term => hay.includes(term));
+  });
+  // BSB is a verified structured source. It is the approved editorial guide
+  // for KJV when the catalogue has no KJV structure, and a transparent fallback
+  // for other English Bolls-only translations. Never apply English headings to Yoruba.
+  if (match) return { id:match.id, label:match.englishName || match.name || match.id, isFallback:false };
+  if (ver === "YOR") return null;
+  return { id:"BSB", label:"Berean Standard Bible (BSB)", isFallback:true };
+}
 async function fetchChapterStructure(usfm, chapNum, ver) {
-  // BSB is deliberately used as an editorial structural guide for KJV only;
-  // it never replaces or alters the KJV verse text.
-  const map = { KJV:"eng_bsb", NKJV:"eng_kjv", BSB:"eng_bsb", NLT:"eng_bsb", AMP:"eng_kjv", MSG:"eng_bsb", YOR:"yor_bib" };
-  const source = map[ver] || "eng_bsb";
-  const structured = await fetchFromHelloAo(source, usfm, chapNum);
-  const sourceLabel = ver === "KJV" ? "BSB headings used as structural guide" : source === "yor_bib" ? "Yoruba Bible headings" : source === "eng_kjv" ? "KJV sectional headings used as structural guide" : "BSB sectional headings used as structural guide";
-  if (structured) structured.forEach(v => { v.headingSource = sourceLabel; });
+  const source = await resolveHelloAoStructureTranslation(ver);
+  if (!source?.id) return null;
+  const structured = await fetchFromHelloAo(source.id, usfm, chapNum);
+  if (!structured) return null;
+  const sourceLabel = ver === "KJV" && source.isFallback
+    ? "BSB headings used as structural guide"
+    : source.isFallback
+      ? "BSB sectional headings used as structural guide"
+      : `${source.label} sectional headings`;
+  structured.forEach(v => { v.headingSource = v.sectionHeading ? sourceLabel : ""; });
   return structured;
+}
+function mergeChapterStructure(verses, structure) {
+  const byVerse = new Map((structure || []).map(v => [Number(v.verse), v]));
+  return verses.map((v, i) => {
+    const meta = byVerse.get(Number(v.verse));
+    return {
+      ...v,
+      paragraphStart: i === 0 || !!v.paragraphStart || !!meta?.paragraphStart,
+      sectionHeading: meta?.sectionHeading || v.sectionHeading || "",
+      headingSource: meta?.sectionHeading ? (meta.headingSource || "") : (v.headingSource || "")
+    };
+  });
 }
 async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
-  const key = `ch_v3_${ver}_${bookId}_${chapNum}`;
+  // v4 invalidates earlier verse-only chapter caches so they cannot suppress
+  // the new structured heading and paragraph metadata.
+  const key = `ch_v4_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
   if (Array.isArray(cached) && cached.length > 0) return cached;
   let clean = null;
-  if (ver === "YOR") clean = await fetchFromHelloAo("yor_bib", usfm, chapNum);
+  if (ver === "YOR") {
+    const yor = await resolveHelloAoStructureTranslation("YOR");
+    if (yor?.id) clean = await fetchFromHelloAo(yor.id, usfm, chapNum);
+  }
   if (!clean) {
     try {
       const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 8000);
@@ -3256,32 +3333,34 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
       }
     } catch (e) {}
   }
+  // Support full Bible packs saved by earlier app versions while upgrading
+  // them to the structured v4 cache as soon as the chapter is visited online.
   if (!clean) {
-    const fallbackMap = { KJV:"eng_kjv", NKJV:"eng_kjv", BSB:"eng_bsb", NLT:"eng_bsb", AMP:"eng_kjv", MSG:"eng_bsb" };
-    clean = await fetchFromHelloAo(fallbackMap[ver] || "eng_kjv", usfm, chapNum);
+    const legacyPack = await idbGet("chapters", `ch_${ver}_${bookId}_${chapNum}`);
+    if (Array.isArray(legacyPack) && legacyPack.length) clean = legacyPack.map(v => ({ ...v, paragraphStart:!!v.paragraphStart, sectionHeading:v.sectionHeading || "", headingSource:v.headingSource || "" }));
+  }
+  if (!clean) {
+    const legacyCache = await idbGet("chapters", `ch_v3_${ver}_${bookId}_${chapNum}`);
+    if (Array.isArray(legacyCache) && legacyCache.length) clean = legacyCache;
+  }
+  if (!clean) {
+    const fallback = await resolveHelloAoStructureTranslation(ver);
+    // Do not substitute BSB verse wording for a different selected translation.
+    // Only use HelloAO as a text fallback when its catalogue match is exact.
+    if (fallback?.id && !fallback.isFallback) clean = await fetchFromHelloAo(fallback.id, usfm, chapNum);
   }
   if (!clean?.length) return null;
-  // Preserve headings supplied by the chosen translation. If it has no headings,
-  // fetch an explicitly attributed structural guide (BSB for KJV as approved).
-  if (!clean.some(v => v.sectionHeading)) {
+  const hasUsefulStructure = clean.some(v => v.sectionHeading || (v.paragraphStart && Number(v.verse) > 1));
+  if (!hasUsefulStructure && navigator.onLine !== false) {
     const structure = await fetchChapterStructure(usfm, chapNum, ver);
-    if (structure?.length) {
-      const byVerse = new Map(structure.map(v => [v.verse, v]));
-      clean = clean.map((v, i) => {
-        const meta = byVerse.get(Number(v.verse));
-        return {
-          ...v,
-          paragraphStart:!!v.paragraphStart || !!meta?.paragraphStart || i === 0,
-          sectionHeading:meta?.sectionHeading || "",
-          headingSource:meta?.sectionHeading ? (meta.headingSource || "") : ""
-        };
-      });
-    } else {
-      // Safe fallback: distinct verse paragraphs, never one continuous chapter paragraph.
-      clean = clean.map((v, i) => ({...v, paragraphStart:true, sectionHeading:"", headingSource:""}));
-    }
+    if (structure?.length) clean = mergeChapterStructure(clean, structure);
   }
-  idbSet("chapters", key, clean);
+  // Never collapse a chapter into one giant paragraph if structural metadata
+  // is unavailable. In that case, each verse remains a readable paragraph.
+  if (!clean.some(v => v.paragraphStart && Number(v.verse) > 1) && !clean.some(v => v.sectionHeading)) {
+    clean = clean.map((v, i) => ({ ...v, paragraphStart:true, sectionHeading:v.sectionHeading || "", headingSource:v.headingSource || "" }));
+  }
+  await idbSet("chapters", key, clean);
   return clean;
 }
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
@@ -3432,6 +3511,40 @@ async function downloadStrongsAndRefOffline() {
     pFill.style.width = "100%"; pTxt.textContent = `✓ Strong's Concordance & ${savedCount} Reference entries saved offline!`;
     await addPackBadge("Strong's + Core Ref");
   } catch (e) { pTxt.textContent = "Could not complete download. Check your internet connection."; }
+}
+
+async function downloadSmithDictionaryOffline() {
+  const status = document.getElementById("smithOfflineStatus");
+  const button = document.querySelector('button[onclick="downloadSmithDictionaryOffline()"]');
+  if (status) status.textContent = "Downloading the complete Smith's Dictionary text...";
+  if (button) button.disabled = true;
+  try {
+    const url = "https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.txt";
+    const res = await fetchWithTimeout(url, 60000);
+    if (!res.ok) throw new Error(`Download failed (${res.status})`);
+    const text = await res.text();
+    if (text.length < 100000) throw new Error("The dictionary download was incomplete.");
+    const saved = await idbSet("meta", "smith_dictionary_text", text);
+    if (!saved) throw new Error("Phone storage did not accept the dictionary.");
+    await addPackBadge("Smith's Bible Dictionary");
+    if (status) status.textContent = `Saved for offline search (${(text.length / 1024 / 1024).toFixed(2)} MB of text).`;
+  } catch (err) {
+    if (status) status.textContent = "The app could not save the text automatically (the host may block in-app downloads). Use Download TXT above, then keep the file in your phone's Downloads for offline reading.";
+  } finally { if (button) button.disabled = false; }
+}
+function searchSmithOfflineText(text, query) {
+  const lower = text.toLowerCase(), needle = query.toLowerCase();
+  const hits = [];
+  let from = 0;
+  while (hits.length < 6) {
+    const at = lower.indexOf(needle, from);
+    if (at < 0) break;
+    const start = Math.max(0, at - 260), end = Math.min(text.length, at + 1050);
+    const excerpt = text.slice(start, end).trim();
+    if (excerpt) hits.push(excerpt);
+    from = at + needle.length;
+  }
+  return hits;
 }
 
 function openStrongEntry(code) { switchTab("tools"); switchTool("strong"); document.getElementById("toolQuery").value = code; runToolSearch(); }
@@ -4345,6 +4458,16 @@ async function runToolSearch() {
   } else if (currentTool === "smith") {
     header.textContent = `Smith's Bible Dictionary: "${q}"`;
     box.innerHTML = "<p style='color:var(--text-muted);'>Searching Smith's Dictionary...</p>";
+    const offlineSmithText = await idbGet("meta", "smith_dictionary_text");
+    if (typeof offlineSmithText === "string" && offlineSmithText.length > 100000) {
+      const offlineHits = searchSmithOfflineText(offlineSmithText, q);
+      if (offlineHits.length) {
+        box.innerHTML = `<p style="color:var(--text-muted);">Offline results from Smith's Bible Dictionary:</p>` + offlineHits.map((entry, i) => `<div class="tool-entry"><strong style="color:var(--gold-glow);">Smith's Dictionary — Match ${i + 1}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(entry)}</div></div>`).join("");
+      } else {
+        box.innerHTML = `<p>No offline Smith's Dictionary match for “${escapeHtml(q)}”. Try a shorter word or alternate spelling.</p>`;
+      }
+      return;
+    }
     try {
       const url = `https://myselahh.com/api/v1/dictionary?q=${encodeURIComponent(q)}&source=SMI&limit=8`;
       const res = await fetchWithTimeout(url, 9000);
