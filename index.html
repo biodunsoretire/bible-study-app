@@ -3188,13 +3188,17 @@ function syncVersionSelects(ver) {
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
 function stripTags(html) { const tmp = document.createElement("div"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; }
 function formatVerseHtml(rawHtml, bookId, ver) {
+  const source = String(rawHtml || "");
   if (ver === "KJV") {
     const prefix = bookId <= 39 ? "H" : "G";
-    const withStrongTokens = rawHtml.replace(/<S>\s*(\d+)\s*<\/S>/gi, (_, num) => ` [[STRONG:${prefix}${num}]] `).replace(/<[^>]+>/g, " ");
-    const escaped = stripTags(withStrongTokens).replace(/\s+/g, " ").trim();
-    return escaped.replace(/\[\[STRONG:([HG]\d+)\]\]/g, (_, code) => `<a class="strong-link" onclick="event.stopPropagation(); openStrongEntry('${code}')">${code}</a>`);
+    // Bolls may return Strong numbers as either 7225 or H7225/G7225 inside <S> tags.
+    const withStrongTokens = source.replace(/<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>/gi,
+      (_, rawCode) => ` [[STRONG:${/^[HG]/i.test(rawCode) ? rawCode.toUpperCase() : prefix + rawCode}]] `);
+    const plain = stripTags(withStrongTokens).replace(/\s+/g, " ").trim();
+    return escapeHtml(plain).replace(/\[\[STRONG:([HG]\d+)\]\]/g,
+      (_, code) => `<a class="strong-link" role="button" tabindex="0" onclick="event.stopPropagation(); openStrongEntry('${code}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openStrongEntry('${code}');}">${code}</a>`);
   }
-  return stripTags(rawHtml).replace(/\s+/g, " ").trim();
+  return escapeHtml(stripTags(source).replace(/\s+/g, " ").trim());
 }
 function extractHelloAoText(contentArr) {
   if (typeof contentArr === "string") return contentArr.replace(/\s+/g, " ").trim();
@@ -3292,7 +3296,11 @@ async function resolveHelloAoStructureTranslation(ver) {
   return { id:"BSB", label:"Berean Standard Bible (BSB)", isFallback:true };
 }
 async function fetchChapterStructure(usfm, chapNum, ver) {
-  const source = await resolveHelloAoStructureTranslation(ver);
+  // KJV has no consistent built-in sectional headings in the Bolls text feed;
+  // use the agreed BSB sectional headings as editorial structure for KJV.
+  const source = ver === "KJV"
+    ? { id:"BSB", label:"Berean Standard Bible (BSB)", isFallback:true }
+    : await resolveHelloAoStructureTranslation(ver);
   if (!source?.id) return null;
   const structured = await fetchFromHelloAo(source.id, usfm, chapNum);
   if (!structured) return null;
@@ -3320,7 +3328,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   // v4 invalidates earlier verse-only chapter caches so they cannot suppress
   // the new structured heading and paragraph metadata.
-  const key = `ch_v4_${ver}_${bookId}_${chapNum}`;
+  const key = `ch_v5_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
   if (Array.isArray(cached) && cached.length > 0) return cached;
   let clean = null;
@@ -3357,8 +3365,10 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     if (fallback?.id && !fallback.isFallback) clean = await fetchFromHelloAo(fallback.id, usfm, chapNum);
   }
   if (!clean?.length) return null;
+  const hasSectionHeadings = clean.some(v => String(v.sectionHeading || "").trim());
   const hasUsefulStructure = clean.some(v => v.sectionHeading || (v.paragraphStart && Number(v.verse) > 1));
-  if (!hasUsefulStructure && navigator.onLine !== false) {
+  const needsStructure = ver === "KJV" ? !hasSectionHeadings : !hasUsefulStructure;
+  if (needsStructure && navigator.onLine !== false) {
     const structure = await fetchChapterStructure(usfm, chapNum, ver);
     if (structure?.length) clean = mergeChapterStructure(clean, structure);
   }
@@ -3693,8 +3703,15 @@ async function loadPlanDay(preserveOpts = null) {
   if (!verses) { currentPlanVerses = []; box.innerHTML = "<p>Could not load chapter right now.</p>"; return; }
   currentPlanVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion(), activeV = preserveOpts?.targetVerse || selectedPlanVerse;
-  box.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${target.name} ${target.c} (${label})</h3>` +
-    verses.map(v => `<p id="pv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`).join("");
+  let planMarkup = `<h3 style="margin:0 0 12px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${escapeHtml(target.name)} ${target.c} (${escapeHtml(label)})</h3>`;
+  verses.forEach(v => {
+    if (v.sectionHeading) {
+      planMarkup += `<h4 class="scripture-section-heading">${escapeHtml(v.sectionHeading)}</h4>`;
+      if (v.headingSource) planMarkup += `<small class="scripture-heading-source">${escapeHtml(v.headingSource)}</small>`;
+    }
+    planMarkup += `<p id="pv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || escapeHtml(v.text)}</p>`;
+  });
+  box.innerHTML = planMarkup;
   restoreScrollAnchorInstant("planScripture", "pv-", preserveOpts?.anchor, activeV);
 }
 function selectPlanChapter(idx) { stopTts(); activePlanIndex = idx; selectedPlanVerse = null; loadPlanDay(); }
@@ -3754,8 +3771,15 @@ async function loadStudyDay(preserveOpts = null) {
   currentStudyVerses = verses;
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion(), activeV = preserveOpts?.targetVerse || selectedStudyVerse;
   const [, , , studyUsfm] = getBookMeta(entry.book);
-  box.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${entry.book} ${entry.chap} (${label})</h3>` +
-    verses.map(v => `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`).join("");
+  let studyMarkup = `<h3 style="margin:0 0 12px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${escapeHtml(entry.book)} ${entry.chap} (${escapeHtml(label)})</h3>`;
+  verses.forEach(v => {
+    if (v.sectionHeading) {
+      studyMarkup += `<h4 class="scripture-section-heading">${escapeHtml(v.sectionHeading)}</h4>`;
+      if (v.headingSource) studyMarkup += `<small class="scripture-heading-source">${escapeHtml(v.headingSource)}</small>`;
+    }
+    studyMarkup += `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || escapeHtml(v.text)}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`;
+  });
+  box.innerHTML = studyMarkup;
   const commPanel = document.getElementById("studyCommentaryPanel");
   if (commPanel) { commPanel.style.display = "none"; commPanel.innerHTML = ""; }
   restoreScrollAnchorInstant("studyScripture", "sv-", preserveOpts?.anchor, activeV);
@@ -4303,6 +4327,10 @@ function highlightSearchTerms(text, query) {
   if (terms.length === 0) return safeText;
   return safeText.replace(new RegExp(`(${terms.join("|")})`, "gi"), `<mark class="search-hit">$1</mark>`);
 }
+function highlightSearchTermsRich(html, query) {
+  return String(html || "").split(/(<a\b[^>]*class="strong-link"[^>]*>[\s\S]*?<\/a>)/gi)
+    .map(part => /^<a\b/i.test(part) ? part : highlightSearchTerms(part, query)).join("");
+}
 function clearSearchResults() { const resBox = document.getElementById("searchResults"); if (resBox) resBox.innerHTML = ""; }
 function renderSearchItems(headingText, items) {
   return `<div class="res-header"><span style="font-size:0.78rem;color:var(--gold-glow);font-weight:700;">${headingText}</span><button class="sm secondary" onclick="clearSearchResults()">✕ Clear</button></div>` + items.join("");
@@ -4347,7 +4375,7 @@ async function searchBible() {
     if (data?.results?.length > 0) {
       resBox.innerHTML = renderSearchItems("Top matches (tap verse to open full chapter):", data.results.slice(0, 12).map(r => {
         const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
-        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})"><strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(stripTags(r.text.replace(/<S>.*?<\/S>/gi, "")), query)}</span></div>`;
+        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})"><strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(formatVerseHtml(r.text, r.book, ver), query)}</span></div>`;
       }));
     } else if (localMatches.length > 0) {
       resBox.innerHTML = renderSearchItems("Local matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`));
