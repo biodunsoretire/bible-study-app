@@ -869,6 +869,7 @@
       vertical-align: super; cursor: pointer;
     }
     .isbe-entity-link { color:var(--gold-glow); text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+    .webster-word-link { color:inherit; text-decoration:none; border-bottom:1px dotted rgba(160,160,160,.28); cursor:pointer; } .webster-word-link:hover,.webster-word-link:focus { background:var(--gold-soft); outline:1px solid var(--gold-primary); border-radius:2px; }
     .isbe-entity-link:focus,.isbe-entity-link:hover { background:var(--gold-soft); outline:1px solid var(--gold-primary); }
     .isbe-modal-backdrop { position:fixed; inset:0; z-index:10050; background:rgba(0,0,0,.72); display:none; align-items:center; justify-content:center; padding:12px; }
     .isbe-modal { width:min(760px,100%); max-height:min(88dvh,900px); overflow:hidden; display:flex; flex-direction:column; background:var(--card-bg); color:var(--text-light); border:1px solid var(--card-border-accent); border-radius:16px; box-shadow:0 18px 60px rgba(0,0,0,.45); }
@@ -1922,8 +1923,14 @@
         <div id="isbeOfflineStatus" style="font-size:0.76rem;color:var(--text-muted);margin-top:7px;">Not saved inside the app yet.</div>
       </div>
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">6. Smith's Bible Dictionary — Full Offline Copy</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Download William Smith's complete dictionary as a searchable UTF-8 text file, or save a copy inside Daily Word 365 for offline lookups. The text edition is hosted by Christian Classics Ethereal Library.</p>
+        <strong style="color:var(--gold-glow);">6. Webster's 1828 Dictionary — Complete Offline Copy</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">The original Noah Webster 1828 dictionary is bundled in this app. Save its complete headword index to this device so any Bible-reader word can open its definition without an internet connection.</p>
+        <button class="secondary full" onclick="downloadWebsterDictionaryOffline()">Save Webster 1828 in App Offline Storage</button>
+        <div id="websterOfflineStatus" style="font-size:0.76rem;color:var(--text-muted);margin-top:7px;">Bundled with the app; not yet indexed on this device.</div>
+      </div>
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">7. Smith's Bible Dictionary — Full Offline Copy</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">The complete 1863 Smith's Bible Dictionary is bundled in the app as alphabetised headword files. Save the bundle inside Daily Word 365 for offline lookups; optional CCEL TXT and PDF copies are also available.</p>
         <div class="grid-2">
           <a class="button-link" href="https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.txt" target="_blank" rel="noopener" download>Download TXT</a>
           <a class="button-link secondary-link" href="https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.pdf" target="_blank" rel="noopener">Download PDF</a>
@@ -3551,20 +3558,21 @@ async function downloadStrongsAndRefOffline() {
 async function downloadSmithDictionaryOffline() {
   const status = document.getElementById("smithOfflineStatus");
   const button = document.querySelector('button[onclick="downloadSmithDictionaryOffline()"]');
-  if (status) status.textContent = "Downloading the complete Smith's Dictionary text...";
+  const letters = "abcdefghijklmnopqrstuvwyz".split("");
+  if (status) status.textContent = "Saving the complete bundled Smith's Dictionary to this device...";
   if (button) button.disabled = true;
   try {
-    const url = "https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.txt";
-    const res = await fetchWithTimeout(url, 60000);
-    if (!res.ok) throw new Error(`Download failed (${res.status})`);
-    const text = await res.text();
-    if (text.length < 100000) throw new Error("The dictionary download was incomplete.");
-    const saved = await idbSet("meta", "smith_dictionary_text", text);
-    if (!saved) throw new Error("Phone storage did not accept the dictionary.");
+    let entries = 0;
+    for (let i = 0; i < letters.length; i++) {
+      const data = await ensureSmithLetterLoaded(letters[i]);
+      entries += Object.keys(data).length;
+      if (status) status.textContent = `Saving Smith's Dictionary offline... ${i + 1} of ${letters.length} letter files.`;
+    }
     await addPackBadge("Smith's Bible Dictionary");
-    if (status) status.textContent = `Saved for offline search (${(text.length / 1024 / 1024).toFixed(2)} MB of text).`;
+    if (status) status.textContent = `✓ Complete Smith's Dictionary saved offline (${entries.toLocaleString()} headwords).`;
+    if (button) button.textContent = "Smith's Dictionary Saved Offline";
   } catch (err) {
-    if (status) status.textContent = "The app could not save the text automatically (the host may block in-app downloads). Use Download TXT above, then keep the file in your phone's Downloads for offline reading.";
+    if (status) status.textContent = `Could not save Smith's Dictionary: ${err.message || "check your connection and try again."}`;
   } finally { if (button) button.disabled = false; }
 }
 function searchSmithOfflineText(text, query) {
@@ -3582,7 +3590,33 @@ function searchSmithOfflineText(text, query) {
   return hits;
 }
 
-function openStrongEntry(code) { switchTab("tools"); switchTool("strong"); document.getElementById("toolQuery").value = code; runToolSearch(); }
+async function openStrongEntry(code) {
+  const modal = document.getElementById("isbeArticleModal"), title = document.getElementById("isbeModalTitle"), body = document.getElementById("isbeModalBody");
+  if (!modal || !body) return;
+  modal.style.display = "flex";
+  title.textContent = `Strong's Lexicon: ${String(code).toUpperCase()}`;
+  body.textContent = "Loading the Hebrew or Greek entry...";
+  try {
+    const dict = await ensureStrongsLoaded();
+    const normalizedCode = String(code).toUpperCase().replace(/^([HG])0+(?=\d)/, "$1");
+    const entry = dict[normalizedCode] || dict[String(code).toUpperCase()];
+    if (!entry) { body.textContent = `No Strong's entry was found for ${code}.`; return; }
+    body.innerHTML = "";
+    const heading = document.createElement("strong");
+    heading.textContent = `${entry.topic || code} — ${entry.lexeme || ""} (${entry.transliteration || ""})`;
+    const definition = document.createElement("div");
+    definition.style.marginTop = "12px";
+    definition.style.whiteSpace = "pre-wrap";
+    definition.textContent = stripTags(entry.definition || entry.short_definition || "No definition is available.");
+    body.append(heading, definition);
+    const note = document.createElement("div");
+    note.style.cssText = "margin-top:12px;font-size:.75rem;color:var(--text-muted);";
+    note.textContent = "James Strong’s Hebrew and Greek dictionary, digitised by Open Scriptures; public-domain source text.";
+    body.appendChild(note);
+  } catch (e) {
+    body.textContent = `The Strong's entry could not be loaded. Connect once to download the lexicon, then it will remain available offline. (${e.message || "Load failed"})`;
+  }
+}
 
 function saveLastAppPosition() {
   try {
@@ -3793,7 +3827,7 @@ async function loadStudyDay(preserveOpts = null) {
       studyMarkup += `<h4 class="scripture-section-heading">${escapeHtml(v.sectionHeading)}</h4>`;
       if (v.headingSource) studyMarkup += `<small class="scripture-heading-source">${escapeHtml(v.headingSource)}</small>`;
     }
-    studyMarkup += `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyISBEEntities(v.html || escapeHtml(v.text))}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`;
+    studyMarkup += `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`;
   });
   box.innerHTML = studyMarkup;
   const commPanel = document.getElementById("studyCommentaryPanel");
@@ -4229,7 +4263,7 @@ function renderVerses(list) {
     } else if (v.paragraphStart && index > 0) flushParagraph();
     const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
     const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyISBEEntities(v.html || escapeHtml(v.text))}</span>`;
+    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
     paragraph.push(verseHtml);
     if (!paragraphMode) { flushParagraph(); }
   });
@@ -4505,11 +4539,23 @@ async function loadCurrentTool(jumpToEnd = false) {
 async function ensureStrongsLoaded() {
   if (strongsCache) return strongsCache;
   const cached = await idbGet("meta", "strongs_dict");
-  if (cached) { strongsCache = cached; return strongsCache; }
-  const res = await fetchWithTimeout("https://bolls.life/static/dictionaries/BDBT.json", 20000);
-  const arr = await res.json(), map = {};
-  arr.forEach(item => { if (item.topic) map[item.topic.toUpperCase()] = item; });
-  strongsCache = map; idbSet("meta", "strongs_dict", map);
+  if (cached && Object.keys(cached).length > 1000) { Object.values(cached).forEach(item => { if (item && item.topic) cached[String(item.topic).toUpperCase().replace(/^([HG])0+(?=\d)/, "$1")] = item; }); strongsCache = cached; return strongsCache; }
+  // Prefer the repository-bundled archive so the lexicon can work without a third-party API.
+  let arr = null;
+  try {
+    const local = await fetchWithTimeout("./strongs.json", 30000);
+    if (local.ok) arr = await local.json();
+  } catch (e) { /* Older deployments may not yet include the bundled archive. */ }
+  if (!Array.isArray(arr) || arr.length < 1000) {
+    const res = await fetchWithTimeout("https://bolls.life/static/dictionaries/BDBT.json", 20000);
+    if (!res.ok) throw new Error("Strong's dictionary is unavailable.");
+    arr = await res.json();
+  }
+  const map = {};
+  arr.forEach(item => { if (item && item.topic) { const topic = String(item.topic).toUpperCase(); map[topic] = item; map[topic.replace(/^([HG])0+(?=\d)/, "$1")] = item; } });
+  if (Object.keys(map).length < 1000) throw new Error("The Strong's dictionary archive appears incomplete.");
+  strongsCache = map;
+  await idbSet("meta", "strongs_dict", map);
   return strongsCache;
 }
 
@@ -4643,6 +4689,111 @@ async function openISBEArticleByKey(key) {
   const articles = await ensureISBELoaded(), article = articles.find(a => a.key === key);
   if (article) { document.getElementById("toolHeader").textContent = `ISBE (1915): ${article.key}`; renderISBEArticle(article); }
 }
+const websterLetterCache = {};
+let websterLoadPromise = null;
+const WEBSTER_1828_PARTS = Array.from({length:14}, (_,i) => `./dictionaries/webster1828-${String(i+1).padStart(2,"0")}.csv`);
+async function loadWebsterDictionary() {
+  if (websterLoadPromise) return websterLoadPromise;
+  websterLoadPromise = (async () => {
+    const parts = await Promise.all(WEBSTER_1828_PARTS.map(url => fetchWithTimeout(url, 60000).then(res => {
+      if (!res.ok) throw new Error("A Webster 1828 data file could not be loaded.");
+      return res.text();
+    })));
+    const byLetter = {};
+    let total = 0;
+    for (const part of parts) {
+      for (const rawLine of part.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line.startsWith('"')) continue;
+        const splitAt = line.indexOf('","');
+        if (splitAt < 2 || !line.endsWith('"')) continue;
+        const word = line.slice(1, splitAt).replace(/""/g, '"').trim().toLowerCase();
+        const definition = line.slice(splitAt + 3, -1).replace(/""/g, '"');
+        const letter = word[0];
+        if (!letter || !/[a-z]/.test(letter)) continue;
+        if (!byLetter[letter]) byLetter[letter] = {};
+        byLetter[letter][word] = definition;
+        total++;
+      }
+    }
+    if (total < 10000) throw new Error("The Webster 1828 archive appears incomplete.");
+    const saved = await Promise.all(Object.entries(byLetter).map(([letter, data]) => idbSet("meta", `webster_1828_${letter}`, data)));
+    if (saved.some(ok => !ok)) throw new Error("Device storage could not save the complete Webster dictionary.");
+    Object.assign(websterLetterCache, byLetter);
+    return {byLetter,total};
+  })().catch(error => { websterLoadPromise = null; throw error; });
+  return websterLoadPromise;
+}
+async function ensureWebsterLetterLoaded(letter) {
+  const key = String(letter || "").toLowerCase()[0];
+  if (!key || !/[a-z]/.test(key)) return {};
+  if (websterLetterCache[key]) return websterLetterCache[key];
+  const saved = await idbGet("meta", `webster_1828_${key}`);
+  if (saved && typeof saved === "object") { websterLetterCache[key] = saved; return saved; }
+  const loaded = await loadWebsterDictionary();
+  return loaded.byLetter[key] || {};
+}
+async function downloadWebsterDictionaryOffline() {
+  const status = document.getElementById("websterOfflineStatus");
+  const button = document.querySelector('button[onclick="downloadWebsterDictionaryOffline()"]');
+  if (status) status.textContent = "Preparing the complete Webster 1828 dictionary for offline use...";
+  if (button) button.disabled = true;
+  try {
+    const loaded = await loadWebsterDictionary();
+    await addPackBadge("Webster's 1828 Dictionary");
+    if (status) status.textContent = `✓ Webster 1828 saved offline (${loaded.total.toLocaleString()} headwords).`;
+    if (button) button.textContent = "Webster 1828 Saved Offline";
+  } catch (e) {
+    if (status) status.textContent = `Could not save Webster 1828: ${e.message || "check your connection and try again."}`;
+  } finally { if (button) button.disabled = false; }
+}
+async function openWebsterEntry(word) {
+  const modal = document.getElementById("isbeArticleModal"), title = document.getElementById("isbeModalTitle"), body = document.getElementById("isbeModalBody");
+  if (!modal || !body) return;
+  modal.style.display = "flex";
+  title.textContent = `Webster's 1828 Dictionary: ${word}`;
+  body.textContent = "Looking up the original Webster 1828 definition...";
+  try {
+    const dict = await ensureWebsterLetterLoaded(word);
+    const definition = dict[String(word).toLowerCase()];
+    if (!definition) { body.textContent = `No Webster 1828 entry was found for “${word}”.`; return; }
+    body.textContent = stripTags(definition.replace(/<\/p>\s*<p[^>]*>/gi, "\n\n"));
+  } catch (e) {
+    body.textContent = `Webster 1828 could not be loaded. Connect once and save the dictionary from Download for offline use. (${e.message || "Load failed"})`;
+  }
+}
+function linkifyWebsterWords(html) {
+  if (!html) return "";
+  const parts = String(html).split(/(<[^>]+>)/g);
+  let insideAnchor = false;
+  return parts.map(part => {
+    if (part.startsWith("<")) {
+      if (/^<a\b/i.test(part)) insideAnchor = true;
+      if (/^<\/a/i.test(part)) insideAnchor = false;
+      return part;
+    }
+    if (insideAnchor || !part) return part;
+    return part.replace(/\b[A-Za-z][A-Za-z'-]*\b/g, word => {
+      const encoded = encodeURIComponent(word.toLowerCase());
+      return `<a class="webster-word-link" role="button" tabindex="0" title="Webster 1828: ${escapeHtml(word)}" onclick="event.stopPropagation();openWebsterEntry(decodeURIComponent('${encoded}'))" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openWebsterEntry(decodeURIComponent('${encoded}'));}">${word}</a>`;
+    });
+  }).join("");
+}
+const smithLetterCache = {};
+async function ensureSmithLetterLoaded(letter) {
+  const key = String(letter || "").toLowerCase();
+  if (!/^[a-z]$/.test(key)) return {};
+  if (smithLetterCache[key]) return smithLetterCache[key];
+  const saved = await idbGet("meta", `smith_dict_${key}`);
+  if (saved && typeof saved === "object") { smithLetterCache[key] = saved; return saved; }
+  const response = await fetchWithTimeout(`./dictionaries/smith/${key}.json`, 20000);
+  if (!response.ok) throw new Error(`Smith's Dictionary (${key.toUpperCase()}) is not available offline yet.`);
+  const data = await response.json();
+  if (!data || typeof data !== "object" || !Object.keys(data).length) throw new Error("Smith's Dictionary file is incomplete.");
+  smithLetterCache[key] = data;
+  await idbSet("meta", `smith_dict_${key}`, data);
+  return data;
+}
 async function runToolSearch() {
   const q = document.getElementById("toolQuery").value.trim(), box = document.getElementById("toolContent"), header = document.getElementById("toolHeader");
   if (!q) return;
@@ -4657,19 +4808,19 @@ async function runToolSearch() {
       box.innerHTML = matches.length === 0 ? "<p>No matching Strong's entry found.</p>" : matches.map(e => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${e.topic}</strong> (${e.lexeme || ""} • ${e.transliteration || ""})<div style="margin-top:4px;font-size:0.88rem;">${e.definition || ""}</div></div>`).join("");
     } catch (e) { box.innerHTML = "<p>Could not load Strong's dictionary. Please check internet or download it in <strong>Download</strong>.</p>"; }
   } else if (currentTool === "webster") {
-    header.textContent = `Dictionary Definition: "${q}"`;
-    const refStore = (await idbGet("meta", "offline_ref")) || {}, saved = refStore[q.toLowerCase()];
+    header.textContent = `Webster's 1828 Dictionary: "${q}"`;
+    box.innerHTML = "<p style='color:var(--text-muted);'>Searching the bundled Webster 1828 dictionary...</p>";
     try {
-      const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 7000);
-      const data = await res.json();
-      if (Array.isArray(data) && data[0]) {
-        const entry = data[0];
-        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${entry.word}</strong> ${entry.phonetic ? `<span style="color:var(--blue-accent);">${entry.phonetic}</span>` : ""}</div>` +
-          entry.meanings.map(m => `<div class="tool-entry"><em style="color:var(--gold-glow);">${m.partOfSpeech}</em><ul style="margin:6px 0 0 18px;padding:0;">${m.definitions.slice(0, 4).map(d => `<li style="margin-bottom:5px;">${d.definition}</li>`).join("")}</ul></div>`).join("");
-      } else if (saved?.webster) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>`;
-      else box.innerHTML = "<p>No dictionary entry found for that word.</p>";
+      const dict = await ensureWebsterLetterLoaded(q);
+      const definition = dict[q.toLowerCase()];
+      if (definition) {
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${escapeHtml(q)}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(stripTags(definition.replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")))}</div><div style="margin-top:10px;font-size:.72rem;color:var(--text-muted);">Noah Webster, *An American Dictionary of the English Language* (1828). Public-domain text; source data distributed under CC BY-SA 4.0.</div></div>`;
+      } else {
+        const similar = Object.keys(dict).filter(word => word.includes(q.toLowerCase())).slice(0, 12);
+        box.innerHTML = similar.length ? `<p>No exact entry. Similar headwords:</p>` + similar.map(word => `<div class="tool-entry" style="cursor:pointer;" onclick="document.getElementById('toolQuery').value='${escapeHtml(word)}';runToolSearch();"><strong>${escapeHtml(word)}</strong></div>`).join("") : `<p>No Webster 1828 entry found for “${escapeHtml(q)}”.</p>`;
+      }
     } catch (e) {
-      box.innerHTML = saved?.webster ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>` : "<p>Offline: word not in core offline cache. Download Core Reference in <strong>Download</strong>.</p>";
+      box.innerHTML = `<p>Webster 1828 could not be loaded. Save the complete dictionary in Download while connected. (${escapeHtml(e.message || "Load failed")})</p>`;
     }
   } else if (currentTool === "isbe") {
     header.textContent = `International Standard Bible Encyclopaedia (1915): "${q}"`;
@@ -4686,31 +4837,34 @@ async function runToolSearch() {
     }
   } else if (currentTool === "smith") {
     header.textContent = `Smith's Bible Dictionary: "${q}"`;
-    box.innerHTML = "<p style='color:var(--text-muted);'>Searching Smith's Dictionary...</p>";
-    const offlineSmithText = await idbGet("meta", "smith_dictionary_text");
-    if (typeof offlineSmithText === "string" && offlineSmithText.length > 100000) {
-      const offlineHits = searchSmithOfflineText(offlineSmithText, q);
-      if (offlineHits.length) {
-        box.innerHTML = `<p style="color:var(--text-muted);">Offline results from Smith's Bible Dictionary:</p>` + offlineHits.map((entry, i) => `<div class="tool-entry"><strong style="color:var(--gold-glow);">Smith's Dictionary — Match ${i + 1}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(entry)}</div></div>`).join("");
-      } else {
-        box.innerHTML = `<p>No offline Smith's Dictionary match for “${escapeHtml(q)}”. Try a shorter word or alternate spelling.</p>`;
-      }
-      return;
-    }
+    box.innerHTML = "<p style='color:var(--text-muted);'>Searching the bundled Smith's Dictionary...</p>";
     try {
-      const url = `https://myselahh.com/api/v1/dictionary?q=${encodeURIComponent(q)}&source=SMI&limit=8`;
-      const res = await fetchWithTimeout(url, 9000);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const payload = await res.json();
-      const entries = payload?.data ? (Array.isArray(payload.data) ? payload.data : [payload.data]) : [];
-      const html = entries.map(entry => {
-        const defs = (entry.definitions || []).filter(d => d.source === "SMI" || !d.source);
-        const definition = defs.map(d => d.definition).filter(Boolean).join("\n\n") || entry.definition || "";
-        return definition ? `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.02em;">${escapeHtml(entry.name || entry.slug || q)}</strong><div style="margin-top:8px;white-space:pre-line;">${escapeHtml(definition)}</div></div>` : "";
-      }).filter(Boolean).join("");
-      box.innerHTML = html || `<p>No Smith's Dictionary entry was returned for “${escapeHtml(q)}”. Try a shorter topic or alternate spelling.</p>`;
+      const dict = await ensureSmithLetterLoaded(q.trim()[0]);
+      const normalise = value => String(value || "").toUpperCase().replace(/[^A-Z0-9]+/g, "");
+      const needle = normalise(q);
+      let matches = [];
+      if (dict[needle]) matches = [[needle, dict[needle]]];
+      else matches = Object.entries(dict).filter(([name, entry]) =>
+        normalise(name).includes(needle) ||
+        (entry.definitions || []).some(def => String(def.text || "").toLowerCase().includes(q.toLowerCase()))
+      ).slice(0, 8);
+      if (!matches.length) {
+        box.innerHTML = `<p>No Smith's Dictionary entry found for “${escapeHtml(q)}”. Try another spelling or a shorter term.</p>`;
+        return;
+      }
+      box.innerHTML = matches.map(([name, entry]) => {
+        const definitions = (entry.definitions || []).map(def => def.text || "").filter(Boolean).join("\n\n");
+        const refs = (entry.scripture_refs || []).map(ref => ref.reference || ref.original || "").filter(Boolean);
+        return `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.02em;">${escapeHtml(entry.name || name)}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(definitions || "No definition text is available.")}</div>${refs.length ? `<div style="margin-top:8px;font-size:.78rem;color:var(--text-muted);">Scripture references: ${escapeHtml(refs.slice(0, 18).join("; "))}</div>` : ""}</div>`;
+      }).join("") + '<div style="margin-top:10px;font-size:.72rem;color:var(--text-muted);">William Smith, 1863 (public-domain text); parsed dataset by NEUU, CC BY 4.0.</div>';
     } catch (e) {
-      box.innerHTML = `<p>Smith's Dictionary could not be reached right now. You can also consult William Smith's public-domain dictionary at <a href="https://www.ccel.org/ccel/smith_w/bibledict" target="_blank" rel="noopener">Christian Classics Ethereal Library</a>.</p>`;
+      const offlineSmithText = await idbGet("meta", "smith_dictionary_text");
+      if (typeof offlineSmithText === "string" && offlineSmithText.length > 100000) {
+        const hits = searchSmithOfflineText(offlineSmithText, q);
+        box.innerHTML = hits.length ? hits.map((entry, i) => `<div class="tool-entry"><strong>Smith's Dictionary — Match ${i+1}</strong><div style="white-space:pre-wrap;margin-top:8px;">${escapeHtml(entry)}</div></div>`).join("") : `<p>No offline Smith's Dictionary match for “${escapeHtml(q)}”.</p>`;
+      } else {
+        box.innerHTML = `<p>Smith's Dictionary could not be loaded. Connect once to cache its letter file for offline use. (${escapeHtml(e.message || "Load failed")})</p>`;
+      }
     }
   }
 }
