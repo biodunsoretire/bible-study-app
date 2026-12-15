@@ -520,6 +520,51 @@
       border: 1px solid var(--btn-sec-border);
     }
     .wheeler-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; margin-bottom: 10px; }
+
+
+    /* Compact, single-row section headings and chapter selectors */
+    .sec-head { flex-wrap: nowrap; min-width: 0; }
+    .sec-head h2 { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 0.98rem; }
+    .sec-head-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+    .sec-head-actions button { padding: 5px 7px; font-size: 0.68rem; white-space: nowrap; }
+    #planPills { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; }
+    #planPills .chap-pill { display:flex; justify-content:center; min-width:0; padding:6px 2px; margin:0; font-size:0.67rem; white-space:nowrap; }
+    .wheeler-grid { grid-template-columns: 1.2fr 0.8fr 0.8fr; }
+    .wheel-scroll { padding: 38px 0; scroll-padding-block: 38px; }
+    .wheel-item { height:36px; }
+    .reader-actions { padding:6px; }
+    .reader-action-group { width:100%; display:flex; align-items:center; gap:5px; flex-wrap:nowrap; min-width:0; }
+    .reader-action-group button { padding:5px 7px; font-size:0.68rem; white-space:nowrap; }
+    .range-end-select { width:auto; min-width:52px; max-width:65px; padding:5px 3px; border-radius:8px; font-size:0.68rem; }
+    #highlightSwatchesWrap { display:inline-flex; gap:3px; padding:2px 3px; flex:0 0 auto; }
+    #highlightSwatchesWrap .hl-dot { width:12px; height:12px; }
+    .tts-controls { flex-wrap:nowrap; gap:3px; }
+    @media (max-width:380px) {
+      .sec-head h2 { font-size:0.85rem; }
+      .sec-head-actions button { padding:4px 5px; font-size:0.62rem; }
+      #planPills .chap-pill { font-size:0.61rem; }
+      .reader-action-group { gap:3px; }
+      .reader-action-group button { padding:4px 5px; font-size:0.62rem; }
+      .range-end-select { min-width:46px; max-width:52px; font-size:0.62rem; }
+      .hl-swatches { gap:2px; padding:2px; }
+    }
+
+
+    /* Keep each section's heading and its first navigation/control row visible */
+    #view-reader > .sec-head,
+    #view-plan5 > .sec-head,
+    #view-memory > .sec-head,
+    #view-study1 > .sec-head,
+    #view-tools > .sec-head,
+    #view-download > .sec-head {
+      position: sticky; top: 0; z-index: 80;
+      background: var(--card-bg); padding: 8px 0;
+      border-bottom: 1px solid var(--card-border);
+    }
+    #view-reader > .reader-sticky-hud { position: sticky; top: 50px; z-index: 75; }
+
+    .card.section-has-fixed-rows { overflow: visible; }
+    .section-pinned-row { box-shadow: 0 5px 8px -9px rgba(0,0,0,.55); }
     .wheel-box {
       background: var(--surface-bg); border: 1px solid var(--card-border-accent);
       border-radius: 14px; padding: 6px;
@@ -1233,7 +1278,7 @@
     </div>
 
     <div id="navMode-dropdown">
-      <div class="reader-nav-selects" style="display:grid;grid-template-columns:1.15fr 0.8fr 0.9fr;gap:6px;margin-bottom:8px;">
+      <div class="reader-nav-selects" style="display:grid;grid-template-columns:0.9fr 1.25fr 0.8fr;gap:6px;margin-bottom:8px;">
         <select id="readBook" onchange="updateReadChapters()" aria-label="Book"></select>
         <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
         <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
@@ -1249,6 +1294,10 @@
         <div class="wheel-box">
           <div class="wheel-label">Chapter</div>
           <div id="wheelChapScroll" class="wheel-scroll" onscroll="onWheelScroll('chap')"></div>
+        </div>
+        <div class="wheel-box">
+          <div class="wheel-label">Verse</div>
+          <div id="wheelVerseScroll" class="wheel-scroll" onscroll="onWheelScroll('verse')"></div>
         </div>
       </div>
     </div>
@@ -1282,25 +1331,19 @@
       <div id="searchResults"></div>
     </div>
 
-    <div class="action-strip">
-      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-        <select id="passageActionMode" class="hud-sel" onchange="onPassageActionModeChange(this.value)" title="Copy or Highlight">
-          <option value="copy">Action: Copy</option>
-          <option value="highlight">Action: Highlight</option>
-        </select>
-        <span id="highlightSwatchesWrap" class="hl-swatches" style="display:none;">
+    <div class="action-strip reader-actions">
+      <div class="reader-action-group">
+        <button class="sm secondary" onclick="runPassageAction('highlight')">Highlight</button>
+        <span id="highlightSwatchesWrap" class="hl-swatches">
           <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold"></div>
           <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue"></div>
           <div class="hl-dot hl-green" id="hlDot-green" onclick="selectHighlightColor('green')" title="Green"></div>
           <div class="hl-dot hl-rose" id="hlDot-rose" onclick="selectHighlightColor('rose')" title="Rose"></div>
           <div class="hl-dot hl-clear" id="hlDot-clear" onclick="selectHighlightColor('')" title="Clear">✕</div>
+          <select id="highlightRangeEnd" class="range-end-select" aria-label="Highlight ending verse"></select>
         </span>
-      </div>
-      <div style="display:flex;align-items:center;gap:5px;">
-        <button class="sm secondary" onclick="runPassageAction('verse')">Verse</button>
-        <label class="range-control" id="copyRangeEndWrap">Copy to <select id="copyRangeEnd" aria-label="Copy range ending verse"></select></label>
-        <label class="range-control" id="highlightRangeEndWrap" style="display:none;">Highlight to <select id="highlightRangeEnd" aria-label="Highlight range ending verse"></select></label>
-        <button class="sm secondary" onclick="runPassageAction('range')">Range</button>
+        <button class="sm secondary" onclick="runPassageAction('copy')">Copy</button>
+        <select id="copyRangeEnd" class="range-end-select" aria-label="Copy ending verse"></select>
         <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
       </div>
     </div>
@@ -1316,15 +1359,11 @@
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option>
         </select>
-        <select id="readerPlayMode" class="tts-rate" aria-label="Playback mode"><option value="verse">Verse</option><option value="continuous">Continuous</option></select>
-        <button class="sm" onclick="playReaderMode()" title="Play selected verse or continuous reading">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Play
-        </button>
-        <label class="range-control">Play to <select id="audioRangeEnd" aria-label="Play range ending verse"></select></label>
-        <button class="sm secondary" onclick="playReaderRangeAudio()" title="Play selected verse through ending verse">Range</button>
-        <button class="sm secondary" onclick="pauseResumeTts()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        </button>
+        <select id="readerPlayMode" class="tts-rate" aria-label="Playback mode"><option value="verse">▶ Verse</option><option value="continuous">▶ Continuous</option></select>
+        <button class="sm" onclick="playReaderMode()" title="Play selected verse or continuous reading">▶ Play</button>
+        <select id="audioRangeEnd" class="range-end-select" aria-label="Play range ending verse"></select>
+        <button class="sm secondary" onclick="playReaderRangeAudio()" title="Play selected verse through ending verse">▶ Range</button>
+        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">Pause</button>
         <button class="sm secondary" onclick="stopTts()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
@@ -1387,9 +1426,7 @@
         <button class="sm" onclick="playPlanChapterAudio()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
         </button>
-        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        </button>
+        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">Pause</button>
         <button class="sm secondary" onclick="stopTts()" title="Stop">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
@@ -1449,10 +1486,10 @@
       </h2>
       <div class="sec-head-actions">
         <button class="sm secondary" onclick="changeMemWeek(-1)">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
         </button>
         <button class="sm" onclick="changeMemWeek(1)">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          Next<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </button>
         <button class="fs-btn" id="fsBtn-memory" onclick="toggleSectionFullscreen('memory')">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
@@ -1462,10 +1499,12 @@
     <div class="pill-badge fs-hide-in-fs" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
     <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700; font-size:0.9rem;">Genesis 1:1</div>
     <div id="memText" class="mem-box">Loading verse...</div>
-    <div class="grid-3 fs-hide-in-fs">
+    <div class="grid-2 fs-hide-in-fs">
       <button class="secondary" onclick="playMemoryAudio()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Listen
       </button>
+      <button class="secondary" onclick="pauseResumeTts()" title="Pause or resume from the current speaking position">Pause / Resume</button>
+      <button class="secondary" onclick="stopTts()">Stop</button>
       <button class="secondary" onclick="toggleHideVerse()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Hide/Show
       </button>
@@ -1589,9 +1628,7 @@
         <button class="sm" onclick="playStudyChapterAudio()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
         </button>
-        <button class="sm secondary" onclick="pauseResumeTts()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        </button>
+        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">Pause</button>
         <button class="sm secondary" onclick="stopTts()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
@@ -1645,6 +1682,7 @@
         <span>Ministry Study Tools</span>
       </h2>
       <div class="sec-head-actions">
+        <button class="comm-link-btn" onclick="switchTab('study1')" title="Return to Deep Study">Deep Study</button>
         <button class="fs-btn" id="fsBtn-tools" onclick="toggleSectionFullscreen('tools')">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
         </button>
@@ -1692,9 +1730,7 @@
         <button class="sm" onclick="playToolsAudio()" title="Play Commentary or Dictionary Entry">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
         </button>
-        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        </button>
+        <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">Pause</button>
         <button class="sm secondary" onclick="stopTts()" title="Stop">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
@@ -2291,80 +2327,86 @@ function onNavigatorModeChange(mode) {
 function renderWheelerControls(repositionScroll = true) {
   const bName = document.getElementById("readBook").value || "John";
   const cNum = Number(document.getElementById("readChap").value || 1);
+  const selectedV = Number(selectedReaderVerse || 1);
   const bScroll = document.getElementById("wheelBookScroll");
   const cScroll = document.getElementById("wheelChapScroll");
-  if (!bScroll || !cScroll) return;
-  bScroll.innerHTML = BOOKS.map(([, name]) =>
-    `<div class="wheel-item ${name === bName ? "active" : ""}" data-book="${name}" onclick="pickWheelBook('${name}')">${name}</div>`
+  const vScroll = document.getElementById("wheelVerseScroll");
+  if (!bScroll || !cScroll || !vScroll) return;
+  bScroll.innerHTML = BOOKS.map(([, name, , abbr]) =>
+    `<div class="wheel-item ${name === bName ? "active" : ""}" data-book="${name}" onclick="pickWheelBook('${name}')">${abbr || name.slice(0,3)}</div>`
   ).join("");
   const maxChap = getBookMeta(bName)[2];
-  cScroll.innerHTML = Array.from({ length: maxChap }, (_, i) => i + 1).map(ch =>
-    `<div class="wheel-item ${ch === cNum ? "active" : ""}" data-chap="${ch}" onclick="pickWheelChap(${ch})">Ch ${ch}</div>`
+  cScroll.innerHTML = Array.from({length:maxChap},(_,i)=>i+1).map(ch =>
+    `<div class="wheel-item ${ch === cNum ? "active" : ""}" data-chap="${ch}" onclick="pickWheelChap(${ch})">${ch}</div>`
+  ).join("");
+  const maxVerse = currentLoadedVerses?.length ? currentLoadedVerses[currentLoadedVerses.length-1].verse : 1;
+  vScroll.innerHTML = Array.from({length:maxVerse},(_,i)=>i+1).map(v =>
+    `<div class="wheel-item ${v === selectedV ? "active" : ""}" data-verse="${v}" onclick="pickWheelVerse(${v})">${v}</div>`
   ).join("");
   if (repositionScroll) {
     suppressChapWheelSync = true;
-    const activeBookEl = bScroll.querySelector(".wheel-item.active");
-    if (activeBookEl) bScroll.scrollTop = Math.max(0, activeBookEl.offsetTop - 38);
-    const activeChapEl = cScroll.querySelector(".wheel-item.active");
-    if (activeChapEl) cScroll.scrollTop = Math.max(0, activeChapEl.offsetTop - 38);
-    setTimeout(() => { suppressChapWheelSync = false; }, 180);
+    [["wheelBookScroll","book",bName],["wheelChapScroll","chap",String(cNum)],["wheelVerseScroll","verse",String(selectedV)]].forEach(([id,kind,value])=>{
+      const box=document.getElementById(id);
+      const el=box?.querySelector(`.wheel-item.active`);
+      if(el) box.scrollTop = el.offsetTop - box.offsetTop - (box.clientHeight-el.offsetHeight)/2;
+    });
+    setTimeout(()=>{ suppressChapWheelSync=false; },280);
   }
 }
 function pickWheelBook(name) {
-  clearTimeout(wheelSyncTimer);
-  suppressChapWheelSync = true;
-  selectedReaderVerse = 1;
-  document.getElementById("readBook").value = name;
-  updateReadChapters({ targetVerse: 1, scrollTop: true });
-  renderWheelerControls(true);
+  if (!BOOKS.some(b=>b[1]===name)) return;
+  stopTts(); selectedReaderVerse=1;
+  document.getElementById("readBook").value=name;
+  const meta=getBookMeta(name), chap=document.getElementById("readChap");
+  chap.innerHTML=Array.from({length:meta[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  chap.value="1";
+  renderWheelerControls(false);
+  loadReadChapter({targetVerse:1,scrollTop:true});
 }
 function pickWheelChap(ch) {
-  clearTimeout(wheelSyncTimer);
-  suppressChapWheelSync = true;
-  const targetChap = Number(ch) || 1;
-  selectedReaderVerse = 1;
-  document.getElementById("readChap").value = targetChap;
+  const target=Math.max(1,Number(ch)||1);
+  stopTts(); selectedReaderVerse=1;
+  document.getElementById("readChap").value=String(target);
+  renderWheelerControls(false);
+  loadReadChapter({targetVerse:1,scrollTop:true});
+}
+function pickWheelVerse(v) {
+  const target=Math.max(1,Number(v)||1);
+  selectReaderVerse(target);
+  const from=document.getElementById("readVerseFrom");
+  if(from) from.value=String(target);
+  syncRangeEndOptions();
   renderWheelerControls(true);
-  loadReadChapter({ targetVerse: 1, scrollTop: true });
+}
+function closestWheelItem(box) {
+  if(!box) return null;
+  const center=box.getBoundingClientRect().top+box.clientHeight/2;
+  let best=null,dist=Infinity;
+  box.querySelectorAll(".wheel-item").forEach(el=>{
+    const r=el.getBoundingClientRect(),d=Math.abs((r.top+r.height/2)-center);
+    if(d<dist){dist=d;best=el;}
+  });
+  return best;
 }
 function onWheelScroll(kind) {
-  if (kind === "chap" && suppressChapWheelSync) return;
+  if(suppressChapWheelSync) return;
   clearTimeout(wheelSyncTimer);
-  wheelSyncTimer = setTimeout(() => {
-    if (kind === "book") {
-      const box = document.getElementById("wheelBookScroll");
-      if (!box) return;
-      const idx = Math.min(BOOKS.length - 1, Math.max(0, Math.round((box.scrollTop - 38 + 18) / 36)));
-      const name = BOOKS[idx][1];
-      if (document.getElementById("readBook").value !== name) {
-        const bookBox = document.getElementById("wheelBookScroll");
-        bookBox.querySelectorAll(".wheel-item").forEach(el => el.classList.toggle("active", el.dataset.book === name));
-        document.getElementById("readBook").value = name;
-        const meta = getBookMeta(name);
-        const chap = document.getElementById("readChap");
-        chap.innerHTML = Array.from({length:meta[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join("");
-        chap.value = "1";
-        selectedReaderVerse = 1;
-        renderWheelerControls(true);
-        loadReadChapter({targetVerse:1,scrollTop:true});
-      }
-    } else {
-      if (suppressChapWheelSync) return;
-      const box = document.getElementById("wheelChapScroll");
-      if (!box) return;
-      const bName = document.getElementById("readBook").value || "John";
-      const maxChap = getBookMeta(bName)[2];
-      const ch = Math.min(maxChap, Math.max(1, Math.round((box.scrollTop - 38 + 18) / 36) + 1));
-      if (Number(document.getElementById("readChap").value) !== ch) {
-        selectedReaderVerse = 1;
-        document.getElementById("readChap").value = ch;
-        box.querySelectorAll(".wheel-item").forEach(el => {
-          el.classList.toggle("active", Number(el.dataset.chap) === ch);
-        });
-        loadReadChapter({ targetVerse: 1, scrollTop: true });
-      }
+  wheelSyncTimer=setTimeout(()=>{
+    if(suppressChapWheelSync) return;
+    const id=kind==="book"?"wheelBookScroll":kind==="chap"?"wheelChapScroll":"wheelVerseScroll";
+    const item=closestWheelItem(document.getElementById(id));
+    if(!item) return;
+    if(kind==="book" && item.dataset.book) {
+      const name=item.dataset.book;
+      if(document.getElementById("readBook").value!==name) pickWheelBook(name);
+    } else if(kind==="chap" && item.dataset.chap) {
+      const ch=Number(item.dataset.chap);
+      if(Number(document.getElementById("readChap").value)!==ch) pickWheelChap(ch);
+    } else if(kind==="verse" && item.dataset.verse) {
+      const v=Number(item.dataset.verse);
+      if(Number(selectedReaderVerse)!==v) pickWheelVerse(v);
     }
-  }, 150);
+  },220);
 }
 function parseAndJumpPassageText(rawText) {
   const cleaned = String(rawText || "").replace(/\b(chapter|verse)\b/gi, " ").replace(/\s+/g, " ").trim();
@@ -2475,18 +2517,17 @@ function toggleSectionFullscreen(sectionId) {
 function onPassageActionModeChange(mode) {
   const wrap = document.getElementById("highlightSwatchesWrap");
   if (wrap) wrap.style.display = mode === "highlight" ? "inline-flex" : "none";
-  const copyEnd = document.getElementById("copyRangeEndWrap");
-  const highlightEnd = document.getElementById("highlightRangeEndWrap");
-  if (copyEnd) copyEnd.style.display = mode === "copy" ? "inline-flex" : "none";
-  if (highlightEnd) highlightEnd.style.display = mode === "highlight" ? "inline-flex" : "none";
 }
-function runPassageAction(scope) {
-  const mode = document.getElementById("passageActionMode")?.value || "copy";
-  if (mode === "highlight") {
-    if (scope === "verse") highlightSelectedVerse();
+function runPassageAction(action) {
+  const isHighlight = action === "highlight";
+  const endId = isHighlight ? "highlightRangeEnd" : "copyRangeEnd";
+  const range = getSelectedVerseRange(endId);
+  if (!range) return;
+  if (isHighlight) {
+    if (range.start === range.end) highlightSelectedVerse();
     else highlightPassageRange();
   } else {
-    if (scope === "verse") copySelectedVerse();
+    if (range.start === range.end) copySelectedVerse();
     else copyPassageRange();
   }
 }
@@ -2532,7 +2573,7 @@ function highlightPassageRange() {
   const b = document.getElementById("readBook").value;
   const c = Number(document.getElementById("readChap").value);
   const ver = getVersion();
-  const range = getSelectedVerseRange(document.getElementById("passageActionMode")?.value === "highlight" ? "highlightRangeEnd" : "copyRangeEnd");
+  const range = getSelectedVerseRange("highlightRangeEnd");
   if (!range) return;
   const { start, end } = range;
   const map = getChapterHighlights(b, c, ver);
@@ -2574,7 +2615,7 @@ function copyPassageRange() {
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
   const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
-  const range = getSelectedVerseRange(document.getElementById("passageActionMode")?.value === "highlight" ? "highlightRangeEnd" : "copyRangeEnd");
+  const range = getSelectedVerseRange("copyRangeEnd");
   if (!range) return;
   const { start, end } = range;
   const slice = currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end);
@@ -2674,6 +2715,7 @@ let ttsQueue = [], ttsIndex = 0, ttsActiveContext = null;
 let ttsRate = Number(localStorage.getItem("dw_ttsRate") || 1.0);
 let ttsPreferredVoice = localStorage.getItem("dw_ttsVoice") || "AUTO";
 let ttsIsPaused = false, ttsSessionId = 0;
+let ttsCurrentText = "", ttsCurrentChar = 0, ttsCurrentMeta = null, ttsResumeCurrent = null, ttsPauseCancel = false;
 let readerContinuousActive = false;
 
 function populateAndroidVoices() {
@@ -2721,21 +2763,41 @@ function clearSpeakingHighlights() {
   document.querySelectorAll(".speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
 }
 function stopTts() {
-  ttsSessionId++; ttsQueue = []; ttsIndex = 0; ttsIsPaused = false; readerContinuousActive = false;
+  ttsSessionId++; ttsQueue=[]; ttsIndex=0; ttsIsPaused=false; readerContinuousActive=false;
+  ttsCurrentText=""; ttsCurrentChar=0; ttsCurrentMeta=null; ttsResumeCurrent=null; ttsPauseCancel=false;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   clearSpeakingHighlights();
-  if (ttsActiveContext) { setTtsStatus(ttsActiveContext, "Stopped"); ttsActiveContext = null; }
+  if (ttsActiveContext) { setTtsStatus(ttsActiveContext,"Stopped"); ttsActiveContext=null; }
 }
 function pauseResumeTts() {
-  if (!("speechSynthesis" in window)) return;
-  if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-    window.speechSynthesis.pause(); ttsIsPaused = true;
-    if (ttsActiveContext) setTtsStatus(ttsActiveContext, "Paused");
-  } else if (window.speechSynthesis.paused || ttsIsPaused) {
-    window.speechSynthesis.resume(); ttsIsPaused = false;
+  if (!("speechSynthesis" in window) || !ttsActiveContext || !ttsQueue.length) {
+    showToast("Start playback before using Pause.");
+    return;
+  }
+  const synth=window.speechSynthesis;
+  if (!ttsIsPaused) {
+    ttsIsPaused=true;
+    if (synth.speaking && typeof synth.pause==="function") {
+      synth.pause();
+      if (synth.paused) {
+        if (ttsActiveContext) setTtsStatus(ttsActiveContext,"Paused");
+        return;
+      }
+    }
+    // Android WebView fallback: cancel the active utterance and resume from its
+    // most recently reported character boundary instead of restarting the verse.
+    if (synth.speaking && ttsCurrentText) {
+      ttsPauseCancel=true;
+      synth.cancel();
+    }
+    if (ttsActiveContext) setTtsStatus(ttsActiveContext,"Paused");
+  } else {
+    ttsIsPaused=false;
+    if (synth.paused) synth.resume();
+    else if (typeof ttsResumeCurrent==="function") ttsResumeCurrent();
     if (ttsActiveContext && ttsQueue[ttsIndex]) {
-      const label = ttsQueue[ttsIndex].label || `Verse ${ttsQueue[ttsIndex].verse}`;
-      setTtsStatus(ttsActiveContext, `Reading ${label}`);
+      const label=ttsQueue[ttsIndex].label || `Verse ${ttsQueue[ttsIndex].verse}`;
+      setTtsStatus(ttsActiveContext,`Reading ${label}`);
     }
   }
 }
@@ -2756,36 +2818,43 @@ function pickBestAndroidVoice(ver) {
 }
 function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglish = false) {
   if (!("speechSynthesis" in window)) { showToast("Text-to-Speech is not supported in this browser."); return; }
-  if (!itemsList || itemsList.length === 0) return;
+  if (!itemsList || !itemsList.length) return;
   stopTts();
-  const session = ++ttsSessionId;
-  ttsActiveContext = context; ttsQueue = itemsList; ttsIndex = 0;
-  const ver = forceEnglish ? "KJV" : getVersion();
-  const voice = pickBestAndroidVoice(ver);
-  const hasNativeYor = voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
+  const session=++ttsSessionId;
+  ttsActiveContext=context; ttsQueue=itemsList; ttsIndex=0; ttsIsPaused=false;
+  const ver=forceEnglish?"KJV":getVersion();
+  const voice=pickBestAndroidVoice(ver);
+  const hasNativeYor=voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
   function speakNext() {
-    if (session !== ttsSessionId) return;
-    if (ttsIndex >= ttsQueue.length) {
-      if (context === "reader" && readerContinuousActive) {
-        loadNextReaderTtsChapter(session, speakNext);
-        return;
-      }
-      clearSpeakingHighlights(); setTtsStatus(context, "Finished Reading"); ttsActiveContext = null; return;
+    if(session!==ttsSessionId || ttsIsPaused) return;
+    if(ttsIndex>=ttsQueue.length) {
+      if(context==="reader" && readerContinuousActive) { loadNextReaderTtsChapter(session,speakNext); return; }
+      clearSpeakingHighlights(); setTtsStatus(context,"Finished Reading"); ttsActiveContext=null;
+      ttsCurrentText=""; ttsResumeCurrent=null; return;
     }
-    const item = ttsQueue[ttsIndex];
+    const item=ttsQueue[ttsIndex];
     clearSpeakingHighlights();
-    const domId = item.domId || `${idPrefix}${item.verse}`;
-    const verseEl = document.getElementById(domId);
-    if (verseEl) { verseEl.classList.add("speaking-verse"); verseEl.scrollIntoView({ behavior: "smooth", block: "center" }); }
-    const statusLabel = item.label || `Verse ${item.verse} of ${ttsQueue[ttsQueue.length - 1].verse}`;
-    setTtsStatus(context, `Reading ${statusLabel}`);
-    const spokenText = (ver === "YOR" && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text;
-    const utter = new SpeechSynthesisUtterance(spokenText);
-    utter.rate = ttsRate;
-    if (voice) utter.voice = voice;
-    utter.onend = () => { if (session === ttsSessionId) { ttsIndex++; speakNext(); } };
-    utter.onerror = () => { if (session === ttsSessionId) { ttsIndex++; speakNext(); } };
-    window.speechSynthesis.speak(utter);
+    const domId=item.domId || `${idPrefix}${item.verse}`;
+    const verseEl=document.getElementById(domId);
+    if(verseEl){verseEl.classList.add("speaking-verse");verseEl.scrollIntoView({behavior:"smooth",block:"center"});}
+    const statusLabel=item.label || `Verse ${item.verse} of ${ttsQueue[ttsQueue.length-1].verse}`;
+    setTtsStatus(context,`Reading ${statusLabel}`);
+    const spokenText=(ver==="YOR" && !hasNativeYor)?normalizeYorubaForTts(item.text):item.text;
+    ttsCurrentText=spokenText; ttsCurrentChar=0;
+    ttsCurrentMeta={session,item,context,statusLabel};
+    const speakFrom=(offset=0)=>{
+      if(session!==ttsSessionId || ttsIsPaused) return;
+      const remaining=spokenText.slice(Math.max(0,offset));
+      if(!remaining.trim()){ttsIndex++;speakNext();return;}
+      const utter=new SpeechSynthesisUtterance(remaining);
+      utter.rate=ttsRate; if(voice) utter.voice=voice;
+      utter.onboundary=(ev)=>{if(session===ttsSessionId && Number.isFinite(ev.charIndex)) ttsCurrentChar=Math.max(0,offset+ev.charIndex);};
+      utter.onend=()=>{if(session===ttsSessionId && !ttsPauseCancel){ttsCurrentChar=spokenText.length;ttsIndex++;ttsResumeCurrent=null;speakNext();}};
+      utter.onerror=()=>{if(session!==ttsSessionId)return;if(ttsPauseCancel){ttsPauseCancel=false;return;} if(!ttsIsPaused){ttsIndex++;speakNext();}};
+      ttsResumeCurrent=()=>{ttsPauseCancel=false;speakFrom(ttsCurrentChar);};
+      window.speechSynthesis.speak(utter);
+    };
+    speakFrom(0);
   }
   speakNext();
 }
@@ -2850,16 +2919,9 @@ function playReaderFullChapterAudio() {
 function playPlanChapterAudio() { if (currentPlanVerses?.length) startTtsSequence("plan", currentPlanVerses, "planScripture", "pv-"); }
 function playStudyChapterAudio() { if (currentStudyVerses?.length) startTtsSequence("study", currentStudyVerses, "studyScripture", "sv-"); }
 function playMemoryAudio() {
-  const txt = document.getElementById("memText").textContent.replace(/^"|"$/g, "");
-  if (!txt || txt.startsWith("Loading")) return;
-  stopTts();
-  const ver = getVersion();
-  const voice = pickBestAndroidVoice(ver);
-  const hasNativeYor = voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
-  const utter = new SpeechSynthesisUtterance((ver === "YOR" && !hasNativeYor) ? normalizeYorubaForTts(txt) : txt);
-  utter.rate = ttsRate;
-  if (voice) utter.voice = voice;
-  window.speechSynthesis.speak(utter);
+  const txt=document.getElementById("memText").textContent.replace(/^"|"$/g,"");
+  if(!txt || txt.startsWith("Loading")) return;
+  startTtsSequence("memory",[{verse:1,text:txt,label:"Memory Verse",domId:"memText"}],"memText","");
 }
 
 // --- PLAY & STOP FOR COMMENTARY, DICTIONARY & CONCORDANCE ---
@@ -3206,6 +3268,11 @@ function saveLastAppPosition() {
       chapter: Number(document.getElementById("readChap")?.value || 1),
       verse: Number(selectedReaderVerse || 1),
       planDay: Number(planDay || 1), studyDay: Number(studyDay || 1), memWeek: Number(memWeek || 1),
+      readAnchor: captureScrollAnchor("readScripture"),
+      planAnchor: captureScrollAnchor("planScripture"),
+      studyAnchor: captureScrollAnchor("studyScripture"),
+      planVerse: Number(selectedPlanVerse || 1),
+      studyVerse: Number(selectedStudyVerse || 1),
       savedAt: Date.now()
     };
     localStorage.setItem("dw_lastPosition", JSON.stringify(state));
@@ -3226,12 +3293,41 @@ function restoreLastAppPosition() {
       selectedReaderVerse = Math.max(1, state.verse || 1);
     }
     if (state.tab && ALL_SECTIONS.includes(state.tab)) activeSectionTab = state.tab;
+    return state;
   } catch (e) { /* ignore stale saved state */ }
+  return null;
 }
 window.addEventListener("pagehide", saveLastAppPosition);
 window.addEventListener("beforeunload", saveLastAppPosition);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveLastAppPosition(); });
 
+
+function pinFirstThreeSectionRows(sectionId) {
+  const card=document.getElementById(`view-${sectionId}`);
+  if(!card) return;
+  card.classList.add("section-has-fixed-rows");
+  const rows=Array.from(card.children).filter(el=>{
+    if(el.classList.contains("fs-mini-hud")) return false;
+    const st=window.getComputedStyle(el);
+    return st.display!=="none" && el.offsetHeight>0;
+  }).slice(0,3);
+  let top=0;
+  rows.forEach((el,index)=>{
+    el.classList.add("section-pinned-row");
+    el.style.position="sticky";
+    el.style.top=`${top}px`;
+    el.style.zIndex=String(90-index);
+    el.style.background="var(--card-bg)";
+    top+=el.getBoundingClientRect().height;
+  });
+}
+function pinVisibleSectionRows() {
+  const visible=ALL_SECTIONS.find(id=>{
+    const el=document.getElementById(`view-${id}`);
+    return el && el.style.display!=="none";
+  });
+  if(visible) pinFirstThreeSectionRows(visible);
+}
 function switchTab(tab) {
   stopTts();
   exitAllFullscreenModes();
@@ -3245,6 +3341,7 @@ function switchTab(tab) {
   if (tab === "reader") { onNavigatorModeChange(currentNavigatorMode); updateReaderHudLabel(); }
   if (tab === "tools") loadCurrentTool();
   if (tab === "download") refreshOfflineStatus();
+  requestAnimationFrame(() => pinFirstThreeSectionRows(tab));
 }
 
 async function onVersionChange(nextVer = null) {
@@ -3284,7 +3381,7 @@ async function loadPlanDay(preserveOpts = null) {
   document.getElementById("planProgressText").textContent = `3 OT + 2 NT Daily • ${completedDays.length}/365 completed (${pct}%)`;
   const todays = getTodaysFiveChapters(planDay);
   if (activePlanIndex >= todays.length) activePlanIndex = 0;
-  document.getElementById("planPills").innerHTML = todays.map((item, idx) => `<span class="chap-pill ${item.tag === "NT" ? "nt" : ""} ${idx === activePlanIndex ? "active" : ""}" onclick="selectPlanChapter(${idx})">${item.name} ${item.c}</span>`).join("");
+  document.getElementById("planPills").innerHTML = todays.map((item, idx) => `<span class="chap-pill ${item.tag === "NT" ? "nt" : ""} ${idx === activePlanIndex ? "active" : ""}" onclick="selectPlanChapter(${idx})">${(BOOKS.find(b => b[1] === item.name)?.[3] || item.name.slice(0,3))} ${item.c}</span>`).join("");
   syncFsMiniHudControls();
   const done = completedDays.includes(planDay), btn = document.getElementById("completeDayBtn");
   btn.innerHTML = done ? `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Day Completed (Tap to Undo)</span>` : `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Mark Day Complete</span>`;
@@ -3651,7 +3748,8 @@ async function compareMemoryVersions() {
 // --- TAB 4: BIBLE READER & TOGGLEABLE ENDLESS COMPARE ---
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  document.getElementById("readBook").innerHTML = opts;
+  const readerOpts = BOOKS.map(([, name, , abbr]) => `<option value="${name}">${abbr || name.slice(0,3)}</option>`).join("");
+  document.getElementById("readBook").innerHTML = readerOpts;
   document.getElementById("toolBook").innerHTML = opts;
   document.getElementById("offlineCommBook").innerHTML = opts;
 }
@@ -3664,8 +3762,9 @@ function updateReaderHudLabel() {
 function updateReadChapters(preserveOpts = null) {
   stopTts();
   const b = document.getElementById("readBook").value;
-  const count = getBookMeta(b)[2];
-  document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  const count = getBookMeta(b)[2], chapEl=document.getElementById("readChap");
+  chapEl.innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  if(preserveOpts?.chapter) chapEl.value=String(Math.max(1,Math.min(count,Number(preserveOpts.chapter))));
   document.getElementById("toolBook").value = b;
   updateToolChapters(false);
   updateReaderHudLabel();
@@ -3708,6 +3807,7 @@ async function loadReadChapter(preserveOpts = null) {
   fromSelect.value = selectedReaderVerse;
   syncRangeEndOptions();
   renderVerses(verses);
+  if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
   if (preserveOpts?.scrollTop) {
     box.scrollTop = 0;
   } else {
@@ -4053,10 +4153,24 @@ populateVersionSelects();
 applyDisplaySettings();
 updateNetBadge();
 populateBooks();
-restoreLastAppPosition();
+const restoredAppPosition = restoreLastAppPosition();
 onNavigatorModeChange(currentNavigatorMode);
+requestAnimationFrame(() => pinFirstThreeSectionRows(activeSectionTab || "reader"));
 if (!localStorage.getItem("dw_lastPosition")) document.getElementById("readBook").value = "John";
-updateReadChapters();
+updateReadChapters(restoredAppPosition ? {
+  chapter: restoredAppPosition.chapter,
+  targetVerse: restoredAppPosition.verse,
+  anchor: restoredAppPosition.readAnchor
+} : null);
+if (restoredAppPosition?.tab && ALL_SECTIONS.includes(restoredAppPosition.tab)) {
+  activeSectionTab = restoredAppPosition.tab;
+  ALL_SECTIONS.forEach(id => {
+    const nav=document.getElementById(`n-${id}`), view=document.getElementById(`view-${id}`);
+    if(nav) nav.classList.toggle("active",id===activeSectionTab);
+    if(view) view.style.display=id===activeSectionTab?"block":"none";
+  });
+  requestAnimationFrame(()=>pinFirstThreeSectionRows(activeSectionTab));
+}
 syncTtsRate(ttsRate);
 updateNotifBadge();
 setTimeout(checkDueDailyReminder, 1500);
@@ -4083,8 +4197,8 @@ if (wakeLockDesired) {
   requestScreenWakeLock(true);
 }
 
-loadPlanDay();
-loadStudyDay();
+loadPlanDay(restoredAppPosition ? { targetVerse: restoredAppPosition.planVerse, anchor: restoredAppPosition.planAnchor } : null);
+loadStudyDay(restoredAppPosition ? { targetVerse: restoredAppPosition.studyVerse, anchor: restoredAppPosition.studyAnchor } : null);
 loadMemoryWeek();
 </script>
 </body>
