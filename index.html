@@ -3224,6 +3224,30 @@ function extractHelloAoText(contentArr) {
   if (!Array.isArray(contentArr)) return "";
   return contentArr.map(part => typeof part === "string" ? part : (part && typeof part.text === "string" ? part.text : "")).join(" ").replace(/\s+/g, " ").trim();
 }
+async function loadBundledGzipJson(path) {
+  try {
+    const response = await fetch(`./offline-library/${path}.json.gz`);
+    if (!response.ok || typeof DecompressionStream === "undefined") return null;
+    return await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  } catch (e) { return null; }
+}
+async function loadBundledBibleChapter(ver, usfm, chapNum) {
+  if (ver !== "KJV" && ver !== "BSB") return null;
+  const pack = await loadBundledGzipJson(`bible/${ver}/${usfm}`);
+  const rows = pack?.[String(chapNum)];
+  if (!Array.isArray(rows) || !rows.length) return null;
+  const bookId = BOOKS.find(b => b[3] === usfm)?.[0] || 0;
+  return rows.map(v => ({
+    verse:Number(v.verse),
+    text:stripTags(String(v.text || "").replace(/<S>.*?<\\/S>/gi, "")).replace(/\\s+/g, " ").trim(),
+    html:formatVerseHtml(String(v.text || ""), bookId, ver),
+    paragraphStart:true, sectionHeading:"", headingSource:""
+  }));
+}
+async function loadBundledCommentaryChapter(slug, usfm, chapNum) {
+  const pack = await loadBundledGzipJson(`commentaries/${slug}/${usfm}`);
+  return pack?.[String(chapNum)] || null;
+}
 async function fetchWithTimeout(url, timeoutMs = 6000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -3350,7 +3374,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const key = `ch_v5_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
   if (Array.isArray(cached) && cached.length > 0) return cached;
-  let clean = null;
+  let clean = await loadBundledBibleChapter(ver, usfm, chapNum);
   if (ver === "YOR") {
     const yor = await resolveHelloAoStructureTranslation("YOR");
     if (yor?.id) clean = await fetchFromHelloAo(yor.id, usfm, chapNum);
@@ -3408,10 +3432,13 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   let lastErr = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const res = await fetchWithTimeout(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`, 8000);
-      if (res.status === 404) return [];
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      let data = await loadBundledCommentaryChapter(slug, usfm, chapNum);
+      if (!data) {
+        const res = await fetchWithTimeout(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`, 8000);
+        if (res.status === 404) return [];
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        data = await res.json();
+      }
       if (data && data.offline) throw new Error("Offline");
       const sections = [];
       const isMH = slug === "matthew-henry";
