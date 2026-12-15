@@ -868,6 +868,12 @@
       margin: 0 2px; font-size: 0.7em; font-weight: 700; text-decoration: none;
       vertical-align: super; cursor: pointer;
     }
+    .isbe-entity-link { color:var(--gold-glow); text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+    .isbe-entity-link:focus,.isbe-entity-link:hover { background:var(--gold-soft); outline:1px solid var(--gold-primary); }
+    .isbe-modal-backdrop { position:fixed; inset:0; z-index:10050; background:rgba(0,0,0,.72); display:none; align-items:center; justify-content:center; padding:12px; }
+    .isbe-modal { width:min(760px,100%); max-height:min(88dvh,900px); overflow:hidden; display:flex; flex-direction:column; background:var(--card-bg); color:var(--text-light); border:1px solid var(--card-border-accent); border-radius:16px; box-shadow:0 18px 60px rgba(0,0,0,.45); }
+    .isbe-modal-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 15px; border-bottom:1px solid var(--card-border); }
+    .isbe-modal-body { overflow:auto; padding:15px; line-height:1.7; white-space:pre-wrap; }
     .tools-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
     .tools-nav::-webkit-scrollbar { display: none; }\n    .tools-more-btn { border-color:var(--card-border-accent); color:var(--gold-glow); background:var(--gold-soft); }
     .tool-tab {
@@ -1464,6 +1470,7 @@
 
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
+    <div class="sub" style="margin-top:7px;">Tap underlined gold Bible terms to open the corresponding 1915 ISBE article.</div>
   </div>
 
   <!-- SECTION 2: 5-CHAP PLAN -->
@@ -1724,7 +1731,7 @@
         </button>
       </div>
     </div>
-    <div class="sub fs-hide-in-fs">Tap any verse below to pin it as this week's Memory Verse.</div>
+    <div class="sub fs-hide-in-fs">Tap a verse to pin it as this week's Memory Verse. Tap underlined gold Bible terms to open their ISBE article.</div>
     <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
     <div id="studyCommentaryPanel" aria-live="polite"></div>
     <div class="fs-hide-in-fs">
@@ -1974,6 +1981,9 @@
 
 <div id="dwToast" class="dw-toast" role="status" aria-live="polite"></div>
 
+<div id="isbeArticleModal" class="isbe-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="isbeModalTitle" onclick="if(event.target===this)closeISBEArticlePanel()">
+  <section class="isbe-modal"><header class="isbe-modal-head"><strong id="isbeModalTitle">ISBE (1915)</strong><button type="button" class="sm secondary" onclick="closeISBEArticlePanel()">Close ✕</button></header><div id="isbeModalBody" class="isbe-modal-body">Loading article...</div></section>
+</div>
 <script>
 let splashTimeout = null;
 function dismissLandingSplash() {
@@ -3783,7 +3793,7 @@ async function loadStudyDay(preserveOpts = null) {
       studyMarkup += `<h4 class="scripture-section-heading">${escapeHtml(v.sectionHeading)}</h4>`;
       if (v.headingSource) studyMarkup += `<small class="scripture-heading-source">${escapeHtml(v.headingSource)}</small>`;
     }
-    studyMarkup += `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || escapeHtml(v.text)}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`;
+    studyMarkup += `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyISBEEntities(v.html || escapeHtml(v.text))}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`;
   });
   box.innerHTML = studyMarkup;
   const commPanel = document.getElementById("studyCommentaryPanel");
@@ -4219,7 +4229,7 @@ function renderVerses(list) {
     } else if (v.paragraphStart && index > 0) flushParagraph();
     const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
     const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || escapeHtml(v.text)}</span>`;
+    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyISBEEntities(v.html || escapeHtml(v.text))}</span>`;
     paragraph.push(verseHtml);
     if (!paragraphMode) { flushParagraph(); }
   });
@@ -4334,7 +4344,7 @@ function highlightSearchTerms(text, query) {
   return safeText.replace(new RegExp(`(${terms.join("|")})`, "gi"), `<mark class="search-hit">$1</mark>`);
 }
 function highlightSearchTermsRich(html, query) {
-  return String(html || "").split(/(<a\b[^>]*class="strong-link"[^>]*>[\s\S]*?<\/a>)/gi)
+  return String(html || "").split(/(<a\b[^>]*>[\s\S]*?<\/a>)/gi)
     .map(part => /^<a\b/i.test(part) ? part : highlightSearchTerms(part, query)).join("");
 }
 function clearSearchResults() { const resBox = document.getElementById("searchResults"); if (resBox) resBox.innerHTML = ""; }
@@ -4371,7 +4381,7 @@ async function searchBible() {
   resBox.innerHTML = "<p style='color:var(--text-muted);font-size:0.8rem;'>Searching Bible...</p>";
   const activeVer = getVersion(), localMatches = await searchOfflineIndexedDB(query, activeVer);
   if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
-    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer}:`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`));
+    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer}:`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`));
     return;
   }
   const ver = activeVer === "YOR" ? "KJV" : activeVer;
@@ -4381,14 +4391,14 @@ async function searchBible() {
     if (data?.results?.length > 0) {
       resBox.innerHTML = renderSearchItems("Top matches (tap verse to open full chapter):", data.results.slice(0, 12).map(r => {
         const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
-        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})"><strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(formatVerseHtml(r.text, r.book, ver), query)}</span></div>`;
+        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})"><strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(formatVerseHtml(r.text, r.book, ver)), query)}</span></div>`;
       }));
     } else if (localMatches.length > 0) {
-      resBox.innerHTML = renderSearchItems("Local matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`));
+      resBox.innerHTML = renderSearchItems("Local matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`));
     } else resBox.innerHTML = renderSearchItems("No matching verses found.", []);
   } catch (e) {
     resBox.innerHTML = localMatches.length > 0
-      ? renderSearchItems("Offline matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTerms(r.text, query)}</span></div>`))
+      ? renderSearchItems("Offline matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`))
       : renderSearchItems("Offline search only searches downloaded/cached chapters.", []);
   }
 }
@@ -4532,6 +4542,68 @@ async function downloadISBEOffline() {
     if (button) button.disabled = false;
   }
 }
+let isbeHeadingKeys = [];
+let isbeHeadingRegex = null;
+const ISBE_LINK_STOPWORDS = new Set("about above after again against all also an and any are around as at away back be because been before being below between both but by came can come could did do does doing down during each even every few for from further get give go had has have he her here hers herself him himself his how however i if in into is it its itself just keep kind know large last later less like little long made make many may me might more most much must my myself near neither never no nor not now of off often on once one only or other our ours ourselves out over own part perhaps put quite rather really same see seem she should since so some such take than that the their theirs them themselves then there these they this those through thus to too under until up upon us use used using very was we were what when where which while who whom whose why will with within without would you your yours".split())
+function buildISBEHeadingMatcher(articles) {
+  const keys = new Map();
+  for (const a of articles || []) {
+    const raw = String(a.key || "");
+    for (const alias of raw.split(/\s*;\s*/)) {
+      const term = alias.replace(/\s*\(\d+\)\s*$/,'').trim();
+      const words = term.split(/\s+/).filter(Boolean);
+      if (!term || words.length === 1 && (words[0].length < 3 || ISBE_LINK_STOPWORDS.has(words[0].toLowerCase()))) continue;
+      const norm = term.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      if (norm && !keys.has(norm)) keys.set(norm, a.key);
+    }
+  }
+  isbeHeadingKeys = [...keys.entries()].sort((a,b)=>b[0].length-a[0].length);
+  const escapeRe = x => x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'[\\s-]+');
+  const alternatives = isbeHeadingKeys.map(x=>escapeRe(x[0])).join('|');
+  isbeHeadingRegex = alternatives ? new RegExp('\\b('+alternatives+')\\b','gi') : null;
+}
+function linkifyISBEEntities(html) {
+  if (!isbeHeadingRegex || !html) return html || '';
+  const parts = String(html).split(/(<[^>]+>)/g); let insideAnchor = false;
+  return parts.map(part => {
+    if (part.startsWith('<')) {
+      if (/^<a\b/i.test(part)) insideAnchor = true;
+      if (/^<\/a/i.test(part)) insideAnchor = false;
+      return part;
+    }
+    if (insideAnchor || !part) return part;
+    isbeHeadingRegex.lastIndex = 0;
+    return part.replace(isbeHeadingRegex, (matched) => {
+      const norm = matched.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const found = isbeHeadingKeys.find(x=>x[0]===norm);
+      if (!found) return matched;
+      if (norm.split(' ').length === 1 && matched.length < 4 && matched[0] !== matched[0].toUpperCase()) return matched;
+      return `<a class="isbe-entity-link" role="button" tabindex="0" title="Open ISBE: ${escapeHtml(found[1])}" onclick="event.stopPropagation();openISBEArticlePanel(decodeURIComponent('${encodeURIComponent(found[1])}'))" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openISBEArticlePanel(decodeURIComponent('${encodeURIComponent(found[1])}'));}">${matched}</a>`;
+    });
+  }).join('');
+}
+async function ensureISBEHeadings() {
+  if (isbeHeadingRegex) return true;
+  try {
+    const res = await fetchWithTimeout('./isbe-headings.json',20000);
+    if (!res.ok) throw new Error('Headword index unavailable');
+    const keys = await res.json();
+    buildISBEHeadingMatcher(keys.map(key=>({key})));
+    return true;
+  } catch (e) { return false; }
+}
+function closeISBEArticlePanel() { const modal=document.getElementById('isbeArticleModal'); if(modal) modal.style.display='none'; }
+async function openISBEArticlePanel(key) {
+  const modal=document.getElementById('isbeArticleModal'), title=document.getElementById('isbeModalTitle'), body=document.getElementById('isbeModalBody');
+  if (!modal || !body) return;
+  modal.style.display='flex'; title.textContent=`ISBE (1915): ${key}`; body.textContent='Loading the original article...';
+  try {
+    const articles=await ensureISBELoaded();
+    const article=articles.find(a=>a.key===key) || articles.find(a=>a.key.toLowerCase()===String(key).toLowerCase());
+    if (!article) { body.textContent='This headword is indexed, but its article could not be found in the local ISBE data.'; return; }
+    body.textContent=article.text || 'No article text is available.';
+  } catch(e) { body.textContent=`The ISBE article could not be loaded. Go to Download and save the complete ISBE while online. (${e.message || 'Load failed'})`; }
+}
 function renderISBEArticle(article) {
   const box = document.getElementById("toolContent");
   box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${escapeHtml(article.key || "")}</strong><div style="margin-top:8px;line-height:1.65;">${escapeHtml(article.text || "").replace(/\\n/g, "<br>")}</div><div style="margin-top:10px;font-size:.72rem;color:var(--text-muted);">International Standard Bible Encyclopaedia (1915), edited by James Orr. Public-domain text.</div></div>`;
@@ -4539,7 +4611,7 @@ function renderISBEArticle(article) {
 async function searchISBE(q) {
   const articles = await ensureISBELoaded(), query = q.trim().toLowerCase();
   const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const exact = articles.find(a => norm(a.key) === norm(query));
+  const exact = articles.find(a => norm(a.key) === norm(query) || String(a.key || "").split(/\s*;\s*/).some(alias => norm(alias) === norm(query)));
   if (exact) return { exact, matches: [] };
   const starts = articles.filter(a => norm(a.key).startsWith(norm(query))).slice(0, 20);
   if (starts.length) return { matches: starts };
@@ -4676,6 +4748,12 @@ if (wakeLockDesired) {
 loadPlanDay(restoredAppPosition ? { targetVerse: restoredAppPosition.planVerse, anchor: restoredAppPosition.planAnchor } : null);
 loadStudyDay(restoredAppPosition ? { targetVerse: restoredAppPosition.studyVerse, anchor: restoredAppPosition.studyAnchor } : null);
 loadMemoryWeek();
+
+ensureISBEHeadings().then(ready => {
+  if (!ready) return;
+  if (Array.isArray(currentLoadedVerses) && currentLoadedVerses.length) renderVerses(currentLoadedVerses);
+  loadStudyDay({silentLoad:true, targetVerse:selectedStudyVerse}).catch(()=>{});
+});
 </script>
 </body>
 </html>
