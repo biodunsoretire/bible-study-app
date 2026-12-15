@@ -60,7 +60,21 @@ self.addEventListener("install", (event) => {
         const packs = Array.isArray(manifest?.assets)
           ? manifest.assets.map(path => `./offline-library/${path}`)
           : [];
-        if (packs.length) await cache.addAll(packs);
+        let cached = 0;
+        const failed = [];
+        for (const pack of packs) {
+          try {
+            await cache.add(pack);
+            cached++;
+          } catch (error) {
+            failed.push(pack);
+            console.warn("Offline pack could not be cached:", pack, error);
+          }
+        }
+        console.info(`Offline library cache: ${cached}/${packs.length} packs saved.`);
+        if (failed.length) {
+          console.warn(`${failed.length} offline packs remain unavailable until fetched online.`);
+        }
       } catch (error) {
         console.warn("Bundled offline library precache incomplete:", error);
       }
