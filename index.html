@@ -349,14 +349,16 @@
     /* Native dropdown menus use a consistent charcoal palette in every theme,
        while the white theme deliberately keeps a light menu. */
     body:not(.theme-white) select { color-scheme: dark; }
+    body:not(.theme-white) select,
     body:not(.theme-white) select option,
     body:not(.theme-white) select optgroup {
-      background-color: #343a40 !important; color: #f3f4f6 !important;
+      color-scheme: dark; background-color: #343a40 !important; color: #f3f4f6 !important;
     }
     body.theme-white select { color-scheme: light; }
+    body.theme-white select,
     body.theme-white select option,
     body.theme-white select optgroup {
-      background-color: #f4f1ea !important; color: #292524 !important;
+      color-scheme: light; background-color: #f4f1ea !important; color: #292524 !important;
     }
     .theme-dots {
       display: flex; align-items: center; gap: 6px; background: var(--input-bg);
@@ -510,7 +512,7 @@
     .card.is-fullscreen .tool-content,
     .card.is-fullscreen .mem-box {
       max-height: none !important; flex: 1 1 auto !important; min-height: 0 !important;
-      overflow-y: auto !important; margin: 0 !important; padding: 12px 12px 24px 12px !important;
+      overflow-y: auto !important; margin: 0 !important; padding: 12px 12px max(40px, env(safe-area-inset-bottom) + 28px) 12px !important; scroll-padding-bottom:48px;
       border-radius: 14px !important;
     }
     .sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
@@ -537,7 +539,7 @@
       border: 1px solid var(--btn-sec-border);
     }
     .wheeler-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; margin-bottom: 10px; }
-    #readChap { min-width:112px; width:100%; }
+    #readChap { min-width:132px; width:100%; padding-right:22px; text-overflow:clip; }
     #readVerseFrom { min-width:48px; width:100%; padding-left:5px; padding-right:4px; font-size:0.76rem; }
     #highlightRangeEnd { min-width:78px; }
 
@@ -573,7 +575,7 @@
     .action-label { font-size:.68rem; font-weight:800; white-space:nowrap; color:var(--text-muted); }
     .reader-action-group .hl-swatches { display:inline-flex; align-items:center; gap:3px; }
     .reader-action-group .range-end-select { min-width:72px; max-width:82px; }
-    .tts-controls #readerPlayMode { min-width:105px; }
+    .tts-controls #readerPlayMode { min-width:118px; max-width:136px; flex:0 0 auto; }
     .study-nav-row { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin:4px 0 8px; }
     .study-nav-row button { padding:5px 8px; font-size:.7rem; }
     .return-compact-label { display:none; }
@@ -806,6 +808,17 @@
       transition: background 0.18s ease, border-color 0.18s ease;
     }
     .verse-p:hover { background: var(--gold-soft); }
+    .scripture.paragraph-mode .scripture-paragraph {
+      display:block; margin:0 0 1.05em; line-height:1.9; text-align:left;
+    }
+    .scripture .scripture-section-heading {
+      display:block; margin:1.1em 0 .45em; color:var(--gold-glow);
+      font-family:Georgia,serif; font-size:.94em; font-weight:800; line-height:1.35;
+    }
+    .scripture .scripture-heading-source {
+      display:block; margin:-.25em 0 .45em; color:var(--text-muted); font:600 .64em/1.35 system-ui,sans-serif;
+      letter-spacing:.035em; text-transform:uppercase;
+    }
     .scripture.paragraph-mode .verse-p {
       display:inline !important; margin:0 !important; padding:0 2px !important; border:0 !important; border-radius:0;
       background:transparent; line-height:inherit; vertical-align:baseline; white-space:normal;
@@ -813,6 +826,7 @@
     .scripture.paragraph-mode .verse-p::after { content:" "; white-space:pre; }
     .scripture.paragraph-mode .verse-p .verse-num { display:inline !important; }
     .scripture:not(.paragraph-mode) .verse-p { display:block !important; }
+    .scripture:not(.paragraph-mode) .scripture-paragraph { display:contents; }
     .scripture.paragraph-mode .verse-p .verse-num {
       display:inline; font-size:.68em; vertical-align:super; margin-right:2px;
       color:var(--gold-glow); font-weight:800;
@@ -1350,7 +1364,7 @@
     </div>
 
     <div id="navMode-dropdown">
-      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,1.45fr) minmax(48px,.62fr);gap:6px;margin-bottom:8px;">
+      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(138px,1.55fr) minmax(52px,.65fr);gap:6px;margin-bottom:8px;">
         <select id="readBook" onchange="updateReadChapters()" aria-label="Book"></select>
         <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
         <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
@@ -1430,7 +1444,7 @@
           <option value="1.25">1.25×</option>
         </select>
         <select id="readerPlayMode" class="tts-rate" aria-label="Play select" onchange="onReaderPlayModeChange(this)">
-          <option value="">Play select</option><option value="verse">Verse</option><option value="chapter">Chapter</option><option value="continuous">Continuous</option>
+          <option value="">Play Select</option><option value="verse">Selected Verse</option><option value="chapter">Full Chapter</option><option value="continuous">Continuous Reading</option>
         </select>
         <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">Pause</button>
         <button class="sm secondary" onclick="stopTts()">
@@ -1726,6 +1740,7 @@
           <option value="strong">Strong's</option>
           <option value="webster">Webster</option>
           <option value="isbe">Encycl.</option>
+          <option value="smith">Smith</option>
         </select>
         <select id="fsToolBook" class="fs-mini-nav" onchange="onFsToolBookChange(this.value)" aria-label="Book"></select>
         <select id="fsToolChap" class="fs-mini-chap" onchange="onFsToolChapChange(this.value)" aria-label="Chapter"></select>
@@ -1760,6 +1775,7 @@
       <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Dict.</div>
       <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
       <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
+      <div class="tool-tab" id="tab-smith" onclick="switchTool('smith')">Smith's Dict.</div>
       <button type="button" class="tool-tab tools-more-btn" onclick="scrollToolsNavMore()" aria-label="More study tools">More ›</button>
     </div>
 
@@ -1777,7 +1793,7 @@
     </div>
 
     <div class="row" id="tool-search-row" style="display:none;">
-      <input type="text" id="toolQuery" placeholder="Enter Strong's # (G26, H430) or topic (Melchizedek, Tabernacle)" onkeydown="if(event.key==='Enter')runToolSearch()">
+      <input type="text" id="toolQuery" placeholder="Search Strong's, Webster, Easton or Smith (e.g. Grace, Melchizedek)" onkeydown="if(event.key==='Enter')runToolSearch()">
       <button onclick="runToolSearch()">Look Up</button>
     </div>
 
@@ -2933,23 +2949,20 @@ function onReaderPlayModeChange(select) {
   const mode = select?.value || "";
   if (!mode) return;
   if (mode === "continuous") playReaderContinuous();
-  else if (mode === "chapter") playReaderChapterFromSelectedVerse();
+  else if (mode === "chapter") playReaderFullChapterAudio();
   else if (mode === "verse") playSelectedSingleVerse();
   select.value = "";
 }
 function playReaderMode() {
   const mode = document.getElementById("readerPlayMode")?.value || "";
   if (mode === "continuous") playReaderContinuous();
-  else if (mode === "chapter") playReaderChapterFromSelectedVerse();
+  else if (mode === "chapter") playReaderFullChapterAudio();
   else if (mode === "verse") playSelectedSingleVerse();
 }
 function playReaderChapterFromSelectedVerse() {
-  if (!currentLoadedVerses?.length) return;
-  const start = Number(selectedReaderVerse || document.getElementById("readVerseFrom")?.value || 1);
-  const remaining = currentLoadedVerses.filter(v => v.verse >= start);
-  if (!remaining.length) return;
-  readerContinuousActive = false;
-  startTtsSequence("reader", remaining, "readScripture", "rv-");
+  // Retained for compatibility with older saved controls; the visible Chapter
+  // choice now consistently plays the complete loaded chapter.
+  playReaderFullChapterAudio();
 }
 function playReaderContinuous() {
   if (!currentLoadedVerses?.length) return;
@@ -3134,16 +3147,10 @@ function applyDisplaySettings() {
 function setScriptureLayout(mode) {
   const layout = mode === "paragraph" ? "paragraph" : "verse";
   const box=document.getElementById("readScripture");
-  if(box){
-    box.classList.toggle("paragraph-mode", layout === "paragraph");
-    box.querySelectorAll(".verse-p").forEach(el=>{
-      el.style.display=layout === "paragraph" ? "inline" : "block";
-      if(layout === "paragraph"){el.style.margin="0";el.style.padding="0 2px";el.style.border="0";}
-      else {el.style.removeProperty("margin");el.style.removeProperty("padding");el.style.removeProperty("border");}
-    });
-  }
+  if(box) box.classList.toggle("paragraph-mode", layout === "paragraph");
   localStorage.setItem("dw_scriptureLayout", layout);
   const sel=document.getElementById("scriptureLayoutSelect"); if(sel) sel.value=layout;
+  if (box && currentLoadedVerses?.length) renderVerses(currentLoadedVerses);
 }
 function scrollToolsNavMore() {
   const nav=document.querySelector(".tools-nav");
@@ -3170,6 +3177,7 @@ function formatVerseHtml(rawHtml, bookId, ver) {
   return stripTags(rawHtml).replace(/\s+/g, " ").trim();
 }
 function extractHelloAoText(contentArr) {
+  if (typeof contentArr === "string") return contentArr.replace(/\s+/g, " ").trim();
   if (!Array.isArray(contentArr)) return "";
   return contentArr.map(part => typeof part === "string" ? part : (part && typeof part.text === "string" ? part.text : "")).join(" ").replace(/\s+/g, " ").trim();
 }
@@ -3178,49 +3186,103 @@ async function fetchWithTimeout(url, timeoutMs = 6000) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try { return await fetch(url, { signal: controller.signal }); } finally { clearTimeout(timer); }
 }
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function parseHelloAoChapter(contentArr) {
+  if (!Array.isArray(contentArr)) return [];
+  const verses = [];
+  let heading = "", headingPending = false, paragraphPending = true;
+  for (const item of contentArr) {
+    if (!item) continue;
+    if (item.type === "heading" || item.type === "hebrew_subtitle") {
+      const h = extractHelloAoText(item.content || item.text || []);
+      if (h) { heading = h; headingPending = true; paragraphPending = true; }
+      continue;
+    }
+    if (item.type === "line_break") {
+      const marker = String(item.marker || item.style || item.kind || item.breakType || "").toLowerCase();
+      const nestedParagraph = Array.isArray(item.content) && item.content.some(part => String(part?.type || part?.marker || "").toLowerCase() === "paragraph");
+      if (item.paragraph === true || marker === "paragraph" || marker === "p" || nestedParagraph) paragraphPending = true;
+      continue;
+    }
+    if (item.type !== "verse") continue;
+    const txt = extractHelloAoText(item.content);
+    const num = Number(item.number);
+    if (!txt || !Number.isFinite(num)) continue;
+    const verse = { verse:num, text:txt, html:escapeHtml(txt), paragraphStart:paragraphPending, sectionHeading:headingPending ? heading : "", headingSource:"" };
+    verses.push(verse);
+    headingPending = false; paragraphPending = false;
+    // Some API versions encode paragraph boundaries inside verse content.
+    if (Array.isArray(item.content) && item.content.some(part => part && typeof part === "object" && (part.lineBreak || part.type === "line_break") && (part.paragraph || part.marker === "paragraph"))) paragraphPending = true;
+  }
+  return verses;
+}
 async function fetchFromHelloAo(translationId, usfm, chapNum) {
   try {
-    const res = await fetchWithTimeout(`https://bible.helloao.org/api/${translationId}/${usfm}/${chapNum}.json`, 6000);
+    const res = await fetchWithTimeout(`https://bible.helloao.org/api/${translationId}/${usfm}/${chapNum}.json`, 8000);
     if (!res.ok) return null;
     const data = await res.json();
-    if (data && data.chapter && Array.isArray(data.chapter.content)) {
-      const clean = data.chapter.content.filter(item => item.type === "verse").map(v => {
-        const txt = extractHelloAoText(v.content);
-        return { verse: Number(v.number), text: txt, html: txt };
-      }).filter(v => v.text);
-      if (clean.length > 0) return clean;
-    }
-  } catch (e) {}
-  return null;
+    const parsed = parseHelloAoChapter(data?.chapter?.content);
+    return parsed.length ? parsed : null;
+  } catch (e) { return null; }
+}
+async function fetchChapterStructure(usfm, chapNum, ver) {
+  // BSB is deliberately used as an editorial structural guide for KJV only;
+  // it never replaces or alters the KJV verse text.
+  const map = { KJV:"eng_bsb", NKJV:"eng_kjv", BSB:"eng_bsb", NLT:"eng_bsb", AMP:"eng_kjv", MSG:"eng_bsb", YOR:"yor_bib" };
+  const source = map[ver] || "eng_bsb";
+  const structured = await fetchFromHelloAo(source, usfm, chapNum);
+  const sourceLabel = ver === "KJV" ? "BSB headings used as structural guide" : source === "yor_bib" ? "Yoruba Bible headings" : source === "eng_kjv" ? "KJV sectional headings used as structural guide" : "BSB sectional headings used as structural guide";
+  if (structured) structured.forEach(v => { v.headingSource = sourceLabel; });
+  return structured;
 }
 async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
-  const key = `ch_${ver}_${bookId}_${chapNum}`;
-  const idbCached = await idbGet("chapters", key);
-  if (idbCached && Array.isArray(idbCached) && idbCached.length > 0) return idbCached;
-  if (ver === "YOR") {
-    const yorVerses = await fetchFromHelloAo("yor_bib", usfm, chapNum);
-    if (yorVerses) { idbSet("chapters", key, yorVerses); return yorVerses; }
-  }
-  try {
-    const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 6000);
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        const clean = data.map(v => ({
-          verse: v.verse,
-          text: stripTags(v.text.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(),
-          html: formatVerseHtml(v.text, bookId, ver)
+  const key = `ch_v3_${ver}_${bookId}_${chapNum}`;
+  const cached = await idbGet("chapters", key);
+  if (Array.isArray(cached) && cached.length > 0) return cached;
+  let clean = null;
+  if (ver === "YOR") clean = await fetchFromHelloAo("yor_bib", usfm, chapNum);
+  if (!clean) {
+    try {
+      const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 8000);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) clean = data.map(v => ({
+          verse:Number(v.verse), text:stripTags(String(v.text || "").replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(),
+          html:formatVerseHtml(String(v.text || ""), bookId, ver), paragraphStart:false, sectionHeading:"", headingSource:""
         }));
-        idbSet("chapters", key, clean);
-        return clean;
       }
+    } catch (e) {}
+  }
+  if (!clean) {
+    const fallbackMap = { KJV:"eng_kjv", NKJV:"eng_kjv", BSB:"eng_bsb", NLT:"eng_bsb", AMP:"eng_kjv", MSG:"eng_bsb" };
+    clean = await fetchFromHelloAo(fallbackMap[ver] || "eng_kjv", usfm, chapNum);
+  }
+  if (!clean?.length) return null;
+  // Preserve headings supplied by the chosen translation. If it has no headings,
+  // fetch an explicitly attributed structural guide (BSB for KJV as approved).
+  if (!clean.some(v => v.sectionHeading)) {
+    const structure = await fetchChapterStructure(usfm, chapNum, ver);
+    if (structure?.length) {
+      const byVerse = new Map(structure.map(v => [v.verse, v]));
+      clean = clean.map((v, i) => {
+        const meta = byVerse.get(Number(v.verse));
+        return {
+          ...v,
+          paragraphStart:!!v.paragraphStart || !!meta?.paragraphStart || i === 0,
+          sectionHeading:meta?.sectionHeading || "",
+          headingSource:meta?.sectionHeading ? (meta.headingSource || "") : ""
+        };
+      });
+    } else {
+      // Safe fallback: distinct verse paragraphs, never one continuous chapter paragraph.
+      clean = clean.map((v, i) => ({...v, paragraphStart:true, sectionHeading:"", headingSource:""}));
     }
-  } catch (e) {}
-  const fallbackMap = { KJV: "eng_kjv", NKJV: "eng_kjv", BSB: "eng_bsb", NLT: "eng_bsb", AMP: "eng_kjv", MSG: "eng_bsb" };
-  const fallbackVerses = await fetchFromHelloAo(fallbackMap[ver] || "eng_kjv", usfm, chapNum);
-  if (fallbackVerses) { idbSet("chapters", key, fallbackVerses); return fallbackVerses; }
-  return null;
+  }
+  idbSet("chapters", key, clean);
+  return clean;
 }
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
@@ -3945,13 +4007,25 @@ function renderVerses(list) {
   const hlMap = getChapterHighlights(b, c, ver);
   const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver;
   const box = document.getElementById("readScripture");
-  box.classList.toggle("paragraph-mode", (localStorage.getItem("dw_scriptureLayout") || "verse") === "paragraph");
-  box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${b} ${c} (${label})</h3>` +
-    list.map(v => {
-      const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
-      const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-      return `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</span>`;
-    }).join("");
+  const paragraphMode = (localStorage.getItem("dw_scriptureLayout") || "verse") === "paragraph";
+  box.classList.toggle("paragraph-mode", paragraphMode);
+  let html = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${escapeHtml(b)} ${c} (${escapeHtml(label)})</h3>`;
+  let paragraph = [];
+  const flushParagraph = () => { if (paragraph.length) { html += `<div class="scripture-paragraph">${paragraph.join("")}</div>`; paragraph = []; } };
+  list.forEach((v, index) => {
+    if (v.sectionHeading) {
+      flushParagraph();
+      html += `<h4 class="scripture-section-heading">${escapeHtml(v.sectionHeading)}</h4>`;
+      if (v.headingSource) html += `<small class="scripture-heading-source">${escapeHtml(v.headingSource)}</small>`;
+    } else if (v.paragraphStart && index > 0) flushParagraph();
+    const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
+    const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
+    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || escapeHtml(v.text)}</span>`;
+    paragraph.push(verseHtml);
+    if (!paragraphMode) { flushParagraph(); }
+  });
+  flushParagraph();
+  box.innerHTML = html;
 }
 function filterPassageRange() {
   const verse = Number(document.getElementById("readVerseFrom")?.value || 1);
@@ -4210,6 +4284,9 @@ async function loadCurrentTool(jumpToEnd = false) {
   } else if (currentTool === "isbe") {
     header.textContent = "Bible Encyclopedia (Easton's & Classic Reference)";
     box.innerHTML = "<p style='color:var(--text-muted);'>Type a Bible person, place, or doctrine above (e.g. <em>Melchizedek, Tabernacle, Covenant</em>) and tap <strong>Look Up</strong>.</p>";
+  } else if (currentTool === "smith") {
+    header.textContent = "Smith's Bible Dictionary (William Smith)";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Search the public-domain Smith's Bible Dictionary by person, place, custom, or biblical topic.</p>";
   }
 }
 async function ensureStrongsLoaded() {
@@ -4264,6 +4341,24 @@ async function runToolSearch() {
       else box.innerHTML = "<p>No encyclopedia article found. Try a broader biblical term.</p>";
     } catch (e) {
       box.innerHTML = saved?.encycl ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${saved.encycl}</div></div>` : "<p>Offline: topic not in core offline cache. Download Core Reference in <strong>Download</strong>.</p>";
+    }
+  } else if (currentTool === "smith") {
+    header.textContent = `Smith's Bible Dictionary: "${q}"`;
+    box.innerHTML = "<p style='color:var(--text-muted);'>Searching Smith's Dictionary...</p>";
+    try {
+      const url = `https://myselahh.com/api/v1/dictionary?q=${encodeURIComponent(q)}&source=SMI&limit=8`;
+      const res = await fetchWithTimeout(url, 9000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = await res.json();
+      const entries = payload?.data ? (Array.isArray(payload.data) ? payload.data : [payload.data]) : [];
+      const html = entries.map(entry => {
+        const defs = (entry.definitions || []).filter(d => d.source === "SMI" || !d.source);
+        const definition = defs.map(d => d.definition).filter(Boolean).join("\n\n") || entry.definition || "";
+        return definition ? `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.02em;">${escapeHtml(entry.name || entry.slug || q)}</strong><div style="margin-top:8px;white-space:pre-line;">${escapeHtml(definition)}</div></div>` : "";
+      }).filter(Boolean).join("");
+      box.innerHTML = html || `<p>No Smith's Dictionary entry was returned for “${escapeHtml(q)}”. Try a shorter topic or alternate spelling.</p>`;
+    } catch (e) {
+      box.innerHTML = `<p>Smith's Dictionary could not be reached right now. You can also consult William Smith's public-domain dictionary at <a href="https://www.ccel.org/ccel/smith_w/bibledict" target="_blank" rel="noopener">Christian Classics Ethereal Library</a>.</p>`;
     }
   }
 }
