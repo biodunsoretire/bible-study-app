@@ -1,9 +1,22 @@
-const CACHE_NAME = "daily-word-365-v31";
+const CACHE_NAME = "daily-word-365-v32";
 const ASSETS = [
   "./",
   "./index.html",
   "./isbe-headings.json",
   "./isbe.json.gz",
+  "./dictionaries/webster1828-01.csv",
+  "./dictionaries/webster1828-02.csv",
+  "./dictionaries/webster1828-03.csv",
+  "./dictionaries/webster1828-04.csv",
+  "./dictionaries/webster1828-05.csv",
+  "./dictionaries/webster1828-06.csv",
+  "./dictionaries/webster1828-07.csv",
+  "./dictionaries/webster1828-08.csv",
+  "./dictionaries/webster1828-09.csv",
+  "./dictionaries/webster1828-10.csv",
+  "./dictionaries/webster1828-11.csv",
+  "./dictionaries/webster1828-12.csv",
+  "./dictionaries/webster1828-13.csv",
   "./dictionaries/smith/a.json",
   "./dictionaries/smith/b.json",
   "./dictionaries/smith/c.json",
