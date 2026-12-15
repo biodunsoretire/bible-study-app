@@ -869,6 +869,7 @@
       vertical-align: super; cursor: pointer;
     }
     .isbe-entity-link { color:var(--gold-glow); text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; cursor:pointer; border-radius:3px; }
+    .webster-word-link { color:inherit; text-decoration:none; border-bottom:1px dotted rgba(160,160,160,.28); cursor:pointer; } .webster-word-link:hover,.webster-word-link:focus { background:var(--gold-soft); outline:1px solid var(--gold-primary); border-radius:2px; }
     .isbe-entity-link:focus,.isbe-entity-link:hover { background:var(--gold-soft); outline:1px solid var(--gold-primary); }
     .isbe-modal-backdrop { position:fixed; inset:0; z-index:10050; background:rgba(0,0,0,.72); display:none; align-items:center; justify-content:center; padding:12px; }
     .isbe-modal { width:min(760px,100%); max-height:min(88dvh,900px); overflow:hidden; display:flex; flex-direction:column; background:var(--card-bg); color:var(--text-light); border:1px solid var(--card-border-accent); border-radius:16px; box-shadow:0 18px 60px rgba(0,0,0,.45); }
@@ -3819,7 +3820,7 @@ async function loadStudyDay(preserveOpts = null) {
       studyMarkup += `<h4 class="scripture-section-heading">${escapeHtml(v.sectionHeading)}</h4>`;
       if (v.headingSource) studyMarkup += `<small class="scripture-heading-source">${escapeHtml(v.headingSource)}</small>`;
     }
-    studyMarkup += `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyISBEEntities(v.html || escapeHtml(v.text))}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`;
+    studyMarkup += `<p id="sv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="onStudyVerseTap(${weekNum}, '${entry.book}', ${entry.chap}, ${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}${studyCommentaryButtonMarkup(Number(v.verse), false)}</p>`;
   });
   box.innerHTML = studyMarkup;
   const commPanel = document.getElementById("studyCommentaryPanel");
@@ -4681,6 +4682,95 @@ async function openISBEArticleByKey(key) {
   const articles = await ensureISBELoaded(), article = articles.find(a => a.key === key);
   if (article) { document.getElementById("toolHeader").textContent = `ISBE (1915): ${article.key}`; renderISBEArticle(article); }
 }
+const websterLetterCache = {};
+let websterLoadPromise = null;
+const WEBSTER_1828_PARTS = Array.from({length:13}, (_,i) => `./dictionaries/webster1828-${String(i+1).padStart(2,"0")}.csv`);
+async function loadWebsterDictionary() {
+  if (websterLoadPromise) return websterLoadPromise;
+  websterLoadPromise = (async () => {
+    const parts = await Promise.all(WEBSTER_1828_PARTS.map(url => fetchWithTimeout(url, 60000).then(res => {
+      if (!res.ok) throw new Error("A Webster 1828 data file could not be loaded.");
+      return res.text();
+    })));
+    const byLetter = {};
+    let total = 0;
+    for (const part of parts) {
+      for (const rawLine of part.split(/\\r?\\n/)) {
+        const line = rawLine.trim();
+        if (!line.startsWith('"')) continue;
+        const splitAt = line.indexOf('","');
+        if (splitAt < 2 || !line.endsWith('"')) continue;
+        const word = line.slice(1, splitAt).replace(/""/g, '"').trim().toLowerCase();
+        const definition = line.slice(splitAt + 3, -1).replace(/""/g, '"');
+        const letter = word[0];
+        if (!letter || !/[a-z]/.test(letter)) continue;
+        if (!byLetter[letter]) byLetter[letter] = {};
+        byLetter[letter][word] = definition;
+        total++;
+      }
+    }
+    if (total < 10000) throw new Error("The Webster 1828 archive appears incomplete.");
+    Object.assign(websterLetterCache, byLetter);
+    await Promise.all(Object.entries(byLetter).map(([letter, data]) => idbSet("meta", `webster_1828_${letter}`, data)));
+    return {byLetter,total};
+  })().catch(error => { websterLoadPromise = null; throw error; });
+  return websterLoadPromise;
+}
+async function ensureWebsterLetterLoaded(letter) {
+  const key = String(letter || "").toLowerCase()[0];
+  if (!key || !/[a-z]/.test(key)) return {};
+  if (websterLetterCache[key]) return websterLetterCache[key];
+  const saved = await idbGet("meta", `webster_1828_${key}`);
+  if (saved && typeof saved === "object") { websterLetterCache[key] = saved; return saved; }
+  const loaded = await loadWebsterDictionary();
+  return loaded.byLetter[key] || {};
+}
+async function downloadWebsterDictionaryOffline() {
+  const status = document.getElementById("websterOfflineStatus");
+  const button = document.querySelector('button[onclick="downloadWebsterDictionaryOffline()"]');
+  if (status) status.textContent = "Preparing the complete Webster 1828 dictionary for offline use...";
+  if (button) button.disabled = true;
+  try {
+    const loaded = await loadWebsterDictionary();
+    await addPackBadge("Webster's 1828 Dictionary");
+    if (status) status.textContent = `✓ Webster 1828 saved offline (${loaded.total.toLocaleString()} headwords).`;
+    if (button) button.textContent = "Webster 1828 Saved Offline";
+  } catch (e) {
+    if (status) status.textContent = `Could not save Webster 1828: ${e.message || "check your connection and try again."}`;
+  } finally { if (button) button.disabled = false; }
+}
+async function openWebsterEntry(word) {
+  const modal = document.getElementById("isbeArticleModal"), title = document.getElementById("isbeModalTitle"), body = document.getElementById("isbeModalBody");
+  if (!modal || !body) return;
+  modal.style.display = "flex";
+  title.textContent = `Webster's 1828 Dictionary: ${word}`;
+  body.textContent = "Looking up the original Webster 1828 definition...";
+  try {
+    const dict = await ensureWebsterLetterLoaded(word);
+    const definition = dict[String(word).toLowerCase()];
+    if (!definition) { body.textContent = `No Webster 1828 entry was found for “${word}”.`; return; }
+    body.textContent = stripTags(definition.replace(/<\\/p>\\s*<p[^>]*>/gi, "\\n\\n"));
+  } catch (e) {
+    body.textContent = `Webster 1828 could not be loaded. Connect once and save the dictionary from Download for offline use. (${e.message || "Load failed"})`;
+  }
+}
+function linkifyWebsterWords(html) {
+  if (!html) return "";
+  const parts = String(html).split(/(<[^>]+>)/g);
+  let insideAnchor = false;
+  return parts.map(part => {
+    if (part.startsWith("<")) {
+      if (/^<a\\b/i.test(part)) insideAnchor = true;
+      if (/^<\\/a/i.test(part)) insideAnchor = false;
+      return part;
+    }
+    if (insideAnchor || !part) return part;
+    return part.replace(/\\b[A-Za-z][A-Za-z'-]*\\b/g, word => {
+      const encoded = encodeURIComponent(word.toLowerCase());
+      return `<a class="webster-word-link" role="button" tabindex="0" title="Webster 1828: ${escapeHtml(word)}" onclick="event.stopPropagation();openWebsterEntry(decodeURIComponent('${encoded}'))" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openWebsterEntry(decodeURIComponent('${encoded}'));}">${word}</a>`;
+    });
+  }).join("");
+}
 const smithLetterCache = {};
 async function ensureSmithLetterLoaded(letter) {
   const key = String(letter || "").toLowerCase();
@@ -4710,19 +4800,19 @@ async function runToolSearch() {
       box.innerHTML = matches.length === 0 ? "<p>No matching Strong's entry found.</p>" : matches.map(e => `<div class="tool-entry"><strong style="color:var(--gold-glow);">${e.topic}</strong> (${e.lexeme || ""} • ${e.transliteration || ""})<div style="margin-top:4px;font-size:0.88rem;">${e.definition || ""}</div></div>`).join("");
     } catch (e) { box.innerHTML = "<p>Could not load Strong's dictionary. Please check internet or download it in <strong>Download</strong>.</p>"; }
   } else if (currentTool === "webster") {
-    header.textContent = `Dictionary Definition: "${q}"`;
-    const refStore = (await idbGet("meta", "offline_ref")) || {}, saved = refStore[q.toLowerCase()];
+    header.textContent = `Webster's 1828 Dictionary: "${q}"`;
+    box.innerHTML = "<p style='color:var(--text-muted);'>Searching the bundled Webster 1828 dictionary...</p>";
     try {
-      const res = await fetchWithTimeout(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(q.toLowerCase())}`, 7000);
-      const data = await res.json();
-      if (Array.isArray(data) && data[0]) {
-        const entry = data[0];
-        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${entry.word}</strong> ${entry.phonetic ? `<span style="color:var(--blue-accent);">${entry.phonetic}</span>` : ""}</div>` +
-          entry.meanings.map(m => `<div class="tool-entry"><em style="color:var(--gold-glow);">${m.partOfSpeech}</em><ul style="margin:6px 0 0 18px;padding:0;">${m.definitions.slice(0, 4).map(d => `<li style="margin-bottom:5px;">${d.definition}</li>`).join("")}</ul></div>`).join("");
-      } else if (saved?.webster) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>`;
-      else box.innerHTML = "<p>No dictionary entry found for that word.</p>";
+      const dict = await ensureWebsterLetterLoaded(q);
+      const definition = dict[q.toLowerCase()];
+      if (definition) {
+        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${escapeHtml(q)}</strong><div style="margin-top:8px;white-space:pre-wrap;">${escapeHtml(stripTags(definition.replace(/<\\/p>\\s*<p[^>]*>/gi, "\\n\\n")))}</div><div style="margin-top:10px;font-size:.72rem;color:var(--text-muted);">Noah Webster, *An American Dictionary of the English Language* (1828). Public-domain text; source data distributed under CC BY-SA 4.0.</div></div>`;
+      } else {
+        const similar = Object.keys(dict).filter(word => word.includes(q.toLowerCase())).slice(0, 12);
+        box.innerHTML = similar.length ? `<p>No exact entry. Similar headwords:</p>` + similar.map(word => `<div class="tool-entry" style="cursor:pointer;" onclick="document.getElementById('toolQuery').value='${escapeHtml(word)}';runToolSearch();"><strong>${escapeHtml(word)}</strong></div>`).join("") : `<p>No Webster 1828 entry found for “${escapeHtml(q)}”.</p>`;
+      }
     } catch (e) {
-      box.innerHTML = saved?.webster ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>` : "<p>Offline: word not in core offline cache. Download Core Reference in <strong>Download</strong>.</p>";
+      box.innerHTML = `<p>Webster 1828 could not be loaded. Save the complete dictionary in Download while connected. (${escapeHtml(e.message || "Load failed")})</p>`;
     }
   } else if (currentTool === "isbe") {
     header.textContent = `International Standard Bible Encyclopaedia (1915): "${q}"`;
