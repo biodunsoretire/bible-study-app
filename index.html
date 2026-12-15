@@ -520,6 +520,9 @@
       border: 1px solid var(--btn-sec-border);
     }
     .wheeler-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; margin-bottom: 10px; }
+    #readChap { min-width:76px; }
+    #readVerseFrom { min-width:88px; }
+    #highlightRangeEnd { min-width:78px; }
 
 
     /* Compact, single-row section headings and chapter selectors */
@@ -535,7 +538,7 @@
     .reader-actions { padding:6px; }
     .reader-action-group { width:100%; display:flex; align-items:center; gap:5px; flex-wrap:nowrap; min-width:0; }
     .reader-action-group button { padding:5px 7px; font-size:0.68rem; white-space:nowrap; }
-    .range-end-select { width:auto; min-width:52px; max-width:65px; padding:5px 3px; border-radius:8px; font-size:0.68rem; }
+    .range-end-select { width:auto; min-width:72px; max-width:82px; padding:5px 3px; border-radius:8px; font-size:0.68rem; }
     #highlightSwatchesWrap { display:inline-flex; gap:3px; padding:2px 3px; flex:0 0 auto; }
     #highlightSwatchesWrap .hl-dot { width:12px; height:12px; }
     .tts-controls { flex-wrap:nowrap; gap:3px; }
@@ -545,14 +548,14 @@
       #planPills .chap-pill { font-size:0.61rem; }
       .reader-action-group { gap:3px; }
       .reader-action-group button { padding:4px 5px; font-size:0.62rem; }
-      .range-end-select { min-width:46px; max-width:52px; font-size:0.62rem; }
+      .range-end-select { min-width:66px; max-width:72px; font-size:0.62rem; }
       .hl-swatches { gap:2px; padding:2px; }
     }
 
 
     .action-label { font-size:.68rem; font-weight:800; white-space:nowrap; color:var(--text-muted); }
     .reader-action-group .hl-swatches { display:inline-flex; align-items:center; gap:3px; }
-    .reader-action-group .range-end-select { min-width:52px; max-width:62px; }
+    .reader-action-group .range-end-select { min-width:72px; max-width:82px; }
     .tts-controls #readerPlayMode { min-width:105px; }
     .study-nav-row { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin:4px 0 8px; }
     .study-nav-row button { padding:5px 8px; font-size:.7rem; }
@@ -786,6 +789,18 @@
       transition: background 0.18s ease, border-color 0.18s ease;
     }
     .verse-p:hover { background: var(--gold-soft); }
+    .scripture.paragraph-mode .verse-p {
+      display:inline; margin:0; padding:0 2px; border:0; border-radius:0;
+      background:transparent; line-height:inherit;
+    }
+    .scripture.paragraph-mode .verse-p .verse-num {
+      display:inline; font-size:.68em; vertical-align:super; margin-right:2px;
+      color:var(--gold-glow); font-weight:800;
+    }
+    .scripture.paragraph-mode .verse-p.selected-verse,
+    .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
+    .scripture.paragraph-mode .verse-p.selected-verse { background:var(--blue-soft); }
+    .scripture.paragraph-mode .verse-p.speaking-verse { background:rgba(217,168,78,.28)!important; }
     .verse-p.selected-verse { background: var(--blue-soft); border-left-color: var(--blue-accent); }
     .verse-p.hl-gold { background: rgba(234, 179, 8, 0.22); color: #fef9c3; }
     .verse-p.hl-blue { background: rgba(56, 189, 248, 0.22); color: #e0f2fe; }
@@ -811,7 +826,7 @@
       vertical-align: super; cursor: pointer;
     }
     .tools-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
-    .tools-nav::-webkit-scrollbar { display: none; }
+    .tools-nav::-webkit-scrollbar { display: none; }\n    .tools-more-btn { border-color:var(--card-border-accent); color:var(--gold-glow); background:var(--gold-soft); }
     .tool-tab {
       flex-shrink: 0; padding: 7px 13px; border-radius: 11px; background: var(--input-bg);
       border: 1px solid var(--card-border); font-size: 0.76rem; font-weight: 700;
@@ -1234,6 +1249,10 @@
         <span id="fontSizeLabel" style="font-size:0.68rem;color:var(--text-muted);min-width:32px;text-align:center;font-weight:700;">100%</span>
         <button class="disp-btn" onclick="changeFontSize(0.08)">A+</button>
       </div>
+      <select id="scriptureLayoutSelect" class="font-sel" style="max-width:104px;flex:0 0 auto;" aria-label="Scripture layout" onchange="setScriptureLayout(this.value)">
+        <option value="verse" selected>Verse</option>
+        <option value="paragraph">Paragraph</option>
+      </select>
       <select id="fontSelect" class="font-sel" onchange="changeFontFamily(this.value)" aria-label="Font Family">
         <option value="sans">Modern Sans</option>
         <option value="serif">Classic Serif</option>
@@ -1311,7 +1330,7 @@
     </div>
 
     <div id="navMode-dropdown">
-      <div class="reader-nav-selects" style="display:grid;grid-template-columns:0.9fr 0.95fr 1.1fr;gap:6px;margin-bottom:8px;">
+      <div class="reader-nav-selects" style="display:grid;grid-template-columns:0.9fr 0.95fr 1.25fr;gap:6px;margin-bottom:8px;">
         <select id="readBook" onchange="updateReadChapters()" aria-label="Book"></select>
         <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
         <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
@@ -1453,9 +1472,9 @@
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option>
         </select>
-        <button class="sm" onclick="playPlanChapterAudio()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
-        </button>
+        <select class="tts-rate chapter-play-mode" id="planPlayMode" aria-label="Reading playback mode" onchange="onChapterPlayModeChange('plan',this.value)">
+          <option value="">Listen</option><option value="once">Once</option><option value="repeat">Repeat</option>
+        </select>
         <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">Pause</button>
         <button class="sm secondary" onclick="stopTts()" title="Stop">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
@@ -1530,9 +1549,9 @@
     <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700; font-size:0.9rem;">Genesis 1:1</div>
     <div id="memText" class="mem-box">Loading verse...</div>
     <div class="memory-control-row memory-audio-row fs-hide-in-fs">
-      <button class="secondary" onclick="playMemoryAudio()">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Listen
-      </button>
+      <select class="tts-rate chapter-play-mode" id="memoryPlayMode" aria-label="Memory chapter playback mode" onchange="onChapterPlayModeChange('memory',this.value)">
+        <option value="">Listen</option><option value="once">Once</option><option value="repeat">Repeat</option>
+      </select>
       <button class="secondary" onclick="pauseResumeTts()" title="Pause or resume from the current speaking position">Pause / Resume</button>
       <button class="secondary" onclick="stopTts()">Stop</button>
     </div>
@@ -1653,9 +1672,9 @@
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option>
         </select>
-        <button class="sm" onclick="playStudyChapterAudio()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Listen
-        </button>
+        <select class="tts-rate chapter-play-mode" id="studyPlayMode" aria-label="Deep Study chapter playback mode" onchange="onChapterPlayModeChange('study',this.value)">
+          <option value="">Listen</option><option value="once">Once</option><option value="repeat">Repeat</option>
+        </select>
         <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">Pause</button>
         <button class="sm secondary" onclick="stopTts()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
@@ -1721,6 +1740,7 @@
       <div class="tool-tab" id="tab-strong" onclick="switchTool('strong')">Strong's Dict.</div>
       <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
       <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
+      <button type="button" class="tool-tab tools-more-btn" onclick="scrollToolsNavMore()" aria-label="More study tools">More ›</button>
     </div>
 
     <div id="tool-commentary-controls">
@@ -1855,7 +1875,7 @@
       <div class="nav-icon-wrap">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </div>
-      <span>Search</span>
+      <span>Bible</span>
     </div>
     <div class="nav-item" id="n-plan5" onclick="switchTab('plan5')">
       <div class="nav-icon-wrap">
@@ -2741,6 +2761,7 @@ let ttsPreferredVoice = localStorage.getItem("dw_ttsVoice") || "AUTO";
 let ttsIsPaused = false, ttsSessionId = 0;
 let ttsCurrentText = "", ttsCurrentChar = 0, ttsCurrentMeta = null, ttsResumeCurrent = null, ttsPauseCancel = false;
 let readerContinuousActive = false;
+let ttsRepeatActive = false;
 
 function populateAndroidVoices() {
   if (!("speechSynthesis" in window)) return;
@@ -2787,10 +2808,11 @@ function clearSpeakingHighlights() {
   document.querySelectorAll(".speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
 }
 function stopTts() {
-  ttsSessionId++; ttsQueue=[]; ttsIndex=0; ttsIsPaused=false; readerContinuousActive=false;
+  ttsSessionId++; ttsQueue=[]; ttsIndex=0; ttsIsPaused=false; readerContinuousActive=false; ttsRepeatActive=false;
   ttsCurrentText=""; ttsCurrentChar=0; ttsCurrentMeta=null; ttsResumeCurrent=null; ttsPauseCancel=false;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   const playSelect=document.getElementById("readerPlayMode"); if(playSelect) playSelect.value="";
+  ["planPlayMode","studyPlayMode","memoryPlayMode"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
   clearSpeakingHighlights();
   if (ttsActiveContext) { setTtsStatus(ttsActiveContext,"Stopped"); ttsActiveContext=null; }
 }
@@ -2841,12 +2863,12 @@ function pickBestAndroidVoice(ver) {
   return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en") && v.default) ||
          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
 }
-function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglish = false) {
+function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglish = false, repeat = false) {
   if (!("speechSynthesis" in window)) { showToast("Text-to-Speech is not supported in this browser."); return; }
   if (!itemsList || !itemsList.length) return;
   stopTts();
   const session=++ttsSessionId;
-  ttsActiveContext=context; ttsQueue=itemsList; ttsIndex=0; ttsIsPaused=false;
+  ttsActiveContext=context; ttsQueue=itemsList; ttsIndex=0; ttsIsPaused=false; ttsRepeatActive=!!repeat;
   const ver=forceEnglish?"KJV":getVersion();
   const voice=pickBestAndroidVoice(ver);
   const hasNativeYor=voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
@@ -2854,7 +2876,9 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
     if(session!==ttsSessionId || ttsIsPaused) return;
     if(ttsIndex>=ttsQueue.length) {
       if(context==="reader" && readerContinuousActive) { loadNextReaderTtsChapter(session,speakNext); return; }
+      if(ttsRepeatActive && ["plan","study","memory"].includes(context)) { ttsIndex=0; speakNext(); return; }
       clearSpeakingHighlights(); setTtsStatus(context,"Finished Reading"); ttsActiveContext=null;
+      const modeSelect=document.getElementById(`${context}PlayMode`); if(modeSelect) modeSelect.value="";
       ttsCurrentText=""; ttsResumeCurrent=null;
       const playSelect=document.getElementById("readerPlayMode"); if(playSelect) playSelect.value="";
       return;
@@ -2951,12 +2975,19 @@ function playReaderFullChapterAudio() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   startTtsSequence("reader", currentLoadedVerses, "readScripture", "rv-");
 }
-function playPlanChapterAudio() { if (currentPlanVerses?.length) startTtsSequence("plan", currentPlanVerses, "planScripture", "pv-"); }
-function playStudyChapterAudio() { if (currentStudyVerses?.length) startTtsSequence("study", currentStudyVerses, "studyScripture", "sv-"); }
-function playMemoryAudio() {
-  const txt=document.getElementById("memText").textContent.replace(/^"|"$/g,"");
-  if(!txt || txt.startsWith("Loading")) return;
-  startTtsSequence("memory",[{verse:1,text:txt,label:"Memory Verse",domId:"memText"}],"memText","");
+function playPlanChapterAudio(repeat=false) { if (currentPlanVerses?.length) startTtsSequence("plan", currentPlanVerses, "planScripture", "pv-", false, repeat); }
+function playStudyChapterAudio(repeat=false) { if (currentStudyVerses?.length) startTtsSequence("study", currentStudyVerses, "studyScripture", "sv-", false, repeat); }
+async function playMemoryAudio(repeat=false) {
+  const target=getMemoryTargetForWeek(memWeek);
+  const verses=await fetchChapter(target.book,target.chap);
+  if(!verses?.length){showToast("Could not load the memory verse chapter.");return;}
+  startTtsSequence("memory",verses.map(v=>({...v,label:`Verse ${v.verse}`})),"memText","mem-chapter-",false,repeat);
+}
+function onChapterPlayModeChange(context, mode) {
+  if(!mode) return;
+  if(context==="plan") playPlanChapterAudio(mode==="repeat");
+  else if(context==="study") playStudyChapterAudio(mode==="repeat");
+  else if(context==="memory") playMemoryAudio(mode==="repeat");
 }
 
 // --- PLAY & STOP FOR COMMENTARY, DICTIONARY & CONCORDANCE ---
@@ -3069,6 +3100,16 @@ function applyDisplaySettings() {
     const dot = document.getElementById(`th-${t}`);
     if (dot) dot.classList.toggle("active", t === currentTheme);
   });
+}
+function setScriptureLayout(mode) {
+  const layout = mode === "paragraph" ? "paragraph" : "verse";
+  document.querySelectorAll("#readScripture").forEach(el => el.classList.toggle("paragraph-mode", layout === "paragraph"));
+  localStorage.setItem("dw_scriptureLayout", layout);
+  const sel=document.getElementById("scriptureLayoutSelect"); if(sel) sel.value=layout;
+}
+function scrollToolsNavMore() {
+  const nav=document.querySelector(".tools-nav");
+  if(nav) nav.scrollBy({left:Math.max(nav.clientWidth*.8,180),behavior:"smooth"});
 }
 function changeFontSize(delta) { currentFontSize = Math.min(1.55, Math.max(0.84, currentFontSize + delta)); localStorage.setItem("dw_fontSize", currentFontSize); applyDisplaySettings(); }
 function changeFontFamily(val) { currentFontType = val; localStorage.setItem("dw_fontType", val); applyDisplaySettings(); }
@@ -4194,6 +4235,7 @@ applyDisplaySettings();
 updateNetBadge();
 populateBooks();
 const restoredAppPosition = restoreLastAppPosition();
+setScriptureLayout(localStorage.getItem("dw_scriptureLayout") || "verse");
 onNavigatorModeChange(currentNavigatorMode);
 requestAnimationFrame(() => pinFirstThreeSectionRows(activeSectionTab || "reader"));
 if (!localStorage.getItem("dw_lastPosition")) document.getElementById("readBook").value = "John";
