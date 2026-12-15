@@ -1,8 +1,9 @@
-const CACHE_NAME = "daily-word-365-v29";
+const CACHE_NAME = "daily-word-365-v30";
 const ASSETS = [
   "./",
   "./index.html",
   "./isbe-headings.json",
+  "./isbe.json.gz",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
