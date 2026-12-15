@@ -1803,7 +1803,7 @@
     </div>
 
     <div class="row" id="tool-search-row" style="display:none;">
-      <input type="text" id="toolQuery" placeholder="Search Strong's, Webster, Easton or Smith (e.g. Grace, Melchizedek)" onkeydown="if(event.key==='Enter')runToolSearch()">
+      <input type="text" id="toolQuery" placeholder="Search Strong's, Webster, ISBE or Smith (e.g. Grace, Melchizedek)" onkeydown="if(event.key==='Enter')runToolSearch()">
       <button onclick="runToolSearch()">Look Up</button>
     </div>
 
@@ -1909,7 +1909,13 @@
         </button>
       </div>
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">5. Smith's Bible Dictionary — Full Offline Copy</strong>
+        <strong style="color:var(--gold-glow);">5. International Standard Bible Encyclopaedia (1915) — Complete Offline Copy</strong>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Save all 9,380 searchable articles from the original public-domain edition edited by James Orr. Once saved, ISBE lookups work without an internet connection.</p>
+        <button class="secondary full" onclick="downloadISBEOffline()">Download Complete ISBE (Offline)</button>
+        <div id="isbeOfflineStatus" style="font-size:0.76rem;color:var(--text-muted);margin-top:7px;">Not saved inside the app yet.</div>
+      </div>
+      <div class="tool-entry">
+        <strong style="color:var(--gold-glow);">6. Smith's Bible Dictionary — Full Offline Copy</strong>
         <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Download William Smith's complete dictionary as a searchable UTF-8 text file, or save a copy inside Daily Word 365 for offline lookups. The text edition is hosted by Christian Classics Ethereal Library.</p>
         <div class="grid-2">
           <a class="button-link" href="https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.txt" target="_blank" rel="noopener" download>Download TXT</a>
@@ -4479,8 +4485,8 @@ async function loadCurrentTool(jumpToEnd = false) {
     header.textContent = "Noah Webster's 1828 & Classic English Dictionary";
     box.innerHTML = "<p style='color:var(--text-muted);'>Type a theological or classic KJV word above (e.g. <em>Propitiation, Grace, Sanctification</em>) and tap <strong>Look Up</strong>.</p>";
   } else if (currentTool === "isbe") {
-    header.textContent = "Bible Encyclopedia (Easton's & Classic Reference)";
-    box.innerHTML = "<p style='color:var(--text-muted);'>Type a Bible person, place, or doctrine above (e.g. <em>Melchizedek, Tabernacle, Covenant</em>) and tap <strong>Look Up</strong>.</p>";
+    header.textContent = "International Standard Bible Encyclopaedia (1915)";
+    box.innerHTML = "<p style='color:var(--text-muted);'>Search the original 1915 ISBE by article title or words in its article text. Download the complete archive for offline use.</p>";
   } else if (currentTool === "smith") {
     header.textContent = "Smith's Bible Dictionary (William Smith)";
     box.innerHTML = "<p style='color:var(--text-muted);'>Search the public-domain Smith's Bible Dictionary by person, place, custom, or biblical topic.</p>";
@@ -4495,6 +4501,55 @@ async function ensureStrongsLoaded() {
   arr.forEach(item => { if (item.topic) map[item.topic.toUpperCase()] = item; });
   strongsCache = map; idbSet("meta", "strongs_dict", map);
   return strongsCache;
+}
+
+let isbeArticleCache = null;
+async function ensureISBELoaded() {
+  if (isbeArticleCache) return isbeArticleCache;
+  const saved = await idbGet("meta", "isbe_articles_1915");
+  if (Array.isArray(saved) && saved.length > 9000) { isbeArticleCache = saved; return saved; }
+  const res = await fetchWithTimeout("./isbe.json.gz", 120000);
+  if (!res.ok) throw new Error(`ISBE download failed (${res.status})`);
+  if (typeof DecompressionStream !== "function") throw new Error("This browser does not support archive decompression.");
+  const stream = res.body.pipeThrough(new DecompressionStream("gzip"));
+  const articles = JSON.parse(await new Response(stream).text());
+  if (!Array.isArray(articles) || articles.length < 9000) throw new Error("The ISBE archive appears incomplete.");
+  if (!(await idbSet("meta", "isbe_articles_1915", articles))) throw new Error("Device storage could not save the complete ISBE.");
+  isbeArticleCache = articles; return articles;
+}
+async function downloadISBEOffline() {
+  const status = document.getElementById("isbeOfflineStatus");
+  const button = document.querySelector('button[onclick="downloadISBEOffline()"]');
+  if (status) status.textContent = "Downloading and preparing 9,380 ISBE articles...";
+  if (button) button.disabled = true;
+  try {
+    const articles = await ensureISBELoaded();
+    if (status) status.textContent = `✓ Complete 1915 ISBE saved offline (${articles.length.toLocaleString()} articles).`;
+    if (button) button.textContent = "ISBE Saved Offline";
+    await addPackBadge("Complete 1915 ISBE");
+  } catch (e) {
+    if (status) status.textContent = `Could not save ISBE: ${e.message || "check your connection and try again."}`;
+    if (button) button.disabled = false;
+  }
+}
+function renderISBEArticle(article) {
+  const box = document.getElementById("toolContent");
+  box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.05em;">${escapeHtml(article.key || "")}</strong><div style="margin-top:8px;line-height:1.65;">${escapeHtml(article.text || "").replace(/\\n/g, "<br>")}</div><div style="margin-top:10px;font-size:.72rem;color:var(--text-muted);">International Standard Bible Encyclopaedia (1915), edited by James Orr. Public-domain text.</div></div>`;
+}
+async function searchISBE(q) {
+  const articles = await ensureISBELoaded(), query = q.trim().toLowerCase();
+  const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const exact = articles.find(a => norm(a.key) === norm(query));
+  if (exact) return { exact, matches: [] };
+  const starts = articles.filter(a => norm(a.key).startsWith(norm(query))).slice(0, 20);
+  if (starts.length) return { matches: starts };
+  const titleHits = articles.filter(a => norm(a.key).includes(norm(query))).slice(0, 20);
+  if (titleHits.length) return { matches: titleHits };
+  return { matches: articles.filter(a => (a.text || "").toLowerCase().includes(query)).slice(0, 15) };
+}
+async function openISBEArticleByKey(key) {
+  const articles = await ensureISBELoaded(), article = articles.find(a => a.key === key);
+  if (article) { document.getElementById("toolHeader").textContent = `ISBE (1915): ${article.key}`; renderISBEArticle(article); }
 }
 async function runToolSearch() {
   const q = document.getElementById("toolQuery").value.trim(), box = document.getElementById("toolContent"), header = document.getElementById("toolHeader");
@@ -4525,19 +4580,17 @@ async function runToolSearch() {
       box.innerHTML = saved?.webster ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:6px;white-space:pre-line;">${saved.webster}</div></div>` : "<p>Offline: word not in core offline cache. Download Core Reference in <strong>Download</strong>.</p>";
     }
   } else if (currentTool === "isbe") {
-    header.textContent = `Bible Encyclopedia: "${q}"`;
-    const refStore = (await idbGet("meta", "offline_ref")) || {}, saved = refStore[q.toLowerCase()];
+    header.textContent = `International Standard Bible Encyclopaedia (1915): "${q}"`;
+    box.innerHTML = "<p style='color:var(--text-muted);'>Searching the original 1915 ISBE...</p>";
     try {
-      const searchUrl = `https://en.wikisource.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(`intitle:"Easton's Bible Dictionary" ${q}`)}&format=json&origin=*`;
-      const sRes = await fetchWithTimeout(searchUrl, 7000), sData = await sRes.json(), hits = sData?.query?.search || [];
-      if (hits.length > 0) {
-        const top = hits[0], pageUrl = `https://en.wikisource.org/w/api.php?action=query&prop=extracts&explaintext=1&exchars=2400&pageids=${top.pageid}&format=json&origin=*`;
-        const pRes = await fetchWithTimeout(pageUrl, 7000), pData = await pRes.json(), extract = pData?.query?.pages?.[top.pageid]?.extract || stripTags(top.snippet);
-        box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);font-size:1.02em;">${top.title.replace("Easton's Bible Dictionary (1897)/", "")}</strong><div style="margin-top:8px;white-space:pre-line;">${extract}</div></div>`;
-      } else if (saved?.encycl) box.innerHTML = `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${saved.encycl}</div></div>`;
-      else box.innerHTML = "<p>No encyclopedia article found. Try a broader biblical term.</p>";
+      const result = await searchISBE(q);
+      if (result.exact) renderISBEArticle(result.exact);
+      else if (result.matches.length) {
+        box.innerHTML = `<p style="color:var(--text-muted);">ISBE matches (${result.matches.length}). Select an article:</p>` +
+          result.matches.map(a => `<div class="tool-entry" style="cursor:pointer;" onclick="openISBEArticleByKey(decodeURIComponent('${encodeURIComponent(a.key)}'))"><strong style="color:var(--gold-glow);">${escapeHtml(a.key)}</strong><div style="font-size:.82rem;margin-top:4px;color:var(--text-muted);">${escapeHtml((a.text || "").slice(0,220))}${(a.text || "").length>220?"…":""}</div></div>`).join("");
+      } else box.innerHTML = `<p>No ISBE article or text match found for “${escapeHtml(q)}”. Try an alternate spelling or a shorter term.</p>`;
     } catch (e) {
-      box.innerHTML = saved?.encycl ? `<div class="tool-entry"><strong style="color:var(--gold-glow);">${saved.term} (Offline)</strong><div style="margin-top:8px;white-space:pre-line;">${saved.encycl}</div></div>` : "<p>Offline: topic not in core offline cache. Download Core Reference in <strong>Download</strong>.</p>";
+      box.innerHTML = `<p>ISBE could not be loaded. Open <strong>Download</strong> and save the complete 1915 ISBE while connected to the internet. (${escapeHtml(e.message || "Load failed")})</p>`;
     }
   } else if (currentTool === "smith") {
     header.textContent = `Smith's Bible Dictionary: "${q}"`;
