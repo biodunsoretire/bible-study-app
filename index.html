@@ -4544,7 +4544,7 @@ async function downloadISBEOffline() {
 }
 let isbeHeadingKeys = [];
 let isbeHeadingRegex = null;
-const ISBE_LINK_STOPWORDS = new Set("about above after again against all also an and any are around as at away back be because been before being below between both but by came can come could did do does doing down during each even every few for from further get give go had has have he her here hers herself him himself his how however i if in into is it its itself just keep kind know large last later less like little long made make many may me might more most much must my myself near neither never no nor not now of off often on once one only or other our ours ourselves out over own part perhaps put quite rather really same see seem she should since so some such take than that the their theirs them themselves then there these they this those through thus to too under until up upon us use used using very was we were what when where which while who whom whose why will with within without would you your yours".split())
+const ISBE_LINK_STOPWORDS = new Set("about above after again against all also an and any are around as at away back be because been before being below between both but by came can come could did do does doing down during each even every few for from further get give go had has have he her here hers herself him himself his how however i if in into is it its itself just keep kind know large last later less like little long made make many may me might more most much must my myself near neither never no nor not now of off often on once one only or other our ours ourselves out over own part perhaps put quite rather really same see seem she should since so some such take than that the their theirs them themselves then there these they this those through thus to too under until up upon us use used using very was we were what when where which while who whom whose why will with within without would you your yours".split(/\s+/))
 function buildISBEHeadingMatcher(articles) {
   const keys = new Map();
   for (const a of articles || []) {
@@ -4562,6 +4562,16 @@ function buildISBEHeadingMatcher(articles) {
   const alternatives = isbeHeadingKeys.map(x=>escapeRe(x[0])).join('|');
   isbeHeadingRegex = alternatives ? new RegExp('\\b('+alternatives+')\\b','gi') : null;
 }
+// Single-word ISBE headings often overlap with ordinary English words. These
+// high-confidence biblical names may still be linked at the beginning of a verse.
+const ISBE_LINK_SENTENCE_START_NAMES = new Set((
+  "aaron abraham abram absalom achan adam adonijah agabus ahab ahaz ahaziah alexander amalek ammon amos ananias andrew anna apollos aquila asa asaph asenath asher baal balaam balak barabbas barnabas bartholomew baruch bathsheba benjamin boaz caiaphas caleb candace daniel david deborah delilah elijah elisha elizabeth enoch esther ezekiel ezra gabriel gideon goliath habakkuk haman hannah hezekiah herod isaac isaiah ishmael israel jacob james jehoshaphat jehu jeremiah jericho jesus jezebel joab job joel john jonah jonathan joseph joshua josiah judah judas luke malachi mary matthew melchizedek micah miriam moses naaman nahum nahor naphtali nebuchadnezzar nehemiah nicodemus noah paul peter pharaoh pharisees phinehas pilate rebecca rehoboam reuben samson samuel saul satan seth solomon stephen thomas timothy uriah uziah zechariah zebedee zedekiah zion"
+).split(/\s+/));
+// Common theological/biblical concepts are meaningful even when KJV renders
+// them in lowercase. They are kept separate from ordinary lexical headwords.
+const ISBE_LINK_BIBLICAL_CONCEPT_WORDS = new Set((
+  "altar altars angel angels ark atonement baptism baptisms blood blessing blessings brethren cherub cherubim church churches covenant covenants creation devil disciples doctrine doctrines faith fasting flesh forgiveness gentiles glory gospel grace heaven heavens hell holy ghost incense israelites kingdom kingdoms lamb law laws mercy messiah miracle miracles offering offerings prophet prophets prophecy priest priests redemption resurrection sabbath sabbaths sacrifice sacrifices salvation satan scripture scriptures sin sins soul souls spirit spirits tabernacle temple temples testament tithe tithes worship worshipping"
+).split(/\s+/));
 function linkifyISBEEntities(html) {
   if (!isbeHeadingRegex || !html) return html || '';
   const parts = String(html).split(/(<[^>]+>)/g); let insideAnchor = false;
@@ -4573,11 +4583,21 @@ function linkifyISBEEntities(html) {
     }
     if (insideAnchor || !part) return part;
     isbeHeadingRegex.lastIndex = 0;
-    return part.replace(isbeHeadingRegex, (matched) => {
+    return part.replace(isbeHeadingRegex, (matched, _capture, offset) => {
       const norm = matched.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
       const found = isbeHeadingKeys.find(x=>x[0]===norm);
       if (!found) return matched;
-      if (norm.split(' ').length === 1 && matched.length < 4 && matched[0] !== matched[0].toUpperCase()) return matched;
+      const words = norm.split(' ');
+      if (words.length === 1) {
+        // Single-word headings must look like a proper name/concept in the verse;
+        // lowercase ordinary prose is never linked merely because ISBE has that word.
+        const looksLikeName = /^[A-Z]/.test(matched);
+        const isBiblicalConcept = ISBE_LINK_BIBLICAL_CONCEPT_WORDS.has(norm);
+        if (!looksLikeName && !isBiblicalConcept) return matched;
+        const before = part.slice(0, offset);
+        const sentenceStart = !before.trim() || /[.!?][\s"')\]]*$/.test(before);
+        if (sentenceStart && !ISBE_LINK_SENTENCE_START_NAMES.has(norm) && !isBiblicalConcept) return matched;
+      }
       return `<a class="isbe-entity-link" role="button" tabindex="0" title="Open ISBE: ${escapeHtml(found[1])}" onclick="event.stopPropagation();openISBEArticlePanel(decodeURIComponent('${encodeURIComponent(found[1])}'))" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openISBEArticlePanel(decodeURIComponent('${encodeURIComponent(found[1])}'));}">${matched}</a>`;
     });
   }).join('');
