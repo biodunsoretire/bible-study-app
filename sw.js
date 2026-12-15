@@ -1,4 +1,4 @@
-const CACHE_NAME = "daily-word-365-v32";
+const CACHE_NAME = "daily-word-365-v33";
 const ASSETS = [
   "./",
   "./index.html",
@@ -17,6 +17,7 @@ const ASSETS = [
   "./dictionaries/webster1828-11.csv",
   "./dictionaries/webster1828-12.csv",
   "./dictionaries/webster1828-13.csv",
+  "./dictionaries/webster1828-14.csv",
   "./dictionaries/smith/a.json",
   "./dictionaries/smith/b.json",
   "./dictionaries/smith/c.json",
