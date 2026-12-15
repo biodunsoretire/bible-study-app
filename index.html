@@ -3582,7 +3582,32 @@ function searchSmithOfflineText(text, query) {
   return hits;
 }
 
-function openStrongEntry(code) { switchTab("tools"); switchTool("strong"); document.getElementById("toolQuery").value = code; runToolSearch(); }
+async function openStrongEntry(code) {
+  const modal = document.getElementById("isbeArticleModal"), title = document.getElementById("isbeModalTitle"), body = document.getElementById("isbeModalBody");
+  if (!modal || !body) return;
+  modal.style.display = "flex";
+  title.textContent = `Strong's Lexicon: ${String(code).toUpperCase()}`;
+  body.textContent = "Loading the Hebrew or Greek entry...";
+  try {
+    const dict = await ensureStrongsLoaded();
+    const entry = dict[String(code).toUpperCase()];
+    if (!entry) { body.textContent = `No Strong's entry was found for ${code}.`; return; }
+    body.innerHTML = "";
+    const heading = document.createElement("strong");
+    heading.textContent = `${entry.topic || code} — ${entry.lexeme || ""} (${entry.transliteration || ""})`;
+    const definition = document.createElement("div");
+    definition.style.marginTop = "12px";
+    definition.style.whiteSpace = "pre-wrap";
+    definition.textContent = stripTags(entry.definition || entry.short_definition || "No definition is available.");
+    body.append(heading, definition);
+    const note = document.createElement("div");
+    note.style.cssText = "margin-top:12px;font-size:.75rem;color:var(--text-muted);";
+    note.textContent = "Brown–Driver–Briggs Hebrew / Thayer Greek definitions.";
+    body.appendChild(note);
+  } catch (e) {
+    body.textContent = `The Strong's entry could not be loaded. Connect once to download the lexicon, then it will remain available offline. (${e.message || "Load failed"})`;
+  }
+}
 
 function saveLastAppPosition() {
   try {
@@ -4505,11 +4530,23 @@ async function loadCurrentTool(jumpToEnd = false) {
 async function ensureStrongsLoaded() {
   if (strongsCache) return strongsCache;
   const cached = await idbGet("meta", "strongs_dict");
-  if (cached) { strongsCache = cached; return strongsCache; }
-  const res = await fetchWithTimeout("https://bolls.life/static/dictionaries/BDBT.json", 20000);
-  const arr = await res.json(), map = {};
-  arr.forEach(item => { if (item.topic) map[item.topic.toUpperCase()] = item; });
-  strongsCache = map; idbSet("meta", "strongs_dict", map);
+  if (cached && Object.keys(cached).length > 1000) { strongsCache = cached; return strongsCache; }
+  // Prefer the repository-bundled archive so the lexicon can work without a third-party API.
+  let arr = null;
+  try {
+    const local = await fetchWithTimeout("./strongs.json", 30000);
+    if (local.ok) arr = await local.json();
+  } catch (e) { /* Older deployments may not yet include the bundled archive. */ }
+  if (!Array.isArray(arr) || arr.length < 1000) {
+    const res = await fetchWithTimeout("https://bolls.life/static/dictionaries/BDBT.json", 20000);
+    if (!res.ok) throw new Error("Strong's dictionary is unavailable.");
+    arr = await res.json();
+  }
+  const map = {};
+  arr.forEach(item => { if (item && item.topic) map[String(item.topic).toUpperCase()] = item; });
+  if (Object.keys(map).length < 1000) throw new Error("The Strong's dictionary archive appears incomplete.");
+  strongsCache = map;
+  await idbSet("meta", "strongs_dict", map);
   return strongsCache;
 }
 
