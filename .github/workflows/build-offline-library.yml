@@ -1,0 +1,41 @@
+name: Build bundled offline Bible library
+
+on:
+  push:
+    branches:
+      - feature/bundled-offline-library
+    paths:
+      - .github/workflows/build-offline-library.yml
+      - scripts/build_offline_library.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/bundled-offline-library
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build compressed Bible and commentary packs
+        run: python scripts/build_offline_library.py
+      - name: Commit generated offline library
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offline-library/
+          if git diff --cached --quiet; then
+            echo "No generated library changes."
+          else
+            git commit -m "Add bundled KJV, BSB, Gill and Matthew Henry offline library"
+            git push origin HEAD:feature/bundled-offline-library
+          fi
