@@ -3610,7 +3610,7 @@ async function openStrongEntry(code) {
     body.append(heading, definition);
     const note = document.createElement("div");
     note.style.cssText = "margin-top:12px;font-size:.75rem;color:var(--text-muted);";
-    note.textContent = "Brown–Driver–Briggs Hebrew / Thayer Greek definitions.";
+    note.textContent = "James Strong’s Hebrew and Greek dictionary, digitised by Open Scriptures; public-domain source text.";
     body.appendChild(note);
   } catch (e) {
     body.textContent = `The Strong's entry could not be loaded. Connect once to download the lexicon, then it will remain available offline. (${e.message || "Load failed"})`;
