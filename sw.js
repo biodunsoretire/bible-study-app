@@ -1,4 +1,4 @@
-const CACHE_NAME = "daily-word-365-v36";
+const CACHE_NAME = "daily-word-365-v37";
 const ASSETS = [
   "./",
   "./index.html",
@@ -45,13 +45,26 @@ const ASSETS = [
   "./dictionaries/smith/y.json",
   "./dictionaries/smith/z.json",
   "./manifest.json",
+  "./offline-library/manifest.json",
   "./icon-192.png",
   "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(ASSETS);
+      try {
+        const response = await cache.match("./offline-library/manifest.json");
+        const manifest = response ? await response.json() : null;
+        const packs = Array.isArray(manifest?.assets)
+          ? manifest.assets.map(path => `./offline-library/${path}`)
+          : [];
+        if (packs.length) await cache.addAll(packs);
+      } catch (error) {
+        console.warn("Bundled offline library precache incomplete:", error);
+      }
+    })
   );
   self.skipWaiting();
 });
