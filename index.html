@@ -4690,7 +4690,7 @@ async function openISBEArticleByKey(key) {
 }
 const websterLetterCache = {};
 let websterLoadPromise = null;
-const WEBSTER_1828_PARTS = Array.from({length:13}, (_,i) => `./dictionaries/webster1828-${String(i+1).padStart(2,"0")}.csv`);
+const WEBSTER_1828_PARTS = Array.from({length:14}, (_,i) => `./dictionaries/webster1828-${String(i+1).padStart(2,"0")}.csv`);
 async function loadWebsterDictionary() {
   if (websterLoadPromise) return websterLoadPromise;
   websterLoadPromise = (async () => {
@@ -4716,8 +4716,9 @@ async function loadWebsterDictionary() {
       }
     }
     if (total < 10000) throw new Error("The Webster 1828 archive appears incomplete.");
+    const saved = await Promise.all(Object.entries(byLetter).map(([letter, data]) => idbSet("meta", `webster_1828_${letter}`, data)));
+    if (saved.some(ok => !ok)) throw new Error("Device storage could not save the complete Webster dictionary.");
     Object.assign(websterLetterCache, byLetter);
-    await Promise.all(Object.entries(byLetter).map(([letter, data]) => idbSet("meta", `webster_1828_${letter}`, data)));
     return {byLetter,total};
   })().catch(error => { websterLoadPromise = null; throw error; });
   return websterLoadPromise;
