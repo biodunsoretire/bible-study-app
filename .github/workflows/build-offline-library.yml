@@ -6,6 +6,7 @@ on:
       - feature/bundled-offline-library
     paths:
       - .github/workflows/build-offline-library.yml
+      - scripts/build_offline_library.py
   workflow_dispatch:
 
 permissions:
