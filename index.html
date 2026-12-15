@@ -346,11 +346,17 @@
       color: var(--text-light); border: 1px solid var(--card-border);
     }
 
-    select option {
-      background-color: #343a40; color: #f3f4f6;
+    /* Native dropdown menus use a consistent charcoal palette in every theme,
+       while the white theme deliberately keeps a light menu. */
+    body:not(.theme-white) select { color-scheme: dark; }
+    body:not(.theme-white) select option,
+    body:not(.theme-white) select optgroup {
+      background-color: #343a40 !important; color: #f3f4f6 !important;
     }
-    body.theme-white select option {
-      background-color: #f4f1ea; color: #292524;
+    body.theme-white select { color-scheme: light; }
+    body.theme-white select option,
+    body.theme-white select optgroup {
+      background-color: #f4f1ea !important; color: #292524 !important;
     }
     .theme-dots {
       display: flex; align-items: center; gap: 6px; background: var(--input-bg);
@@ -531,8 +537,8 @@
       border: 1px solid var(--btn-sec-border);
     }
     .wheeler-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; margin-bottom: 10px; }
-    #readChap { min-width:90px; }
-    #readVerseFrom { min-width:70px; }
+    #readChap { min-width:112px; width:100%; }
+    #readVerseFrom { min-width:48px; width:100%; padding-left:5px; padding-right:4px; font-size:0.76rem; }
     #highlightRangeEnd { min-width:78px; }
 
 
@@ -795,18 +801,18 @@
       overflow-y: auto; line-height: 1.9; scroll-behavior: smooth;
     }
     .verse-p {
-      margin: 0 0 11px; padding: 6px 10px; border-radius: 11px;
+      display:block; margin: 0 0 11px; padding: 6px 10px; border-radius: 11px;
       border-left: 3px solid transparent; cursor: pointer;
       transition: background 0.18s ease, border-color 0.18s ease;
     }
     .verse-p:hover { background: var(--gold-soft); }
     .scripture.paragraph-mode .verse-p {
       display:inline !important; margin:0 !important; padding:0 2px !important; border:0 !important; border-radius:0;
-      background:transparent; line-height:inherit; vertical-align:baseline;
+      background:transparent; line-height:inherit; vertical-align:baseline; white-space:normal;
     }
     .scripture.paragraph-mode .verse-p::after { content:" "; white-space:pre; }
     .scripture.paragraph-mode .verse-p .verse-num { display:inline !important; }
-    .scripture:not(.paragraph-mode) .verse-p { display:block; }
+    .scripture:not(.paragraph-mode) .verse-p { display:block !important; }
     .scripture.paragraph-mode .verse-p .verse-num {
       display:inline; font-size:.68em; vertical-align:super; margin-right:2px;
       color:var(--gold-glow); font-weight:800;
@@ -1344,7 +1350,7 @@
     </div>
 
     <div id="navMode-dropdown">
-      <div class="reader-nav-selects" style="display:grid;grid-template-columns:0.9fr 0.95fr 1.25fr;gap:6px;margin-bottom:8px;">
+      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,1.45fr) minmax(48px,.62fr);gap:6px;margin-bottom:8px;">
         <select id="readBook" onchange="updateReadChapters()" aria-label="Book"></select>
         <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
         <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
@@ -1424,7 +1430,7 @@
           <option value="1.25">1.25×</option>
         </select>
         <select id="readerPlayMode" class="tts-rate" aria-label="Play select" onchange="onReaderPlayModeChange(this)">
-          <option value="">Play select</option><option value="verse">Verse</option><option value="continuous">Continuous</option>
+          <option value="">Play select</option><option value="verse">Verse</option><option value="chapter">Chapter</option><option value="continuous">Continuous</option>
         </select>
         <button class="sm secondary" onclick="pauseResumeTts()" title="Pause / Resume">Pause</button>
         <button class="sm secondary" onclick="stopTts()">
@@ -2927,13 +2933,23 @@ function onReaderPlayModeChange(select) {
   const mode = select?.value || "";
   if (!mode) return;
   if (mode === "continuous") playReaderContinuous();
+  else if (mode === "chapter") playReaderChapterFromSelectedVerse();
   else if (mode === "verse") playSelectedSingleVerse();
   select.value = "";
 }
 function playReaderMode() {
   const mode = document.getElementById("readerPlayMode")?.value || "";
   if (mode === "continuous") playReaderContinuous();
+  else if (mode === "chapter") playReaderChapterFromSelectedVerse();
   else if (mode === "verse") playSelectedSingleVerse();
+}
+function playReaderChapterFromSelectedVerse() {
+  if (!currentLoadedVerses?.length) return;
+  const start = Number(selectedReaderVerse || document.getElementById("readVerseFrom")?.value || 1);
+  const remaining = currentLoadedVerses.filter(v => v.verse >= start);
+  if (!remaining.length) return;
+  readerContinuousActive = false;
+  startTtsSequence("reader", remaining, "readScripture", "rv-");
 }
 function playReaderContinuous() {
   if (!currentLoadedVerses?.length) return;
@@ -3934,7 +3950,7 @@ function renderVerses(list) {
     list.map(v => {
       const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
       const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-      return `<p id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</p>`;
+      return `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || v.text}</span>`;
     }).join("");
 }
 function filterPassageRange() {
