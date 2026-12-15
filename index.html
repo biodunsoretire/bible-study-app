@@ -3226,14 +3226,14 @@ function extractHelloAoText(contentArr) {
 }
 async function loadBundledGzipJson(path) {
   try {
-    const response = await fetch(`./offline-library/\${path}.json.gz`);
+    const response = await fetch(`./offline-library/${path}.json.gz`);
     if (!response.ok || typeof DecompressionStream === "undefined") return null;
     return await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
   } catch (e) { return null; }
 }
 async function loadBundledBibleChapter(ver, usfm, chapNum) {
   if (ver !== "KJV" && ver !== "BSB") return null;
-  const pack = await loadBundledGzipJson(`bible/\${ver}/\${usfm}`);
+  const pack = await loadBundledGzipJson(`bible/${ver}/${usfm}`);
   const rows = pack?.[String(chapNum)];
   if (!Array.isArray(rows) || !rows.length) return null;
   const bookId = BOOKS.find(b => b[3] === usfm)?.[0] || 0;
@@ -3245,7 +3245,7 @@ async function loadBundledBibleChapter(ver, usfm, chapNum) {
   }));
 }
 async function loadBundledCommentaryChapter(slug, usfm, chapNum) {
-  const pack = await loadBundledGzipJson(`commentaries/\${slug}/\${usfm}`);
+  const pack = await loadBundledGzipJson(`commentaries/${slug}/${usfm}`);
   return pack?.[String(chapNum)] || null;
 }
 async function fetchWithTimeout(url, timeoutMs = 6000) {
