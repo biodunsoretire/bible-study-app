@@ -582,6 +582,8 @@
       border-radius: 12px; padding: 6px 8px; margin-bottom: 10px; flex-wrap: wrap;
     }
     .action-strip button.sm { padding: 5px 9px; font-size: 0.72rem; border-radius: 9px; gap: 4px; }
+    .range-control { display:inline-flex; align-items:center; gap:4px; color:var(--text-muted); font-size:0.68rem; white-space:nowrap; }
+    .range-control select { width:auto; min-width:72px; max-width:94px; padding:5px 6px; font-size:0.7rem; border-radius:8px; }
     .hl-swatches {
       display: inline-flex; align-items: center; gap: 5px; padding: 3px 6px;
       border-radius: 999px; background: var(--surface-bg); border: 1px solid var(--card-border);
@@ -1231,13 +1233,10 @@
     </div>
 
     <div id="navMode-dropdown">
-      <div class="grid-2" style="margin-bottom:6px;">
-        <select id="readBook" onchange="updateReadChapters()"></select>
-        <select id="readChap" onchange="loadReadChapter()"></select>
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <select id="readVerseFrom" onchange="filterPassageRange()" aria-label="From Verse"></select>
-        <select id="readVerseTo" onchange="filterPassageRange()" aria-label="To Verse"></select>
+      <div class="reader-nav-selects" style="display:grid;grid-template-columns:1.15fr 0.8fr 0.9fr;gap:6px;margin-bottom:8px;">
+        <select id="readBook" onchange="updateReadChapters()" aria-label="Book"></select>
+        <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
+        <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
       </div>
     </div>
 
@@ -1299,6 +1298,8 @@
       </div>
       <div style="display:flex;align-items:center;gap:5px;">
         <button class="sm secondary" onclick="runPassageAction('verse')">Verse</button>
+        <label class="range-control" id="copyRangeEndWrap">Copy to <select id="copyRangeEnd" aria-label="Copy range ending verse"></select></label>
+        <label class="range-control" id="highlightRangeEndWrap" style="display:none;">Highlight to <select id="highlightRangeEnd" aria-label="Highlight range ending verse"></select></label>
         <button class="sm secondary" onclick="runPassageAction('range')">Range</button>
         <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
       </div>
@@ -1315,12 +1316,12 @@
           <option value="1" selected>1.0×</option>
           <option value="1.25">1.25×</option>
         </select>
-        <button class="sm" onclick="playSelectedSingleVerse()" title="Read selected verse">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Verse
+        <select id="readerPlayMode" class="tts-rate" aria-label="Playback mode"><option value="verse">Verse</option><option value="continuous">Continuous</option></select>
+        <button class="sm" onclick="playReaderMode()" title="Play selected verse or continuous reading">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Play
         </button>
-        <button class="sm" onclick="playReaderRangeAudio()" title="Read From Verse to To Verse">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Range
-        </button>
+        <label class="range-control">Play to <select id="audioRangeEnd" aria-label="Play range ending verse"></select></label>
+        <button class="sm secondary" onclick="playReaderRangeAudio()" title="Play selected verse through ending verse">Range</button>
         <button class="sm secondary" onclick="pauseResumeTts()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
@@ -1559,7 +1560,7 @@
       </h2>
       <div class="sec-head-actions">
         <button class="comm-link-btn" onclick="openCommentaryFromDeepStudy()" title="Read Commentary for this chapter">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>Comm.
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>Commentary
         </button>
         <button class="sm secondary" onclick="changeStudyDay(-1)">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Prev
@@ -1849,7 +1850,7 @@ function showLandingSplash() {
   clearTimeout(splashTimeout);
   splashTimeout = setTimeout(dismissLandingSplash, 2400);
 }
-splashTimeout = setTimeout(dismissLandingSplash, 2400);
+// HTML splash is not auto-shown on app resume; native Android splash is configured in PWABuilder.
 
 function openAppGuide() {
   const modal = document.getElementById("guideModal");
@@ -2264,8 +2265,10 @@ function runFsToolSearch() { document.getElementById("toolQuery").value = docume
 function openCommentaryFromDeepStudy() {
   const entry = DEEP_STUDY_365[studyDay - 1];
   if (!entry) return;
+  const wasFullscreen = activeFullscreenSection === "study1";
   const targetTool = (currentTool === "jg") ? "jg" : "mh";
   switchTab("tools");
+  if (wasFullscreen) toggleSectionFullscreen("tools");
   document.getElementById("toolBook").value = entry.book;
   updateToolChapters(false);
   document.getElementById("toolChap").value = String(entry.chap);
@@ -2334,7 +2337,16 @@ function onWheelScroll(kind) {
       const idx = Math.min(BOOKS.length - 1, Math.max(0, Math.round((box.scrollTop - 38 + 18) / 36)));
       const name = BOOKS[idx][1];
       if (document.getElementById("readBook").value !== name) {
-        pickWheelBook(name);
+        const bookBox = document.getElementById("wheelBookScroll");
+        bookBox.querySelectorAll(".wheel-item").forEach(el => el.classList.toggle("active", el.dataset.book === name));
+        document.getElementById("readBook").value = name;
+        const meta = getBookMeta(name);
+        const chap = document.getElementById("readChap");
+        chap.innerHTML = Array.from({length:meta[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+        chap.value = "1";
+        selectedReaderVerse = 1;
+        renderWheelerControls(true);
+        loadReadChapter({targetVerse:1,scrollTop:true});
       }
     } else {
       if (suppressChapWheelSync) return;
@@ -2463,6 +2475,10 @@ function toggleSectionFullscreen(sectionId) {
 function onPassageActionModeChange(mode) {
   const wrap = document.getElementById("highlightSwatchesWrap");
   if (wrap) wrap.style.display = mode === "highlight" ? "inline-flex" : "none";
+  const copyEnd = document.getElementById("copyRangeEndWrap");
+  const highlightEnd = document.getElementById("highlightRangeEndWrap");
+  if (copyEnd) copyEnd.style.display = mode === "copy" ? "inline-flex" : "none";
+  if (highlightEnd) highlightEnd.style.display = mode === "highlight" ? "inline-flex" : "none";
 }
 function runPassageAction(scope) {
   const mode = document.getElementById("passageActionMode")?.value || "copy";
@@ -2516,10 +2532,9 @@ function highlightPassageRange() {
   const b = document.getElementById("readBook").value;
   const c = Number(document.getElementById("readChap").value);
   const ver = getVersion();
-  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
-  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
-  const start = Math.min(fromV, toV);
-  const end = Math.max(fromV, toV);
+  const range = getSelectedVerseRange(document.getElementById("passageActionMode")?.value === "highlight" ? "highlightRangeEnd" : "copyRangeEnd");
+  if (!range) return;
+  const { start, end } = range;
   const map = getChapterHighlights(b, c, ver);
   currentLoadedVerses.forEach(v => {
     if (v.verse >= start && v.verse <= end) {
@@ -2559,10 +2574,9 @@ function copyPassageRange() {
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
   const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
-  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
-  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
-  const start = Math.min(fromV, toV);
-  const end = Math.max(fromV, toV);
+  const range = getSelectedVerseRange(document.getElementById("passageActionMode")?.value === "highlight" ? "highlightRangeEnd" : "copyRangeEnd");
+  if (!range) return;
+  const { start, end } = range;
   const slice = currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end);
   if (slice.length === 0) return;
   const header = start === end ? `${b} ${c}:${start} (${verLabel})` : `${b} ${c}:${start}–${end} (${verLabel})`;
@@ -2660,6 +2674,7 @@ let ttsQueue = [], ttsIndex = 0, ttsActiveContext = null;
 let ttsRate = Number(localStorage.getItem("dw_ttsRate") || 1.0);
 let ttsPreferredVoice = localStorage.getItem("dw_ttsVoice") || "AUTO";
 let ttsIsPaused = false, ttsSessionId = 0;
+let readerContinuousActive = false;
 
 function populateAndroidVoices() {
   if (!("speechSynthesis" in window)) return;
@@ -2706,7 +2721,7 @@ function clearSpeakingHighlights() {
   document.querySelectorAll(".speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
 }
 function stopTts() {
-  ttsSessionId++; ttsQueue = []; ttsIndex = 0; ttsIsPaused = false;
+  ttsSessionId++; ttsQueue = []; ttsIndex = 0; ttsIsPaused = false; readerContinuousActive = false;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   clearSpeakingHighlights();
   if (ttsActiveContext) { setTtsStatus(ttsActiveContext, "Stopped"); ttsActiveContext = null; }
@@ -2751,6 +2766,10 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
   function speakNext() {
     if (session !== ttsSessionId) return;
     if (ttsIndex >= ttsQueue.length) {
+      if (context === "reader" && readerContinuousActive) {
+        loadNextReaderTtsChapter(session, speakNext);
+        return;
+      }
       clearSpeakingHighlights(); setTtsStatus(context, "Finished Reading"); ttsActiveContext = null; return;
     }
     const item = ttsQueue[ttsIndex];
@@ -2770,6 +2789,47 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
   }
   speakNext();
 }
+function playReaderMode() {
+  const mode = document.getElementById("readerPlayMode")?.value || "verse";
+  if (mode === "continuous") playReaderContinuous(); else playSelectedSingleVerse();
+}
+function playReaderContinuous() {
+  if (!currentLoadedVerses?.length) return;
+  const start = Number(selectedReaderVerse || document.getElementById("readVerseFrom")?.value || 1);
+  const first = currentLoadedVerses.filter(v => v.verse >= start);
+  if (!first.length) return;
+  readerContinuousActive = true;
+  startTtsSequence("reader", first, "readScripture", "rv-");
+  readerContinuousActive = true;
+}
+async function loadNextReaderTtsChapter(session, continueSpeaking) {
+  if (session !== ttsSessionId || !readerContinuousActive) return;
+  const bookEl = document.getElementById("readBook"), chapEl = document.getElementById("readChap");
+  const idx = BOOKS.findIndex(b => b[1] === bookEl.value);
+  if (idx < 0) { readerContinuousActive = false; return; }
+  let nextBook = bookEl.value, nextChap = Number(chapEl.value) + 1;
+  if (nextChap > BOOKS[idx][2]) {
+    if (idx >= BOOKS.length - 1) { readerContinuousActive = false; clearSpeakingHighlights(); setTtsStatus("reader", "Finished Reading the Bible"); ttsActiveContext = null; return; }
+    nextBook = BOOKS[idx + 1][1]; nextChap = 1;
+  }
+  try {
+    setTtsStatus("reader", `Loading ${nextBook} ${nextChap}…`);
+    const verses = await fetchChapter(nextBook, nextChap);
+    if (session !== ttsSessionId || !readerContinuousActive) return;
+    if (!verses?.length) { readerContinuousActive = false; setTtsStatus("reader", "Could not load next chapter; stopped"); ttsActiveContext = null; return; }
+    bookEl.value = nextBook;
+    chapEl.innerHTML = Array.from({length:getBookMeta(nextBook)[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+    chapEl.value = String(nextChap);
+    currentLoadedVerses = verses; selectedReaderVerse = verses[0].verse;
+    document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
+    document.getElementById("readVerseFrom").value = String(selectedReaderVerse);
+    syncRangeEndOptions(); renderVerses(verses);
+    ttsQueue = verses; ttsIndex = 0;
+    continueSpeaking();
+  } catch (e) {
+    if (session === ttsSessionId) { readerContinuousActive = false; setTtsStatus("reader", "Unable to continue reading; stopped"); ttsActiveContext = null; }
+  }
+}
 function playSelectedSingleVerse() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const vNum = selectedReaderVerse || parseInt(document.getElementById("readVerseFrom").value) || 1;
@@ -2778,9 +2838,9 @@ function playSelectedSingleVerse() {
 }
 function playReaderRangeAudio() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
-  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
-  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
-  const slice = currentLoadedVerses.filter(v => v.verse >= Math.min(fromV, toV) && v.verse <= Math.max(fromV, toV));
+  const range = getSelectedVerseRange("audioRangeEnd");
+  if (!range) return;
+  const slice = currentLoadedVerses.filter(v => v.verse >= range.start && v.verse <= range.end);
   startTtsSequence("reader", slice, "readScripture", "rv-");
 }
 function playReaderFullChapterAudio() {
@@ -3138,10 +3198,45 @@ async function downloadStrongsAndRefOffline() {
 
 function openStrongEntry(code) { switchTab("tools"); switchTool("strong"); document.getElementById("toolQuery").value = code; runToolSearch(); }
 
+function saveLastAppPosition() {
+  try {
+    const state = {
+      tab: activeSectionTab || "reader",
+      book: document.getElementById("readBook")?.value || "John",
+      chapter: Number(document.getElementById("readChap")?.value || 1),
+      verse: Number(selectedReaderVerse || 1),
+      planDay: Number(planDay || 1), studyDay: Number(studyDay || 1), memWeek: Number(memWeek || 1),
+      savedAt: Date.now()
+    };
+    localStorage.setItem("dw_lastPosition", JSON.stringify(state));
+  } catch (e) { /* storage may be unavailable */ }
+}
+function restoreLastAppPosition() {
+  try {
+    const state = JSON.parse(localStorage.getItem("dw_lastPosition") || "null");
+    if (!state) return;
+    if (state.planDay) { planDay = Math.max(1, Math.min(365, state.planDay)); localStorage.setItem("dw_planDay", String(planDay)); }
+    if (state.studyDay) { studyDay = Math.max(1, Math.min(365, state.studyDay)); localStorage.setItem("dw_studyDay", String(studyDay)); }
+    if (state.memWeek) { memWeek = Math.max(1, Math.min(52, state.memWeek)); localStorage.setItem("dw_memWeek", String(memWeek)); }
+    if (state.book && BOOKS.some(b => b[1] === state.book)) {
+      const book = document.getElementById("readBook");
+      if (book) book.value = state.book;
+      const meta = getBookMeta(state.book), chap = document.getElementById("readChap");
+      if (chap) { chap.innerHTML = Array.from({length:meta[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join(""); chap.value = String(Math.max(1, Math.min(meta[2], state.chapter || 1))); }
+      selectedReaderVerse = Math.max(1, state.verse || 1);
+    }
+    if (state.tab && ALL_SECTIONS.includes(state.tab)) activeSectionTab = state.tab;
+  } catch (e) { /* ignore stale saved state */ }
+}
+window.addEventListener("pagehide", saveLastAppPosition);
+window.addEventListener("beforeunload", saveLastAppPosition);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveLastAppPosition(); });
+
 function switchTab(tab) {
   stopTts();
   exitAllFullscreenModes();
   activeSectionTab = tab;
+  saveLastAppPosition();
   ALL_SECTIONS.forEach(t => {
     const navEl = document.getElementById(`n-${t}`), viewEl = document.getElementById(`view-${t}`);
     if (navEl) navEl.classList.toggle("active", t === tab);
@@ -3156,8 +3251,8 @@ async function onVersionChange(nextVer = null) {
   stopTts();
   if (nextVer) syncVersionSelects(nextVer);
   const preservedReaderVerse = selectedReaderVerse;
-  const fromEl = document.getElementById("readVerseFrom"), toEl = document.getElementById("readVerseTo");
-  const preservedFrom = fromEl ? parseInt(fromEl.value) : null, preservedTo = toEl ? parseInt(toEl.value) : null;
+  const fromEl = document.getElementById("readVerseFrom");
+  const preservedFrom = fromEl ? parseInt(fromEl.value) : null;
   const readerAnchor = captureScrollAnchor("readScripture");
   const planAnchor = captureScrollAnchor("planScripture"), preservedPlanVerse = selectedPlanVerse;
   const studyAnchor = captureScrollAnchor("studyScripture"), preservedStudyVerse = selectedStudyVerse;
@@ -3165,7 +3260,7 @@ async function onVersionChange(nextVer = null) {
     loadPlanDay({ targetVerse: preservedPlanVerse, anchor: planAnchor, silentLoad: true }),
     loadStudyDay({ targetVerse: preservedStudyVerse, anchor: studyAnchor, silentLoad: true }),
     loadMemoryWeek(),
-    loadReadChapter({ targetVerse: preservedReaderVerse, rangeFrom: preservedFrom, rangeTo: preservedTo, anchor: readerAnchor, silentLoad: true })
+    loadReadChapter({ targetVerse: preservedReaderVerse || preservedFrom, anchor: readerAnchor, silentLoad: true })
   ]);
 }
 
@@ -3607,28 +3702,12 @@ async function loadReadChapter(preserveOpts = null) {
   const minVerse = verses[0].verse;
   const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
   const fromSelect = document.getElementById("readVerseFrom");
-  const toSelect = document.getElementById("readVerseTo");
   fromSelect.innerHTML = vOpts;
-  toSelect.innerHTML = vOpts;
-  const hasCustomRange = preserveOpts &&
-    Number.isInteger(preserveOpts.rangeFrom) &&
-    Number.isInteger(preserveOpts.rangeTo) &&
-    !(preserveOpts.rangeFrom === minVerse && preserveOpts.rangeTo === maxVerse);
-  if (hasCustomRange) {
-    const start = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeFrom));
-    const end = Math.max(minVerse, Math.min(maxVerse, preserveOpts.rangeTo));
-    fromSelect.value = Math.min(start, end);
-    toSelect.value = Math.max(start, end);
-    selectedReaderVerse = (preserveOpts.targetVerse && preserveOpts.targetVerse >= Math.min(start, end) && preserveOpts.targetVerse <= Math.max(start, end))
-      ? preserveOpts.targetVerse : Math.min(start, end);
-    renderVerses(verses.filter(v => v.verse >= Math.min(start, end) && v.verse <= Math.max(start, end)));
-  } else {
-    fromSelect.value = minVerse;
-    toSelect.value = maxVerse;
-    const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
-    selectedReaderVerse = verses.some(v => v.verse === requestedVerse) ? requestedVerse : minVerse;
-    renderVerses(verses);
-  }
+  const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
+  selectedReaderVerse = verses.some(v => v.verse === requestedVerse) ? requestedVerse : minVerse;
+  fromSelect.value = selectedReaderVerse;
+  syncRangeEndOptions();
+  renderVerses(verses);
   if (preserveOpts?.scrollTop) {
     box.scrollTop = 0;
   } else {
@@ -3638,6 +3717,9 @@ async function loadReadChapter(preserveOpts = null) {
 function selectReaderVerse(vNum) {
   selectedReaderVerse = vNum;
   document.querySelectorAll("#readScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `rv-${vNum}`));
+  const verseSelect = document.getElementById("readVerseFrom");
+  if (verseSelect && verseSelect.value !== String(vNum)) verseSelect.value = String(vNum);
+  syncRangeEndOptions();
   setTtsStatus("reader", `Selected Verse ${vNum}`);
 }
 function renderVerses(list) {
@@ -3655,14 +3737,30 @@ function renderVerses(list) {
     }).join("");
 }
 function filterPassageRange() {
-  stopTts();
-  const fromV = parseInt(document.getElementById("readVerseFrom").value) || 1;
-  const toV = parseInt(document.getElementById("readVerseTo").value) || currentLoadedVerses.length;
-  const start = Math.min(fromV, toV), end = Math.max(fromV, toV);
-  selectedReaderVerse = start;
-  renderVerses(currentLoadedVerses.filter(v => v.verse >= start && v.verse <= end));
-  setTtsStatus("reader", `Range: Verses ${start}–${end}`);
+  const verse = Number(document.getElementById("readVerseFrom")?.value || 1);
+  selectReaderVerse(verse);
+  syncRangeEndOptions();
 }
+function syncRangeEndOptions() {
+  const start = Number(selectedReaderVerse || document.getElementById("readVerseFrom")?.value || 1);
+  const ends = ["copyRangeEnd", "highlightRangeEnd", "audioRangeEnd"];
+  ends.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const previous = Number(el.value);
+    const options = (currentLoadedVerses || []).filter(v => v.verse >= start);
+    el.innerHTML = options.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
+    const fallback = options.length ? options[options.length - 1].verse : start;
+    el.value = options.some(v => v.verse === previous) ? previous : fallback;
+  });
+}
+function getSelectedVerseRange(endId) {
+  const start = Number(selectedReaderVerse || document.getElementById("readVerseFrom")?.value || 1);
+  const end = Number(document.getElementById(endId)?.value || start);
+  if (end < start) { showToast("The ending verse must be the same as or after the selected starting verse."); return null; }
+  return { start, end };
+}
+
 function stepReadChap(delta) {
   const bEl = document.getElementById("readBook"), cEl = document.getElementById("readChap");
   const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = BOOKS[bookIdx][2];
@@ -3810,10 +3908,10 @@ async function jumpToPassage(book, chap, verse) {
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
   await loadReadChapter({ targetVerse });
   if (currentLoadedVerses?.length > 0) {
-    document.getElementById("readVerseFrom").value = currentLoadedVerses[0].verse;
-    document.getElementById("readVerseTo").value = currentLoadedVerses[currentLoadedVerses.length - 1].verse;
-    renderVerses(currentLoadedVerses);
+    document.getElementById("readVerseFrom").value = targetVerse;
     selectReaderVerse(targetVerse);
+    syncRangeEndOptions();
+    renderVerses(currentLoadedVerses);
     const verseEl = document.getElementById(`rv-${targetVerse}`), box = document.getElementById("readScripture");
     if (verseEl && box) box.scrollTop = Math.max(0, verseEl.offsetTop - box.offsetTop - 12);
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -3955,8 +4053,9 @@ populateVersionSelects();
 applyDisplaySettings();
 updateNetBadge();
 populateBooks();
+restoreLastAppPosition();
 onNavigatorModeChange(currentNavigatorMode);
-document.getElementById("readBook").value = "John";
+if (!localStorage.getItem("dw_lastPosition")) document.getElementById("readBook").value = "John";
 updateReadChapters();
 syncTtsRate(ttsRate);
 updateNotifBadge();
