@@ -324,9 +324,13 @@
     }
     .menu-bars-btn:hover { border-color: var(--gold-primary); }
     .display-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--card-border); flex-wrap: wrap;
+      display: grid; grid-template-columns: auto minmax(82px, 1fr) minmax(108px, auto);
+      align-items: center; gap: 6px; width: 100%; min-width: 0;
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--card-border);
     }
+    .display-bar #scriptureLayoutSelect { justify-self: center; text-align: center; width: 100%; max-width: 112px !important; }
+    .display-bar #fontSelect { justify-self: end; width: 100%; max-width: 124px; min-width: 0; }
+    .display-bar .size-group { min-width: 0; }
     .size-group {
       display: inline-flex; align-items: center; gap: 2px; background: var(--input-bg);
       padding: 2px; border-radius: 10px; border: 1px solid var(--card-border);
@@ -340,6 +344,13 @@
       width: auto; max-width: 132px; padding: 5px 8px; border-radius: 10px;
       font-size: 0.71rem; font-weight: 600; background: var(--input-bg);
       color: var(--text-light); border: 1px solid var(--card-border);
+    }
+
+    select option {
+      background-color: #343a40; color: #f3f4f6;
+    }
+    body.theme-white select option {
+      background-color: #f4f1ea; color: #292524;
     }
     .theme-dots {
       display: flex; align-items: center; gap: 6px; background: var(--input-bg);
@@ -520,8 +531,8 @@
       border: 1px solid var(--btn-sec-border);
     }
     .wheeler-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; margin-bottom: 10px; }
-    #readChap { min-width:76px; }
-    #readVerseFrom { min-width:88px; }
+    #readChap { min-width:90px; }
+    #readVerseFrom { min-width:70px; }
     #highlightRangeEnd { min-width:78px; }
 
 
@@ -790,9 +801,12 @@
     }
     .verse-p:hover { background: var(--gold-soft); }
     .scripture.paragraph-mode .verse-p {
-      display:inline; margin:0; padding:0 2px; border:0; border-radius:0;
-      background:transparent; line-height:inherit;
+      display:inline !important; margin:0 !important; padding:0 2px !important; border:0 !important; border-radius:0;
+      background:transparent; line-height:inherit; vertical-align:baseline;
     }
+    .scripture.paragraph-mode .verse-p::after { content:" "; white-space:pre; }
+    .scripture.paragraph-mode .verse-p .verse-num { display:inline !important; }
+    .scripture:not(.paragraph-mode) .verse-p { display:block; }
     .scripture.paragraph-mode .verse-p .verse-num {
       display:inline; font-size:.68em; vertical-align:super; margin-right:2px;
       color:var(--gold-glow); font-weight:800;
@@ -1249,7 +1263,7 @@
         <span id="fontSizeLabel" style="font-size:0.68rem;color:var(--text-muted);min-width:32px;text-align:center;font-weight:700;">100%</span>
         <button class="disp-btn" onclick="changeFontSize(0.08)">A+</button>
       </div>
-      <select id="scriptureLayoutSelect" class="font-sel" style="max-width:104px;flex:0 0 auto;" aria-label="Scripture layout" onchange="setScriptureLayout(this.value)">
+      <select id="scriptureLayoutSelect" class="font-sel" style="max-width:112px;width:100%;flex:0 1 auto;" aria-label="Scripture layout" onchange="setScriptureLayout(this.value)">
         <option value="verse" selected>Verse</option>
         <option value="paragraph">Paragraph</option>
       </select>
@@ -1306,7 +1320,7 @@
     <div class="sec-head">
       <h2>
         <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>Search</span>
+        <span>Bible &amp; Search</span>
       </h2>
       <div class="sec-head-actions">
         <button class="fs-btn" id="fsBtn-reader" onclick="toggleSectionFullscreen('reader')">
@@ -2979,9 +2993,9 @@ function playPlanChapterAudio(repeat=false) { if (currentPlanVerses?.length) sta
 function playStudyChapterAudio(repeat=false) { if (currentStudyVerses?.length) startTtsSequence("study", currentStudyVerses, "studyScripture", "sv-", false, repeat); }
 async function playMemoryAudio(repeat=false) {
   const target=getMemoryTargetForWeek(memWeek);
-  const verses=await fetchChapter(target.book,target.chap);
-  if(!verses?.length){showToast("Could not load the memory verse chapter.");return;}
-  startTtsSequence("memory",verses.map(v=>({...v,label:`Verse ${v.verse}`})),"memText","mem-chapter-",false,repeat);
+  const verseText=currentMemPlainText || document.getElementById("memText")?.textContent?.replace(/^\"|\"$/g, "").trim();
+  if(!verseText){showToast("The selected memory verse is not ready to play.");return;}
+  startTtsSequence("memory",[{verse:target.verse,text:verseText,label:`${target.book} ${target.chap}:${target.verse}`}],"memText","mem-verse-",false,repeat);
 }
 function onChapterPlayModeChange(context, mode) {
   if(!mode) return;
@@ -3103,7 +3117,15 @@ function applyDisplaySettings() {
 }
 function setScriptureLayout(mode) {
   const layout = mode === "paragraph" ? "paragraph" : "verse";
-  document.querySelectorAll("#readScripture").forEach(el => el.classList.toggle("paragraph-mode", layout === "paragraph"));
+  const box=document.getElementById("readScripture");
+  if(box){
+    box.classList.toggle("paragraph-mode", layout === "paragraph");
+    box.querySelectorAll(".verse-p").forEach(el=>{
+      el.style.display=layout === "paragraph" ? "inline" : "block";
+      if(layout === "paragraph"){el.style.margin="0";el.style.padding="0 2px";el.style.border="0";}
+      else {el.style.removeProperty("margin");el.style.removeProperty("padding");el.style.removeProperty("border");}
+    });
+  }
   localStorage.setItem("dw_scriptureLayout", layout);
   const sel=document.getElementById("scriptureLayoutSelect"); if(sel) sel.value=layout;
 }
@@ -3907,6 +3929,7 @@ function renderVerses(list) {
   const hlMap = getChapterHighlights(b, c, ver);
   const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver;
   const box = document.getElementById("readScripture");
+  box.classList.toggle("paragraph-mode", (localStorage.getItem("dw_scriptureLayout") || "verse") === "paragraph");
   box.innerHTML = `<h3 style="margin:0 0 10px;color:var(--gold-glow);font-size:1.06em;font-family:Georgia,serif;">${b} ${c} (${label})</h3>` +
     list.map(v => {
       const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
