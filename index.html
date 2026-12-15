@@ -3241,7 +3241,7 @@ async function loadBundledBibleChapter(ver, usfm, chapNum) {
     verse:Number(v.verse),
     text:stripTags(String(v.text || "").replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(),
     html:formatVerseHtml(String(v.text || ""), bookId, ver),
-    paragraphStart:true, sectionHeading:"", headingSource:""
+    paragraphStart:!!v.paragraphStart, sectionHeading:String(v.sectionHeading || ""), headingSource:String(v.headingSource || "")
   }));
 }
 async function loadBundledCommentaryChapter(slug, usfm, chapNum) {
@@ -3371,7 +3371,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   // v4 invalidates earlier verse-only chapter caches so they cannot suppress
   // the new structured heading and paragraph metadata.
-  const key = `ch_v5_${ver}_${bookId}_${chapNum}`;
+  const key = `ch_v6_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
   if (Array.isArray(cached) && cached.length > 0) return cached;
   let clean = await loadBundledBibleChapter(ver, usfm, chapNum);
