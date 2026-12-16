@@ -1219,7 +1219,7 @@
           <div class="guide-preview-row"><span class="guide-chip">Compare</span><span class="guide-chip">Listen</span><span class="guide-chip">Highlight</span></div>
         </div>
         <ul class="guide-list">
-          <li>Choose a translation, Bible book, chapter and (where available) verse. You can also use the alternate navigator modes, including typed or voice passage entry.</li>
+          <li>Choose the Bible translation from the fixed masthead; that selection applies across all sections. In Bible & Search, choose the book, chapter and (where available) verse. You can also use the alternate navigator modes, including typed or voice passage entry.</li>
           <li>Search for a word or phrase directly below the passage navigator.</li>
           <li>Use <strong>Compare</strong> to view parallel translations; tap it again to close the comparison.</li>
           <li>Read in verse or paragraph layout, with the translation's sectional headings where provided, and adjust highlights. You can also copy a selected range of verses.</li>
@@ -1437,7 +1437,6 @@
   <div id="view-reader" class="card">
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
-        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
         <select id="fsReadBook" class="fs-mini-nav" onchange="onFsReadBookChange(this.value)" aria-label="Book"></select>
         <select id="fsReadChap" class="fs-mini-chap" onchange="onFsReadChapChange(this.value)" aria-label="Chapter"></select>
       </div>
@@ -1577,7 +1576,6 @@
   <div id="view-plan5" class="card" style="display:none;">
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
-        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
         <select id="fsPlanJumpSelect" class="fs-mini-nav" style="max-width:165px;" onchange="onFsPlanJump(this.value)" aria-label="Plan Chapter"></select>
       </div>
       <div class="fs-mini-right">
@@ -1664,7 +1662,6 @@
   <div id="view-memory" class="card" style="display:none;">
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
-        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
         <select id="fsMemWeekSelect" class="fs-mini-nav" style="max-width:155px;" onchange="onFsMemWeekChange(this.value)" aria-label="Memory Week"></select>
       </div>
       <div class="fs-mini-right">
@@ -1776,7 +1773,6 @@
   <div id="view-study1" class="card" style="display:none;">
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
-        <select class="fs-abbr-sel" data-ver-abbr onchange="onVersionChange(this.value)" aria-label="Translation"></select>
         <select id="fsStudyDaySelect" class="fs-mini-nav" style="max-width:142px;" onchange="onFsStudyDayChange(this.value)" aria-label="Deep Study Day"></select>
       </div>
       <div class="fs-mini-right">
