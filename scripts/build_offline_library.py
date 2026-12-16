@@ -190,33 +190,37 @@ def build_commentary(slug):
     print(f"{slug}: {count} commentary chapters packaged.", flush=True)
 
 import re
+import io
+import zipfile
 
 class CCELBlockParser(__import__("html.parser", fromlist=["HTMLParser"]).HTMLParser):
-    """Extract readable heading and paragraph blocks from CCEL chapter pages."""
+    """Extract CCEL headings and paragraph blocks without losing nested text."""
+    BLOCK_TAGS = {"h1","h2","h3","h4","h5","h6","p","blockquote"}
+    SKIP_TAGS = {"script","style","nav","header","footer"}
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.blocks = []
         self.tag = None
         self.parts = []
-        self.skip = 0
+        self.skip_depth = 0
 
     def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style", "nav", "header", "footer"):
-            self.skip += 1
-        if not self.skip and tag in ("h1", "h2", "h3", "h4", "p", "blockquote"):
+        if tag in self.SKIP_TAGS:
+            self.skip_depth += 1
+        if not self.skip_depth and tag in self.BLOCK_TAGS:
             if self.tag:
                 self._finish()
             self.tag = tag
             self.parts = []
 
     def handle_endtag(self, tag):
-        if tag in ("script", "style", "nav", "header", "footer") and self.skip:
-            self.skip -= 1
         if self.tag == tag:
             self._finish()
+        if tag in self.SKIP_TAGS and self.skip_depth:
+            self.skip_depth -= 1
 
     def handle_data(self, data):
-        if self.tag and not self.skip:
+        if self.tag and not self.skip_depth:
             value = " ".join(data.split())
             if value:
                 self.parts.append(value)
@@ -234,61 +238,123 @@ def fetch_text(url):
         return response.read().decode("utf-8", errors="replace")
 
 def build_ccel_song_of_solomon():
-    """Restore the full, unabridged Matthew Henry Song of Solomon (8 chapters)."""
-    # CCEL volume III: Song.ii through Song.ix are chapters 1 through 8.
+    """Restore all eight unabridged Matthew Henry Song of Solomon chapters."""
     chapter_pages = ["ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"]
     packed = {}
     for chapter, suffix in enumerate(chapter_pages, 1):
         url = f"https://ccel.org/ccel/henry/mhc3/mhc3.Song.{suffix}.html"
         parser = CCELBlockParser()
         parser.feed(fetch_text(url))
-        blocks = parser.blocks
-        entries = []
-        current = None
-        introduction = []
-        pending_heading = []
-        for tag, value in blocks:
-            # CCEL renders Scripture text as paragraphs beginning with its verse number.
-            match = re.match(r"^(\\d{1,2})\\s+(.+)$", value)
-            if tag == "p" and match and 1 <= int(match.group(1)) <= 31:
-                if current:
-                    current["content"] = " ".join(current["_parts"]).strip()
-                    current.pop("_parts", None)
-                    entries.append(current)
-                current = {
-                    "type": "verse",
-                    "number": int(match.group(1)),
-                    "_parts": pending_heading + [value]
-                }
-                pending_heading = []
-            elif current:
-                if tag.startswith("h"):
-                    pending_heading.append(value)
+        entries, introduction = [], []
+        section_heading, section_parts, section_verse = "", [], None
+
+        def finish_section():
+            nonlocal section_heading, section_parts, section_verse
+            if section_verse is not None and section_parts:
+                body = " ".join(section_parts).strip()
+                if section_heading:
+                    body = section_heading + "\\n" + body
+                entries.append({"type":"verse","number":section_verse,"content":body})
+            section_heading, section_parts, section_verse = "", [], None
+
+        for tag, value in parser.blocks:
+            if tag in ("h4","h5","h6"):
+                finish_section()
+                section_heading = value
+            elif tag in ("h1","h2","h3"):
+                if section_verse is None and not entries:
+                    introduction.append(value)
                 else:
-                    current["_parts"].append(value)
-            elif tag == "p" and value:
-                introduction.append(value)
-            elif tag.startswith("h") and value:
-                pending_heading.append(value)
-        if current:
-            current["content"] = " ".join(current["_parts"]).strip()
-            current.pop("_parts", None)
-            entries.append(current)
-        # A complete source page must contain multiple verse-anchored paragraphs.
+                    section_parts.append(value)
+            elif tag == "p":
+                match = re.match(r"^(\\d{1,2})\\s+(.+)$", value)
+                if section_verse is None and match:
+                    section_verse = int(match.group(1))
+                    section_parts.append(value)
+                elif section_verse is None:
+                    introduction.append(value)
+                else:
+                    section_parts.append(value)
+            elif tag == "blockquote":
+                if section_verse is not None:
+                    section_parts.append(value)
+        finish_section()
         if len(entries) < 2:
-            raise RuntimeError(f"CCEL Song of Solomon chapter {chapter} could not be parsed reliably")
+            raise RuntimeError(f"CCEL Song of Solomon chapter {chapter}: found only {len(entries)} commentary sections")
         packed[str(chapter)] = {
-            "chapter": {
-                "introduction": " ".join(introduction).strip(),
-                "content": entries
-            },
-            "source": "CCEL, Matthew Henry's Commentary on the Whole Bible, Volume III (unabridged)",
-            "sourceUrl": url
+            "chapter":{"introduction":" ".join(introduction).strip(),"content":entries},
+            "source":"CCEL, Matthew Henry's Commentary on the Whole Bible, Volume III (unabridged)",
+            "sourceUrl":url
         }
-        print(f"Matthew Henry Song of Solomon {chapter}: {len(entries)} anchored sections.", flush=True)
+        print(f"Matthew Henry Song of Solomon {chapter}: {len(entries)} commentary sections.", flush=True)
     write_pack(ROOT / "commentaries" / "matthew-henry" / "SNG.json.gz", packed)
     print("Matthew Henry: restored all 8 Song of Solomon chapters from CCEL.", flush=True)
 
+OYCB_USFM_URL = "https://ebible.org/Scriptures/yor_usfm.zip"
+OYCB_BOOK_CODES = {book:book for book,_ in BOOKS}
+
+def clean_usfm_verse(value):
+    value = re.sub(r"\\f\\b.*?\\f\\*", " ", value, flags=re.S)
+    value = re.sub(r"\\x\\b.*?\\x\\*", " ", value, flags=re.S)
+    value = re.sub(r"\\[a-zA-Z0-9]+\\*?", " ", value)
+    value = value.replace("|", " ")
+    return re.sub(r"\\s+", " ", value).strip()
+
+def parse_oycb_usfm(source):
+    id_match = re.search(r"\\\\id\\s+([A-Z0-9]{3})", source)
+    if not id_match:
+        return None, {}
+    book = OYCB_BOOK_CODES.get(id_match.group(1))
+    if not book:
+        return None, {}
+    chapters = {}
+    chapter_matches = list(re.finditer(r"\\\\c\\s+(\\d+)", source))
+    for index, chapter_match in enumerate(chapter_matches):
+        chapter = chapter_match.group(1)
+        end = chapter_matches[index+1].start() if index+1 < len(chapter_matches) else len(source)
+        section = source[chapter_match.end():end]
+        verse_matches = list(re.finditer(r"\\\\v\\s+(\\d+)(?:-(\\d+))?\\s*", section))
+        verses = []
+        for vi, verse_match in enumerate(verse_matches):
+            stop = verse_matches[vi+1].start() if vi+1 < len(verse_matches) else len(section)
+            text_value = clean_usfm_verse(section[verse_match.end():stop])
+            if not text_value:
+                continue
+            first = int(verse_match.group(1))
+            last = int(verse_match.group(2) or first)
+            for number in range(first, last+1):
+                verses.append({"verse":number,"text":text_value,"paragraphStart":number == first and not verses,"sectionHeading":"","headingSource":""})
+        if verses:
+            chapters[chapter] = verses
+    return book, chapters
+
+def build_oycb():
+    """Bundle Biblica Open Yoruba Contemporary Bible (2017), under CC BY-SA 4.0."""
+    req = urllib.request.Request(OYCB_USFM_URL, headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
+    with urllib.request.urlopen(req, timeout=90) as response:
+        archive_bytes = response.read()
+    books_found = {}
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+        for name in archive.namelist():
+            if not name.lower().endswith((".usfm",".sfm")):
+                continue
+            source = archive.read(name).decode("utf-8-sig", errors="replace")
+            book, chapters = parse_oycb_usfm(source)
+            if book and chapters:
+                books_found[book] = chapters
+    expected = {book for book,_ in BOOKS}
+    missing = sorted(expected - set(books_found))
+    if missing:
+        raise RuntimeError("OYCB USFM archive is missing books: " + ", ".join(missing))
+    total = 0
+    for book, chapter_count in BOOKS:
+        chapters = books_found[book]
+        missing_chapters = [str(n) for n in range(1,chapter_count+1) if str(n) not in chapters]
+        if missing_chapters:
+            raise RuntimeError(f"OYCB {book} is missing chapters: {', '.join(missing_chapters)}")
+        write_pack(ROOT / "bible" / "OYCB" / f"{book}.json.gz", chapters)
+        total += sum(len(v) for v in chapters.values())
+    print(f"OYCB: {len(books_found)} books and {total:,} verses packaged.", flush=True)
 
 def main():
     structure = build_structure()
@@ -297,10 +363,11 @@ def main():
     build_commentary("john-gill")
     build_commentary("matthew-henry")
     build_ccel_song_of_solomon()
+    build_oycb()
     manifest = {
         "schemaVersion": 1,
-        "generatedFrom": "Free Use Bible API (HelloAO) and Bolls Life",
-        "bibles": ["KJV", "BSB"],
+        "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, CCEL and eBible.org",
+        "bibles": ["KJV", "BSB", "OYCB"],
         "commentaries": ["john-gill", "matthew-henry"],
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
         "assets": [str(path.relative_to(ROOT)).replace("\\\\", "/") for path in sorted(ROOT.rglob("*.json.gz"))],
@@ -308,6 +375,7 @@ def main():
             "KJV: public domain; text supplied by Bolls Life.",
             "BSB: public domain (CC0); Berean Standard Bible.",
             "John Gill and Matthew Henry: public-domain commentary texts.",
+            "OYCB: Biblica Open Yoruba Contemporary Bible (2017), Copyright © 2009, 2017 Biblica, Inc.; CC BY-SA 4.0. Source: https://ebible.org/yor/ .",
             "Commentary API source: https://bible.helloao.org/ ; API terms: https://bible.helloao.org/docs/terms.html"
         ]
     }
