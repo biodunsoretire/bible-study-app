@@ -4666,7 +4666,7 @@ async function searchBible() {
         const copyright = hits.find(item => item.copyright)?.copyright || result.data?.copyright || "";
         resBox.innerHTML = renderSearchItems("Search results in " + activeVer + ":", hits.slice(0,12).map(item => {
           const ref = String(item.reference || "");
-          const match = ref.match(/^(.+?)\\s+(\\d+):(\\d+)/);
+          const match = ref.match(/^(.+?)\s+(\d+):(\d+)/);
           const book = match?.[1] || "Genesis", chapter = Number(match?.[2] || 1), verse = Number(match?.[3] || 1);
           return `<div class="res-item" onclick="jumpToPassage('${escapeHtml(book)}', ${chapter}, ${verse})"><strong style="color:var(--gold-glow);">${escapeHtml(ref)}</strong><br><span style="font-size:.84rem;">${highlightSearchTermsRich(escapeHtml(item.text || ""), query)}</span></div>`;
         })) + (copyright ? `<div class="api-bible-attribution">${escapeHtml(copyright)} <a href="https://api.bible" target="_blank" rel="noopener noreferrer">API.Bible</a></div>` : `<div class="api-bible-attribution"><a href="https://api.bible" target="_blank" rel="noopener noreferrer">Scripture search provided by API.Bible</a></div>`);
