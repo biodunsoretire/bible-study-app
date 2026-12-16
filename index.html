@@ -735,6 +735,23 @@
       font-family: Georgia, serif; font-size: 0.96rem; font-weight: 700;
       color: var(--gold-glow); display: flex; align-items: center; gap: 7px; margin-bottom: 6px;
     }
+    .guide-intro { padding: 2px 2px 8px; color: var(--text-light); font-size: .84rem; line-height: 1.6; }
+    .guide-intro p { margin: 5px 0 9px; }
+    .guide-preview { margin: 8px 0 11px; padding: 10px; border: 1px solid var(--card-border); border-radius: 13px; background: var(--input-bg); color: var(--text-light); overflow: hidden; }
+    .guide-preview-top, .guide-preview-row { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px; font-size:.68rem; }
+    .guide-preview-top { padding-bottom:8px; border-bottom:1px solid var(--card-border); }
+    .guide-brand-mark { display:grid; place-items:center; width:25px; height:25px; border-radius:8px; background:var(--gold-soft); color:var(--gold-glow); }
+    .guide-preview-top small, .guide-preview-memory small { display:block; color:var(--text-muted); font-size:.6rem; margin-top:2px; }
+    .guide-preview-spacer { flex:1; }
+    .guide-chip { display:inline-block; padding:5px 7px; border:1px solid var(--btn-sec-border); border-radius:7px; background:var(--surface-bg); color:var(--text-light); font-size:.62rem; }
+    .guide-chip-gold { border-color:var(--card-border-accent); color:var(--gold-glow); }
+    .guide-input { display:block; width:100%; padding:7px 9px; border:1px solid var(--btn-sec-border); border-radius:7px; color:var(--text-muted); font-size:.65rem; }
+    .guide-preview-heading { margin-bottom:8px; color:var(--gold-glow); font-size:.7rem; font-weight:800; letter-spacing:.04em; }
+    .guide-preview-scripture { padding:8px 9px; border-radius:8px; background:var(--surface-bg); font-size:.68rem; line-height:1.55; }
+    .guide-preview-scripture p { margin:4px 0 0; }
+    .guide-preview-scripture b { color:var(--gold-glow); }
+    .guide-preview-memory { padding:8px 9px; border-radius:8px; background:var(--mem-strip-bg); font-size:.7rem; line-height:1.5; }
+    .guide-dot { width:12px; height:12px; border-radius:50%; border:2px solid var(--gold-primary); }
     .guide-list { margin: 0; padding-left: 18px; font-size: 0.82rem; color: var(--text-light); line-height: 1.6; }
     .guide-list li { margin-bottom: 4px; }
     .guide-list li:last-child { margin-bottom: 0; }
@@ -1167,74 +1184,155 @@
       </div>
     </div>
     <div class="guide-body">
-      <div class="guide-section" style="border-color:var(--card-border-accent);background:var(--mem-strip-bg);">
-        <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M14.83 14.83a4 4 0 1 1 0-5.66"/></svg>
-          Copyright &amp; Ministry Notice
+      <div class="guide-intro">
+        <div class="guide-sec-title">Welcome to Daily Word — 365 Bible Study</div>
+        <p>This app is designed to help you <strong>read the Bible daily</strong> (about four chapters, sometimes five, from both the Old and New Testaments), <strong>study the Bible daily</strong> (one chapter in focused, in-depth study), and <strong>memorise the Bible daily</strong> (one memory verse each week). It also serves as a general Bible reading and study app.</p>
+        <p>Use the six-section navigation bar at the bottom to move around the app. The guide follows the same order.</p>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">1. Fixed Masthead — your display and quick controls</div>
+        <div class="guide-preview">
+          <div class="guide-preview-top"><span class="guide-brand-mark">✦</span><span><strong>Daily Word 365</strong><small>ONLINE • AUTO-CACHING</small></span><span class="guide-preview-spacer"></span><span class="guide-chip">Screen</span><span class="guide-chip">☰ Guide</span></div>
+          <div class="guide-preview-row"><span>A−</span><span>100%</span><span>A+</span><span class="guide-chip">Verse / Paragraph</span><span class="guide-chip">Font</span></div>
+          <div class="guide-preview-row"><span class="guide-dot"></span><span class="guide-dot"></span><span class="guide-dot"></span><span class="guide-dot"></span><span class="guide-dot"></span><small>Display themes</small></div>
+          <div class="guide-preview-memory"><strong>Weekly Memory Verse</strong><small>Verse reference and text • Expand / Collapse</small></div>
         </div>
+        <ul class="guide-list">
+          <li><strong>App name and status:</strong> identify the app and see its connection/cache status.</li>
+          <li><strong>Screen:</strong> keep the phone awake while reading or studying. Tap again to restore normal screen sleep.</li>
+          <li><strong>Guide menu:</strong> open this guide and the About page.</li>
+          <li><strong>Reading display:</strong> adjust text size, choose verse or paragraph layout, select a font and change the colour theme.</li>
+          <li><strong>Memory banner:</strong> see the current weekly verse at the top; expand or collapse it.</li>
+        </ul>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">2. Bible &amp; Search — read any passage and find Scripture</div>
+        <div class="guide-preview">
+          <div class="guide-preview-heading">BIBLE &amp; SEARCH</div>
+          <div class="guide-preview-row"><span class="guide-chip">KJV ▾</span><span class="guide-chip">John ▾</span><span class="guide-chip">Chapter 3 ▾</span></div>
+          <div class="guide-preview-row"><span class="guide-input">Book • Chapter • Verse navigator</span></div>
+          <div class="guide-preview-row"><span class="guide-input">Search a Bible word or phrase…</span><span class="guide-chip guide-chip-gold">Search</span></div>
+          <div class="guide-preview-scripture"><strong>John 3</strong><p><b>16</b> For God so loved the world…</p><p><b>17</b> For God sent not his Son…</p></div>
+          <div class="guide-preview-row"><span class="guide-chip">Compare</span><span class="guide-chip">Listen</span><span class="guide-chip">Highlight</span></div>
+        </div>
+        <ul class="guide-list">
+          <li>Choose a translation, Bible book, chapter and (where available) verse. You can also use the alternate navigator modes, including typed or voice passage entry.</li>
+          <li>Search for a word or phrase directly below the passage navigator.</li>
+          <li>Use <strong>Compare</strong> to view parallel translations; tap it again to close the comparison.</li>
+          <li>Read in verse or paragraph layout, adjust highlights and use the audio controls. Tap linked Bible terms to open their ISBE articles.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('reader')">Go to Bible &amp; Search</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">3. Bible Reading Plan — a daily journey through both Testaments</div>
+        <div class="guide-preview">
+          <div class="guide-preview-heading">READING PLAN • DAY 1 OF 365</div>
+          <div class="guide-preview-row"><span class="guide-chip">Genesis 1</span><span class="guide-chip">Genesis 2</span><span class="guide-chip">Matthew 1</span><span class="guide-chip">Matthew 2</span></div>
+          <div class="guide-preview-scripture"><strong>Today's chapter</strong><p><b>1</b> In the beginning God created…</p><p><b>2</b> And the earth was…</p></div>
+          <div class="guide-preview-row"><span class="guide-chip">‹ Prev</span><span class="guide-chip guide-chip-gold">Next ›</span><span class="guide-chip">Mark Day Complete</span></div>
+        </div>
+        <ul class="guide-list">
+          <li>The 365-day plan reads from both Testaments every day: <strong>two New Testament chapters daily</strong>, plus either <strong>two or three Old Testament chapters</strong>.</li>
+          <li>The Old Testament portion alternates in size because it is longer than the New Testament. So the daily total is four chapters on some days and five on others.</li>
+          <li>Tap a chapter pill or swipe inside the Scripture panel to move between that day's chapters. Use Previous and Next to change the day.</li>
+          <li>Listen to a chapter, mark the day's reading complete, and track your progress. Daily reminders and calendar options are also available.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('plan5')">Go to Bible Reading Plan</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">4. Memory Verse — learn one verse each week</div>
+        <div class="guide-preview">
+          <div class="guide-preview-heading">WEEKLY MEMORY VERSE</div>
+          <div class="guide-preview-row"><span class="guide-chip">Translation ▾</span><span class="guide-chip">Week 1 ▾</span><span class="guide-chip">‹ Prev</span><span class="guide-chip">Next ›</span></div>
+          <div class="guide-preview-scripture guide-preview-memory"><strong>Genesis 1:1</strong><p>In the beginning God created the heaven and the earth.</p></div>
+          <div class="guide-preview-row"><span class="guide-chip">Hide / Show</span><span class="guide-chip">Share</span><span class="guide-chip">Compare translations</span></div>
+          <div class="guide-preview-row"><span class="guide-chip guide-chip-gold">Fill Blanks</span><span class="guide-chip">First Letter</span><span class="guide-chip">Recall</span></div>
+        </div>
+        <ul class="guide-list">
+          <li>Work on the selected verse for the week and move between weeks with the Previous/Next controls or week selector.</li>
+          <li>Hide the verse to test your recall, reveal it when needed, or share it.</li>
+          <li>Compare the verse across the translations available in the app.</li>
+          <li>Use the memorisation exercises to practise recalling the verse. You can listen to it as well.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('memory')">Go to Memory Verse</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">5. Deep Study — one chapter for focused study each day</div>
+        <div class="guide-preview">
+          <div class="guide-preview-heading">DEEP STUDY • DAY 1</div>
+          <div class="guide-preview-row"><span class="guide-chip">‹ Prev</span><span class="guide-chip">Next ›</span><span class="guide-chip">Commentary</span></div>
+          <div class="guide-preview-memory"><strong>Monthly study theme</strong><small>Chapter Scripture with headings and linked Bible terms</small></div>
+          <div class="guide-preview-scripture"><p><b>1</b> Scripture text for the selected chapter…</p><p><b>2</b> Tap a verse to select it as a memory verse.</p></div>
+          <div class="guide-preview-row"><span class="guide-input">My Observation, Doctrine &amp; Prayer Notes</span></div>
+        </div>
+        <ul class="guide-list">
+          <li>Follow the daily sequence of one chapter, with its monthly study theme and Scripture text.</li>
+          <li>Tap a verse to select it as the weekly memory verse. Tap underlined Bible terms to open the related ISBE article.</li>
+          <li>Use the Commentary control to open Matthew Henry or John Gill for the same chapter in Ministry Study Tools.</li>
+          <li>Listen to the chapter and record your observations, doctrinal insights, applications and prayer points in your notes.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('study1')">Go to Deep Study</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">6. Ministry Study Tools — commentaries and reference works</div>
+        <div class="guide-preview">
+          <div class="guide-preview-heading">MINISTRY STUDY TOOLS</div>
+          <div class="guide-preview-row"><span class="guide-chip guide-chip-gold">Matthew Henry</span><span class="guide-chip">John Gill</span></div>
+          <div class="guide-preview-row"><span class="guide-chip">Strong's</span><span class="guide-chip">Webster 1828</span><span class="guide-chip">ISBE</span><span class="guide-chip">Smith's</span></div>
+          <div class="guide-preview-row"><span class="guide-chip">Book ▾</span><span class="guide-chip">Chapter ▾</span></div>
+          <div class="guide-preview-scripture"><strong>Reference / commentary entry</strong><p>Read the selected explanation, article or commentary section here.</p></div>
+          <div class="guide-preview-row"><span class="guide-chip">Listen</span><span class="guide-chip">Pause</span><span class="guide-chip">Stop</span></div>
+        </div>
+        <ul class="guide-list">
+          <li>Choose <strong>Matthew Henry</strong> or <strong>John Gill</strong>, then select a Bible book and chapter to read commentary.</li>
+          <li>Choose <strong>Strong's</strong>, <strong>Webster 1828</strong>, <strong>ISBE</strong> or <strong>Smith's</strong> to look up original-language numbers, English words and Bible reference topics.</li>
+          <li>Use the search field for dictionary and encyclopedia lookups. ISBE is the primary integrated Bible encyclopedia in reader and study features.</li>
+          <li>Use Listen, Pause and Stop to hear supported commentary and reference entries.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('tools')">Go to Ministry Study Tools</button>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">7. Offline Assets — prepare your study library</div>
+        <div class="guide-preview">
+          <div class="guide-preview-heading">DOWNLOAD OFFLINE ASSETS</div>
+          <div class="guide-preview-memory"><strong>Offline library status</strong><small>See which resources are saved on this device.</small></div>
+          <div class="guide-preview-row"><span class="guide-chip">Bible translations</span><span class="guide-chip">Yoruba Bible</span></div>
+          <div class="guide-preview-row"><span class="guide-chip">Matthew Henry</span><span class="guide-chip">John Gill</span></div>
+          <div class="guide-preview-row"><span class="guide-chip">Strong's &amp; references</span><span class="guide-chip">Complete ISBE</span></div>
+          <div class="guide-preview-row"><span class="guide-chip guide-chip-gold">Download</span><span class="guide-chip">Voice settings</span></div>
+        </div>
+        <ul class="guide-list">
+          <li>Check the offline status to see what is already saved on your device.</li>
+          <li>Download supported English Bible editions, the Yoruba Bible, individual or complete Matthew Henry and John Gill commentaries, Strong's and core references, and the complete ISBE.</li>
+          <li>Downloads are stored on your device for use without an internet connection. Allow each download to finish before going offline.</li>
+          <li>Choose and test an available text-to-speech voice for reading Scripture and study resources aloud.</li>
+        </ul>
+        <button class="sm guide-jump" onclick="guideGoToTab('download')">Go to Offline Assets</button>
+      </div>
+
+      <div class="guide-section" style="border-color:var(--card-border-accent);">
+        <div class="guide-sec-title">A simple daily rhythm</div>
+        <ol class="guide-list">
+          <li>Read the assigned Old and New Testament chapters in the Reading Plan.</li>
+          <li>Spend time in the day's Deep Study chapter and record your reflections.</li>
+          <li>Practise the current weekly Memory Verse.</li>
+          <li>Use Bible &amp; Search and Ministry Study Tools whenever you want to explore a passage further.</li>
+        </ol>
+      </div>
+      <div class="guide-section" style="border-color:var(--card-border-accent);background:var(--mem-strip-bg);">
+        <div class="guide-sec-title">Copyright &amp; Ministry Notice</div>
         <p style="margin:0;font-size:0.81rem;color:var(--text-light);line-height:1.58;">
-          &copy; 2026 <strong>Abiodun Soretire</strong>. All rights reserved. <strong>Daily Word 365</strong> is developed and prepared exclusively for <strong>Biodun Soretire Ministries (BSM)</strong> and <strong>Stature of Fullness of Christ (SFC) Fellowship</strong> to support daily Scripture reading, meditation, and sound biblical study.
+          &copy; 2026 <strong>Abiodun Soretire</strong>. All rights reserved. <strong>Daily Word 365</strong> is developed and prepared for <strong>Biodun Soretire Ministries (BSM)</strong> and <strong>Stature of Fullness of Christ (SFC) Fellowship</strong> to support daily Scripture reading, meditation and sound biblical study.
         </p>
       </div>
-      <div class="guide-section">
-        <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          1. Bible &amp; Search + Toggleable Endless Compare
-        </div>
-        <ul class="guide-list">
-          <li><strong>Search Directly Under Navigator:</strong> Search any word or phrase right below the book/chapter navigator.</li>
-          <li><strong>Toggle Compare:</strong> Tap <strong>Compare</strong> to show all 7 translations, or tap again to close it.</li>
-          <li><strong>Section Swipe:</strong> Swipe left or right on any card header/body (outside text scroll boxes) to move between sections.</li>
-        </ul>
-        <button class="sm guide-jump" onclick="guideGoToTab('reader')">Open Bible &amp; Search</button>
-      </div>
-      <div class="guide-section">
-        <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          2. 5-Chapter Daily Reading Plan (365 Days)
-        </div>
-        <ul class="guide-list">
-          <li>Swipe left/right inside the scripture box between chapters or tap any chapter pill.</li>
-        </ul>
-        <button class="sm guide-jump" onclick="guideGoToTab('plan5')">Open 5-Chap Plan</button>
-      </div>
-      <div class="guide-section">
-        <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
-          3. Weekly Memory Verse &amp; Top Banner
-        </div>
-        <button class="sm guide-jump" onclick="guideGoToTab('memory')">Open Memory Verse</button>
-      </div>
-      <div class="guide-section">
-        <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          4. 1-Chapter Deep Study &amp; Direct Commentary Link
-        </div>
-        <ul class="guide-list">
-          <li>Tap the <strong>Commentary</strong> icon in Deep Study (normal or Full view) to jump straight into Matthew Henry / John Gill for that exact chapter.</li>
-        </ul>
-        <button class="sm guide-jump" onclick="guideGoToTab('study1')">Open Deep Study</button>
-      </div>
-      <div class="guide-section">
-        <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>
-          5. Tools (Commentary, Dictionaries &amp; Encyclopedia + Audio)
-        </div>
-        <ul class="guide-list">
-          <li>Use <strong>Listen / Pause / Stop</strong> to hear Matthew Henry, John Gill, Strong's, Webster 1828, or Bible Encyclopedia entries read aloud.</li>
-        </ul>
-        <button class="sm guide-jump" onclick="guideGoToTab('tools')">Open Tools</button>
-      </div>
-      <div class="guide-section">
-        <div class="guide-sec-title">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          6. Download Offline Packs &amp; Screen Wake Lock
-        </div>
-        <ul class="guide-list">
-          <li>Tap <strong>Screen On</strong> in the top masthead anytime to keep your phone display awake while studying.</li>
-        </ul>
-        <button class="sm guide-jump" onclick="guideGoToTab('download')">Open Download</button>
-      </div>
+    </div>
     </div>
   </div>
 </div>
