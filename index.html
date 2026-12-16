@@ -3524,7 +3524,8 @@ function reportApiBibleFums(token) {
 function parseApiBibleChapter(content, copyright, fumsToken) {
   const doc = new DOMParser().parseFromString(String(content || ""), "text/html");
   const verses = []; let pendingHeading = "";
-  const blocks = Array.from(doc.body.querySelectorAll("p, h1, h2, h3, h4, div"));
+  const blocks = Array.from(doc.body.querySelectorAll("p, h1, h2, h3, h4"));
+  if (!blocks.length) blocks.push(...doc.body.querySelectorAll("div"));
   const numberFromMarker = marker => {
     const explicit = marker.getAttribute("data-number");
     if (explicit && /^\d+[a-z]?$/i.test(explicit.trim())) return parseInt(explicit, 10);
