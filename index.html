@@ -2100,7 +2100,7 @@ const TRANSLATIONS = [
   ["KJV", "KJV (King James + Strong's)"],
   ["NKJV", "NKJV (New King James)"],
   ["YOR", "Bíbélì Mímọ́ (Yoruba)"],
-  ["OYCB", "Open Yoruba Contemporary Bible (2017)"],
+  ["OYCB", "Biblica® Biblica® Open Yoruba Contemporary Bible™™ (2017)"],
   ["NLT", "NLT (New Living)"],
   ["AMP", "AMP (Amplified)"],
   ["MSG", "MSG (The Message)"],
@@ -2725,7 +2725,7 @@ function copySelectedVerse() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
-  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion() === "OYCB" ? "Open Yoruba Contemporary Bible" : getVersion();
+  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion() === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : getVersion();
   const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
   const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
   copyTextToClipboard(`${b} ${c}:${found.verse} (${verLabel})\n${found.text}`, `Copied ${b} ${c}:${found.verse}`);
@@ -2734,7 +2734,7 @@ function copyPassageRange() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
-  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion() === "OYCB" ? "Open Yoruba Contemporary Bible" : getVersion();
+  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion() === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : getVersion();
   const range = getSelectedVerseRange("copyRangeEnd");
   if (!range) return;
   const { start, end } = range;
@@ -4156,7 +4156,7 @@ function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEn
     ["KJV", "KJV (King James)", "var(--gold-glow)"],
     ["NKJV", "NKJV (New King James)", "#fbbf24"],
     ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
-     ["OYCB", "Open Yoruba Contemporary Bible", "var(--blue-accent)"],
+     ["OYCB", "Biblica® Open Yoruba Contemporary Bible™", "var(--blue-accent)"],
     ["NLT", "NLT (New Living)", "#38bdf8"],
     ["AMP", "AMP (Amplified)", "#c084fc"],
     ["MSG", "MSG (The Message)", "#10b981"],
@@ -4281,7 +4281,7 @@ function renderVerses(list) {
   const c = Number(document.getElementById("readChap").value);
   const ver = getVersion();
   const hlMap = getChapterHighlights(b, c, ver);
-  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver === "OYCB" ? "Open Yoruba Contemporary Bible" : ver;
+  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : ver;
   const box = document.getElementById("readScripture");
   const paragraphMode = (localStorage.getItem("dw_scriptureLayout") || "verse") === "paragraph";
   box.classList.toggle("paragraph-mode", paragraphMode);
