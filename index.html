@@ -3482,7 +3482,7 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
   for (const block of Array.from(doc.body.querySelectorAll("p, h1, h2, h3, h4"))) {
     const markers = Array.from(block.querySelectorAll("span.v[data-number], [data-number][data-sid]"));
     if (!markers.length) {
-      if (Array.from(block.classList || []).some(name => /^(s\\d*|ms|mr|r|d|sp|sr)$/.test(name))) {
+      if (Array.from(block.classList || []).some(name => /^(s\d*|ms|mr|r|d|sp|sr)$/.test(name))) {
         const heading = (block.textContent || "").trim(); if (heading) pendingHeading = heading;
       }
       continue;
@@ -3492,7 +3492,7 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
       const range = document.createRange(); range.setStartAfter(marker);
       if (markers[index + 1]) range.setEndBefore(markers[index + 1]); else range.setEnd(block, block.childNodes.length);
       const holder = document.createElement("span"); holder.appendChild(range.cloneContents());
-      const text = (holder.textContent || "").replace(/\\s+/g, " ").trim(); if (!text) return;
+      const text = (holder.textContent || "").replace(/\s+/g, " ").trim(); if (!text) return;
       verses.push({ verse, text, html:holder.innerHTML.trim(), paragraphStart:index===0,
         sectionHeading:index===0?pendingHeading:"", headingSource:"",
         apiBibleCopyright:copyright||"", apiBibleFumsToken:fumsToken||"" });
