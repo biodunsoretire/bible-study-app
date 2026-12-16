@@ -253,7 +253,7 @@ def build_ccel_song_of_solomon():
             if section_verse is not None and section_parts:
                 body = " ".join(section_parts).strip()
                 if section_heading:
-                    body = section_heading + "\\n" + body
+                    body = section_heading + "\n" + body
                 entries.append({"type":"verse","number":section_verse,"content":body})
             section_heading, section_parts, section_verse = "", [], None
 
@@ -267,7 +267,7 @@ def build_ccel_song_of_solomon():
                 else:
                     section_parts.append(value)
             elif tag == "p":
-                match = re.match(r"^(\\d{1,2})\\s+(.+)$", value)
+                match = re.match(r"^(\d{1,2})\s+(.+)$", value)
                 if section_verse is None and match:
                     section_verse = int(match.group(1))
                     section_parts.append(value)
