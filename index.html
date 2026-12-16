@@ -4165,6 +4165,7 @@ function updateMemoryCompareLabel() {
   const btn = document.getElementById("memCompareToggleBtn");
   if (btn) btn.innerHTML = `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>Compare All ${MEMORY_COMPARE_TRANSLATIONS.length} Translations`;
 }
+updateMemoryCompareLabel();
 function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEndlessSwipeHeader = false) {
   const headerHtml = showEndlessSwipeHeader
     ? `<div class="cmp-head"><span class="cmp-title">${book} ${chap}:${vNum}</span><span class="cmp-swipe-hint">Swipe ← Prev • Next → (Endless)</span></div>`
