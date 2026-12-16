@@ -189,12 +189,114 @@ def build_commentary(slug):
             count += len(chapters)
     print(f"{slug}: {count} commentary chapters packaged.", flush=True)
 
+import re
+
+class CCELBlockParser(__import__("html.parser", fromlist=["HTMLParser"]).HTMLParser):
+    """Extract readable heading and paragraph blocks from CCEL chapter pages."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.blocks = []
+        self.tag = None
+        self.parts = []
+        self.skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style", "nav", "header", "footer"):
+            self.skip += 1
+        if not self.skip and tag in ("h1", "h2", "h3", "h4", "p", "blockquote"):
+            if self.tag:
+                self._finish()
+            self.tag = tag
+            self.parts = []
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style", "nav", "header", "footer") and self.skip:
+            self.skip -= 1
+        if self.tag == tag:
+            self._finish()
+
+    def handle_data(self, data):
+        if self.tag and not self.skip:
+            value = " ".join(data.split())
+            if value:
+                self.parts.append(value)
+
+    def _finish(self):
+        value = " ".join(self.parts).strip()
+        if value:
+            self.blocks.append((self.tag, value))
+        self.tag = None
+        self.parts = []
+
+def fetch_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
+    with urllib.request.urlopen(req, timeout=45) as response:
+        return response.read().decode("utf-8", errors="replace")
+
+def build_ccel_song_of_solomon():
+    """Restore the full, unabridged Matthew Henry Song of Solomon (8 chapters)."""
+    # CCEL volume III: Song.ii through Song.ix are chapters 1 through 8.
+    chapter_pages = ["ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"]
+    packed = {}
+    for chapter, suffix in enumerate(chapter_pages, 1):
+        url = f"https://ccel.org/ccel/henry/mhc3/mhc3.Song.{suffix}.html"
+        parser = CCELBlockParser()
+        parser.feed(fetch_text(url))
+        blocks = parser.blocks
+        entries = []
+        current = None
+        introduction = []
+        pending_heading = []
+        for tag, value in blocks:
+            # CCEL renders Scripture text as paragraphs beginning with its verse number.
+            match = re.match(r"^(\\d{1,2})\\s+(.+)$", value)
+            if tag == "p" and match and 1 <= int(match.group(1)) <= 31:
+                if current:
+                    current["content"] = " ".join(current["_parts"]).strip()
+                    current.pop("_parts", None)
+                    entries.append(current)
+                current = {
+                    "type": "verse",
+                    "number": int(match.group(1)),
+                    "_parts": pending_heading + [value]
+                }
+                pending_heading = []
+            elif current:
+                if tag.startswith("h"):
+                    pending_heading.append(value)
+                else:
+                    current["_parts"].append(value)
+            elif tag == "p" and value:
+                introduction.append(value)
+            elif tag.startswith("h") and value:
+                pending_heading.append(value)
+        if current:
+            current["content"] = " ".join(current["_parts"]).strip()
+            current.pop("_parts", None)
+            entries.append(current)
+        # A complete source page must contain multiple verse-anchored paragraphs.
+        if len(entries) < 2:
+            raise RuntimeError(f"CCEL Song of Solomon chapter {chapter} could not be parsed reliably")
+        packed[str(chapter)] = {
+            "chapter": {
+                "introduction": " ".join(introduction).strip(),
+                "content": entries
+            },
+            "source": "CCEL, Matthew Henry's Commentary on the Whole Bible, Volume III (unabridged)",
+            "sourceUrl": url
+        }
+        print(f"Matthew Henry Song of Solomon {chapter}: {len(entries)} anchored sections.", flush=True)
+    write_pack(ROOT / "commentaries" / "matthew-henry" / "SNG.json.gz", packed)
+    print("Matthew Henry: restored all 8 Song of Solomon chapters from CCEL.", flush=True)
+
+
 def main():
     structure = build_structure()
     build_bible("KJV", structure)
     build_bible("BSB", structure)
     build_commentary("john-gill")
     build_commentary("matthew-henry")
+    build_ccel_song_of_solomon()
     manifest = {
         "schemaVersion": 1,
         "generatedFrom": "Free Use Bible API (HelloAO) and Bolls Life",
