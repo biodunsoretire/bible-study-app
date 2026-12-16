@@ -8,6 +8,12 @@ on:
     paths:
       - .github/workflows/build-offline-library.yml
       - scripts/build_offline_library.py
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/build-offline-library.yml
+      - scripts/build_offline_library.py
   workflow_dispatch:
 
 permissions:
@@ -21,7 +27,7 @@ jobs:
       - name: Check out development branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
           fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -34,9 +40,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add offline-library/
+          TARGET_BRANCH='${{ github.event.pull_request.head.ref || github.ref_name }}'
           if git diff --cached --quiet; then
             echo "No generated library changes."
           else
             git commit -m "Add bundled KJV, BSB, Gill and Matthew Henry offline library"
-            git push origin HEAD:${GITHUB_REF_NAME}
+            git push origin HEAD:${TARGET_BRANCH}
           fi

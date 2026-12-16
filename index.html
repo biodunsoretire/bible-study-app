@@ -2100,6 +2100,7 @@ const TRANSLATIONS = [
   ["KJV", "KJV (King James + Strong's)"],
   ["NKJV", "NKJV (New King James)"],
   ["YOR", "Bíbélì Mímọ́ (Yoruba)"],
+  ["OYCB", "Biblica® Open Yoruba Contemporary Bible™ (2017)"],
   ["NLT", "NLT (New Living)"],
   ["AMP", "AMP (Amplified)"],
   ["MSG", "MSG (The Message)"],
@@ -2724,7 +2725,7 @@ function copySelectedVerse() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
-  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion() === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : getVersion();
   const vNum = selectedReaderVerse || currentLoadedVerses[0].verse;
   const found = currentLoadedVerses.find(v => v.verse === vNum) || currentLoadedVerses[0];
   copyTextToClipboard(`${b} ${c}:${found.verse} (${verLabel})\n${found.text}`, `Copied ${b} ${c}:${found.verse}`);
@@ -2733,7 +2734,7 @@ function copyPassageRange() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
-  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion() === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : getVersion();
   const range = getSelectedVerseRange("copyRangeEnd");
   if (!range) return;
   const { start, end } = range;
@@ -2930,7 +2931,7 @@ function pickBestAndroidVoice(ver) {
     const chosen = voices.find(v => v.name === ttsPreferredVoice);
     if (chosen) return chosen;
   }
-  if (ver === "YOR") {
+  if (ver === "YOR" || ver === "OYCB") {
     return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("yo")) ||
            voices.find(v => v.lang && v.lang.toLowerCase() === "en-ng") ||
            voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
@@ -2965,7 +2966,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
     if(verseEl){verseEl.classList.add("speaking-verse");verseEl.scrollIntoView({behavior:"smooth",block:"center"});}
     const statusLabel=item.label || `Verse ${item.verse} of ${ttsQueue[ttsQueue.length-1].verse}`;
     setTtsStatus(context,`Reading ${statusLabel}`);
-    const spokenText=(ver==="YOR" && !hasNativeYor)?normalizeYorubaForTts(item.text):item.text;
+    const spokenText=((ver==="YOR" || ver==="OYCB") && !hasNativeYor)?normalizeYorubaForTts(item.text):item.text;
     ttsCurrentText=spokenText; ttsCurrentChar=0;
     ttsCurrentMeta={session,item,context,statusLabel};
     const speakFrom=(offset=0)=>{
@@ -3232,7 +3233,7 @@ async function loadBundledGzipJson(path) {
   } catch (e) { return null; }
 }
 async function loadBundledBibleChapter(ver, usfm, chapNum) {
-  if (ver !== "KJV" && ver !== "BSB") return null;
+  if (!["KJV","BSB","OYCB"].includes(ver)) return null;
   const pack = await loadBundledGzipJson(`bible/${ver}/${usfm}`);
   const rows = pack?.[String(chapNum)];
   if (!Array.isArray(rows) || !rows.length) return null;
@@ -3379,7 +3380,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     const yor = await resolveHelloAoStructureTranslation("YOR");
     if (yor?.id) clean = await fetchFromHelloAo(yor.id, usfm, chapNum);
   }
-  if (!clean) {
+  if (!clean && ver !== "OYCB") {
     try {
       const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 8000);
       if (res.ok) {
@@ -3401,7 +3402,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     const legacyCache = await idbGet("chapters", `ch_v3_${ver}_${bookId}_${chapNum}`);
     if (Array.isArray(legacyCache) && legacyCache.length) clean = legacyCache;
   }
-  if (!clean) {
+  if (!clean && ver !== "OYCB") {
     const fallback = await resolveHelloAoStructureTranslation(ver);
     // Do not substitute BSB verse wording for a different selected translation.
     // Only use HelloAO as a text fallback when its catalogue match is exact.
@@ -3410,7 +3411,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   if (!clean?.length) return null;
   const hasSectionHeadings = clean.some(v => String(v.sectionHeading || "").trim());
   const hasUsefulStructure = clean.some(v => v.sectionHeading || (v.paragraphStart && Number(v.verse) > 1));
-  const needsStructure = ver === "KJV" ? !hasSectionHeadings : !hasUsefulStructure;
+  const needsStructure = ver === "OYCB" ? false : (ver === "KJV" ? !hasSectionHeadings : !hasUsefulStructure);
   if (needsStructure && navigator.onLine !== false) {
     const structure = await fetchChapterStructure(usfm, chapNum, ver);
     if (structure?.length) clean = mergeChapterStructure(clean, structure);
@@ -4155,6 +4156,7 @@ function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEn
     ["KJV", "KJV (King James)", "var(--gold-glow)"],
     ["NKJV", "NKJV (New King James)", "#fbbf24"],
     ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
+     ["OYCB", "Biblica® Open Yoruba Contemporary Bible™", "var(--blue-accent)"],
     ["NLT", "NLT (New Living)", "#38bdf8"],
     ["AMP", "AMP (Amplified)", "#c084fc"],
     ["MSG", "MSG (The Message)", "#10b981"],
@@ -4170,7 +4172,7 @@ function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEn
   }).join("");
 }
 async function fetchAllSevenTranslations(book, chap) {
-  return Promise.all(["KJV", "NKJV", "YOR", "NLT", "AMP", "MSG", "BSB"].map(v => fetchChapter(book, chap, v)));
+  return Promise.all(["KJV", "NKJV", "YOR", "OYCB", "NLT", "AMP", "MSG", "BSB"].map(v => fetchChapter(book, chap, v)));
 }
 let memCompareOpen = false;
 let memCompareSeq = 0;
@@ -4279,7 +4281,7 @@ function renderVerses(list) {
   const c = Number(document.getElementById("readChap").value);
   const ver = getVersion();
   const hlMap = getChapterHighlights(b, c, ver);
-  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver;
+  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : ver;
   const box = document.getElementById("readScripture");
   const paragraphMode = (localStorage.getItem("dw_scriptureLayout") || "verse") === "paragraph";
   box.classList.toggle("paragraph-mode", paragraphMode);
