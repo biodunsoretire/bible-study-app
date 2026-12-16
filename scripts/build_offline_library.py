@@ -393,13 +393,16 @@ def build_oycb():
             if not name.lower().endswith((".usfm",".sfm")):
                 continue
             source = archive.read(name).decode("utf-8-sig", errors="replace")
-            book, chapters = parse_oycb_usfm(source)
+            book, chapters, heading_count = parse_oycb_usfm(source)
             if book and chapters:
                 books_found[book] = chapters
+                total_headings += heading_count
     expected = {book for book,_ in BOOKS}
     missing = sorted(expected - set(books_found))
     if missing:
         raise RuntimeError("OYCB USFM archive is missing books: " + ", ".join(missing))
+    if total_headings < 100:
+        raise RuntimeError(f"OYCB USFM parser found only {total_headings} original section headings; refusing to build a heading-free translation.")
     total = 0
     for book, chapter_count in BOOKS:
         chapters = books_found[book]
