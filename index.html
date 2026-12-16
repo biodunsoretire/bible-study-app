@@ -1613,7 +1613,7 @@
     </div>
     <button id="memCompareToggleBtn" class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">
       <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
-      Compare All 7 Translations
+      Compare All 8 Translations
     </button>
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
 
@@ -4163,7 +4163,7 @@ const MEMORY_COMPARE_TRANSLATIONS = [
 ];
 function updateMemoryCompareLabel() {
   const btn = document.getElementById("memCompareToggleBtn");
-  if (btn) btn.innerHTML = \`<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>Compare All \${MEMORY_COMPARE_TRANSLATIONS.length} Translations\`;
+  if (btn) btn.innerHTML = `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>Compare All ${MEMORY_COMPARE_TRANSLATIONS.length} Translations`;
 }
 function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEndlessSwipeHeader = false) {
   const headerHtml = showEndlessSwipeHeader
@@ -4278,14 +4278,14 @@ function selectReaderVerse(vNum) {
   const verseNumber = Number(vNum);
   if (!Number.isFinite(verseNumber) || !currentLoadedVerses?.some(v => Number(v.verse) === verseNumber)) return;
   selectedReaderVerse = verseNumber;
-  document.querySelectorAll("#readScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === \`rv-\${verseNumber}\`));
+  document.querySelectorAll("#readScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `rv-${verseNumber}`));
   const verseSelect = document.getElementById("readVerseFrom");
   if (verseSelect && verseSelect.value !== String(verseNumber)) verseSelect.value = String(verseNumber);
   syncRangeEndOptions();
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
   // Selecting a verse in the dropdown must navigate the reader to that verse.
   restoreScrollAnchorInstant("readScripture", "rv-", null, verseNumber);
-  setTtsStatus("reader", \`Selected Verse \${verseNumber}\`);
+  setTtsStatus("reader", `Selected Verse ${verseNumber}`);
 }
 function renderVerses(list) {
   const b = document.getElementById("readBook").value;
