@@ -5,6 +5,7 @@ on:
     branches:
       - feature/bundled-offline-library
       - fix/offline-sectional-headings
+      - feature/crowther-yoruba-and-henry-song
     paths:
       - .github/workflows/build-offline-library.yml
       - scripts/build_offline_library.py
