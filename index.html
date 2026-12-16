@@ -2734,7 +2734,7 @@ function copyPassageRange() {
   if (!currentLoadedVerses || currentLoadedVerses.length === 0) return;
   const b = document.getElementById("readBook").value;
   const c = document.getElementById("readChap").value;
-  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
+  const verLabel = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion() === "OYCB" ? "Open Yoruba Contemporary Bible" : getVersion();
   const range = getSelectedVerseRange("copyRangeEnd");
   if (!range) return;
   const { start, end } = range;
@@ -3380,7 +3380,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     const yor = await resolveHelloAoStructureTranslation("YOR");
     if (yor?.id) clean = await fetchFromHelloAo(yor.id, usfm, chapNum);
   }
-  if (!clean) {
+  if (!clean && ver !== "OYCB") {
     try {
       const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 8000);
       if (res.ok) {
@@ -3402,7 +3402,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     const legacyCache = await idbGet("chapters", `ch_v3_${ver}_${bookId}_${chapNum}`);
     if (Array.isArray(legacyCache) && legacyCache.length) clean = legacyCache;
   }
-  if (!clean) {
+  if (!clean && ver !== "OYCB") {
     const fallback = await resolveHelloAoStructureTranslation(ver);
     // Do not substitute BSB verse wording for a different selected translation.
     // Only use HelloAO as a text fallback when its catalogue match is exact.
