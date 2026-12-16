@@ -387,7 +387,8 @@ def build_oycb():
     req = urllib.request.Request(OYCB_USFM_URL, headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
     with urllib.request.urlopen(req, timeout=90) as response:
         archive_bytes = response.read()
-    books_found = {}\n    total_headings = 0
+    books_found = {}
+    total_headings = 0
     with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
         for name in archive.namelist():
             if not name.lower().endswith((".usfm",".sfm")):
