@@ -3088,7 +3088,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
   if (!("speechSynthesis" in window)) { showToast("Text-to-Speech is not supported in this browser."); return; }
   if (!itemsList || !itemsList.length) return;
   const requestedVersion = forceEnglish ? "KJV" : getVersion();
-  if (requestedVersion === "AMP") { showToast("Audio for AMP is not enabled under its current API.Bible permissions."); return; }
+  if (requestedVersion === "AMP") { stopTts(); showToast("Audio for AMP is not enabled under its current API.Bible permissions."); return; }
   if (API_BIBLE_TRANSLATIONS[requestedVersion] && context === "reader" && readerContinuousActive) {
     readerContinuousActive = false; showToast("NLT and MSG audio is limited to one chapter at a time.");
   }
