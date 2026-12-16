@@ -375,7 +375,7 @@ def main():
             "KJV: public domain; text supplied by Bolls Life.",
             "BSB: public domain (CC0); Berean Standard Bible.",
             "John Gill and Matthew Henry: public-domain commentary texts.",
-            "OYCB: Biblica Open Yoruba Contemporary Bible (2017), Copyright © 2009, 2017 Biblica, Inc.; CC BY-SA 4.0. Source: https://ebible.org/yor/ .",
+            "OYCB: Biblica® ní oore ọ̀fẹ́ láti lo Bíbélì Mímọ́ ní Èdè Yorùbá Òde-Òní™; Ẹ̀tọ́ àdàkọ © 2009, 2017 Biblica, Inc.; Biblica® Open Yoruba Contemporary Bible™; Copyright © 2009, 2017 by Biblica, Inc.; used with permission. CC BY-SA 4.0. Source: https://ebible.org/yor/ .",
             "Commentary API source: https://bible.helloao.org/ ; API terms: https://bible.helloao.org/docs/terms.html"
         ]
     }
