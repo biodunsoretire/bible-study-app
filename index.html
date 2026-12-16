@@ -3524,8 +3524,18 @@ function reportApiBibleFums(token) {
 function parseApiBibleChapter(content, copyright, fumsToken) {
   const doc = new DOMParser().parseFromString(String(content || ""), "text/html");
   const verses = []; let pendingHeading = "";
-  for (const block of Array.from(doc.body.querySelectorAll("p, h1, h2, h3, h4"))) {
-    const markers = Array.from(block.querySelectorAll("span.v[data-number], [data-number][data-sid]"));
+  const blocks = Array.from(doc.body.querySelectorAll("p, h1, h2, h3, h4, div"));
+  const numberFromMarker = marker => {
+    const explicit = marker.getAttribute("data-number");
+    if (explicit && /^\d+[a-z]?$/i.test(explicit.trim())) return parseInt(explicit, 10);
+    const sid = marker.getAttribute("data-sid") || marker.getAttribute("data-eid") || "";
+    const match = sid.match(/:(\d+)[a-z]?\s*$/i) || sid.match(/[.](\d+)[a-z]?\s*$/i);
+    return match ? Number(match[1]) : NaN;
+  };
+  const isVerseMarker = el => el.matches("span.v[data-sid], [data-number][data-sid]");
+  for (const block of blocks) {
+    const markers = Array.from(block.querySelectorAll("[data-sid]"))
+      .filter(el => isVerseMarker(el) && !el.parentElement.closest("span.v[data-sid], [data-number][data-sid]"));
     if (!markers.length) {
       if (Array.from(block.classList || []).some(name => /^(s\d*|ms|mr|r|d|sp|sr)$/.test(name))) {
         const heading = (block.textContent || "").trim(); if (heading) pendingHeading = heading;
@@ -3533,18 +3543,35 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
       continue;
     }
     markers.forEach((marker, index) => {
-      const verse = Number(marker.getAttribute("data-number")); if (!Number.isFinite(verse)) return;
-      const range = document.createRange(); range.setStartAfter(marker);
-      if (markers[index + 1]) range.setEndBefore(markers[index + 1]); else range.setEnd(block, block.childNodes.length);
-      const holder = document.createElement("span"); holder.appendChild(range.cloneContents());
-      const text = (holder.textContent || "").replace(/\s+/g, " ").trim(); if (!text) return;
+      const verse = numberFromMarker(marker); if (!Number.isFinite(verse)) return;
+      const markerCopy = marker.cloneNode(true);
+      markerCopy.querySelectorAll(".vn, .v-num, .verse-num, .verse-number, [data-verse-number]").forEach(el => el.remove());
+      const wrappedText = (markerCopy.textContent || "").replace(/^\s*\d+[a-z]?\s*/i, "").replace(/\s+/g, " ").trim();
+      let holder;
+      if (wrappedText) {
+        holder = document.createElement("span");
+        let html = markerCopy.innerHTML.trim();
+        html = html.replace(/^\s*(?:<[^>]+>\s*)*\d+[a-z]?\s*/i, "");
+        holder.innerHTML = html;
+      } else {
+        const range = document.createRange();
+        range.setStartAfter(marker);
+        if (markers[index + 1]) range.setEndBefore(markers[index + 1]);
+        else range.setEnd(block, block.childNodes.length);
+        holder = document.createElement("span");
+        holder.appendChild(range.cloneContents());
+      }
+      const text = (holder.textContent || "").replace(/\s+/g, " ").trim();
+      if (!text) return;
       verses.push({ verse, text, html:holder.innerHTML.trim(), paragraphStart:index===0,
         sectionHeading:index===0?pendingHeading:"", headingSource:"",
         apiBibleCopyright:copyright||"", apiBibleFumsToken:fumsToken||"" });
       if (index===0) pendingHeading = "";
     });
   }
-  return verses;
+  const unique = new Map();
+  verses.forEach(item => { if (!unique.has(item.verse)) unique.set(item.verse, item); });
+  return Array.from(unique.values()).sort((a,b) => a.verse-b.verse);
 }
 function apiBibleAttributionMarkup(verses) {
   const copyright = (verses || []).find(v => v.apiBibleCopyright)?.apiBibleCopyright;
