@@ -1613,7 +1613,7 @@
     </div>
     <button id="memCompareToggleBtn" class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">
       <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
-      Compare All 7 Translations
+      Compare All 8 Translations
     </button>
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
 
@@ -3372,7 +3372,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   // v4 invalidates earlier verse-only chapter caches so they cannot suppress
   // the new structured heading and paragraph metadata.
-  const key = `ch_v6_${ver}_${bookId}_${chapNum}`;
+  const key = `ch_v7_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
   if (Array.isArray(cached) && cached.length > 0) return cached;
   let clean = await loadBundledBibleChapter(ver, usfm, chapNum);
@@ -4151,32 +4151,38 @@ function checkMemOrder() {
 }
 function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText").classList.toggle("blur", verseHidden); }
 function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Wk ${memWeek} M Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
+const MEMORY_COMPARE_TRANSLATIONS = [
+  ["KJV", "KJV (King James)", "var(--gold-glow)"],
+  ["NKJV", "NKJV (New King James)", "#fbbf24"],
+  ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
+  ["OYCB", "Biblica® Open Yoruba Contemporary Bible™", "var(--blue-accent)"],
+  ["NLT", "NLT (New Living)", "#38bdf8"],
+  ["AMP", "AMP (Amplified)", "#c084fc"],
+  ["MSG", "MSG (The Message)", "#10b981"],
+  ["BSB", "BSB (Berean Standard)", "#f59e0b"]
+];
+function updateMemoryCompareLabel() {
+  const btn = document.getElementById("memCompareToggleBtn");
+  if (btn) btn.innerHTML = `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>Compare All ${MEMORY_COMPARE_TRANSLATIONS.length} Translations`;
+}
+updateMemoryCompareLabel();
 function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEndlessSwipeHeader = false) {
-  const specs = [
-    ["KJV", "KJV (King James)", "var(--gold-glow)"],
-    ["NKJV", "NKJV (New King James)", "#fbbf24"],
-    ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
-     ["OYCB", "Biblica® Open Yoruba Contemporary Bible™", "var(--blue-accent)"],
-    ["NLT", "NLT (New Living)", "#38bdf8"],
-    ["AMP", "AMP (Amplified)", "#c084fc"],
-    ["MSG", "MSG (The Message)", "#10b981"],
-    ["BSB", "BSB (Berean Standard)", "#f59e0b"]
-  ];
   const headerHtml = showEndlessSwipeHeader
     ? `<div class="cmp-head"><span class="cmp-title">${book} ${chap}:${vNum}</span><span class="cmp-swipe-hint">Swipe ← Prev • Next → (Endless)</span></div>`
     : "";
-  return headerHtml + specs.map(([, title, color], idx) => {
+  return headerHtml + MEMORY_COMPARE_TRANSLATIONS.map(([, title, color], idx) => {
     const arr = resultsArr[idx];
     const txt = (arr && arr.find(v => v.verse === vNum)?.text) || "Not cached offline yet";
     return `<div class="cmp-item"><strong style="color:${color};">${title}:</strong><br>${txt}</div>`;
   }).join("");
 }
-async function fetchAllSevenTranslations(book, chap) {
-  return Promise.all(["KJV", "NKJV", "YOR", "OYCB", "NLT", "AMP", "MSG", "BSB"].map(v => fetchChapter(book, chap, v)));
+async function fetchMemoryComparisonTranslations(book, chap) {
+  return Promise.all(MEMORY_COMPARE_TRANSLATIONS.map(([version]) => fetchChapter(book, chap, version)));
 }
 let memCompareOpen = false;
 let memCompareSeq = 0;
 function setMemCompareOpen(open) {
+  updateMemoryCompareLabel();
   memCompareOpen = open;
   const box = document.getElementById("memCompareBox");
   const btn = document.getElementById("memCompareToggleBtn");
@@ -4193,8 +4199,9 @@ async function compareMemoryVersions() {
   const seq = ++memCompareSeq;
   const target = getMemoryTargetForWeek(memWeek);
   setMemCompareOpen(true);
-  box.innerHTML = "Loading all 7 translations...";
-  const all = await fetchAllSevenTranslations(target.book, target.chap);
+  updateMemoryCompareLabel();
+  box.innerHTML = `Loading all ${MEMORY_COMPARE_TRANSLATIONS.length} translations...`;
+  const all = await fetchMemoryComparisonTranslations(target.book, target.chap);
   if (seq !== memCompareSeq || !memCompareOpen) return;
   box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all, false);
 }
@@ -4269,12 +4276,17 @@ async function loadReadChapter(preserveOpts = null) {
   }
 }
 function selectReaderVerse(vNum) {
-  selectedReaderVerse = vNum;
-  document.querySelectorAll("#readScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `rv-${vNum}`));
+  const verseNumber = Number(vNum);
+  if (!Number.isFinite(verseNumber) || !currentLoadedVerses?.some(v => Number(v.verse) === verseNumber)) return;
+  selectedReaderVerse = verseNumber;
+  document.querySelectorAll("#readScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `rv-${verseNumber}`));
   const verseSelect = document.getElementById("readVerseFrom");
-  if (verseSelect && verseSelect.value !== String(vNum)) verseSelect.value = String(vNum);
+  if (verseSelect && verseSelect.value !== String(verseNumber)) verseSelect.value = String(verseNumber);
   syncRangeEndOptions();
-  setTtsStatus("reader", `Selected Verse ${vNum}`);
+  if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
+  // Selecting a verse in the dropdown must navigate the reader to that verse.
+  restoreScrollAnchorInstant("readScripture", "rv-", null, verseNumber);
+  setTtsStatus("reader", `Selected Verse ${verseNumber}`);
 }
 function renderVerses(list) {
   const b = document.getElementById("readBook").value;
