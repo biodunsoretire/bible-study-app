@@ -3533,10 +3533,11 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
     const match = sid.match(/:(\d+)[a-z]?\s*$/i) || sid.match(/[.](\d+)[a-z]?\s*$/i);
     return match ? Number(match[1]) : NaN;
   };
-  const isVerseMarker = el => el.matches("span.v[data-sid], [data-number][data-sid]");
+  const markerSelector = "span.v[data-number], span.v[data-sid], [data-number][data-sid]";
+  const isVerseMarker = el => el.matches(markerSelector);
   for (const block of blocks) {
-    const markers = Array.from(block.querySelectorAll("[data-sid]"))
-      .filter(el => isVerseMarker(el) && !el.parentElement.closest("span.v[data-sid], [data-number][data-sid]"));
+    const markers = Array.from(block.querySelectorAll("[data-number], [data-sid]"))
+      .filter(el => isVerseMarker(el) && !el.parentElement.closest(markerSelector));
     if (!markers.length) {
       if (Array.from(block.classList || []).some(name => /^(s\d*|ms|mr|r|d|sp|sr)$/.test(name))) {
         const heading = (block.textContent || "").trim(); if (heading) pendingHeading = heading;
