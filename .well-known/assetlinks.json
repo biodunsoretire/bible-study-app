@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.biodunsoretire.twa",
-        "sha256_cert_fingerprints": ["A0:0F:C2:F7:56:7B:EC:A2:02:58:A8:F7:98:85:10:F5:76:97:5F:DC:F3:8C:9F:82:F7:09:F8:BB:56:43:40:E4"]
+        "sha256_cert_fingerprints": ["3D:C6:57:5C:6E:02:3A:30:66:7B:49:A7:1F:4D:C3:04:46:53:87:B4:9E:D6:A4:E4:E7:E7:35:A6:C6:A1:0D:D2"]
       }
     }]
