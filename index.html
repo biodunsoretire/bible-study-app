@@ -1357,6 +1357,12 @@
         </p>
       </div>
       <div class="guide-section">
+        <div class="guide-sec-title">Bible Translation Copyrights &amp; Permissions</div>
+        <p style="margin:0 0 8px;font-size:0.8rem;color:var(--text-muted);line-height:1.55;">The AMP, NLT and MSG Scripture texts are supplied through API.Bible under the app's active non-commercial access. Copyright notices below are retrieved from the translation metadata.</p>
+        <div id="apiBibleCopyrightDetails" style="font-size:0.78rem;line-height:1.6;">Connect to the internet to load the current translation copyright notices.</div>
+        <p style="margin:8px 0 0;font-size:0.76rem;"><a href="https://api.bible" target="_blank" rel="noopener noreferrer">API.Bible</a> — Scripture API and licensing information.</p>
+      </div>
+      <div class="guide-section">
         <div class="guide-sec-title">Copyright &amp; Ministry Notice</div>
         <p style="margin:0;font-size:0.84rem;color:var(--text-light);line-height:1.65;">
           &copy; 2026 <strong>Abiodun Soretire</strong>. All rights reserved. Daily Word 365 is developed and prepared exclusively for Biodun Soretire Ministries (BSM) and Stature of Fullness of Christ (SFC) Fellowship.
@@ -2113,11 +2119,41 @@ function closeAppGuide() {
   const modal = document.getElementById("guideModal");
   if (modal) modal.classList.remove("open");
 }
+async function loadApiBibleCopyrightDetails() {
+  const box = document.getElementById("apiBibleCopyrightDetails");
+  if (!box) return;
+  const cacheKey = "dw_apiBible_copyright_v1";
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+    if (cached && cached.savedAt && Date.now() - cached.savedAt < API_BIBLE_CACHE_FRESH_MS && cached.html) {
+      box.innerHTML = cached.html;
+      return;
+    }
+    box.textContent = "Loading current publisher notices...";
+    const entries = await Promise.all(Object.entries(API_BIBLE_TRANSLATIONS).map(async ([abbr, bible]) => {
+      const url = new URL(API_BIBLE_GATEWAY + "/api/bible-info");
+      url.searchParams.set("bibleId", bible.id);
+      const response = await fetchWithTimeout(url.toString(), 12000);
+      if (!response.ok) throw new Error("Metadata request failed");
+      const result = await response.json(), data = result.data || {};
+      return { abbr, name: data.name || bible.name, copyright: data.copyright || "", info: data.info || "" };
+    }));
+    const html = entries.map(item => {
+      const info = escapeHtml(item.info).replace(/(https?:\\/\\/[^\\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+      return `<div style="padding:7px 0;border-bottom:1px solid var(--card-border);"><strong style="color:var(--gold-glow);">${escapeHtml(item.abbr)} — ${escapeHtml(item.name)}</strong><div>${escapeHtml(item.copyright || "Copyright notice not supplied in metadata.")}</div>${info ? `<div style="margin-top:4px;color:var(--text-muted);">${info}</div>` : ""}</div>`;
+    }).join("");
+    box.innerHTML = html;
+    localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), html }));
+  } catch (error) {
+    box.textContent = "Translation copyright metadata could not be retrieved. Please reconnect and try again.";
+  }
+}
 function openAboutPage() {
   const page = document.getElementById("aboutModal");
   if (page) {
     page.classList.add("open");
     page.setAttribute("aria-hidden", "false");
+    loadApiBibleCopyrightDetails();
   }
 }
 function closeAboutPage() {
