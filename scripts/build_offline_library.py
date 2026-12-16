@@ -294,26 +294,26 @@ OYCB_USFM_URL = "https://ebible.org/Scriptures/yor_usfm.zip"
 OYCB_BOOK_CODES = {book:book for book,_ in BOOKS}
 
 def clean_usfm_verse(value):
-    value = re.sub(r"\\f\\b.*?\\f\\*", " ", value, flags=re.S)
-    value = re.sub(r"\\x\\b.*?\\x\\*", " ", value, flags=re.S)
-    value = re.sub(r"\\[a-zA-Z0-9]+\\*?", " ", value)
+    value = re.sub(r"\\f\b.*?\\f\*", " ", value, flags=re.S)
+    value = re.sub(r"\\x\b.*?\\x\*", " ", value, flags=re.S)
+    value = re.sub(r"\\[a-zA-Z0-9]+\*?", " ", value)
     value = value.replace("|", " ")
-    return re.sub(r"\\s+", " ", value).strip()
+    return re.sub(r"\s+", " ", value).strip()
 
 def parse_oycb_usfm(source):
-    id_match = re.search(r"\\\\id\\s+([A-Z0-9]{3})", source)
+    id_match = re.search(r"\\id\s+([A-Z0-9]{3})", source)
     if not id_match:
         return None, {}
     book = OYCB_BOOK_CODES.get(id_match.group(1))
     if not book:
         return None, {}
     chapters = {}
-    chapter_matches = list(re.finditer(r"\\\\c\\s+(\\d+)", source))
+    chapter_matches = list(re.finditer(r"\\c\s+(\d+)", source))
     for index, chapter_match in enumerate(chapter_matches):
         chapter = chapter_match.group(1)
         end = chapter_matches[index+1].start() if index+1 < len(chapter_matches) else len(source)
         section = source[chapter_match.end():end]
-        verse_matches = list(re.finditer(r"\\\\v\\s+(\\d+)(?:-(\\d+))?\\s*", section))
+        verse_matches = list(re.finditer(r"\\v\s+(\d+)(?:-(\d+))?\s*", section))
         verses = []
         for vi, verse_match in enumerate(verse_matches):
             stop = verse_matches[vi+1].start() if vi+1 < len(verse_matches) else len(section)
