@@ -301,39 +301,93 @@ def clean_usfm_verse(value):
     return re.sub(r"\s+", " ", value).strip()
 
 def parse_oycb_usfm(source):
+    """Parse OYCB USFM while retaining its original Yoruba headings and paragraph markers."""
     id_match = re.search(r"\\id\s+([A-Z0-9]{3})", source)
     if not id_match:
         return None, {}
     book = OYCB_BOOK_CODES.get(id_match.group(1))
     if not book:
         return None, {}
+    # Footnotes and cross-references are not verse text or section headings.
+    source = re.sub(r"\\f\b.*?\\f\*", " ", source, flags=re.S)
+    source = re.sub(r"\\x\b.*?\\x\*", " ", source, flags=re.S)
+    marker_re = re.compile(r"\\([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?\*?)")
+    markers = list(marker_re.finditer(source))
     chapters = {}
-    chapter_matches = list(re.finditer(r"\\c\s+(\d+)", source))
-    for index, chapter_match in enumerate(chapter_matches):
-        chapter = chapter_match.group(1)
-        end = chapter_matches[index+1].start() if index+1 < len(chapter_matches) else len(source)
-        section = source[chapter_match.end():end]
-        verse_matches = list(re.finditer(r"\\v\s+(\d+)(?:-(\d+))?\s*", section))
-        verses = []
-        for vi, verse_match in enumerate(verse_matches):
-            stop = verse_matches[vi+1].start() if vi+1 < len(verse_matches) else len(section)
-            text_value = clean_usfm_verse(section[verse_match.end():stop])
-            if not text_value:
-                continue
-            first = int(verse_match.group(1))
-            last = int(verse_match.group(2) or first)
-            for number in range(first, last+1):
-                verses.append({"verse":number,"text":text_value,"paragraphStart":number == first and not verses,"sectionHeading":"","headingSource":""})
-        if verses:
-            chapters[chapter] = verses
-    return book, chapters
+    chapter = None
+    current_verse = None
+    current_last = None
+    current_text = []
+    pending_heading = ""
+    paragraph_pending = True
+    heading_markers = {"s","s1","s2","s3","s4","sr","ms","ms1","ms2","ms3","mr","d","qa","sp"}
+    paragraph_markers = {"p","m","pi","pi1","pi2","mi","pc","pr","q","q1","q2","q3","q4","qm","qr","li","li1","li2","b","nb"}
+    heading_count = 0
+
+    def flush_verse():
+        nonlocal current_verse, current_last, current_text, pending_heading, paragraph_pending
+        if current_verse is None or chapter is None:
+            current_verse = current_last = None
+            current_text = []
+            return
+        text_value = clean_usfm_verse(" ".join(current_text))
+        if text_value:
+            rows = chapters.setdefault(str(chapter), [])
+            for number in range(current_verse, (current_last or current_verse) + 1):
+                rows.append({
+                    "verse": number,
+                    "text": text_value,
+                    "paragraphStart": bool(paragraph_pending) if number == current_verse else False,
+                    "sectionHeading": pending_heading if number == current_verse else "",
+                    "headingSource": "Original OYCB Yoruba heading" if number == current_verse and pending_heading else ""
+                })
+            if pending_heading:
+                pending_heading = ""
+            paragraph_pending = False
+        current_verse = current_last = None
+        current_text = []
+
+    for index, marker in enumerate(markers):
+        name = marker.group(1).rstrip("*")
+        stop = markers[index + 1].start() if index + 1 < len(markers) else len(source)
+        content = source[marker.end():stop].strip()
+        if name == "c":
+            flush_verse()
+            match = re.match(r"(\d+)", content)
+            chapter = int(match.group(1)) if match else None
+            if chapter is not None:
+                chapters.setdefault(str(chapter), [])
+        elif name == "v":
+            flush_verse()
+            match = re.match(r"(\d+)(?:-(\d+))?\s*(.*)$", content, flags=re.S)
+            if match:
+                current_verse = int(match.group(1))
+                current_last = int(match.group(2) or current_verse)
+                current_text = [match.group(3)] if match.group(3) else []
+        elif name in heading_markers:
+            flush_verse()
+            heading = clean_usfm_verse(content)
+            if heading:
+                pending_heading = heading
+                heading_count += 1
+        elif name in paragraph_markers:
+            flush_verse()
+            paragraph_pending = True
+        elif name in {"f","x"}:
+            # Their full spans were removed above; marker content is ignored.
+            continue
+        elif current_verse is not None and content:
+            # Inline character markers (e.g. add, w, bd, it) retain their words.
+            current_text.append(content)
+    flush_verse()
+    return book, chapters, heading_count
 
 def build_oycb():
     """Bundle Biblica Open Yoruba Contemporary Bible (2017), under CC BY-SA 4.0."""
     req = urllib.request.Request(OYCB_USFM_URL, headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
     with urllib.request.urlopen(req, timeout=90) as response:
         archive_bytes = response.read()
-    books_found = {}
+    books_found = {}\n    total_headings = 0
     with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
         for name in archive.namelist():
             if not name.lower().endswith((".usfm",".sfm")):
@@ -354,7 +408,7 @@ def build_oycb():
             raise RuntimeError(f"OYCB {book} is missing chapters: {', '.join(missing_chapters)}")
         write_pack(ROOT / "bible" / "OYCB" / f"{book}.json.gz", chapters)
         total += sum(len(v) for v in chapters.values())
-    print(f"OYCB: {len(books_found)} books and {total:,} verses packaged.", flush=True)
+    print(f"OYCB: {len(books_found)} books, {total:,} verses and {total_headings:,} original Yoruba headings packaged.", flush=True)
 
 def main():
     structure = build_structure()
