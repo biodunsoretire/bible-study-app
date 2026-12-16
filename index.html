@@ -2139,7 +2139,7 @@ async function loadApiBibleCopyrightDetails() {
       return { abbr, name: data.name || bible.name, copyright: data.copyright || "", info: data.info || "" };
     }));
     const html = entries.map(item => {
-      const info = escapeHtml(item.info).replace(/(https?:\\/\\/[^\\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+      const info = escapeHtml(item.info).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
       return `<div style="padding:7px 0;border-bottom:1px solid var(--card-border);"><strong style="color:var(--gold-glow);">${escapeHtml(item.abbr)} — ${escapeHtml(item.name)}</strong><div>${escapeHtml(item.copyright || "Copyright notice not supplied in metadata.")}</div>${info ? `<div style="margin-top:4px;color:var(--text-muted);">${info}</div>` : ""}</div>`;
     }).join("");
     box.innerHTML = html;
