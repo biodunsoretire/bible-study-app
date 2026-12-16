@@ -1,4 +1,4 @@
-const CACHE_NAME = "daily-word-365-v41";
+const CACHE_NAME = "daily-word-365-v42";
 const ASSETS = [
   "./",
   "./index.html",
@@ -95,6 +95,13 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
+
+  if (url.hostname === "silent-cherry-b51a.biodunsoretire.workers.dev" ||
+      url.hostname === "pkg.api.bible" ||
+      url.hostname === "fums.api.bible") {
+    event.respondWith(fetch(event.request));
+    return;
+  }
 
   if (url.origin === location.origin) {
     event.respondWith(
