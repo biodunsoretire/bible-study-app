@@ -304,10 +304,10 @@ def parse_oycb_usfm(source):
     """Parse OYCB USFM while retaining its original Yoruba headings and paragraph markers."""
     id_match = re.search(r"\\id\s+([A-Z0-9]{3})", source)
     if not id_match:
-        return None, {}
+        return None, {}, 0
     book = OYCB_BOOK_CODES.get(id_match.group(1))
     if not book:
-        return None, {}
+        return None, {}, 0
     # Footnotes and cross-references are not verse text or section headings.
     source = re.sub(r"\\f\b.*?\\f\*", " ", source, flags=re.S)
     source = re.sub(r"\\x\b.*?\\x\*", " ", source, flags=re.S)
