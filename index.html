@@ -1149,6 +1149,11 @@
     }
     .dw-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
+<script type="text/javascript" src="https://pkg.api.bible/fumsV3.min.js" defer></script>
+<script>
+  window.fumsData = window.fumsData || [];
+  window.fums = window.fums || function () { window.fumsData.push(arguments); };
+</script>
 </head>
 <body style="background-color:#090c14;">
 <div id="landingSplash" class="landing-splash" role="dialog" aria-label="Welcome to Daily Word 365">
@@ -5223,11 +5228,6 @@ ensureISBEHeadings().then(ready => {
   if (Array.isArray(currentLoadedVerses) && currentLoadedVerses.length) renderVerses(currentLoadedVerses);
   loadStudyDay({silentLoad:true, targetVerse:selectedStudyVerse}).catch(()=>{});
 });
-</script>
-<script type="text/javascript" src="https://pkg.api.bible/fumsV3.min.js"></script>
-<script>
-  window.fumsData = window.fumsData || [];
-  window.fums = window.fums || function () { window.fumsData.push(arguments); };
 </script>
 </body>
 </html>
