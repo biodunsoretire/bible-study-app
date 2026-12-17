@@ -462,6 +462,12 @@
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
       color: var(--text-light); font-weight: 700; font-size: 0.7rem; min-width: 0;
     }
+    select.reader-book-select {
+      width:100%; min-width:0; max-width:100%;
+      font-size:.66rem !important; padding:5px 3px !important; letter-spacing:-.035em;
+    }
+    .fs-mini-left #fsReadBook { max-width:145px; font-size:.63rem; letter-spacing:-.025em; }
+    .fs-mini-left #fsReadChap { max-width:76px; font-size:.66rem; }
     select.fs-mini-chap {
       width: auto; max-width: 58px; padding: 4px 4px; border-radius: 8px;
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
@@ -854,21 +860,16 @@
     .scripture:not(.paragraph-mode) .scripture-paragraph { display:contents; }
     .scripture.paragraph-mode .verse-p .verse-num {
       display:inline-block !important;
-      position:relative;
-      top:-0.38em;
-      vertical-align:baseline;
-      line-height:1;
+      position:static !important;
+      top:auto !important;
+      vertical-align:super;
+      line-height:0;
       font-size:.68em;
-      margin-right:2px;
+      margin-right:3px;
       color:var(--gold-glow);
       font-weight:800;
       white-space:nowrap;
-    }
-    /* Keep the three persistently high verse markers aligned with their text. */
-    .scripture.paragraph-mode .verse-p#rv-3 .verse-num,
-    .scripture.paragraph-mode .verse-p#rv-4 .verse-num,
-    .scripture.paragraph-mode .verse-p#rv-9 .verse-num {
-      top:-0.12em;
+      transform:none !important;
     }
     .scripture.paragraph-mode .verse-p.selected-verse,
     .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
@@ -1466,6 +1467,7 @@
       <div class="fs-mini-left">
         <select id="fsReadBook" class="fs-mini-nav" onchange="onFsReadBookChange(this.value)" aria-label="Book"></select>
         <select id="fsReadChap" class="fs-mini-chap" onchange="onFsReadChapChange(this.value)" aria-label="Chapter"></select>
+        <select id="fsReadVerse" class="fs-mini-verse" onchange="onFsReadVerseChange(this.value)" aria-label="Verse"></select>
       </div>
       <div class="fs-mini-right">
         <button class="fs-mini-ico-btn" onclick="playReaderFullChapterAudio()" title="Play Chapter Audio" aria-label="Play">
@@ -1505,8 +1507,8 @@
     </div>
 
     <div id="navMode-dropdown">
-      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(76px,1fr) minmax(112px,1.2fr) minmax(82px,.9fr);gap:6px;margin-bottom:8px;">
-        <select id="readBook" onchange="updateReadChapters()" aria-label="Book"></select>
+      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,.78fr);gap:5px;margin-bottom:8px;">
+        <select id="readBook" class="reader-book-select" onchange="updateReadChapters()" aria-label="Book"></select>
         <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
         <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
       </div>
@@ -2259,6 +2261,7 @@ const API_BIBLE_CACHE_MAX_MS = 30 * 24 * 60 * 60 * 1000;
 const API_BIBLE_PENDING = new Map();
 const TRANSLATIONS = [
   ["KJV", "KJV (King James + Strong's)"],
+  ["KJVLITE", "KJV Lite (King James, without Strong's)"],
   ["YOR", "Bíbélì Mímọ́ (Yoruba)"],
   ["OYCB", "Biblica® Open Yoruba Contemporary Bible™ (2017)"],
   ["NLT", "NLT (New Living)"],
@@ -2494,8 +2497,10 @@ function syncFsMiniHudControls() {
   syncVersionSelects(getVersion());
   const rBook = document.getElementById("readBook")?.value || "John";
   const rChap = document.getElementById("readChap")?.value || "1";
+  const rVerse = String(selectedReaderVerse || document.getElementById("readVerseFrom")?.value || "1");
   const fsRBook = document.getElementById("fsReadBook");
   const fsRChap = document.getElementById("fsReadChap");
+  const fsRVerse = document.getElementById("fsReadVerse");
   if (fsRBook) {
     if (!fsRBook.options.length) fsRBook.innerHTML = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
     fsRBook.value = rBook;
@@ -2504,6 +2509,11 @@ function syncFsMiniHudControls() {
     const maxC = getBookMeta(rBook)[2];
     fsRChap.innerHTML = Array.from({ length: maxC }, (_, i) => `<option value="${i + 1}">Ch ${i + 1}</option>`).join("");
     fsRChap.value = rChap;
+  }
+  if (fsRVerse) {
+    const verseRows = currentLoadedVerses || [];
+    fsRVerse.innerHTML = verseRows.map(v => `<option value="${v.verse}">${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+    if (verseRows.length) fsRVerse.value = verseRows.some(v => String(v.verse) === rVerse) ? rVerse : String(verseRows[0].verse);
   }
   const fsPlanSel = document.getElementById("fsPlanJumpSelect");
   if (fsPlanSel) {
@@ -2553,6 +2563,7 @@ function syncFsMiniHudControls() {
 }
 function onFsReadBookChange(bookName) { document.getElementById("readBook").value = bookName; updateReadChapters(); syncFsMiniHudControls(); }
 function onFsReadChapChange(chapNum) { document.getElementById("readChap").value = chapNum; selectedReaderVerse = 1; loadReadChapter({ targetVerse: 1, scrollTop: true }); syncFsMiniHudControls(); }
+function onFsReadVerseChange(verseNum) { selectReaderVerse(Number(verseNum)); }
 function onFsPlanJump(val) {
   if (val === "PREV_DAY") changePlanDay(-1);
   else if (val === "NEXT_DAY") changePlanDay(1);
@@ -3731,25 +3742,31 @@ async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
 async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
-  // v4 invalidates earlier verse-only chapter caches so they cannot suppress
-  // the new structured heading and paragraph metadata.
-  const key = `ch_v7_${ver}_${bookId}_${chapNum}`;
+  const sourceVer = ver === "KJVLITE" ? "KJV" : ver;
+  // v8 separates the plain KJV Lite cache from the Strong's-enabled KJV.
+  const key = `ch_v8_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
   if (Array.isArray(cached) && cached.length > 0) return cached;
-  let clean = await loadBundledBibleChapter(ver, usfm, chapNum);
+  let clean = await loadBundledBibleChapter(sourceVer, usfm, chapNum);
+  if (ver === "KJVLITE" && clean) clean = clean.map(v => ({ ...v, html: escapeHtml(v.text) }));
   if (ver === "YOR") {
     const yor = await resolveHelloAoStructureTranslation("YOR");
     if (yor?.id) clean = await fetchFromHelloAo(yor.id, usfm, chapNum);
   }
   if (!clean && ver !== "OYCB") {
     try {
-      const res = await fetchWithTimeout(`https://bolls.life/get-text/${ver}/${bookId}/${chapNum}/`, 8000);
+      const res = await fetchWithTimeout(`https://bolls.life/get-text/${sourceVer}/${bookId}/${chapNum}/`, 8000);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) clean = data.map(v => ({
-          verse:Number(v.verse), text:stripTags(String(v.text || "").replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(),
-          html:formatVerseHtml(String(v.text || ""), bookId, ver), paragraphStart:false, sectionHeading:"", headingSource:""
-        }));
+        if (Array.isArray(data) && data.length > 0) clean = data.map(v => {
+          const raw = String(v.text || "");
+          const plain = stripTags(raw.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
+          return {
+            verse:Number(v.verse), text:plain,
+            html:ver === "KJVLITE" ? escapeHtml(plain) : formatVerseHtml(raw, bookId, sourceVer),
+            paragraphStart:false, sectionHeading:"", headingSource:""
+          };
+        });
       }
     } catch (e) {}
   }
@@ -3764,7 +3781,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     if (Array.isArray(legacyCache) && legacyCache.length) clean = legacyCache;
   }
   if (!clean && ver !== "OYCB") {
-    const fallback = await resolveHelloAoStructureTranslation(ver);
+    const fallback = await resolveHelloAoStructureTranslation(sourceVer);
     // Do not substitute BSB verse wording for a different selected translation.
     // Only use HelloAO as a text fallback when its catalogue match is exact.
     if (fallback?.id && !fallback.isFallback) clean = await fetchFromHelloAo(fallback.id, usfm, chapNum);
@@ -3772,9 +3789,9 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   if (!clean?.length) return null;
   const hasSectionHeadings = clean.some(v => String(v.sectionHeading || "").trim());
   const hasUsefulStructure = clean.some(v => v.sectionHeading || (v.paragraphStart && Number(v.verse) > 1));
-  const needsStructure = ver === "OYCB" ? false : (ver === "KJV" ? !hasSectionHeadings : !hasUsefulStructure);
+  const needsStructure = sourceVer === "OYCB" ? false : (sourceVer === "KJV" ? !hasSectionHeadings : !hasUsefulStructure);
   if (needsStructure && navigator.onLine !== false) {
-    const structure = await fetchChapterStructure(usfm, chapNum, ver);
+    const structure = await fetchChapterStructure(usfm, chapNum, sourceVer);
     if (structure?.length) clean = mergeChapterStructure(clean, structure);
   }
   // Never collapse a chapter into one giant paragraph if structural metadata
@@ -4577,7 +4594,7 @@ async function compareMemoryVersions() {
 // --- TAB 4: BIBLE READER & TOGGLEABLE ENDLESS COMPARE ---
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  const readerOpts = BOOKS.map(([, name, , abbr]) => `<option value="${name}">${abbr || name.slice(0,3)}</option>`).join("");
+  const readerOpts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
   document.getElementById("readBook").innerHTML = readerOpts;
   document.getElementById("toolBook").innerHTML = opts;
   document.getElementById("offlineCommBook").innerHTML = opts;
@@ -4635,6 +4652,7 @@ async function loadReadChapter(preserveOpts = null) {
   selectedReaderVerse = verses.some(v => v.verse === requestedVerse) ? requestedVerse : minVerse;
   fromSelect.value = selectedReaderVerse;
   syncRangeEndOptions();
+  syncFsMiniHudControls();
   renderVerses(verses);
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
   if (preserveOpts?.scrollTop) {
@@ -4650,6 +4668,8 @@ function selectReaderVerse(vNum) {
   document.querySelectorAll("#readScripture .verse-p").forEach(el => el.classList.toggle("selected-verse", el.id === `rv-${verseNumber}`));
   const verseSelect = document.getElementById("readVerseFrom");
   if (verseSelect && verseSelect.value !== String(verseNumber)) verseSelect.value = String(verseNumber);
+  const fsVerseSelect = document.getElementById("fsReadVerse");
+  if (fsVerseSelect && fsVerseSelect.value !== String(verseNumber)) fsVerseSelect.value = String(verseNumber);
   syncRangeEndOptions();
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
   // Selecting a verse in the dropdown must navigate the reader to that verse.
@@ -4661,7 +4681,7 @@ function renderVerses(list) {
   const c = Number(document.getElementById("readChap").value);
   const ver = getVersion();
   const hlMap = getChapterHighlights(b, c, ver);
-  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : ver;
+  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : ver === "KJVLITE" ? "KJV Lite" : ver;
   const box = document.getElementById("readScripture");
   const paragraphMode = (localStorage.getItem("dw_scriptureLayout") || "verse") === "paragraph";
   box.classList.toggle("paragraph-mode", paragraphMode);
@@ -4815,6 +4835,8 @@ async function searchOfflineIndexedDB(query, ver) {
             if (key.startsWith(`apiBible_v3_${ver}_`)) {
               const parts = key.split("_"); bookId = BOOKS.find(x => x[3] === parts[3])?.[0]; chap = Number(parts[4]);
             }
+          } else if (ver === "KJVLITE" && key.startsWith("ch_v8_KJVLITE_")) {
+            const parts = key.split("_"); bookId = Number(parts[3]); chap = Number(parts[4]);
           } else if (key.startsWith(`ch_${ver}_`)) {
             const parts = key.split("_"); bookId = Number(parts[2]); chap = Number(parts[3]);
           }
@@ -4836,11 +4858,11 @@ async function searchBible() {
   if (!query) return;
   resBox.innerHTML = "<p style='color:var(--text-muted);font-size:0.8rem;'>Searching Bible...</p>";
   const activeVer = getVersion(), localMatches = await searchOfflineIndexedDB(query, activeVer);
-  if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
+  if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR" || activeVer === "KJVLITE")) {
     resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer}:`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`));
     return;
   }
-  const ver = activeVer === "YOR" ? "KJV" : activeVer;
+  const ver = (activeVer === "YOR" || activeVer === "KJVLITE") ? "KJV" : activeVer;
   if (API_BIBLE_TRANSLATIONS[activeVer]) {
     if (!navigator.onLine) {
       resBox.innerHTML = renderSearchItems("Offline matches in cached " + activeVer + " chapters:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span>${highlightSearchTermsRich(escapeHtml(r.text), query)}</span></div>`));
@@ -4878,7 +4900,10 @@ async function searchBible() {
     if (data?.results?.length > 0) {
       resBox.innerHTML = renderSearchItems("Top matches (tap verse to open full chapter):", data.results.slice(0, 12).map(r => {
         const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
-        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})"><strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(formatVerseHtml(r.text, r.book, ver)), query)}</span></div>`;
+        const resultHtml = activeVer === "KJVLITE"
+          ? escapeHtml(stripTags(String(r.text || "").replace(/<S>.*?<\/S>/gi, "")))
+          : formatVerseHtml(r.text, r.book, ver);
+        return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})"><strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(resultHtml), query)}</span></div>`;
       }));
     } else if (localMatches.length > 0) {
       resBox.innerHTML = renderSearchItems("Local matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`));
