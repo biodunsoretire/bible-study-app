@@ -3490,11 +3490,16 @@ function syncVersionSelects(ver) {
 }
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
 function stripTags(html) { const tmp = document.createElement("div"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; }
+function extractKJVFootnotes(value) {
+  let source = String(value || ""); const notes = [];
+  source = source.replace(/<(?:RF|FI|FR|FO)\b[^>]*>([\s\S]*?)<\/(?:RF|FI|FR|FO)>/gi, (_, note) => { const t=stripTags(note).replace(/\s+/g," ").trim(); if(t) notes.push(t); return " "; });
+  source = source.replace(/\b([^.!?]{1,90}:\s*(?:Heb\.|Or\b)[\s\S]*)$/i, note => { const t=note.replace(/\s+/g," ").trim(); if(t) notes.push(t); return " "; });
+  return { scripture:source, notes };
+}
 function cleanKJVVerseText(value) {
-  // Translator footnotes are display-only annotations, never part of Scripture audio.
-  const withoutFootnotes = String(value || "").replace(/<RF\b[^>]*>[\s\S]*?<\/Rf>/gi, " ");
-  const withoutStrong = withoutFootnotes.replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi, " ").replace(/\[\[STRONG:[HG]\d+\]\]/gi, " ");
-  return stripTags(withoutStrong).replace(/\s+/g, " ").trim();
+  const extracted=extractKJVFootnotes(value);
+  const withoutStrong=extracted.scripture.replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi," ").replace(/\[\[STRONG:[HG]\d+\]\]/gi," ");
+  return stripTags(withoutStrong).replace(/\s+/g," ").trim();
 }
 function cleanKJVLiteText(value) {
   return cleanKJVVerseText(value);
@@ -3502,12 +3507,9 @@ function cleanKJVLiteText(value) {
 function formatVerseHtml(rawHtml, bookId, ver) {
   let source = String(rawHtml || "");
   if (ver === "KJV") {
-    const footnotes = [];
-    source = source.replace(/<RF\b[^>]*>([\s\S]*?)<\/Rf>/gi, (_, note) => {
-      const noteText = stripTags(note).replace(/\s+/g, " ").trim();
-      if (noteText) footnotes.push(noteText);
-      return " ";
-    });
+    const extractedNotes = extractKJVFootnotes(source);
+    source = extractedNotes.scripture;
+    const footnotes = extractedNotes.notes;
     const prefix = bookId <= 39 ? "H" : "G";
     // Bolls may return Strong numbers as either 7225 or H7225/G7225 inside <S> tags.
     const withStrongTokens = source.replace(/<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>/gi,
@@ -4053,7 +4055,7 @@ async function isOfflineResourceComplete(id) {
   const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : id === "KJV" || id === "BSB" || id === "YOR" ? "chapters" : "meta");
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
-  if (id === "YOR") return countPrefix("ch_v10_YOR_") >= 1189;
+  if (id === "YOR") return countPrefix("ch_v11_YOR_") >= 1189;
   if (id === "MH" || id === "JG") return countPrefix(`comm_v2_${id === "MH" ? "matthew-henry" : "john-gill"}_`) >= 1189;
   if (id === "STRONGS") { const data = await idbGet("meta","strongs_dict"); return !!data && Object.keys(data).length > 1000; }
   if (id === "ISBE") { const data = await idbGet("meta","isbe_articles_1915"); return Array.isArray(data) && data.length > 9000; }
@@ -4138,25 +4140,25 @@ async function downloadFullEnglishOffline(verOverride = null) {
       for (const [k, val] of Object.entries(grouped)) store.put(val, k);
       tx.oncomplete = resolve; tx.onerror = reject;
     });
-    await addPackBadge(ver); pFill.style.width = "100%"; pTxt.textContent = `✓ ${ver} Bible saved! Works 100% offline.`;
+    pFill.style.width = "100%"; pTxt.textContent = `✓ ${ver} Bible saved! Works 100% offline.`;
   } catch (e) { pTxt.textContent = "Download failed. Please ensure you have an active internet connection."; }
 }
 async function downloadFullYorubaOffline() {
-  const pBox = document.getElementById("offlineProgressBox"), pTxt = document.getElementById("offlineProgressText"), pFill = document.getElementById("offlineProgressFill");
-  pBox.style.display = "block";
-  let done = 0;
+  const pBox=document.getElementById("offlineProgressBox"), pTxt=document.getElementById("offlineProgressText"), pFill=document.getElementById("offlineProgressFill");
+  pBox.style.display="block"; let done=0;
   try {
-    for (const [, bookName, count] of BOOKS) {
-      for (let start = 1; start <= count; start += 10) {
-        const batch = [];
-        for (let c = start; c < start + 10 && c <= count; c++) batch.push(fetchChapter(bookName, c, "YOR"));
-        await Promise.all(batch); done += batch.length;
-        const pct = Math.min(100, Math.round((done / 1189) * 100));
-        pFill.style.width = pct + "%"; pTxt.textContent = `Downloading Bíbélì Mímọ́: ${bookName} (${pct}%)...`;
+    for (const [,bookName,count] of BOOKS) {
+      for(let start=1;start<=count;start+=4){
+        const batch=[]; for(let c=start;c<start+4&&c<=count;c++) batch.push({chapter:c,promise:fetchChapter(bookName,c,"YOR")});
+        const results=await Promise.all(batch.map(x=>x.promise));
+        const failed=results.findIndex(x=>!Array.isArray(x)||!x.length);
+        if(failed>=0) throw new Error(bookName+" "+batch[failed].chapter+" could not be retrieved. Check your connection and retry.");
+        done+=batch.length; const pct=Math.min(100,Math.round(done/1189*100));
+        pFill.style.width=pct+"%"; pTxt.textContent="Downloading Bíbélì Mímọ́: "+bookName+" ("+pct+"%)...";
       }
     }
-    await addPackBadge("YOR (Yoruba)"); pTxt.textContent = "✓ Complete Bíbélì Mímọ́ (Yoruba) saved offline!";
-  } catch (e) { pTxt.textContent = "Download paused. Tap again to resume—saved chapters are kept!"; }
+    pFill.style.width="100%"; pTxt.textContent="✓ Complete Bíbélì Mímọ́ (Yoruba) saved offline!";
+  } catch(e) { pTxt.textContent="Download paused: "+(e?.message||"A chapter could not be saved")+". Saved chapters are kept; reconnect and retry."; }
 }
 async function downloadCommentaryOffline(allBooks, slugOverride = null) {
   const slug = slugOverride || document.getElementById("offlineCommSource").value;
@@ -4178,7 +4180,6 @@ async function downloadCommentaryOffline(allBooks, slugOverride = null) {
         await sleep(80);
       }
     }
-    await addPackBadge(allBooks ? `${labelName} (All)` : `${labelName} (${selectedBook})`);
     pFill.style.width = "100%"; pTxt.textContent = `✓ ${labelName} saved offline!`;
   } catch (e) { pTxt.textContent = `Download paused at ${labelName}. ${e?.message || "A chapter could not be saved"}. Your saved chapters are kept; tap again while online to resume.`; }
 }
@@ -4288,6 +4289,7 @@ function saveLastAppPosition() {
       book: document.getElementById("readBook")?.value || "John",
       chapter: Number(document.getElementById("readChap")?.value || 1),
       verse: Number(selectedReaderVerse || 1),
+      version: getVersion(),
       planDay: Number(planDay || 1), studyDay: Number(studyDay || 1), memWeek: Number(memWeek || 1),
       readAnchor: captureScrollAnchor("readScripture"),
       planAnchor: captureScrollAnchor("planScripture"),
@@ -4306,6 +4308,7 @@ function restoreLastAppPosition() {
     if (state.planDay) { planDay = Math.max(1, Math.min(365, state.planDay)); localStorage.setItem("dw_planDay", String(planDay)); }
     if (state.studyDay) { studyDay = Math.max(1, Math.min(365, state.studyDay)); localStorage.setItem("dw_studyDay", String(studyDay)); }
     if (state.memWeek) { memWeek = Math.max(1, Math.min(52, state.memWeek)); localStorage.setItem("dw_memWeek", String(memWeek)); }
+    if (state.version && TRANSLATIONS.some(item => item[0] === state.version)) syncVersionSelects(state.version);
     if (state.book && BOOKS.some(b => b[1] === state.book)) {
       const book = document.getElementById("readBook");
       if (book) book.value = state.book;
@@ -4370,6 +4373,7 @@ function switchTab(tab) {
 async function onVersionChange(nextVer = null) {
   stopTts();
   if (nextVer) syncVersionSelects(nextVer);
+  saveLastAppPosition();
   const preservedReaderVerse = selectedReaderVerse;
   const fromEl = document.getElementById("readVerseFrom");
   const preservedFrom = fromEl ? parseInt(fromEl.value) : null;
@@ -4976,6 +4980,7 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   const box = document.getElementById("readScripture");
   if (!preserveOpts?.silentLoad) box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
   if (openVersePicker) openReaderVersePicker(true);
+  saveLastAppPosition();
   const chapterCacheKey = `${getVersion()}|${b}|${c}`;
   let verses = readerChapterMemoryCache.get(chapterCacheKey);
   if (!verses) {
