@@ -3801,7 +3801,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) clean = data.map(v => {
           const raw = String(v.text || "");
-          const plain = stripTags(raw.replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim();
+          const plain = ver === "KJVLITE" ? cleanKJVLiteText(raw) : stripTags(raw).replace(/\s+/g, " ").trim();
           return {
             verse:Number(v.verse), text:plain,
             html:ver === "KJVLITE" ? escapeHtml(plain) : formatVerseHtml(raw, bookId, sourceVer),
