@@ -5040,6 +5040,7 @@ function selectReaderVerse(vNum) {
   // Selecting a verse in the dropdown must navigate the reader to that verse.
   restoreScrollAnchorInstant("readScripture", "rv-", null, verseNumber);
   setTtsStatus("reader", `Selected Verse ${verseNumber}`);
+  saveLastAppPosition();
 }
 function renderVerses(list) {
   const b = document.getElementById("readBook").value;
