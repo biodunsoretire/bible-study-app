@@ -466,13 +466,17 @@
       width:100%; min-width:0; max-width:100%; box-sizing:border-box;
       font-size:.74rem !important; padding:5px 4px !important; letter-spacing:-.02em;
     }
-    .fs-mini-left #fsReadBook { flex:1 1 0; width:100%; min-width:0; max-width:150px; font-size:.72rem; letter-spacing:-.02em; }
-    .fs-mini-left #fsReadChap { flex:0 0 64px; width:64px; max-width:64px; font-size:.7rem; }
+    .fs-mini-left select.fs-reader-mini-select {
+      height:30px; min-width:0; box-sizing:border-box;
+      padding:4px 4px; border-radius:8px; font-size:.70rem; line-height:1.2;
+    }
+    .fs-mini-left #fsReadBook { flex:1 1 0; width:0; max-width:150px; font-size:.72rem; letter-spacing:-.02em; }
+    .fs-mini-left #fsReadChap,
+    .fs-mini-left #fsReadVerse { flex:0 0 60px; width:60px; max-width:60px; }
     select.fs-mini-chap, select.fs-mini-verse {
-      flex:0 0 64px; width:64px; min-width:64px; max-width:64px;
-      box-sizing:border-box; padding:4px 4px; border-radius:8px;
+      height:30px; box-sizing:border-box; padding:4px 4px; border-radius:8px;
       border:1px solid var(--btn-sec-border); background:var(--input-bg);
-      color:var(--gold-glow); font-weight:700; font-size:.7rem;
+      color:var(--gold-glow); font-weight:700; font-size:.70rem;
     }
     select.fs-mini-verse { flex-basis:58px; width:58px; min-width:58px; max-width:58px; }
     input.fs-mini-search {
@@ -4695,7 +4699,7 @@ function renderVerses(list) {
     } else if (v.paragraphStart && index > 0) flushParagraph();
     const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
     const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
+    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><sup class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</sup>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
     paragraph.push(verseHtml);
     if (!paragraphMode) { flushParagraph(); }
   });
