@@ -3573,6 +3573,19 @@ function mergeChapterStructure(verses, structure) {
 function reportApiBibleFums(token) {
   if (token && typeof window.fums === "function") { try { window.fums("trackView", token); } catch (e) {} }
 }
+function cleanApiBibleVerseFragment(holder) {
+  // Headings between verse markers must not remain inside the preceding verse.
+  Array.from(holder.querySelectorAll("*")).forEach(el => {
+    const classes = Array.from(el.classList || []);
+    if (classes.some(name => /^(s\\d*|ms|mr|r|d|sp|sr)$/.test(name))) el.remove();
+  });
+  // The verse is rendered inside an inline span; unwrap source block tags
+  // to prevent the browser from detaching its verse number from its text.
+  Array.from(holder.querySelectorAll("p, div, li, blockquote")).reverse().forEach(el => {
+    if (el.parentNode) el.replaceWith(...Array.from(el.childNodes));
+  });
+  return holder;
+}
 function parseApiBibleChapter(content, copyright, fumsToken) {
   const doc = new DOMParser().parseFromString(String(content || ""), "text/html");
   const verses = [];
@@ -3608,8 +3621,9 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
     range.setStartAfter(marker);
     if (markers[index + 1]) range.setEndBefore(markers[index + 1]);
     else range.setEnd(doc.body, doc.body.childNodes.length);
-    const holder = document.createElement("span");
+    const holder = document.createElement("div");
     holder.appendChild(range.cloneContents());
+    cleanApiBibleVerseFragment(holder);
     const text = (holder.textContent || "").replace(/\s+/g, " ").trim();
     if (!text) return;
     const currentBlock = marker.parentElement?.closest("p, div, li, blockquote");
@@ -3737,7 +3751,7 @@ function splitApiBibleMsgGroupsWithReference(groups, referenceRows) {
 
 async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
   const config=API_BIBLE_TRANSLATIONS[ver]; if(!config) return null;
-  const key=`apiBible_v7_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
+  const key=`apiBible_v8_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
   const cached=await idbGet("chapters",key), fetchedAt=Number(await idbGet("meta",timeKey)||0), age=fetchedAt?Date.now()-fetchedAt:Infinity;
   if(Array.isArray(cached)&&cached.length&&age<=API_BIBLE_CACHE_FRESH_MS){reportApiBibleFums(cached[0].apiBibleFumsToken);return cached;}
   if(navigator.onLine===false){
