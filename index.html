@@ -2212,6 +2212,8 @@
   <section class="reader-verse-picker"><header class="reader-verse-picker-head"><strong id="readerVersePickerTitle">Choose a verse</strong><button type="button" class="sm secondary" onclick="closeReaderVersePicker()">Close ✕</button></header><div id="readerVersePickerOptions" class="reader-verse-picker-grid" aria-live="polite">Loading verses…</div></section>
 </div>
 <script>
+// Keep recently loaded chapter data in memory so reopening its verse selector is immediate.
+const readerChapterMemoryCache = new Map();
 let splashTimeout = null;
 function dismissLandingSplash() {
   clearTimeout(splashTimeout);
@@ -4867,7 +4869,19 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   const box = document.getElementById("readScripture");
   if (!preserveOpts?.silentLoad) box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
   if (openVersePicker) openReaderVersePicker(true);
-  const verses = await fetchChapter(b, c);
+  const chapterCacheKey = `${getVersion()}|${b}|${c}`;
+  let verses = readerChapterMemoryCache.get(chapterCacheKey);
+  if (!verses) {
+    verses = await fetchChapter(b, c);
+    if (Array.isArray(verses) && verses.length) {
+      readerChapterMemoryCache.set(chapterCacheKey, verses);
+      // Bound memory use while retaining recently visited chapters.
+      if (readerChapterMemoryCache.size > 12) {
+        const oldestKey = readerChapterMemoryCache.keys().next().value;
+        readerChapterMemoryCache.delete(oldestKey);
+      }
+    }
+  }
   if (!verses || verses.length === 0) {
     currentLoadedVerses = [];
     box.innerHTML = "<p>Could not load chapter right now. Go to <strong>Download</strong> while online to save the full Bible.</p>";
