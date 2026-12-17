@@ -864,6 +864,12 @@
       font-weight:800;
       white-space:nowrap;
     }
+    /* Keep the three persistently high verse markers aligned with their text. */
+    .scripture.paragraph-mode .verse-p#rv-3 .verse-num,
+    .scripture.paragraph-mode .verse-p#rv-4 .verse-num,
+    .scripture.paragraph-mode .verse-p#rv-9 .verse-num {
+      top:-0.12em;
+    }
     .scripture.paragraph-mode .verse-p.selected-verse,
     .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
     .scripture.paragraph-mode .verse-p.selected-verse { background:var(--blue-soft); }
