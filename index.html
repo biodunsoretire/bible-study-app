@@ -4726,7 +4726,7 @@ function openAppSelectPicker(selectEl) {
   title.textContent = "Choose " + (label ? label.toLowerCase() : "an option");
   list.innerHTML = "";
   const identity = (selectEl.id || "") + " " + (selectEl.name || "") + " " + (selectEl.getAttribute("aria-label") || "");
-  const isNumberPicker = /chapter|chap|verse/i.test(identity);
+  const isNumberPicker = /chapter|chap|verse|highlightRangeEnd|copyRangeEnd/i.test(identity);
   list.classList.toggle("is-book-list", !isNumberPicker);
   list.style.gridTemplateColumns = isNumberPicker ? "repeat(4,minmax(0,1fr))" : "";
   Array.from(selectEl.options).forEach((option) => {
