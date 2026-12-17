@@ -1984,28 +1984,23 @@
       </h2>
     </div>
     <div id="tool-offline-panel">
-      <div class="sub">Save the available full KJV and BSB packs, cache AMP, NLT and MSG chapters as you study, and manage your dictionaries and commentaries.</div>
+      <div class="sub">Manage complete Bible packs, copyrighted Bible chapter caching, and public-domain study resources separately.</div>
       <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
+
       <div class="tool-entry" style="background:var(--blue-soft);padding:14px;border-radius:16px;border:1px solid rgba(96,165,250,0.3);">
-        <strong style="color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          Android TTS Voice Settings
-        </strong>
-        <p style="font-size:0.77rem;color:var(--text-muted);margin:6px 0 10px;">
-          Yoruba diacritics (<em>ẹ, ọ, ṣ</em>) are automatically smoothed for clear speech. Pick any voice installed on your phone:
-        </p>
+        <strong style="color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">Android TTS Voice Settings</strong>
+        <p style="font-size:0.77rem;color:var(--text-muted);margin:6px 0 10px;">Yoruba diacritics (ẹ, ọ, ṣ) are automatically smoothed for clear speech. Choose a voice installed on your phone:</p>
         <div class="row" style="margin-bottom:4px;">
-          <select id="ttsVoiceSelect" onchange="saveSelectedVoice(this.value)">
-            <option value="AUTO">Auto (Best Available Voice)</option>
-          </select>
-          <button class="sm secondary" onclick="testSelectedVoice()">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Test
-          </button>
+          <select id="ttsVoiceSelect" onchange="saveSelectedVoice(this.value)"><option value="AUTO">Auto (Best Available Voice)</option></select>
+          <button class="sm secondary" onclick="testSelectedVoice()">Test</button>
         </div>
       </div>
+
+      <h3 style="margin:18px 0 8px;color:var(--gold-glow);font-size:1rem;">1. Full Bible Packs</h3>
+      <p style="font-size:.78rem;color:var(--text-muted);margin:0 0 9px;">Complete offline downloads are available for these editions.</p>
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">1. Full English Bible Packs (KJV &amp; BSB)</strong>
-        <p style="font-size:0.78rem;color:var(--text-muted);margin:4px 0 10px;">AMP, NLT and MSG are provided through API.Bible. Chapters you open are saved on this device for offline reading and refreshed within the provider's 30-day limit; complete bulk downloads are not included in the current licence.</p>
+        <strong>KJV and BSB — Complete English Bible Packs</strong>
+        <p style="font-size:.78rem;color:var(--text-muted);margin:5px 0 10px;">Download the complete King James Version or Berean Standard Bible for offline reading. KJV Lite is the plain-text King James edition without Strong’s numbers.</p>
         <div class="row" style="margin-top:8px;">
           <select id="offlineVerSelect">
             <option value="KJV">KJV (King James + Strong's)</option>
@@ -2015,16 +2010,22 @@
         </div>
       </div>
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">2. Full Bíbélì Mímọ́ (Yoruba — 66 Books)</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Saves all 1,189 chapters of the Yoruba Bible onto your phone.</p>
-        <button class="full" onclick="downloadFullYorubaOffline()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download All 66 Books (Yoruba)
-        </button>
+        <strong>Bíbélì Mímọ́ — Yoruba (66 Books)</strong>
+        <p style="font-size:.78rem;color:var(--text-muted);margin:5px 0 10px;">Save all 1,189 chapters of the Yoruba Bible onto this device.</p>
+        <button class="full" onclick="downloadFullYorubaOffline()">Download All 66 Books (Yoruba)</button>
       </div>
+
+      <h3 style="margin:20px 0 8px;color:var(--gold-glow);font-size:1rem;">2. Copyrighted Bible Editions</h3>
+      <div class="tool-entry" style="border-color:rgba(217,168,78,.35);">
+        <strong>AMP · NLT · MSG — Automatic Chapter Caching</strong>
+        <p style="font-size:.78rem;color:var(--text-muted);margin:5px 0 0;">These translations are supplied through API.Bible under the app’s active non-commercial access. Each chapter you open is cached automatically on this device for offline reading and refreshed within the provider’s 30-day limit. The current licence does not include complete Bible bulk downloads, so these editions do not have a “Download All” button.</p>
+      </div>
+
+      <h3 style="margin:20px 0 8px;color:var(--gold-glow);font-size:1rem;">3. Public-Domain Study Library</h3>
+      <p style="font-size:.78rem;color:var(--text-muted);margin:0 0 9px;">These reference works and commentaries can be saved independently of the Bible text packs.</p>
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">3. Commentaries (Matthew Henry &amp; John Gill)</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 8px;">Download a single book fast or save the entire 66-book commentary:</p>
+        <strong>Matthew Henry and John Gill Commentaries</strong>
+        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 8px;">Download one Bible book or save the complete 66-book commentary.</p>
         <div class="grid-2" style="margin-bottom:8px;">
           <select id="offlineCommSource">
             <option value="matthew-henry">Matthew Henry</option>
@@ -2038,35 +2039,33 @@
         </div>
       </div>
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">4. Strong's Greek &amp; Hebrew + Core Reference</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Saves the complete Strong's Concordance plus 24 foundational Bible Encyclopedia &amp; Webster 1828 entries offline.</p>
-        <button class="secondary full" onclick="downloadStrongsAndRefOffline()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download Strong's &amp; Core Reference
-        </button>
+        <strong>Strong’s Greek and Hebrew Concordance + Core References</strong>
+        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 10px;">Save the complete Strong’s Concordance plus 24 foundational Bible encyclopedia and Webster 1828 entries.</p>
+        <button class="secondary full" onclick="downloadStrongsAndRefOffline()">Download Strong’s and Core References</button>
       </div>
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">5. International Standard Bible Encyclopaedia (1915) — Complete Offline Copy</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">Save all 9,380 searchable articles from the original public-domain edition edited by James Orr. Once saved, ISBE lookups work without an internet connection.</p>
-        <button class="secondary full" onclick="downloadISBEOffline()">Download Complete ISBE (Offline)</button>
-        <div id="isbeOfflineStatus" style="font-size:0.76rem;color:var(--text-muted);margin-top:7px;">Not saved inside the app yet.</div>
+        <strong>International Standard Bible Encyclopaedia (1915)</strong>
+        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 10px;">Save all 9,380 searchable articles from the original public-domain edition edited by James Orr.</p>
+        <button class="secondary full" onclick="downloadISBEOffline()">Download Complete ISBE</button>
+        <div id="isbeOfflineStatus" style="font-size:.76rem;color:var(--text-muted);margin-top:7px;">Not saved inside the app yet.</div>
       </div>
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">6. Webster's 1828 Dictionary — Complete Offline Copy</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">The original Noah Webster 1828 dictionary is bundled in this app. Save its complete headword index to this device so any Bible-reader word can open its definition without an internet connection.</p>
-        <button class="secondary full" onclick="downloadWebsterDictionaryOffline()">Save Webster 1828 in App Offline Storage</button>
-        <div id="websterOfflineStatus" style="font-size:0.76rem;color:var(--text-muted);margin-top:7px;">Bundled with the app; not yet indexed on this device.</div>
+        <strong>Webster’s 1828 Dictionary</strong>
+        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 10px;">The original dictionary is bundled in the app. Save its complete headword index for offline word lookups.</p>
+        <button class="secondary full" onclick="downloadWebsterDictionaryOffline()">Save Webster 1828 Offline</button>
+        <div id="websterOfflineStatus" style="font-size:.76rem;color:var(--text-muted);margin-top:7px;">Bundled with the app; not yet indexed on this device.</div>
       </div>
       <div class="tool-entry">
-        <strong style="color:var(--gold-glow);">7. Smith's Bible Dictionary — Full Offline Copy</strong>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin:4px 0 10px;">The complete 1863 Smith's Bible Dictionary is bundled in the app as alphabetised headword files. Save the bundle inside Daily Word 365 for offline lookups; optional CCEL TXT and PDF copies are also available.</p>
+        <strong>Smith’s Bible Dictionary (1863)</strong>
+        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 10px;">Save the bundled alphabetised dictionary for offline lookups. Optional source copies:</p>
         <div class="grid-2">
           <a class="button-link" href="https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.txt" target="_blank" rel="noopener" download>Download TXT</a>
           <a class="button-link secondary-link" href="https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.pdf" target="_blank" rel="noopener">Download PDF</a>
         </div>
-        <button class="secondary full" style="margin-top:8px;" onclick="downloadSmithDictionaryOffline()">Save Smith's Dictionary in App Offline Storage</button>
-        <div id="smithOfflineStatus" style="font-size:0.76rem;color:var(--text-muted);margin-top:7px;">Not saved inside the app yet.</div>
+        <button class="secondary full" style="margin-top:8px;" onclick="downloadSmithDictionaryOffline()">Save Smith’s Dictionary Offline</button>
+        <div id="smithOfflineStatus" style="font-size:.76rem;color:var(--text-muted);margin-top:7px;">Not saved inside the app yet.</div>
       </div>
+
       <div id="offlineProgressBox" style="display:none;margin-top:12px;">
         <div id="offlineProgressText" style="font-size:0.8rem;color:var(--gold-glow);font-weight:700;">Preparing download...</div>
         <div class="progress-track"><div id="offlineProgressFill" class="progress-fill"></div></div>
