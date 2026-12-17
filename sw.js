@@ -1,4 +1,4 @@
-const CACHE_NAME = "daily-word-365-v52";
+const CACHE_NAME = "daily-word-365-v53";
 const ASSETS = [
   "./",
   "./index.html",
