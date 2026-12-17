@@ -3493,12 +3493,14 @@ function stripTags(html) { const tmp = document.createElement("div"); tmp.innerH
 function extractKJVFootnotes(value) {
   let source = String(value || ""); const notes = [];
   source = source.replace(/<(?:RF|FI|FR|FO)\b[^>]*>([\s\S]*?)<\/(?:RF|FI|FR|FO)>/gi, (_, note) => { const t=stripTags(note).replace(/\s+/g," ").trim(); if(t) notes.push(t); return " "; });
-  // Marginal alternatives in the KJV feed follow a colon and a label.
-  // Extract from the label itself so the alternate wording is never read as Scripture.
-  source = source.replace(/:\s*((?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i, (_, note) => {
-    const t = note.replace(/\s+/g, " ").trim();
+  // The marginal word(s) can appear BEFORE the "Heb."/"Or" marker.
+  // A verse ends first; everything after that punctuation through the marker
+  // and its explanation belongs to the footnote (e.g. "day. And the evening:
+  // Heb. And the evening was...").
+  source = source.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i, (_, endPunctuation, marginal) => {
+    const t = marginal.replace(/\s+/g, " ").trim();
     if (t) notes.push(t);
-    return " ";
+    return endPunctuation;
   });
   return { scripture:source, notes };
 }
@@ -3917,7 +3919,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion(), options = {})
   if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
   const sourceVer = ver === "KJVLITE" ? "KJV" : ver;
   // v10 stores KJV Lite as plain text, independently of Strong's-enabled KJV.
-  const key = `ch_v12_${ver}_${bookId}_${chapNum}`;
+  const key = `ch_v13_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
   if (Array.isArray(cached) && cached.length > 0) {
     return ver === "KJVLITE" ? cached.map(v => { const text = cleanKJVLiteText(v.text); return { ...v, text, html: escapeHtml(text) }; }) : cached;
