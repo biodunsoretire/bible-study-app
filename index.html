@@ -462,21 +462,25 @@
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
       color: var(--text-light); font-weight: 700; font-size: 0.7rem; min-width: 0;
     }
-    select.reader-book-select {
+    select.reader-book-select,
+    select.reader-chapter-select,
+    select.reader-verse-select {
       width:100%; min-width:0; max-width:100%; box-sizing:border-box;
-      font-size:.74rem !important; padding:5px 4px !important; letter-spacing:-.02em;
+      font-size:.78rem !important; padding:5px 4px !important;
+      letter-spacing:-.015em; font-weight:700;
     }
     .fs-mini-left select.fs-reader-mini-select {
       height:30px; min-width:0; box-sizing:border-box;
-      padding:4px 4px; border-radius:8px; font-size:.70rem; line-height:1.2;
+      padding:4px 4px; border-radius:8px; font-size:.74rem !important;
+      line-height:1.2; font-weight:700;
     }
-    .fs-mini-left #fsReadBook { flex:1 1 0; width:0; max-width:150px; font-size:.72rem; letter-spacing:-.02em; }
-    .fs-mini-left #fsReadChap,
-    .fs-mini-left #fsReadVerse { flex:0 0 60px; width:60px; max-width:60px; }
+    .fs-mini-left #fsReadBook { flex:1 1 0; width:0; max-width:170px; font-size:.76rem !important; letter-spacing:-.015em; }
+    .fs-mini-left #fsReadChap { flex:0 0 72px; width:72px; max-width:72px; }
+    .fs-mini-left #fsReadVerse { flex:0 0 66px; width:66px; max-width:66px; }
     select.fs-mini-chap, select.fs-mini-verse {
       height:30px; box-sizing:border-box; padding:4px 4px; border-radius:8px;
       border:1px solid var(--btn-sec-border); background:var(--input-bg);
-      color:var(--gold-glow); font-weight:700; font-size:.70rem;
+      color:var(--gold-glow); font-weight:700; font-size:.74rem !important;
     }
     input.fs-mini-search {
       flex: 1; min-width: 0; padding: 4px 6px; border-radius: 8px;
@@ -863,15 +867,11 @@
     .scripture.paragraph-mode .verse-p .verse-num { display:inline !important; }
     .scripture:not(.paragraph-mode) .verse-p { display:block !important; }
     .scripture:not(.paragraph-mode) .scripture-paragraph { display:contents; }
-    .scripture.paragraph-mode .verse-p .verse-num {
-      display:inline !important; position:static !important; top:auto !important;
-      vertical-align:baseline !important; line-height:inherit !important; font-size:.68em;
-      margin-right:3px; color:var(--gold-glow); font-weight:800;
-      white-space:nowrap; transform:none !important;
-    }
-    .scripture.paragraph-mode .verse-p > sup.verse-num {
-      display:inline !important; position:static !important; vertical-align:super !important;
-      line-height:0 !important; font-size:.68em; margin-right:3px; top:auto !important;
+    .scripture .verse-p .verse-num {
+      display:inline-block !important; position:static !important; top:auto !important;
+      vertical-align:super !important; line-height:1 !important; font-size:.68em;
+      margin:0 3px 0 0; color:var(--gold-glow); font-weight:800;
+      white-space:nowrap; transform:none !important; font-variant-numeric:tabular-nums;
     }
     .scripture.paragraph-mode .verse-p.selected-verse,
     .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
@@ -1510,9 +1510,9 @@
 
     <div id="navMode-dropdown">
       <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,.82fr);gap:5px;margin-bottom:8px;">
-        <select id="readBook" class="reader-book-select" onchange="updateReadChapters()" aria-label="Book"></select>
-        <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
-        <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
+        <select id="readBook" class="reader-book-select" onchange="updateReadChapters(null,true)" aria-label="Book"></select>
+        <select id="readChap" class="reader-chapter-select" onchange="loadReadChapter(null,true)" aria-label="Chapter"></select>
+        <select id="readVerseFrom" class="reader-verse-select" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
       </div>
     </div>
 
@@ -2509,12 +2509,12 @@ function syncFsMiniHudControls() {
   }
   if (fsRChap) {
     const maxC = getBookMeta(rBook)[2];
-    fsRChap.innerHTML = Array.from({ length: maxC }, (_, i) => `<option value="${i + 1}">Ch ${i + 1}</option>`).join("");
+    fsRChap.innerHTML = Array.from({ length: maxC }, (_, i) => `<option value="${i + 1}">Ch. ${i + 1}</option>`).join("");
     fsRChap.value = rChap;
   }
   if (fsRVerse) {
     const verseRows = currentLoadedVerses || [];
-    fsRVerse.innerHTML = verseRows.map(v => `<option value="${v.verse}">v${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+    fsRVerse.innerHTML = verseRows.map(v => `<option value="${v.verse}">V ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
     if (verseRows.length) fsRVerse.value = verseRows.some(v => String(v.verse) === rVerse) ? rVerse : String(verseRows[0].verse);
   }
   const fsPlanSel = document.getElementById("fsPlanJumpSelect");
@@ -2563,8 +2563,8 @@ function syncFsMiniHudControls() {
     fsTChap.value = tChap;
   }
 }
-function onFsReadBookChange(bookName) { document.getElementById("readBook").value = bookName; updateReadChapters(); syncFsMiniHudControls(); }
-function onFsReadChapChange(chapNum) { document.getElementById("readChap").value = chapNum; selectedReaderVerse = 1; loadReadChapter({ targetVerse: 1, scrollTop: true }); syncFsMiniHudControls(); }
+function onFsReadBookChange(bookName) { document.getElementById("readBook").value = bookName; updateReadChapters(null, true, "fsReadChap"); syncFsMiniHudControls(); }
+function onFsReadChapChange(chapNum) { document.getElementById("readChap").value = chapNum; selectedReaderVerse = 1; loadReadChapter({ targetVerse: 1, scrollTop: true }, true, "fsReadVerse"); syncFsMiniHudControls(); }
 function onFsReadVerseChange(verseNum) { selectReaderVerse(Number(verseNum)); }
 function onFsPlanJump(val) {
   if (val === "PREV_DAY") changePlanDay(-1);
@@ -3555,6 +3555,7 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
   const verses = [];
   const markerSelector = "span.v[data-number], span.v[data-sid], span.v[data-eid], [data-number][data-sid], [data-number][data-eid]";
   const markers = Array.from(doc.body.querySelectorAll(markerSelector)).filter(el => !el.parentElement.closest(markerSelector));
+  const emittedHeadingNodes = new WeakSet();
   const rangeFromMarker = marker => {
     const raw = marker.getAttribute("data-number") || marker.getAttribute("data-sid") || marker.getAttribute("data-eid") || "";
     const match = raw.match(/(?:^|[\s:])(\d+[a-z]?)(?:\s*[-–]\s*(\d+[a-z]?))?\s*$/i);
@@ -3569,12 +3570,12 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
     while (node && node !== doc.body) {
       let previous = node.previousElementSibling;
       while (previous) {
-        if (Array.from(previous.classList || []).some(name => /^(s\d*|ms|mr|r|d|sp|sr)$/.test(name))) return (previous.textContent || "").trim();
+        if (Array.from(previous.classList || []).some(name => /^(s\d*|ms|mr|r|d|sp|sr)$/.test(name))) return previous;
         previous = previous.previousElementSibling;
       }
       node = node.parentElement;
     }
-    return "";
+    return null;
   };
   markers.forEach((marker, index) => {
     const rangeInfo = rangeFromMarker(marker);
@@ -3589,7 +3590,13 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
     if (!text) return;
     const currentBlock = marker.parentElement?.closest("p, div, li, blockquote");
     const previousBlock = index ? markers[index - 1].parentElement?.closest("p, div, li, blockquote") : null;
-    const item = { verse: rangeInfo.start, verseLabel: rangeInfo.label, verseEnd: rangeInfo.end, text, html: holder.innerHTML.trim(), paragraphStart: index === 0 || currentBlock !== previousBlock, sectionHeading: headingBefore(marker), headingSource: "", apiBibleCopyright: copyright || "", apiBibleFumsToken: fumsToken || "" };
+    const headingNode = headingBefore(marker);
+    let sectionHeading = "";
+    if (headingNode && !emittedHeadingNodes.has(headingNode)) {
+      emittedHeadingNodes.add(headingNode);
+      sectionHeading = (headingNode.textContent || "").trim();
+    }
+    const item = { verse: rangeInfo.start, verseLabel: rangeInfo.label, verseEnd: rangeInfo.end, text, html: holder.innerHTML.trim(), paragraphStart: index === 0 || currentBlock !== previousBlock, sectionHeading, headingSource: "", apiBibleCopyright: copyright || "", apiBibleFumsToken: fumsToken || "" };
     const previous = verses[verses.length - 1];
     if (previous && item.verse <= previous.verseEnd) {
       previous.verseEnd = Math.max(previous.verseEnd, item.verseEnd);
@@ -3700,7 +3707,7 @@ function splitApiBibleMsgGroupsWithReference(groups, referenceRows) {
 
 async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
   const config=API_BIBLE_TRANSLATIONS[ver]; if(!config) return null;
-  const key=`apiBible_v6_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
+  const key=`apiBible_v7_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
   const cached=await idbGet("chapters",key), fetchedAt=Number(await idbGet("meta",timeKey)||0), age=fetchedAt?Date.now()-fetchedAt:Infinity;
   if(Array.isArray(cached)&&cached.length&&age<=API_BIBLE_CACHE_FRESH_MS){reportApiBibleFums(cached[0].apiBibleFumsToken);return cached;}
   if(navigator.onLine===false){
@@ -4607,17 +4614,25 @@ function updateReaderHudLabel() {
   const badge = document.getElementById("readerActiveChapterBadge");
   if (badge) badge.textContent = `${b} ${c}`;
 }
-function updateReadChapters(preserveOpts = null) {
+function openReaderSelectPicker(selectEl) {
+  if (!selectEl) return;
+  try {
+    if (typeof selectEl.showPicker === "function") selectEl.showPicker();
+    else selectEl.focus();
+  } catch (e) { selectEl.focus(); }
+}
+function updateReadChapters(preserveOpts = null, openChapterPicker = false, pickerId = "readChap") {
   stopTts();
   const b = document.getElementById("readBook").value;
   const count = getBookMeta(b)[2], chapEl=document.getElementById("readChap");
-  chapEl.innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  chapEl.innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
   if(preserveOpts?.chapter) chapEl.value=String(Math.max(1,Math.min(count,Number(preserveOpts.chapter))));
   document.getElementById("toolBook").value = b;
   updateToolChapters(false);
   updateReaderHudLabel();
   syncFsMiniHudControls();
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
+  if (openChapterPicker) openReaderSelectPicker(document.getElementById(pickerId));
   loadReadChapter(preserveOpts);
 }
 function setCompareBoxVisible(visible) {
@@ -4627,7 +4642,7 @@ function setCompareBoxVisible(visible) {
   if (btn) btn.classList.toggle("active-toggle", visible);
   if (!visible) compareTarget = null;
 }
-async function loadReadChapter(preserveOpts = null) {
+async function loadReadChapter(preserveOpts = null, openVersePicker = false, pickerId = "readVerseFrom") {
   stopTts();
   updateReaderHudLabel();
   setCompareBoxVisible(false);
@@ -4647,7 +4662,7 @@ async function loadReadChapter(preserveOpts = null) {
   currentLoadedVerses = verses;
   const maxVerse = verses[verses.length - 1].verse;
   const minVerse = verses[0].verse;
-  const vOpts = verses.map(v => `<option value="${v.verse}">v${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+  const vOpts = verses.map(v => `<option value="${v.verse}">V ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
   const fromSelect = document.getElementById("readVerseFrom");
   fromSelect.innerHTML = vOpts;
   const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
@@ -4657,6 +4672,7 @@ async function loadReadChapter(preserveOpts = null) {
   syncFsMiniHudControls();
   renderVerses(verses);
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
+  if (openVersePicker) openReaderSelectPicker(document.getElementById(pickerId));
   if (preserveOpts?.scrollTop) {
     box.scrollTop = 0;
   } else {
@@ -4698,7 +4714,7 @@ function renderVerses(list) {
     } else if (v.paragraphStart && index > 0) flushParagraph();
     const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
     const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><sup class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</sup>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
+    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
     paragraph.push(verseHtml);
     if (!paragraphMode) { flushParagraph(); }
   });
