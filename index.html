@@ -3980,7 +3980,7 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
       let data = await loadBundledCommentaryChapter(slug, usfm, chapNum);
       if (!data) {
         const res = await fetchWithTimeout(`https://bible.helloao.org/api/c/${slug}/${usfm}/${chapNum}.json`, 8000);
-        if (res.status === 404) return [];
+        if (res.status === 404) { await idbSet("commentaries", cKey, []); return []; }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         data = await res.json();
       }
@@ -4004,7 +4004,8 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
           });
         }
       }
-      if (sections.length > 0) await idbSet("commentaries", cKey, sections);
+      // Cache empty chapters too: an empty array records a completed lookup and prevents endless re-downloads.
+      await idbSet("commentaries", cKey, sections);
       return sections;
     } catch (e) { lastErr = e; if (attempt < retries) await sleep(450 * (attempt + 1)); }
   }
@@ -4142,7 +4143,7 @@ async function downloadCommentaryOffline(allBooks, slugOverride = null) {
     for (const [, bookName, count, usfm] of targetBooks) {
       for (let start = 1; start <= count; start += 3) {
         const batch = [];
-        for (let c = start; c < start + 3 && c <= count; c++) batch.push(fetchCommentaryChapter(slug, usfm, c, 2).catch(() => []));
+        for (let c = start; c < start + 3 && c <= count; c++) batch.push(fetchCommentaryChapter(slug, usfm, c, 2));
         await Promise.all(batch); done += batch.length;
         const pct = Math.min(100, Math.round((done / totalChaps) * 100));
         pFill.style.width = pct + "%"; pTxt.textContent = `Saving ${labelName} (${bookName} ${Math.min(count, start + 2)}/${count}): ${pct}%...`;
@@ -4151,7 +4152,7 @@ async function downloadCommentaryOffline(allBooks, slugOverride = null) {
     }
     await addPackBadge(allBooks ? `${labelName} (All)` : `${labelName} (${selectedBook})`);
     pFill.style.width = "100%"; pTxt.textContent = `✓ ${labelName} saved offline!`;
-  } catch (e) { pTxt.textContent = "Download paused. Tap again while online to resume!"; }
+  } catch (e) { pTxt.textContent = `Download paused at ${labelName}. ${e?.message || "A chapter could not be saved"}. Your saved chapters are kept; tap again while online to resume.`; }
 }
 async function downloadStrongsAndRefOffline() {
   const pBox = document.getElementById("offlineProgressBox"), pTxt = document.getElementById("offlineProgressText"), pFill = document.getElementById("offlineProgressFill");
