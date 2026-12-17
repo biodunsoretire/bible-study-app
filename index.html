@@ -4645,13 +4645,6 @@ function setCompareBoxVisible(visible) {
 }
 async function loadReadChapter(preserveOpts = null, openVersePicker = false, pickerId = "readVerseFrom") {
   stopTts();
-  if (openVersePicker) {
-    const versePicker = document.getElementById(pickerId);
-    if (versePicker) {
-      versePicker.innerHTML = '<option value="">Loading verses…</option>';
-      openReaderSelectPicker(versePicker);
-    }
-  }
   updateReaderHudLabel();
   setCompareBoxVisible(false);
   const b = document.getElementById("readBook").value;
@@ -4661,6 +4654,13 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   syncFsMiniHudControls();
   const box = document.getElementById("readScripture");
   if (!preserveOpts?.silentLoad) box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
+  if (openVersePicker) {
+    const versePicker = document.getElementById(pickerId);
+    if (versePicker) {
+      versePicker.innerHTML = '<option value="">Loading verses…</option>';
+      openReaderSelectPicker(versePicker);
+    }
+  }
   const verses = await fetchChapter(b, c);
   if (!verses || verses.length === 0) {
     currentLoadedVerses = [];
