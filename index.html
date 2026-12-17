@@ -2070,90 +2070,64 @@
       </h2>
     </div>
     <div id="tool-offline-panel">
-      <div class="sub">Manage complete Bible packs, copyrighted Bible chapter caching, and public-domain study resources separately.</div>
-      <div id="offlineSummary" class="pill-badge">Checking saved offline packs...</div>
+      <div class="sub">Your offline library. A tick means the complete resource is saved on this device.</div>
+      <div id="offlineSummary" class="pill-badge">Checking your saved resources...</div>
 
-      <div class="tool-entry" style="background:var(--blue-soft);padding:14px;border-radius:16px;border:1px solid rgba(96,165,250,0.3);">
-        <strong style="color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">Android TTS Voice Settings</strong>
-        <p style="font-size:0.77rem;color:var(--text-muted);margin:6px 0 10px;">Yoruba diacritics (ẹ, ọ, ṣ) are automatically smoothed for clear speech. Choose a voice installed on your phone:</p>
-        <div class="row" style="margin-bottom:4px;">
-          <select id="ttsVoiceSelect" onchange="saveSelectedVoice(this.value)"><option value="AUTO">Auto (Best Available Voice)</option></select>
-          <button class="sm secondary" onclick="testSelectedVoice()">Test</button>
+      <style>
+        #offlineResourceList .offline-group-title{margin:18px 0 8px;color:var(--gold-glow);font-size:.92rem;font-weight:800}
+        #offlineResourceList .offline-resource{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;margin:7px 0;background:var(--surface-bg);border:1px solid var(--card-border);border-radius:13px}
+        #offlineResourceList .offline-resource-copy{min-width:0;flex:1}
+        #offlineResourceList .offline-resource-name{display:block;font-size:.88rem;font-weight:750;color:var(--text-light)}
+        #offlineResourceList .offline-resource-note{display:block;margin-top:3px;font-size:.72rem;line-height:1.4;color:var(--text-muted)}
+        #offlineResourceList .offline-resource-state{display:block;margin-top:4px;font-size:.7rem;font-weight:700;color:var(--text-muted)}
+        #offlineResourceList .offline-resource-state.is-saved{color:#22c55e}
+        #offlineResourceList .offline-resource-action{flex:none;min-width:104px;max-width:132px;padding:9px 11px;font-size:.73rem}
+        #offlineResourceList .offline-resource-action:disabled{opacity:.78;cursor:default}
+        #offlineResourceList .offline-resource-action.is-saved{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.36);color:#22c55e}
+        #offlineResourceList .offline-resource-action.is-unavailable{background:var(--input-bg);border:1px solid var(--card-border);color:var(--text-muted)}
+        @media(max-width:380px){#offlineResourceList .offline-resource{padding:10px;gap:7px}#offlineResourceList .offline-resource-action{min-width:90px;padding:8px 7px}}
+      </style>
+
+      <div id="offlineResourceList">
+        <div class="offline-group-title">Bible translations</div>
+        <div class="offline-resource" data-resource-id="KJV"><div class="offline-resource-copy"><span class="offline-resource-name">KJV · King James Version</span><span class="offline-resource-note">Complete Bible, including KJV Lite reading data and Strong's display source.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('KJV',()=>downloadFullEnglishOffline('KJV'))">Download full Bible</button></div>
+        <div class="offline-resource" data-resource-id="BSB"><div class="offline-resource-copy"><span class="offline-resource-name">BSB · Berean Standard Bible</span><span class="offline-resource-note">Complete Bible for offline reading.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('BSB',()=>downloadFullEnglishOffline('BSB'))">Download full Bible</button></div>
+        <div class="offline-resource" data-resource-id="YOR"><div class="offline-resource-copy"><span class="offline-resource-name">Bíbélì Mímọ́ · Yoruba</span><span class="offline-resource-note">All 66 books and 1,189 chapters.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('YOR',downloadFullYorubaOffline)">Download full Bible</button></div>
+
+        <div class="offline-group-title">Bible editions with chapter caching</div>
+        <div class="offline-resource" data-resource-id="API_BIBLE"><div class="offline-resource-copy"><span class="offline-resource-name">NLT · New Living Translation</span><span class="offline-resource-note">Opened chapters are cached automatically for offline reading; complete-book download is not enabled under current permissions. Cache refresh is required within 30 days.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
+        <div class="offline-resource" data-resource-id="API_BIBLE"><div class="offline-resource-copy"><span class="offline-resource-name">AMP · Amplified Bible</span><span class="offline-resource-note">Opened chapters are cached automatically. Complete-book downloads and audio require additional publisher permissions.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
+        <div class="offline-resource" data-resource-id="API_BIBLE"><div class="offline-resource-copy"><span class="offline-resource-name">MSG · The Message</span><span class="offline-resource-note">Opened chapters are cached automatically for offline reading; complete-book download is not enabled under current permissions.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
+        <div class="offline-resource" data-resource-id="OYCB"><div class="offline-resource-copy"><span class="offline-resource-name">OYCB · Open Yoruba Contemporary Bible</span><span class="offline-resource-note">Chapters are loaded and cached as you read. A complete-book download is not currently offered.</span><span class="offline-resource-state">Chapter caching when opened</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
+
+        <div class="offline-group-title">Commentaries</div>
+        <div class="offline-resource" data-resource-id="MH"><div class="offline-resource-copy"><span class="offline-resource-name">Matthew Henry's Commentary</span><span class="offline-resource-note">Complete 66-book commentary.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('MH',()=>downloadCommentaryOffline(true,'matthew-henry'))">Download complete</button></div>
+        <div class="offline-resource" data-resource-id="JG"><div class="offline-resource-copy"><span class="offline-resource-name">John Gill's Commentary</span><span class="offline-resource-note">Complete 66-book commentary.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('JG',()=>downloadCommentaryOffline(true,'john-gill'))">Download complete</button></div>
+        <div class="tool-entry" style="margin-top:8px;">
+          <strong style="font-size:.84rem;">Download a single commentary book</strong>
+          <div class="grid-2" style="margin-top:8px;">
+            <select id="offlineCommSource"><option value="matthew-henry">Matthew Henry</option><option value="john-gill">John Gill</option></select>
+            <select id="offlineCommBook"></select>
+          </div>
+          <button class="secondary full" style="margin-top:8px;" onclick="runOfflineDownload('COMM_BOOK',()=>downloadCommentaryOffline(false))">Download selected book</button>
         </div>
+
+        <div class="offline-group-title">Bible reference library</div>
+        <div class="offline-resource" data-resource-id="STRONGS"><div class="offline-resource-copy"><span class="offline-resource-name">Strong's Greek & Hebrew Concordance</span><span class="offline-resource-note">Complete lexicon for offline word lookups.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('STRONGS',downloadStrongsAndRefOffline)">Download complete</button></div>
+        <div class="offline-resource" data-resource-id="ISBE"><div class="offline-resource-copy"><span class="offline-resource-name">International Standard Bible Encyclopaedia (1915)</span><span class="offline-resource-note">Complete searchable public-domain encyclopaedia.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('ISBE',downloadISBEOffline)">Download complete</button></div>
+        <div class="offline-resource" data-resource-id="WEBSTER"><div class="offline-resource-copy"><span class="offline-resource-name">Webster's 1828 Dictionary</span><span class="offline-resource-note">Complete headword index for offline word lookups.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('WEBSTER',downloadWebsterDictionaryOffline)">Download complete</button></div>
+        <div class="offline-resource" data-resource-id="SMITH"><div class="offline-resource-copy"><span class="offline-resource-name">Smith's Bible Dictionary (1863)</span><span class="offline-resource-note">Complete bundled dictionary for offline lookups.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('SMITH',downloadSmithDictionaryOffline)">Download complete</button></div>
+        <div class="offline-resource" data-resource-id="CORE"><div class="offline-resource-copy"><span class="offline-resource-name">Core Bible reference entries</span><span class="offline-resource-note">24 foundational topics saved alongside Strong's.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" disabled>Included with Strong's</button></div>
       </div>
 
-      <h3 style="margin:18px 0 8px;color:var(--gold-glow);font-size:1rem;">1. Full Bible Packs</h3>
-      <p style="font-size:.78rem;color:var(--text-muted);margin:0 0 9px;">Complete offline downloads are available for these editions.</p>
-      <div class="tool-entry">
-        <strong>KJV and BSB — Complete English Bible Packs</strong>
-        <p style="font-size:.78rem;color:var(--text-muted);margin:5px 0 10px;">Download the complete King James Version or Berean Standard Bible for offline reading. KJV Lite is the plain-text King James edition without Strong’s numbers.</p>
-        <div class="row" style="margin-top:8px;">
-          <select id="offlineVerSelect">
-            <option value="KJV">KJV (King James + Strong's)</option>
-            <option value="BSB">BSB (Berean Standard Bible)</option>
-          </select>
-          <button onclick="downloadFullEnglishOffline()">Download</button>
-        </div>
-      </div>
-      <div class="tool-entry">
-        <strong>Bíbélì Mímọ́ — Yoruba (66 Books)</strong>
-        <p style="font-size:.78rem;color:var(--text-muted);margin:5px 0 10px;">Save all 1,189 chapters of the Yoruba Bible onto this device.</p>
-        <button class="full" onclick="downloadFullYorubaOffline()">Download All 66 Books (Yoruba)</button>
-      </div>
-
-      <h3 style="margin:20px 0 8px;color:var(--gold-glow);font-size:1rem;">2. Copyrighted Bible Editions</h3>
-      <div class="tool-entry" style="border-color:rgba(217,168,78,.35);">
-        <strong>AMP · NLT · MSG — Automatic Chapter Caching</strong>
-        <p style="font-size:.78rem;color:var(--text-muted);margin:5px 0 0;">These translations are supplied through API.Bible under the app’s active access. Each chapter you open is cached automatically on this device for offline reading and must be refreshed within 30 days. Complete-book bulk downloads remain unavailable under the current permissions. Temporary in-app text-to-speech is available for NLT and MSG one chapter at a time; AMP audio requires separate written permission from The Lockman Foundation.</p>
-      </div>
-
-      <h3 style="margin:20px 0 8px;color:var(--gold-glow);font-size:1rem;">3. Public-Domain Study Library</h3>
-      <p style="font-size:.78rem;color:var(--text-muted);margin:0 0 9px;">These reference works and commentaries can be saved independently of the Bible text packs.</p>
-      <div class="tool-entry">
-        <strong>Matthew Henry and John Gill Commentaries</strong>
-        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 8px;">Download one Bible book or save the complete 66-book commentary.</p>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <select id="offlineCommSource">
-            <option value="matthew-henry">Matthew Henry</option>
-            <option value="john-gill">John Gill</option>
-          </select>
-          <select id="offlineCommBook"></select>
-        </div>
-        <div class="grid-2">
-          <button class="secondary" onclick="downloadCommentaryOffline(false)">Download Book</button>
-          <button onclick="downloadCommentaryOffline(true)">All 66 Books</button>
-        </div>
-      </div>
-      <div class="tool-entry">
-        <strong>Strong’s Greek and Hebrew Concordance + Core References</strong>
-        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 10px;">Save the complete Strong’s Concordance plus 24 foundational Bible encyclopedia and Webster 1828 entries.</p>
-        <button class="secondary full" onclick="downloadStrongsAndRefOffline()">Download Strong’s and Core References</button>
-      </div>
-      <div class="tool-entry">
-        <strong>International Standard Bible Encyclopaedia (1915)</strong>
-        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 10px;">Save all 9,380 searchable articles from the original public-domain edition edited by James Orr.</p>
-        <button class="secondary full" onclick="downloadISBEOffline()">Download Complete ISBE</button>
-        <div id="isbeOfflineStatus" style="font-size:.76rem;color:var(--text-muted);margin-top:7px;">Not saved inside the app yet.</div>
-      </div>
-      <div class="tool-entry">
-        <strong>Webster’s 1828 Dictionary</strong>
-        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 10px;">The original dictionary is bundled in the app. Save its complete headword index for offline word lookups.</p>
-        <button class="secondary full" onclick="downloadWebsterDictionaryOffline()">Save Webster 1828 Offline</button>
-        <div id="websterOfflineStatus" style="font-size:.76rem;color:var(--text-muted);margin-top:7px;">Bundled with the app; not yet indexed on this device.</div>
-      </div>
-      <div class="tool-entry">
-        <strong>Smith’s Bible Dictionary (1863)</strong>
-        <p style="font-size:.8rem;color:var(--text-muted);margin:5px 0 10px;">Save the bundled alphabetised dictionary for offline lookups. Optional source copies:</p>
-        <div class="grid-2">
-          <a class="button-link" href="https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.txt" target="_blank" rel="noopener" download>Download TXT</a>
-          <a class="button-link secondary-link" href="https://www.ccel.org/ccel/s/smith_w/bibledict/cache/bibledict.pdf" target="_blank" rel="noopener">Download PDF</a>
-        </div>
-        <button class="secondary full" style="margin-top:8px;" onclick="downloadSmithDictionaryOffline()">Save Smith’s Dictionary Offline</button>
-        <div id="smithOfflineStatus" style="font-size:.76rem;color:var(--text-muted);margin-top:7px;">Not saved inside the app yet.</div>
+      <div class="tool-entry" style="margin-top:16px;background:var(--blue-soft);border-color:var(--card-border-accent);">
+        <strong style="color:var(--blue-accent);font-size:.86rem;">Android TTS Voice Settings</strong>
+        <p style="font-size:.75rem;color:var(--text-muted);margin:5px 0 9px;">Choose a voice installed on your phone. Yoruba diacritics (ẹ, ọ, ṣ) are automatically smoothed for clearer speech.</p>
+        <div class="row"><select id="ttsVoiceSelect" onchange="saveSelectedVoice(this.value)"><option value="AUTO">Auto (Best Available Voice)</option></select><button class="sm secondary" onclick="testSelectedVoice()">Test</button></div>
       </div>
 
       <div id="offlineProgressBox" style="display:none;margin-top:12px;">
-        <div id="offlineProgressText" style="font-size:0.8rem;color:var(--gold-glow);font-weight:700;">Preparing download...</div>
+        <div id="offlineProgressText" style="font-size:.8rem;color:var(--gold-glow);font-weight:700;">Preparing download...</div>
         <div class="progress-track"><div id="offlineProgressFill" class="progress-fill"></div></div>
       </div>
     </div>
@@ -4036,20 +4010,70 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   }
   throw lastErr || new Error("Failed to fetch commentary");
 }
+async function idbGetAllKeys(storeName) {
+  try {
+    const db = await openOfflineDB();
+    return await new Promise(resolve => {
+      const tx = db.transaction(storeName, "readonly"), req = tx.objectStore(storeName).getAllKeys();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  } catch (e) { return []; }
+}
+async function isOfflineResourceComplete(id) {
+  const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : id === "KJV" || id === "BSB" || id === "YOR" ? "chapters" : "meta");
+  const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
+  if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
+  if (id === "YOR") return countPrefix("ch_v10_YOR_") >= 1189;
+  if (id === "MH" || id === "JG") return countPrefix(`comm_v2_${id === "MH" ? "matthew-henry" : "john-gill"}_`) >= 1189;
+  if (id === "STRONGS") { const data = await idbGet("meta","strongs_dict"); return !!data && Object.keys(data).length > 1000; }
+  if (id === "ISBE") { const data = await idbGet("meta","isbe_articles_1915"); return Array.isArray(data) && data.length > 9000; }
+  if (id === "WEBSTER") return "abcdefghijklmnopqrstuvwxyz".split("").every(letter => keys.includes(`webster_1828_${letter}`));
+  if (id === "SMITH") return "abcdefghijklmnopqrstuvw yz".replace(/\s/g,"").split("").every(letter => keys.includes(`smith_dict_${letter}`));
+  if (id === "CORE") { const data = await idbGet("meta","offline_ref"); return !!data && Object.keys(data).length >= 20; }
+  return false;
+}
+let offlineDownloadLocks = new Set();
+async function runOfflineDownload(id, task) {
+  if (offlineDownloadLocks.has(id)) return;
+  const row = [...document.querySelectorAll("#offlineResourceList .offline-resource")].find(el => el.dataset.resourceId === id);
+  const button = row?.querySelector("button");
+  if (row && await isOfflineResourceComplete(id)) { await refreshOfflineStatus(); showToast("This resource is already saved on this device."); return; }
+  offlineDownloadLocks.add(id);
+  if (button) { button.disabled = true; button.textContent = "Downloading…"; }
+  try { await task(); }
+  finally { offlineDownloadLocks.delete(id); await refreshOfflineStatus(); }
+}
 async function refreshOfflineStatus() {
   populateAndroidVoices();
-  const downloaded = (await idbGet("meta", "downloaded_packs")) || [];
   const badge = document.getElementById("offlineSummary");
-  if (!badge) return;
-  badge.textContent = downloaded.length > 0 ? `Saved Offline: ${downloaded.join(", ")}` : "No full packs downloaded yet (visited chapters auto-save)";
+  const rows = [...document.querySelectorAll("#offlineResourceList .offline-resource")];
+  let saved = 0;
+  for (const row of rows) {
+    const id = row.dataset.resourceId, button = row.querySelector("button"), state = row.querySelector(".offline-resource-state");
+    if (!button || !state || id === "API_BIBLE" || id === "OYCB") continue;
+    if (id === "CORE") {
+      const complete = await isOfflineResourceComplete("CORE");
+      state.textContent = complete ? "✓ Saved on this device" : "Included with Strong's download";
+      state.classList.toggle("is-saved",complete);
+      button.textContent = complete ? "✓ Saved" : "Included with Strong's";
+      button.disabled = true; button.classList.toggle("is-saved",complete);
+      if (complete) saved++;
+      continue;
+    }
+    const complete = await isOfflineResourceComplete(id);
+    const busy = offlineDownloadLocks.has(id);
+    state.textContent = complete ? "✓ Complete · saved on this device" : busy ? "Download in progress…" : "Not downloaded";
+    state.classList.toggle("is-saved",complete);
+    button.disabled = complete || busy;
+    button.classList.toggle("is-saved",complete);
+    button.textContent = complete ? "✓ Downloaded" : busy ? "Downloading…" : id === "KJV" || id === "BSB" || id === "YOR" ? "Download full Bible" : "Download complete";
+    if (complete) saved++;
+  }
+  if (badge) badge.textContent = saved ? `${saved} complete resources saved on this device` : "No complete resources downloaded yet";
 }
-async function addPackBadge(label) {
-  const packs = (await idbGet("meta", "downloaded_packs")) || [];
-  if (!packs.includes(label)) { packs.push(label); await idbSet("meta", "downloaded_packs", packs); }
-  refreshOfflineStatus();
-}
-async function downloadFullEnglishOffline() {
-  const ver = document.getElementById("offlineVerSelect").value;
+async function downloadFullEnglishOffline(verOverride = null) {
+  const ver = verOverride || document.getElementById("offlineVerSelect")?.value || "KJV";
   const pBox = document.getElementById("offlineProgressBox"), pTxt = document.getElementById("offlineProgressText"), pFill = document.getElementById("offlineProgressFill");
   if (!["KJV", "BSB"].includes(ver)) {
     pTxt.textContent = "Only KJV and BSB full-text packs are available for bulk offline download. AMP, NLT and MSG chapters are cached individually under API.Bible's refresh requirements.";
@@ -4093,8 +4117,8 @@ async function downloadFullYorubaOffline() {
     await addPackBadge("YOR (Yoruba)"); pTxt.textContent = "✓ Complete Bíbélì Mímọ́ (Yoruba) saved offline!";
   } catch (e) { pTxt.textContent = "Download paused. Tap again to resume—saved chapters are kept!"; }
 }
-async function downloadCommentaryOffline(allBooks) {
-  const slug = document.getElementById("offlineCommSource").value;
+async function downloadCommentaryOffline(allBooks, slugOverride = null) {
+  const slug = slugOverride || document.getElementById("offlineCommSource").value;
   const labelName = slug === "matthew-henry" ? "Matthew Henry" : "John Gill";
   const selectedBook = document.getElementById("offlineCommBook").value;
   const targetBooks = allBooks ? BOOKS : BOOKS.filter(b => b[1] === selectedBook);
