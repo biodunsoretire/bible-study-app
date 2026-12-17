@@ -2566,15 +2566,15 @@ function syncFsMiniHudControls() {
 }
 function onFsReadBookChange(bookName) {
   document.getElementById("readBook").value = bookName;
+  // updateReadChapters synchronizes and opens the full-view chapter picker.
   updateReadChapters(null, true, "fsReadChap");
-  syncFsMiniHudControls();
 }
 function onFsReadChapChange(chapNum) {
   document.getElementById("readChap").value = chapNum;
   selectedReaderVerse = 1;
-  // Open the full-view verse selector immediately, before the chapter fetch.
+  // loadReadChapter opens the full-view verse picker before fetching the chapter.
+  // Do not resync here: that would replace its temporary loading option with stale verses.
   loadReadChapter({ targetVerse: 1, scrollTop: true }, true, "fsReadVerse");
-  syncFsMiniHudControls();
 }
 function onFsReadVerseChange(verseNum) { selectReaderVerse(Number(verseNum)); }
 function onFsPlanJump(val) {
