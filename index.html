@@ -3210,10 +3210,10 @@ async function loadNextReaderTtsChapter(session, continueSpeaking) {
     if (session !== ttsSessionId || !readerContinuousActive) return;
     if (!verses?.length) { readerContinuousActive = false; setTtsStatus("reader", "Could not load next chapter; stopped"); ttsActiveContext = null; return; }
     bookEl.value = nextBook;
-    chapEl.innerHTML = Array.from({length:getBookMeta(nextBook)[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+    chapEl.innerHTML = Array.from({length:getBookMeta(nextBook)[2]},(_,i)=>`<option value="${i+1}">Ch. ${i+1}</option>`).join("");
     chapEl.value = String(nextChap);
     currentLoadedVerses = verses; selectedReaderVerse = verses[0].verse;
-    document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">v${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+    document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">V ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
     document.getElementById("readVerseFrom").value = String(selectedReaderVerse);
     syncRangeEndOptions(); renderVerses(verses);
     ttsQueue = verses; ttsIndex = 0;
@@ -4062,7 +4062,7 @@ function restoreLastAppPosition() {
       const book = document.getElementById("readBook");
       if (book) book.value = state.book;
       const meta = getBookMeta(state.book), chap = document.getElementById("readChap");
-      if (chap) { chap.innerHTML = Array.from({length:meta[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join(""); chap.value = String(Math.max(1, Math.min(meta[2], state.chapter || 1))); }
+      if (chap) { chap.innerHTML = Array.from({length:meta[2]},(_,i)=>`<option value="${i+1}">Ch. ${i+1}</option>`).join(""); chap.value = String(Math.max(1, Math.min(meta[2], state.chapter || 1))); }
       selectedReaderVerse = Math.max(1, state.verse || 1);
     }
     if (state.tab && ALL_SECTIONS.includes(state.tab)) activeSectionTab = state.tab;
@@ -4762,14 +4762,14 @@ function stepReadChap(delta) {
   } else if (nextChap < 1 && bookIdx > 0) {
     const prevBook = BOOKS[bookIdx - 1];
     bEl.value = prevBook[1];
-    cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+    cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
     cEl.value = prevBook[2];
     if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
     loadReadChapter({ targetVerse: 1, scrollTop: true });
   } else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) {
     const nextBook = BOOKS[bookIdx + 1];
     bEl.value = nextBook[1];
-    cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+    cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
     cEl.value = 1;
     if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
     loadReadChapter({ targetVerse: 1, scrollTop: true });
@@ -4935,7 +4935,7 @@ async function searchBible() {
 async function jumpToPassage(book, chap, verse) {
   document.getElementById("readBook").value = book;
   const count = getBookMeta(book)[2];
-  document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i + 1}">Chapter ${i + 1}</option>`).join("");
+  document.getElementById("readChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i + 1}">Ch. ${i + 1}</option>`).join("");
   document.getElementById("readChap").value = chap;
   document.getElementById("toolBook").value = book;
   updateToolChapters(false);
