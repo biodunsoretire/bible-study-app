@@ -3490,27 +3490,35 @@ function syncVersionSelects(ver) {
 }
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
 function stripTags(html) { const tmp = document.createElement("div"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; }
-function cleanKJVLiteText(value) {
-  const withoutStrong = String(value || "").replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi, " ").replace(/\[\[STRONG:[HG]\d+\]\]/gi, " ");
+function cleanKJVVerseText(value) {
+  // Translator footnotes are display-only annotations, never part of Scripture audio.
+  const withoutFootnotes = String(value || "").replace(/<RF\b[^>]*>[\s\S]*?<\/Rf>/gi, " ");
+  const withoutStrong = withoutFootnotes.replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi, " ").replace(/\[\[STRONG:[HG]\d+\]\]/gi, " ");
   return stripTags(withoutStrong).replace(/\s+/g, " ").trim();
 }
+function cleanKJVLiteText(value) {
+  return cleanKJVVerseText(value);
+}
 function formatVerseHtml(rawHtml, bookId, ver) {
-  const source = String(rawHtml || "");
+  let source = String(rawHtml || "");
   if (ver === "KJV") {
+    const footnotes = [];
+    source = source.replace(/<RF\b[^>]*>([\s\S]*?)<\/Rf>/gi, (_, note) => {
+      const noteText = stripTags(note).replace(/\s+/g, " ").trim();
+      if (noteText) footnotes.push(noteText);
+      return " ";
+    });
     const prefix = bookId <= 39 ? "H" : "G";
     // Bolls may return Strong numbers as either 7225 or H7225/G7225 inside <S> tags.
     const withStrongTokens = source.replace(/<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>/gi,
-      (_, rawCode) => ` [[STRONG:${/^[HG]/i.test(rawCode) ? rawCode.toUpperCase() : prefix + rawCode}]] `);
+      (_, rawCode) => " [[STRONG:" + (/^[HG]/i.test(rawCode) ? rawCode.toUpperCase() : prefix + rawCode) + "]] ");
     const plain = stripTags(withStrongTokens).replace(/\s+/g, " ").trim();
-    return escapeHtml(plain).replace(/\[\[STRONG:([HG]\d+)\]\]/g,
-      (_, code) => `<a class="strong-link" role="button" tabindex="0" onclick="event.stopPropagation(); openStrongEntry('${code}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();openStrongEntry('${code}');}">${code}</a>`);
+    const scripture = escapeHtml(plain).replace(/\[\[STRONG:([HG]\d+)\]\]/g,
+      (_, code) => '<a class="strong-link" role="button" tabindex="0" onclick="event.stopPropagation(); openStrongEntry(\'' + code + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();event.stopPropagation();openStrongEntry(\'' + code + '\');}">' + code + '</a>');
+    const notesHtml = footnotes.map(note => '<span class="bible-footnote" aria-label="Bible footnote" style="display:inline-block;margin:3px 0 2px 5px;padding:2px 7px;border-left:2px solid var(--gold-glow);border-radius:3px;background:var(--input-bg);color:var(--text-muted);font-size:.78em;font-style:italic;line-height:1.45;vertical-align:baseline;"><sup style="font-style:normal;font-weight:700;color:var(--gold-glow);">†</sup> Footnote: ' + escapeHtml(note) + '</span>').join("");
+    return scripture + notesHtml;
   }
   return escapeHtml(stripTags(source).replace(/\s+/g, " ").trim());
-}
-function extractHelloAoText(contentArr) {
-  if (typeof contentArr === "string") return contentArr.replace(/\s+/g, " ").trim();
-  if (!Array.isArray(contentArr)) return "";
-  return contentArr.map(part => typeof part === "string" ? part : (part && typeof part.text === "string" ? part.text : "")).join(" ").replace(/\s+/g, " ").trim();
 }
 async function loadBundledGzipJson(path) {
   try {
@@ -3527,7 +3535,7 @@ async function loadBundledBibleChapter(ver, usfm, chapNum) {
   const bookId = BOOKS.find(b => b[3] === usfm)?.[0] || 0;
   return rows.map(v => ({
     verse:Number(v.verse),
-    text:stripTags(String(v.text || "").replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(),
+    text:ver === "KJV" ? cleanKJVVerseText(v.text || "") : stripTags(String(v.text || "").replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(),
     html:formatVerseHtml(String(v.text || ""), bookId, ver),
     paragraphStart:!!v.paragraphStart, sectionHeading:String(v.sectionHeading || ""), headingSource:String(v.headingSource || "")
   }));
