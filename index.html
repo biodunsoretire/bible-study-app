@@ -3581,7 +3581,7 @@ function apiBibleAttributionMarkup(verses) {
 }
 async function fetchApiBibleChapter(ver, usfm, chapNum) {
   const config=API_BIBLE_TRANSLATIONS[ver]; if(!config) return null;
-  const key=`apiBible_v2_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
+  const key=`apiBible_v3_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
   const cached=await idbGet("chapters",key), fetchedAt=Number(await idbGet("meta",timeKey)||0), age=fetchedAt?Date.now()-fetchedAt:Infinity;
   if(Array.isArray(cached)&&cached.length&&age<=API_BIBLE_CACHE_FRESH_MS){reportApiBibleFums(cached[0].apiBibleFumsToken);return cached;}
   if(navigator.onLine===false){
@@ -4692,7 +4692,7 @@ async function searchOfflineIndexedDB(query, ver) {
           const key = String(cursor.key);
           let bookId = null, chap = null;
           if (API_BIBLE_TRANSLATIONS[ver]) {
-            if (key.startsWith(`apiBible_v2_${ver}_`)) {
+            if (key.startsWith(`apiBible_v3_${ver}_`)) {
               const parts = key.split("_"); bookId = BOOKS.find(x => x[3] === parts[3])?.[0]; chap = Number(parts[4]);
             }
           } else if (key.startsWith(`ch_${ver}_`)) {
