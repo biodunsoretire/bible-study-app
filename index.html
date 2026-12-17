@@ -3603,12 +3603,15 @@ function splitApiBibleMsgGroupsWithReference(groups, referenceRows) {
       const text = referenceByVerse.get(verse);
       if (text) refs.push({ verse, text });
     }
-    if (refs.length < 2) return [group];
+    if (refs.length < 2 || refs.length !== last - first + 1) return [group];
     const targetTokens = apiBibleAlignmentTokens(group.text);
     const referenceTokens = [];
-    refs.forEach(ref => apiBibleAlignmentTokens(ref.text).forEach(token => {
-      referenceTokens.push({ key: token.key, verse: ref.verse });
-    }));
+    const referenceTokenCounts = new Map();
+    refs.forEach(ref => {
+      const tokens = apiBibleAlignmentTokens(ref.text);
+      referenceTokenCounts.set(ref.verse, tokens.length);
+      tokens.forEach(token => referenceTokens.push({ key: token.key, verse: ref.verse }));
+    });
     if (!targetTokens.length || !referenceTokens.length || referenceTokens.length * targetTokens.length > 90000) return [group];
 
     const rows = Array.from({ length: referenceTokens.length + 1 }, () => new Uint16Array(targetTokens.length + 1));
@@ -3631,7 +3634,11 @@ function splitApiBibleMsgGroupsWithReference(groups, referenceRows) {
     }
     matched.forEach(indices => indices.reverse());
     const coverage = matchCount / referenceTokens.length;
-    if (coverage < 0.58 || refs.some(ref => !matched.get(ref.verse).length)) return [group];
+    const everyVerseAligns = refs.every(ref => {
+      const total = referenceTokenCounts.get(ref.verse) || 0;
+      return total > 0 && matched.get(ref.verse).length / total >= 0.35;
+    });
+    if (coverage < 0.58 || !everyVerseAligns) return [group];
 
     const starts = [0];
     for (let k = 1; k < refs.length; k++) {
