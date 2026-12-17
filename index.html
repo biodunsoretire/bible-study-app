@@ -3184,7 +3184,7 @@ async function loadNextReaderTtsChapter(session, continueSpeaking) {
     chapEl.innerHTML = Array.from({length:getBookMeta(nextBook)[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join("");
     chapEl.value = String(nextChap);
     currentLoadedVerses = verses; selectedReaderVerse = verses[0].verse;
-    document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
+    document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">Verse ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
     document.getElementById("readVerseFrom").value = String(selectedReaderVerse);
     syncRangeEndOptions(); renderVerses(verses);
     ttsQueue = verses; ttsIndex = 0;
@@ -3525,23 +3525,22 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
   const doc = new DOMParser().parseFromString(String(content || ""), "text/html");
   const verses = [];
   const markerSelector = "span.v[data-number], span.v[data-sid], span.v[data-eid], [data-number][data-sid], [data-number][data-eid]";
-  const markers = Array.from(doc.body.querySelectorAll(markerSelector))
-    .filter(el => !el.parentElement.closest(markerSelector));
-  const numberFromMarker = marker => {
-    const explicit = marker.getAttribute("data-number");
-    if (explicit && /^\\d+[a-z]?$/i.test(explicit.trim())) return parseInt(explicit, 10);
-    const sid = marker.getAttribute("data-sid") || marker.getAttribute("data-eid") || "";
-    const match = sid.match(/:(\\d+)[a-z]?\\s*$/i) || sid.match(/[.](\\d+)[a-z]?\\s*$/i);
-    return match ? Number(match[1]) : NaN;
+  const markers = Array.from(doc.body.querySelectorAll(markerSelector)).filter(el => !el.parentElement.closest(markerSelector));
+  const rangeFromMarker = marker => {
+    const raw = marker.getAttribute("data-number") || marker.getAttribute("data-sid") || marker.getAttribute("data-eid") || "";
+    const match = raw.match(/(?:^|[\s:])(\d+[a-z]?)(?:\s*[-–]\s*(\d+[a-z]?))?\s*$/i);
+    if (!match) return null;
+    const first = match[1], last = match[2] || first;
+    const start = parseInt(first, 10), end = parseInt(last, 10);
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+    return { start, end: Math.max(start, end), label: first === last ? first : first + "–" + last };
   };
   const headingBefore = marker => {
     let node = marker;
     while (node && node !== doc.body) {
       let previous = node.previousElementSibling;
       while (previous) {
-        if (Array.from(previous.classList || []).some(name => /^(s\\d*|ms|mr|r|d|sp|sr)$/.test(name))) {
-          return (previous.textContent || "").trim();
-        }
+        if (Array.from(previous.classList || []).some(name => /^(s\d*|ms|mr|r|d|sp|sr)$/.test(name))) return (previous.textContent || "").trim();
         previous = previous.previousElementSibling;
       }
       node = node.parentElement;
@@ -3549,39 +3548,28 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
     return "";
   };
   markers.forEach((marker, index) => {
-    const verse = numberFromMarker(marker);
-    if (!Number.isFinite(verse)) return;
-    const markerCopy = marker.cloneNode(true);
-    markerCopy.querySelectorAll(".vn, .v-num, .verse-num, .verse-number, [data-verse-number]").forEach(el => el.remove());
-    const markerText = (markerCopy.textContent || "").replace(/^\\s*\\d+[a-z]?\\s*/i, "").replace(/\\s+/g, " ").trim();
-    let holder;
-    if (markerText) {
-      holder = document.createElement("span");
-      let html = markerCopy.innerHTML.trim();
-      html = html.replace(/^\\s*(?:<[^>]+>\\s*)*\\d+[a-z]?\\s*/i, "");
-      holder.innerHTML = html;
-    } else {
-      const range = document.createRange();
-      range.setStartAfter(marker);
-      if (markers[index + 1]) range.setEndBefore(markers[index + 1]);
-      else range.setEnd(doc.body, doc.body.childNodes.length);
-      holder = document.createElement("span");
-      holder.appendChild(range.cloneContents());
-    }
-    const text = (holder.textContent || "").replace(/\\s+/g, " ").trim();
+    const rangeInfo = rangeFromMarker(marker);
+    if (!rangeInfo) return;
+    const range = document.createRange();
+    range.setStartAfter(marker);
+    if (markers[index + 1]) range.setEndBefore(markers[index + 1]);
+    else range.setEnd(doc.body, doc.body.childNodes.length);
+    const holder = document.createElement("span");
+    holder.appendChild(range.cloneContents());
+    const text = (holder.textContent || "").replace(/\s+/g, " ").trim();
     if (!text) return;
     const currentBlock = marker.parentElement?.closest("p, div, li, blockquote");
     const previousBlock = index ? markers[index - 1].parentElement?.closest("p, div, li, blockquote") : null;
-    verses.push({
-      verse, text, html: holder.innerHTML.trim(),
-      paragraphStart: index === 0 || currentBlock !== previousBlock,
-      sectionHeading: headingBefore(marker), headingSource: "",
-      apiBibleCopyright: copyright || "", apiBibleFumsToken: fumsToken || ""
-    });
+    const item = { verse: rangeInfo.start, verseLabel: rangeInfo.label, verseEnd: rangeInfo.end, text, html: holder.innerHTML.trim(), paragraphStart: index === 0 || currentBlock !== previousBlock, sectionHeading: headingBefore(marker), headingSource: "", apiBibleCopyright: copyright || "", apiBibleFumsToken: fumsToken || "" };
+    const previous = verses[verses.length - 1];
+    if (previous && item.verse <= previous.verseEnd) {
+      previous.verseEnd = Math.max(previous.verseEnd, item.verseEnd);
+      previous.verseLabel = previous.verse === previous.verseEnd ? String(previous.verse) : previous.verse + "–" + previous.verseEnd;
+      previous.text = (previous.text + " " + item.text).trim();
+      previous.html = (previous.html + " " + item.html).trim();
+    } else verses.push(item);
   });
-  const unique = new Map();
-  verses.forEach(item => { if (!unique.has(item.verse)) unique.set(item.verse, item); });
-  return Array.from(unique.values()).sort((a, b) => a.verse - b.verse);
+  return verses;
 }
 function apiBibleAttributionMarkup(verses) {
   const copyright = (verses || []).find(v => v.apiBibleCopyright)?.apiBibleCopyright;
@@ -3589,7 +3577,7 @@ function apiBibleAttributionMarkup(verses) {
 }
 async function fetchApiBibleChapter(ver, usfm, chapNum) {
   const config=API_BIBLE_TRANSLATIONS[ver]; if(!config) return null;
-  const key=`apiBible_v3_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
+  const key=`apiBible_v4_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
   const cached=await idbGet("chapters",key), fetchedAt=Number(await idbGet("meta",timeKey)||0), age=fetchedAt?Date.now()-fetchedAt:Infinity;
   if(Array.isArray(cached)&&cached.length&&age<=API_BIBLE_CACHE_FRESH_MS){reportApiBibleFums(cached[0].apiBibleFumsToken);return cached;}
   if(navigator.onLine===false){
@@ -4036,7 +4024,7 @@ async function loadPlanDay(preserveOpts = null) {
       planMarkup += `<h4 class="scripture-section-heading">${escapeHtml(v.sectionHeading)}</h4>`;
       if (v.headingSource) planMarkup += `<small class="scripture-heading-source">${escapeHtml(v.headingSource)}</small>`;
     }
-    planMarkup += `<p id="pv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${v.html || escapeHtml(v.text)}</p>`;
+    planMarkup += `<p id="pv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</span>${v.html || escapeHtml(v.text)}</p>`;
   });
   planMarkup += apiBibleAttributionMarkup(verses);
   box.innerHTML = planMarkup;
