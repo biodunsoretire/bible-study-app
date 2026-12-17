@@ -3884,7 +3884,7 @@ async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
   }
 }
 
-async function fetchChapter(bookName, chapNum, ver = getVersion()) {
+async function fetchChapter(bookName, chapNum, ver = getVersion(), options = {}) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
   const sourceVer = ver === "KJVLITE" ? "KJV" : ver;
@@ -3941,8 +3941,32 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const hasUsefulStructure = clean.some(v => v.sectionHeading || (v.paragraphStart && Number(v.verse) > 1));
   const needsStructure = sourceVer === "OYCB" ? false : (sourceVer === "KJV" ? !hasSectionHeadings : !hasUsefulStructure);
   if (needsStructure && navigator.onLine !== false) {
-    const structure = await fetchChapterStructure(usfm, chapNum, sourceVer);
-    if (structure?.length) clean = mergeChapterStructure(clean, structure);
+    if (options.deferStructure) {
+      // Return verse data as soon as the chapter text is ready. Section headings
+      // are supplementary, so retrieve them in the background instead of holding
+      // the verse selector open on a loading message.
+      const chapterName = bookName, chapterNumber = Number(chapNum), selectedVersion = ver;
+      fetchChapterStructure(usfm, chapNum, sourceVer).then(async structure => {
+        if (!structure?.length) return;
+        const enriched = mergeChapterStructure(clean, structure);
+        if (!enriched.some(v => v.paragraphStart && Number(v.verse) > 1) && !enriched.some(v => v.sectionHeading)) {
+          enriched.forEach(v => { v.paragraphStart = true; });
+        }
+        await idbSet("chapters", key, enriched);
+        const memoryKey = `${selectedVersion}|${chapterName}|${chapterNumber}`;
+        readerChapterMemoryCache.set(memoryKey, enriched);
+        if (getVersion() === selectedVersion &&
+            document.getElementById("readBook")?.value === chapterName &&
+            Number(document.getElementById("readChap")?.value) === chapterNumber) {
+          currentLoadedVerses = enriched;
+          renderVerses(enriched);
+          renderReaderVersePickerOptions();
+        }
+      }).catch(error => console.warn("Background chapter structure update failed:", error));
+    } else {
+      const structure = await fetchChapterStructure(usfm, chapNum, sourceVer);
+      if (structure?.length) clean = mergeChapterStructure(clean, structure);
+    }
   }
   // Never collapse a chapter into one giant paragraph if structural metadata
   // is unavailable. In that case, each verse remains a readable paragraph.
@@ -4872,7 +4896,7 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   const chapterCacheKey = `${getVersion()}|${b}|${c}`;
   let verses = readerChapterMemoryCache.get(chapterCacheKey);
   if (!verses) {
-    verses = await fetchChapter(b, c);
+    verses = await fetchChapter(b, c, getVersion(), { deferStructure: openVersePicker });
     if (Array.isArray(verses) && verses.length) {
       readerChapterMemoryCache.set(chapterCacheKey, verses);
       // Bound memory use while retaining recently visited chapters.
