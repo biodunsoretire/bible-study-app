@@ -346,19 +346,61 @@
       color: var(--text-light); border: 1px solid var(--card-border);
     }
 
-    /* Native dropdown menus use a consistent charcoal palette in every theme,
-       while the white theme deliberately keeps a light menu. */
-    body:not(.theme-white) select { color-scheme: dark; }
-    body:not(.theme-white) select,
-    body:not(.theme-white) select option,
-    body:not(.theme-white) select optgroup {
-      color-scheme: dark; background-color: #343a40 !important; color: #f3f4f6 !important;
+    /* Dark, elegant fallback styling for native selects. The custom picker below
+       provides the same appearance on Android, where native option popups ignore CSS. */
+    select { color-scheme: dark; }
+    select, select option, select optgroup {
+      background-color: #241018 !important; color: #f7edf1 !important;
     }
-    body.theme-white select { color-scheme: light; }
-    body.theme-white select,
-    body.theme-white select option,
-    body.theme-white select optgroup {
-      color-scheme: light; background-color: #f4f1ea !important; color: #292524 !important;
+    .app-select-picker-backdrop {
+      position:fixed; inset:0; z-index:10080; display:none; align-items:center;
+      justify-content:center; padding:16px; background:rgba(0,0,0,.76);
+      backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+    }
+    .app-select-picker {
+      width:min(440px,100%); max-height:min(80dvh,700px); display:flex;
+      flex-direction:column; overflow:hidden; color:#f8edf1;
+      background:linear-gradient(155deg,#28121c 0%,#190a11 100%);
+      border:1px solid rgba(225,155,185,.38); border-radius:20px;
+      box-shadow:0 20px 65px rgba(0,0,0,.62),0 0 28px rgba(142,54,91,.14);
+    }
+    .app-select-picker-head {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:14px 16px; border-bottom:1px solid rgba(245,210,224,.14);
+      font-family:Georgia,'Palatino Linotype',serif; font-size:1.08rem; font-weight:700;
+    }
+    .app-select-picker-close {
+      flex:none; padding:7px 13px; border-radius:11px; color:#f8edf1;
+      background:#3a1b29; border:1px solid rgba(225,155,185,.32);
+      font:600 .82rem Georgia,serif;
+    }
+    .app-select-picker-options {
+      overflow:auto; overscroll-behavior:contain; padding:12px;
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px;
+    }
+    .app-select-picker-options.is-book-list { display:flex; flex-direction:column; gap:0; padding:0; }
+    .app-select-picker-option {
+      min-width:0; min-height:46px; padding:9px 7px; border-radius:11px;
+      border:1px solid rgba(245,210,224,.13); background:rgba(61,25,42,.58);
+      color:#f8edf1; font:600 .94rem Georgia,'Palatino Linotype',serif;
+      overflow-wrap:anywhere; text-align:center; cursor:pointer;
+    }
+    .app-select-picker-option.is-selected {
+      color:#ffe6ad; border-color:#b97991;
+      background:linear-gradient(135deg,#51263a,#351625);
+      box-shadow:inset 0 0 0 1px rgba(243,206,122,.13);
+    }
+    .app-select-picker-options.is-book-list .app-select-picker-option {
+      width:100%; min-height:55px; padding:12px 16px; border:0;
+      border-bottom:1px solid rgba(245,210,224,.14); border-radius:0;
+      background:transparent; text-align:left; font-size:1.04rem;
+    }
+    .app-select-picker-options.is-book-list .app-select-picker-option.is-selected {
+      color:#ffe6ad; background:rgba(125,55,82,.28);
+    }
+    .app-select-picker-option:disabled { opacity:.4; cursor:not-allowed; }
+    @media(max-width:360px) {
+      .app-select-picker-options:not(.is-book-list) { grid-template-columns:repeat(3,minmax(0,1fr)); }
     }
     .theme-dots {
       display: flex; align-items: center; gap: 6px; background: var(--input-bg);
@@ -2118,6 +2160,9 @@
 
 <div id="isbeArticleModal" class="isbe-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="isbeModalTitle" onclick="if(event.target===this)closeISBEArticlePanel()">
   <section class="isbe-modal"><header class="isbe-modal-head"><strong id="isbeModalTitle">ISBE (1915)</strong><button type="button" class="sm secondary" onclick="closeISBEArticlePanel()">Close ✕</button></header><div id="isbeModalBody" class="isbe-modal-body">Loading article...</div></section>
+</div>
+<div id="appSelectPicker" class="app-select-picker-backdrop" role="dialog" aria-modal="true" aria-labelledby="appSelectPickerTitle" onclick="if(event.target===this)closeAppSelectPicker()">
+  <section class="app-select-picker"><header class="app-select-picker-head"><strong id="appSelectPickerTitle">Choose an option</strong><button type="button" class="app-select-picker-close" onclick="closeAppSelectPicker()">Close ✕</button></header><div id="appSelectPickerOptions" class="app-select-picker-options"></div></section>
 </div>
 <div id="readerVersePicker" class="reader-verse-picker-backdrop" role="dialog" aria-modal="true" aria-labelledby="readerVersePickerTitle" onclick="if(event.target===this)closeReaderVersePicker()">
   <section class="reader-verse-picker"><header class="reader-verse-picker-head"><strong id="readerVersePickerTitle">Choose a verse</strong><button type="button" class="sm secondary" onclick="closeReaderVersePicker()">Close ✕</button></header><div id="readerVersePickerOptions" class="reader-verse-picker-grid" aria-live="polite">Loading verses…</div></section>
@@ -4664,11 +4709,63 @@ function updateReaderHudLabel() {
   const badge = document.getElementById("readerActiveChapterBadge");
   if (badge) badge.textContent = `${b} ${c}`;
 }
-function openReaderSelectPicker(selectEl) {
-  if (!selectEl) return;
-  try { if (typeof selectEl.showPicker === "function") selectEl.showPicker(); else selectEl.focus(); }
-  catch (e) { selectEl.focus(); }
+let activeAppSelect = null;
+function closeAppSelectPicker() {
+  const modal = document.getElementById("appSelectPicker");
+  if (modal) modal.style.display = "none";
+  activeAppSelect = null;
 }
+function openAppSelectPicker(selectEl) {
+  if (!selectEl || selectEl.disabled || !selectEl.options || !selectEl.options.length) return;
+  const modal = document.getElementById("appSelectPicker");
+  const title = document.getElementById("appSelectPickerTitle");
+  const list = document.getElementById("appSelectPickerOptions");
+  if (!modal || !title || !list) return;
+  activeAppSelect = selectEl;
+  const label = selectEl.getAttribute("aria-label") || selectEl.id.replace(/([A-Z])/g," $1").replace(/Select|read|fs/gi,"").trim();
+  title.textContent = "Choose " + (label ? label.toLowerCase() : "an option");
+  list.innerHTML = "";
+  const isBook = /book/i.test((selectEl.id || "") + " " + (selectEl.getAttribute("aria-label") || ""));
+  const isChapter = /chap/i.test((selectEl.id || "") + " " + (selectEl.getAttribute("aria-label") || ""));
+  list.classList.toggle("is-book-list", isBook);
+  if (!isBook) list.style.gridTemplateColumns = isChapter ? "repeat(4,minmax(0,1fr))" : "";
+  else list.style.gridTemplateColumns = "";
+  Array.from(selectEl.options).forEach((option) => {
+    if (option.hidden) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "app-select-picker-option" + (option.selected ? " is-selected" : "");
+    button.textContent = option.textContent.trim();
+    button.disabled = option.disabled;
+    button.setAttribute("aria-selected", option.selected ? "true" : "false");
+    button.addEventListener("click", () => {
+      if (!activeAppSelect || option.disabled) return;
+      const target = activeAppSelect;
+      target.value = option.value;
+      target.dispatchEvent(new Event("change", { bubbles:true }));
+      closeAppSelectPicker();
+    });
+    list.appendChild(button);
+  });
+  modal.style.display = "flex";
+  const selected = list.querySelector(".is-selected");
+  if (selected && !isBook) selected.scrollIntoView({block:"nearest"});
+}
+function openReaderSelectPicker(selectEl) { openAppSelectPicker(selectEl); }
+document.addEventListener("pointerdown", function(event) {
+  const selectEl = event.target && event.target.closest ? event.target.closest("select") : null;
+  if (!selectEl || selectEl.disabled) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openAppSelectPicker(selectEl);
+}, true);
+document.addEventListener("keydown", function(event) {
+  const selectEl = event.target && event.target.closest ? event.target.closest("select") : null;
+  if (!selectEl || selectEl.disabled || !["Enter"," ","ArrowDown"].includes(event.key)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openAppSelectPicker(selectEl);
+}, true);
 function openReaderVersePicker(loading = false) {
   const modal = document.getElementById("readerVersePicker"), options = document.getElementById("readerVersePickerOptions");
   if (!modal || !options) return;
