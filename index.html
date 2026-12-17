@@ -867,13 +867,19 @@
     .scripture:not(.paragraph-mode) .verse-p { display:block !important; }
     .scripture:not(.paragraph-mode) .scripture-paragraph { display:contents; }
     #readScripture .verse-p > sup.verse-num {
-      display:inline !important; position:static !important;
-      vertical-align:super !important; line-height:0 !important;
+      display:inline-block !important; position:static !important;
+      vertical-align:0.28em !important; line-height:1 !important;
       font-size:.68em !important; margin:0 3px 0 0; padding:0;
       color:var(--gold-glow); font-weight:800; white-space:nowrap;
       top:auto !important; bottom:auto !important; transform:none !important;
       font-variant-numeric:tabular-nums;
     }
+    .reader-verse-picker-backdrop { position:fixed; inset:0; z-index:10060; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.72); }
+    .reader-verse-picker { width:min(440px,100%); max-height:min(78dvh,680px); display:flex; flex-direction:column; overflow:hidden; background:var(--card-bg); color:var(--text-light); border:1px solid var(--card-border-accent); border-radius:16px; box-shadow:0 18px 60px rgba(0,0,0,.45); }
+    .reader-verse-picker-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 15px; border-bottom:1px solid var(--card-border); }
+    .reader-verse-picker-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; overflow:auto; padding:13px; }
+    .reader-verse-picker-grid button { min-height:42px; border:1px solid var(--card-border); border-radius:9px; background:var(--input-bg); color:var(--text-light); font-weight:700; }
+    .reader-verse-picker-grid button:active,.reader-verse-picker-grid button:hover { background:var(--gold-soft); border-color:var(--gold-glow); }
     .scripture.paragraph-mode .verse-p.selected-verse,
     .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
     .scripture.paragraph-mode .verse-p.selected-verse { background:var(--blue-soft); }
@@ -2114,6 +2120,9 @@
 <div id="isbeArticleModal" class="isbe-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="isbeModalTitle" onclick="if(event.target===this)closeISBEArticlePanel()">
   <section class="isbe-modal"><header class="isbe-modal-head"><strong id="isbeModalTitle">ISBE (1915)</strong><button type="button" class="sm secondary" onclick="closeISBEArticlePanel()">Close ✕</button></header><div id="isbeModalBody" class="isbe-modal-body">Loading article...</div></section>
 </div>
+<div id="readerVersePicker" class="reader-verse-picker-backdrop" role="dialog" aria-modal="true" aria-labelledby="readerVersePickerTitle" onclick="if(event.target===this)closeReaderVersePicker()">
+  <section class="reader-verse-picker"><header class="reader-verse-picker-head"><strong id="readerVersePickerTitle">Choose a verse</strong><button type="button" class="sm secondary" onclick="closeReaderVersePicker()">Close ✕</button></header><div id="readerVersePickerOptions" class="reader-verse-picker-grid" aria-live="polite">Loading verses…</div></section>
+</div>
 <script>
 let splashTimeout = null;
 function dismissLandingSplash() {
@@ -2515,7 +2524,7 @@ function syncFsMiniHudControls() {
   }
   if (fsRVerse) {
     const verseRows = currentLoadedVerses || [];
-    fsRVerse.innerHTML = verseRows.map(v => `<option value="${v.verse}">V ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+    fsRVerse.innerHTML = verseRows.map(v => `<option value="${v.verse}">V. ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
     if (verseRows.length) fsRVerse.value = verseRows.some(v => String(v.verse) === rVerse) ? rVerse : String(verseRows[0].verse);
   }
   const fsPlanSel = document.getElementById("fsPlanJumpSelect");
@@ -3224,7 +3233,7 @@ async function loadNextReaderTtsChapter(session, continueSpeaking) {
     chapEl.innerHTML = Array.from({length:getBookMeta(nextBook)[2]},(_,i)=>`<option value="${i+1}">Ch. ${i+1}</option>`).join("");
     chapEl.value = String(nextChap);
     currentLoadedVerses = verses; selectedReaderVerse = verses[0].verse;
-    document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">V ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+    document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">V. ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
     document.getElementById("readVerseFrom").value = String(selectedReaderVerse);
     syncRangeEndOptions(); renderVerses(verses);
     ttsQueue = verses; ttsIndex = 0;
@@ -3399,6 +3408,10 @@ function syncVersionSelects(ver) {
 }
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
 function stripTags(html) { const tmp = document.createElement("div"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; }
+function cleanKJVLiteText(value) {
+  const withoutStrong = String(value || "").replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi, " ").replace(/\[\[STRONG:[HG]\d+\]\]/gi, " ");
+  return stripTags(withoutStrong).replace(/\s+/g, " ").trim();
+}
 function formatVerseHtml(rawHtml, bookId, ver) {
   const source = String(rawHtml || "");
   if (ver === "KJV") {
@@ -3770,12 +3783,11 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
   const sourceVer = ver === "KJVLITE" ? "KJV" : ver;
-  // v9 separates the plain KJV Lite cache from the Strong's-enabled KJV.
-  const key = `ch_v9_${ver}_${bookId}_${chapNum}`;
+  // v10 stores KJV Lite as plain text, independently of Strong's-enabled KJV.
+  const key = `ch_v10_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
   if (Array.isArray(cached) && cached.length > 0) {
-    // KJV Lite must never reuse cached Strong's-linked HTML from an older build.
-    return ver === "KJVLITE" ? cached.map(v => ({ ...v, html: escapeHtml(v.text) })) : cached;
+    return ver === "KJVLITE" ? cached.map(v => { const text = cleanKJVLiteText(v.text); return { ...v, text, html: escapeHtml(text) }; }) : cached;
   }
   let clean = await loadBundledBibleChapter(sourceVer, usfm, chapNum);
   if (ver === "KJVLITE" && clean) clean = clean.map(v => ({ ...v, html: escapeHtml(v.text) }));
@@ -3818,12 +3830,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   }
   if (!clean?.length) return null;
   if (ver === "KJVLITE") {
-    clean = clean.map(v => {
-      const plain = stripTags(String(v.text || "").replace(/<S\b[^>]*>.*?<\/S>/gi, ""))
-        .replace(/\[\[STRONG:[HG]\d+\]\]/gi, "")
-        .replace(/\s+/g, " ").trim();
-      return { ...v, text: plain, html: escapeHtml(plain) };
-    });
+    clean = clean.map(v => { const plain = cleanKJVLiteText(v.text); return { ...v, text: plain, html: escapeHtml(plain) }; });
   }
   const hasSectionHeadings = clean.some(v => String(v.sectionHeading || "").trim());
   const hasUsefulStructure = clean.some(v => v.sectionHeading || (v.paragraphStart && Number(v.verse) > 1));
@@ -4645,11 +4652,24 @@ function updateReaderHudLabel() {
 }
 function openReaderSelectPicker(selectEl) {
   if (!selectEl) return;
-  try {
-    if (typeof selectEl.showPicker === "function") selectEl.showPicker();
-    else selectEl.focus();
-  } catch (e) { selectEl.focus(); }
+  try { if (typeof selectEl.showPicker === "function") selectEl.showPicker(); else selectEl.focus(); }
+  catch (e) { selectEl.focus(); }
 }
+function openReaderVersePicker(loading = false) {
+  const modal = document.getElementById("readerVersePicker"), options = document.getElementById("readerVersePickerOptions");
+  if (!modal || !options) return;
+  modal.style.display = "flex";
+  if (loading) options.textContent = "Loading verses…"; else renderReaderVersePickerOptions();
+}
+function renderReaderVersePickerOptions() {
+  const options = document.getElementById("readerVersePickerOptions");
+  if (!options) return;
+  const verses = currentLoadedVerses || [];
+  if (!verses.length) { options.textContent = "No verses are available."; return; }
+  options.innerHTML = verses.map(v => { const label = escapeHtml(v.verseLabel || String(v.verse)); return `<button type="button" onclick="chooseReaderVerse(${Number(v.verse)})" aria-label="Verse ${label}">V. ${label}</button>`; }).join("");
+}
+function closeReaderVersePicker() { const modal = document.getElementById("readerVersePicker"); if (modal) modal.style.display = "none"; }
+function chooseReaderVerse(verseNumber) { closeReaderVersePicker(); selectReaderVerse(Number(verseNumber)); }
 function updateReadChapters(preserveOpts = null, openChapterPicker = false, pickerId = "readChap") {
   stopTts();
   const b = document.getElementById("readBook").value;
@@ -4682,23 +4702,18 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   syncFsMiniHudControls();
   const box = document.getElementById("readScripture");
   if (!preserveOpts?.silentLoad) box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
-  if (openVersePicker) {
-    const versePicker = document.getElementById(pickerId);
-    if (versePicker) {
-      versePicker.innerHTML = '<option value="">Loading verses…</option>';
-      openReaderSelectPicker(versePicker);
-    }
-  }
+  if (openVersePicker) openReaderVersePicker(true);
   const verses = await fetchChapter(b, c);
   if (!verses || verses.length === 0) {
     currentLoadedVerses = [];
     box.innerHTML = "<p>Could not load chapter right now. Go to <strong>Download</strong> while online to save the full Bible.</p>";
+    if (openVersePicker) document.getElementById("readerVersePickerOptions").textContent = "Verses could not be loaded. Close this window and try again.";
     return;
   }
   currentLoadedVerses = verses;
   const maxVerse = verses[verses.length - 1].verse;
   const minVerse = verses[0].verse;
-  const vOpts = verses.map(v => `<option value="${v.verse}">V ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+  const vOpts = verses.map(v => `<option value="${v.verse}">V. ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
   const fromSelect = document.getElementById("readVerseFrom");
   fromSelect.innerHTML = vOpts;
   const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
@@ -4708,7 +4723,7 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   syncFsMiniHudControls();
   renderVerses(verses);
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
-  if (openVersePicker) openReaderSelectPicker(document.getElementById(pickerId));
+  if (openVersePicker) renderReaderVersePickerOptions();
   if (preserveOpts?.scrollTop) {
     box.scrollTop = 0;
   } else {
