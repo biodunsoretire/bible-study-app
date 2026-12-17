@@ -462,6 +462,10 @@
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
       color: var(--text-light); font-weight: 700; font-size: 0.7rem; min-width: 0;
     }
+    select.reader-book-select {
+      width:100%; min-width:0; max-width:100%;
+      font-size:.66rem !important; padding:5px 3px !important; letter-spacing:-.035em;
+    }
     select.fs-mini-chap {
       width: auto; max-width: 58px; padding: 4px 4px; border-radius: 8px;
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
@@ -1506,7 +1510,7 @@
     </div>
 
     <div id="navMode-dropdown">
-      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(76px,1fr) minmax(112px,1.2fr) minmax(82px,.9fr);gap:6px;margin-bottom:8px;">
+      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,.78fr);gap:5px;margin-bottom:8px;">
         <select id="readBook" class="reader-book-select" onchange="updateReadChapters()" aria-label="Book"></select>
         <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
         <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
@@ -4834,6 +4838,8 @@ async function searchOfflineIndexedDB(query, ver) {
             if (key.startsWith(`apiBible_v3_${ver}_`)) {
               const parts = key.split("_"); bookId = BOOKS.find(x => x[3] === parts[3])?.[0]; chap = Number(parts[4]);
             }
+          } else if (ver === "KJVLITE" && key.startsWith("ch_v8_KJVLITE_")) {
+            const parts = key.split("_"); bookId = Number(parts[3]); chap = Number(parts[4]);
           } else if (key.startsWith(`ch_${ver}_`)) {
             const parts = key.split("_"); bookId = Number(parts[2]); chap = Number(parts[3]);
           }
@@ -4855,7 +4861,7 @@ async function searchBible() {
   if (!query) return;
   resBox.innerHTML = "<p style='color:var(--text-muted);font-size:0.8rem;'>Searching Bible...</p>";
   const activeVer = getVersion(), localMatches = await searchOfflineIndexedDB(query, activeVer);
-  if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR")) {
+  if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR" || activeVer === "KJVLITE")) {
     resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer}:`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`));
     return;
   }
