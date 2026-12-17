@@ -3577,9 +3577,103 @@ function apiBibleAttributionMarkup(verses) {
   const copyright = (verses || []).find(v => v.apiBibleCopyright)?.apiBibleCopyright;
   return copyright ? `<div class="api-bible-attribution">${escapeHtml(copyright)} <a href="#" onclick="openAboutPage();return false;">Copyright details</a> · <a href="https://api.bible" target="_blank" rel="noopener noreferrer">API.Bible</a></div>` : "";
 }
-async function fetchApiBibleChapter(ver, usfm, chapNum) {
+function apiBibleAlignmentTokens(text) {
+  const matches = Array.from(String(text || "").matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu));
+  return matches.map(match => ({
+    key: match[0].toLowerCase().replace(/’/g, "'"),
+    start: match.index,
+    end: match.index + match[0].length
+  }));
+}
+function splitApiBibleMsgGroupsWithReference(groups, referenceRows) {
+  const referenceByVerse = new Map();
+  (Array.isArray(referenceRows) ? referenceRows : []).forEach(row => {
+    const verse = Number(row?.verse);
+    if (!Number.isInteger(verse) || verse < 1) return;
+    const holder = document.createElement("div");
+    holder.innerHTML = String(row?.text || "");
+    const text = (holder.textContent || "").replace(/\s+/g, " ").trim();
+    if (text) referenceByVerse.set(verse, text);
+  });
+  return (groups || []).flatMap(group => {
+    const first = Number(group.verse);
+    const last = Number(group.verseEnd || group.verse);
+    const refs = [];
+    for (let verse = first; verse <= last; verse++) {
+      const text = referenceByVerse.get(verse);
+      if (text) refs.push({ verse, text });
+    }
+    if (refs.length < 2 || refs.length !== last - first + 1) return [group];
+    const targetTokens = apiBibleAlignmentTokens(group.text);
+    const referenceTokens = [];
+    const referenceTokenCounts = new Map();
+    refs.forEach(ref => {
+      const tokens = apiBibleAlignmentTokens(ref.text);
+      referenceTokenCounts.set(ref.verse, tokens.length);
+      tokens.forEach(token => referenceTokens.push({ key: token.key, verse: ref.verse }));
+    });
+    if (!targetTokens.length || !referenceTokens.length || referenceTokens.length * targetTokens.length > 90000) return [group];
+
+    const rows = Array.from({ length: referenceTokens.length + 1 }, () => new Uint16Array(targetTokens.length + 1));
+    for (let i = 1; i <= referenceTokens.length; i++) {
+      for (let j = 1; j <= targetTokens.length; j++) {
+        rows[i][j] = referenceTokens[i - 1].key === targetTokens[j - 1].key
+          ? rows[i - 1][j - 1] + 1
+          : Math.max(rows[i - 1][j], rows[i][j - 1]);
+      }
+    }
+    const matched = new Map(refs.map(ref => [ref.verse, []]));
+    let i = referenceTokens.length, j = targetTokens.length, matchCount = 0;
+    while (i > 0 && j > 0) {
+      if (referenceTokens[i - 1].key === targetTokens[j - 1].key) {
+        matched.get(referenceTokens[i - 1].verse).push(j - 1);
+        matchCount++;
+        i--; j--;
+      } else if (rows[i - 1][j] >= rows[i][j - 1]) i--;
+      else j--;
+    }
+    matched.forEach(indices => indices.reverse());
+    const coverage = matchCount / referenceTokens.length;
+    const everyVerseAligns = refs.every(ref => {
+      const total = referenceTokenCounts.get(ref.verse) || 0;
+      return total > 0 && matched.get(ref.verse).length / total >= 0.35;
+    });
+    if (coverage < 0.58 || !everyVerseAligns) return [group];
+
+    const starts = [0];
+    for (let k = 1; k < refs.length; k++) {
+      const previous = matched.get(refs[k - 1].verse);
+      const next = matched.get(refs[k].verse);
+      const previousEnd = previous[previous.length - 1];
+      const nextStart = next[0];
+      const boundary = Math.max(previousEnd + 1, Math.min(nextStart, Math.round((previousEnd + nextStart + 1) / 2)));
+      if (boundary <= starts[starts.length - 1] || boundary >= targetTokens.length) return [group];
+      starts.push(boundary);
+    }
+
+    const split = refs.map((ref, index) => {
+      const from = index === 0 ? 0 : targetTokens[starts[index]].start;
+      const to = index === refs.length - 1 ? group.text.length : targetTokens[starts[index + 1]].start;
+      const text = group.text.slice(from, to).trim();
+      if (!text) return null;
+      return {
+        ...group,
+        verse: ref.verse,
+        verseLabel: String(ref.verse),
+        verseEnd: ref.verse,
+        text,
+        html: escapeHtml(text),
+        paragraphStart: index === 0 ? !!group.paragraphStart : false,
+        sectionHeading: index === 0 ? (group.sectionHeading || "") : ""
+      };
+    });
+    return split.every(Boolean) ? split : [group];
+  });
+}
+
+async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
   const config=API_BIBLE_TRANSLATIONS[ver]; if(!config) return null;
-  const key=`apiBible_v4_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
+  const key=`apiBible_v5_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
   const cached=await idbGet("chapters",key), fetchedAt=Number(await idbGet("meta",timeKey)||0), age=fetchedAt?Date.now()-fetchedAt:Infinity;
   if(Array.isArray(cached)&&cached.length&&age<=API_BIBLE_CACHE_FRESH_MS){reportApiBibleFums(cached[0].apiBibleFumsToken);return cached;}
   if(navigator.onLine===false){
@@ -3593,8 +3687,19 @@ async function fetchApiBibleChapter(ver, usfm, chapNum) {
       const response=await fetchWithTimeout(url.toString(),15000);
       if(!response.ok) throw new Error("API.Bible gateway HTTP "+response.status);
       const result=await response.json(), data=result.data||{};
-      const verses=parseApiBibleChapter(data.content,data.copyright,result.meta?.fumsToken);
+      let verses=parseApiBibleChapter(data.content,data.copyright,result.meta?.fumsToken);
       if(!verses.length) throw new Error("No readable verse markers in API.Bible response.");
+      if (ver === "MSG") {
+        try {
+          const referenceResponse = await fetchWithTimeout(`https://bolls.life/get-text/MSG/${bookId}/${chapNum}/`, 12000);
+          if (referenceResponse.ok) {
+            const referenceRows = await referenceResponse.json();
+            verses = splitApiBibleMsgGroupsWithReference(verses, referenceRows);
+          }
+        } catch (alignmentError) {
+          console.warn("MSG verse-boundary reference unavailable; keeping API.Bible grouped spans.", alignmentError);
+        }
+      }
       await idbSet("chapters",key,verses); await idbSet("meta",timeKey,Date.now()); return verses;
     })().finally(()=>API_BIBLE_PENDING.delete(key));
     API_BIBLE_PENDING.set(key,request);
@@ -3608,7 +3713,7 @@ async function fetchApiBibleChapter(ver, usfm, chapNum) {
 
 async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
-  if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum);
+  if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
   // v4 invalidates earlier verse-only chapter caches so they cannot suppress
   // the new structured heading and paragraph metadata.
   const key = `ch_v7_${ver}_${bookId}_${chapNum}`;
