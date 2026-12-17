@@ -3981,7 +3981,7 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   // v2 stores explicit verse anchors so Deep Study can link commentary precisely.
   const cKey = `comm_v2_${slug}_${usfm}_${chapNum}`;
   const cached = await idbGet("commentaries", cKey);
-  if (Array.isArray(cached) && cached.length > 0) return cached;
+  if (Array.isArray(cached)) return cached;
   let lastErr = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
