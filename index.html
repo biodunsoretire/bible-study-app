@@ -4741,9 +4741,9 @@ function openAppSelectPicker(selectEl) {
     button.addEventListener("click", () => {
       if (!activeAppSelect || option.disabled) return;
       const target = activeAppSelect;
+      closeAppSelectPicker();
       target.value = option.value;
       target.dispatchEvent(new Event("change", { bubbles:true }));
-      closeAppSelectPicker();
     });
     list.appendChild(button);
   });
