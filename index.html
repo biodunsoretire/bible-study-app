@@ -3490,15 +3490,31 @@ function syncVersionSelects(ver) {
 }
 function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
 function stripTags(html) { const tmp = document.createElement("div"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; }
+function cleanKJVFootnoteText(value) {
+  // KJV source sometimes double-escapes inline tags such as &lt;sup&gt;.
+  // Decode entities, then parse the resulting markup so tags never appear to readers.
+  let decoded = String(value || "");
+  for (let i = 0; i < 3; i++) {
+    const textarea = document.createElement("textarea");
+    textarea.innerHTML = decoded;
+    const next = textarea.value;
+    if (next === decoded) break;
+    decoded = next;
+  }
+  const container = document.createElement("div");
+  container.innerHTML = decoded;
+  return (container.textContent || container.innerText || decoded)
+    .replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
+}
 function extractKJVFootnotes(value) {
   let source = String(value || ""); const notes = [];
-  source = source.replace(/<(?:RF|FI|FR|FO)\b[^>]*>([\s\S]*?)<\/(?:RF|FI|FR|FO)>/gi, (_, note) => { const t=stripTags(note).replace(/\s+/g," ").trim(); if(t) notes.push(t); return " "; });
+  source = source.replace(/<(?:RF|FI|FR|FO)\b[^>]*>([\s\S]*?)<\/(?:RF|FI|FR|FO)>/gi, (_, note) => { const t=cleanKJVFootnoteText(note); if(t) notes.push(t); return " "; });
   // The marginal word(s) can appear BEFORE the "Heb."/"Or" marker.
   // A verse ends first; everything after that punctuation through the marker
   // and its explanation belongs to the footnote (e.g. "day. And the evening:
   // Heb. And the evening was...").
   source = source.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i, (_, endPunctuation, marginal) => {
-    const t = marginal.replace(/\s+/g, " ").trim();
+    const t = cleanKJVFootnoteText(marginal);
     if (t) notes.push(t);
     return endPunctuation;
   });
@@ -3919,7 +3935,7 @@ async function fetchChapter(bookName, chapNum, ver = getVersion(), options = {})
   if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
   const sourceVer = ver === "KJVLITE" ? "KJV" : ver;
   // v10 stores KJV Lite as plain text, independently of Strong's-enabled KJV.
-  const key = `ch_v13_${ver}_${bookId}_${chapNum}`;
+  const key = `ch_v14_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
   if (Array.isArray(cached) && cached.length > 0) {
     return ver === "KJVLITE" ? cached.map(v => { const text = cleanKJVLiteText(v.text); return { ...v, text, html: escapeHtml(text) }; }) : cached;
