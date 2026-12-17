@@ -464,10 +464,16 @@
     }
     select.reader-book-select {
       width:100%; min-width:0; max-width:100%;
-      font-size:.66rem !important; padding:5px 3px !important; letter-spacing:-.035em;
+      font-size:.72rem !important; padding:5px 4px !important; letter-spacing:-.035em;
     }
-    .fs-mini-left #fsReadBook { max-width:145px; font-size:.63rem; letter-spacing:-.025em; }
-    .fs-mini-left #fsReadChap { max-width:76px; font-size:.66rem; }
+    .fs-mini-left select.fs-reader-mini-select {
+      height:30px; min-width:0; width:0; flex:1 1 0;
+      padding:4px 4px; border-radius:8px; font-size:.70rem;
+      line-height:1.2; box-sizing:border-box;
+    }
+    .fs-mini-left #fsReadBook { max-width:145px; }
+    .fs-mini-left #fsReadChap { max-width:68px; }
+    .fs-mini-left #fsReadVerse { max-width:58px; }
     select.fs-mini-chap {
       width: auto; max-width: 58px; padding: 4px 4px; border-radius: 8px;
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
@@ -545,9 +551,9 @@
       border: 1px solid var(--btn-sec-border);
     }
     .wheeler-grid { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 8px; margin-bottom: 10px; }
-    #readBook { min-width:76px; width:100%; }
-    #readChap { min-width:112px; width:100%; padding-left:7px; padding-right:18px; text-overflow:clip; font-size:0.76rem; }
-    #readVerseFrom { min-width:82px; width:100%; padding-left:6px; padding-right:16px; font-size:0.70rem; white-space:nowrap; }
+    #readBook { min-width:0; width:100%; }
+    #readChap { min-width:0; width:100%; padding-left:6px; padding-right:14px; text-overflow:clip; font-size:0.74rem; }
+    #readVerseFrom { min-width:0; width:100%; padding-left:5px; padding-right:12px; font-size:0.70rem; white-space:nowrap; }
     #highlightRangeEnd { min-width:78px; }
 
 
@@ -860,16 +866,16 @@
     .scripture:not(.paragraph-mode) .scripture-paragraph { display:contents; }
     .scripture.paragraph-mode .verse-p .verse-num {
       display:inline-block !important;
-      position:static !important;
-      top:auto !important;
-      vertical-align:super;
-      line-height:0;
+      position:relative !important;
+      top:0 !important;
+      vertical-align:baseline !important;
+      line-height:1 !important;
       font-size:.68em;
       margin-right:3px;
       color:var(--gold-glow);
       font-weight:800;
       white-space:nowrap;
-      transform:none !important;
+      transform:translateY(-.38em) !important;
     }
     .scripture.paragraph-mode .verse-p.selected-verse,
     .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
@@ -1465,9 +1471,9 @@
   <div id="view-reader" class="card">
     <div class="fs-mini-hud">
       <div class="fs-mini-left">
-        <select id="fsReadBook" class="fs-mini-nav" onchange="onFsReadBookChange(this.value)" aria-label="Book"></select>
-        <select id="fsReadChap" class="fs-mini-chap" onchange="onFsReadChapChange(this.value)" aria-label="Chapter"></select>
-        <select id="fsReadVerse" class="fs-mini-verse" onchange="onFsReadVerseChange(this.value)" aria-label="Verse"></select>
+        <select id="fsReadBook" class="fs-mini-nav fs-reader-mini-select" onchange="onFsReadBookChange(this.value)" aria-label="Book"></select>
+        <select id="fsReadChap" class="fs-mini-chap fs-reader-mini-select" onchange="onFsReadChapChange(this.value)" aria-label="Chapter"></select>
+        <select id="fsReadVerse" class="fs-mini-verse fs-reader-mini-select" onchange="onFsReadVerseChange(this.value)" aria-label="Verse"></select>
       </div>
       <div class="fs-mini-right">
         <button class="fs-mini-ico-btn" onclick="playReaderFullChapterAudio()" title="Play Chapter Audio" aria-label="Play">
@@ -1507,7 +1513,7 @@
     </div>
 
     <div id="navMode-dropdown">
-      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,.78fr);gap:5px;margin-bottom:8px;">
+      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,.82fr);gap:5px;margin-bottom:8px;">
         <select id="readBook" class="reader-book-select" onchange="updateReadChapters()" aria-label="Book"></select>
         <select id="readChap" onchange="loadReadChapter()" aria-label="Chapter"></select>
         <select id="readVerseFrom" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
@@ -2512,7 +2518,7 @@ function syncFsMiniHudControls() {
   }
   if (fsRVerse) {
     const verseRows = currentLoadedVerses || [];
-    fsRVerse.innerHTML = verseRows.map(v => `<option value="${v.verse}">${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+    fsRVerse.innerHTML = verseRows.map(v => `<option value="${v.verse}">v${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
     if (verseRows.length) fsRVerse.value = verseRows.some(v => String(v.verse) === rVerse) ? rVerse : String(verseRows[0].verse);
   }
   const fsPlanSel = document.getElementById("fsPlanJumpSelect");
@@ -3211,7 +3217,7 @@ async function loadNextReaderTtsChapter(session, continueSpeaking) {
     chapEl.innerHTML = Array.from({length:getBookMeta(nextBook)[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join("");
     chapEl.value = String(nextChap);
     currentLoadedVerses = verses; selectedReaderVerse = verses[0].verse;
-    document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">Verse ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+    document.getElementById("readVerseFrom").innerHTML = verses.map(v=>`<option value="${v.verse}">v${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
     document.getElementById("readVerseFrom").value = String(selectedReaderVerse);
     syncRangeEndOptions(); renderVerses(verses);
     ttsQueue = verses; ttsIndex = 0;
@@ -4645,7 +4651,7 @@ async function loadReadChapter(preserveOpts = null) {
   currentLoadedVerses = verses;
   const maxVerse = verses[verses.length - 1].verse;
   const minVerse = verses[0].verse;
-  const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
+  const vOpts = verses.map(v => `<option value="${v.verse}">v${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
   const fromSelect = document.getElementById("readVerseFrom");
   fromSelect.innerHTML = vOpts;
   const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
