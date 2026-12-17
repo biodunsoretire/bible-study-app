@@ -864,14 +864,15 @@
       background:transparent; line-height:inherit; vertical-align:baseline; white-space:normal;
     }
     .scripture.paragraph-mode .verse-p::after { content:" "; white-space:pre; }
-    .scripture.paragraph-mode .verse-p .verse-num { display:inline-block !important; }
     .scripture:not(.paragraph-mode) .verse-p { display:block !important; }
     .scripture:not(.paragraph-mode) .scripture-paragraph { display:contents; }
-    .scripture .verse-p .verse-num {
-      display:inline-block !important; position:static !important; top:auto !important;
-      vertical-align:super !important; line-height:1 !important; font-size:.68em;
-      margin:0 3px 0 0; color:var(--gold-glow); font-weight:800;
-      white-space:nowrap; transform:none !important; font-variant-numeric:tabular-nums;
+    #readScripture .verse-p > sup.verse-num {
+      display:inline !important; position:static !important;
+      vertical-align:super !important; line-height:0 !important;
+      font-size:.68em !important; margin:0 3px 0 0; padding:0;
+      color:var(--gold-glow); font-weight:800; white-space:nowrap;
+      top:auto !important; bottom:auto !important; transform:none !important;
+      font-variant-numeric:tabular-nums;
     }
     .scripture.paragraph-mode .verse-p.selected-verse,
     .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
@@ -4653,6 +4654,13 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   syncFsMiniHudControls();
   const box = document.getElementById("readScripture");
   if (!preserveOpts?.silentLoad) box.innerHTML = "<p style='color:var(--text-muted);'>Loading chapter...</p>";
+  if (openVersePicker) {
+    const versePicker = document.getElementById(pickerId);
+    if (versePicker) {
+      versePicker.innerHTML = '<option value="">Loading verses…</option>';
+      openReaderSelectPicker(versePicker);
+    }
+  }
   const verses = await fetchChapter(b, c);
   if (!verses || verses.length === 0) {
     currentLoadedVerses = [];
@@ -4714,7 +4722,7 @@ function renderVerses(list) {
     } else if (v.paragraphStart && index > 0) flushParagraph();
     const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
     const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
+    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><sup class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</sup>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
     paragraph.push(verseHtml);
     if (!paragraphMode) { flushParagraph(); }
   });
