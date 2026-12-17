@@ -2090,14 +2090,14 @@
 
       <div id="offlineResourceList">
         <div class="offline-group-title">Bible translations</div>
-        <div class="offline-resource" data-resource-id="KJV"><div class="offline-resource-copy"><span class="offline-resource-name">KJV · King James Version</span><span class="offline-resource-note">Complete Bible, including KJV Lite reading data and Strong's display source.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('KJV',()=>downloadFullEnglishOffline('KJV'))">Download full Bible</button></div>
+        <div class="offline-resource" data-resource-id="KJV"><div class="offline-resource-copy"><span class="offline-resource-name">KJV · King James Version</span><span class="offline-resource-note">Complete King James Version with Strong's numbers.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('KJV',()=>downloadFullEnglishOffline('KJV'))">Download full Bible</button></div>
         <div class="offline-resource" data-resource-id="BSB"><div class="offline-resource-copy"><span class="offline-resource-name">BSB · Berean Standard Bible</span><span class="offline-resource-note">Complete Bible for offline reading.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('BSB',()=>downloadFullEnglishOffline('BSB'))">Download full Bible</button></div>
         <div class="offline-resource" data-resource-id="YOR"><div class="offline-resource-copy"><span class="offline-resource-name">Bíbélì Mímọ́ · Yoruba</span><span class="offline-resource-note">All 66 books and 1,189 chapters.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('YOR',downloadFullYorubaOffline)">Download full Bible</button></div>
 
         <div class="offline-group-title">Bible editions with chapter caching</div>
-        <div class="offline-resource" data-resource-id="API_BIBLE"><div class="offline-resource-copy"><span class="offline-resource-name">NLT · New Living Translation</span><span class="offline-resource-note">Opened chapters are cached automatically for offline reading; complete-book download is not enabled under current permissions. Cache refresh is required within 30 days.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
-        <div class="offline-resource" data-resource-id="API_BIBLE"><div class="offline-resource-copy"><span class="offline-resource-name">AMP · Amplified Bible</span><span class="offline-resource-note">Opened chapters are cached automatically. Complete-book downloads and audio require additional publisher permissions.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
-        <div class="offline-resource" data-resource-id="API_BIBLE"><div class="offline-resource-copy"><span class="offline-resource-name">MSG · The Message</span><span class="offline-resource-note">Opened chapters are cached automatically for offline reading; complete-book download is not enabled under current permissions.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
+        <div class="offline-resource" data-resource-id="NLT"><div class="offline-resource-copy"><span class="offline-resource-name">NLT · New Living Translation</span><span class="offline-resource-note">Opened chapters are cached automatically for offline reading; complete-book download is not enabled under current permissions. Cache refresh is required within 30 days.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
+        <div class="offline-resource" data-resource-id="AMP"><div class="offline-resource-copy"><span class="offline-resource-name">AMP · Amplified Bible</span><span class="offline-resource-note">Opened chapters are cached automatically. Complete-book downloads and audio require additional publisher permissions.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
+        <div class="offline-resource" data-resource-id="MSG"><div class="offline-resource-copy"><span class="offline-resource-name">MSG · The Message</span><span class="offline-resource-note">Opened chapters are cached automatically for offline reading; complete-book download is not enabled under current permissions.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
         <div class="offline-resource" data-resource-id="OYCB"><div class="offline-resource-copy"><span class="offline-resource-name">OYCB · Open Yoruba Contemporary Bible</span><span class="offline-resource-note">Chapters are loaded and cached as you read. A complete-book download is not currently offered.</span><span class="offline-resource-state">Chapter caching when opened</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
 
         <div class="offline-group-title">Commentaries</div>
@@ -4031,6 +4031,8 @@ async function isOfflineResourceComplete(id) {
   if (id === "WEBSTER") return "abcdefghijklmnopqrstuvwxyz".split("").every(letter => keys.includes(`webster_1828_${letter}`));
   if (id === "SMITH") return "abcdefghijklmnopqrstuvw yz".replace(/\s/g,"").split("").every(letter => keys.includes(`smith_dict_${letter}`));
   if (id === "CORE") { const data = await idbGet("meta","offline_ref"); return !!data && Object.keys(data).length >= 20; }
+  if (id === "NLT" || id === "AMP" || id === "MSG") return countPrefix(`apiBible_v8_${id}_`);
+  if (id === "OYCB") return countPrefix("ch_v10_OYCB_");
   return false;
 }
 let offlineDownloadLocks = new Set();
@@ -4051,7 +4053,17 @@ async function refreshOfflineStatus() {
   let saved = 0;
   for (const row of rows) {
     const id = row.dataset.resourceId, button = row.querySelector("button"), state = row.querySelector(".offline-resource-state");
-    if (!button || !state || id === "API_BIBLE" || id === "OYCB") continue;
+    if (!button || !state) continue;
+    if (["NLT","AMP","MSG","OYCB"].includes(id)) {
+      const keys = await idbGetAllKeys("chapters");
+      const prefix = id === "OYCB" ? "ch_v10_OYCB_" : `apiBible_v8_${id}_`;
+      const cachedCount = keys.filter(key => String(key).startsWith(prefix)).length;
+      state.textContent = cachedCount ? `${cachedCount} chapter${cachedCount === 1 ? "" : "s"} cached on this device` : "No chapters cached yet";
+      state.classList.toggle("is-saved",cachedCount > 0);
+      button.textContent = "Auto-cache";
+      button.disabled = true;
+      continue;
+    }
     if (id === "CORE") {
       const complete = await isOfflineResourceComplete("CORE");
       state.textContent = complete ? "✓ Saved on this device" : "Included with Strong's download";
