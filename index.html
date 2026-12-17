@@ -463,22 +463,18 @@
       color: var(--text-light); font-weight: 700; font-size: 0.7rem; min-width: 0;
     }
     select.reader-book-select {
-      width:100%; min-width:0; max-width:100%;
-      font-size:.72rem !important; padding:5px 4px !important; letter-spacing:-.035em;
+      width:100%; min-width:0; max-width:100%; box-sizing:border-box;
+      font-size:.74rem !important; padding:5px 4px !important; letter-spacing:-.02em;
     }
-    .fs-mini-left select.fs-reader-mini-select {
-      height:30px; min-width:0; width:0; flex:1 1 0;
-      padding:4px 4px; border-radius:8px; font-size:.70rem;
-      line-height:1.2; box-sizing:border-box;
+    .fs-mini-left #fsReadBook { flex:1 1 0; width:100%; min-width:0; max-width:150px; font-size:.72rem; letter-spacing:-.02em; }
+    .fs-mini-left #fsReadChap { flex:0 0 64px; width:64px; max-width:64px; font-size:.7rem; }
+    select.fs-mini-chap, select.fs-mini-verse {
+      flex:0 0 64px; width:64px; min-width:64px; max-width:64px;
+      box-sizing:border-box; padding:4px 4px; border-radius:8px;
+      border:1px solid var(--btn-sec-border); background:var(--input-bg);
+      color:var(--gold-glow); font-weight:700; font-size:.7rem;
     }
-    .fs-mini-left #fsReadBook { max-width:145px; }
-    .fs-mini-left #fsReadChap { max-width:68px; }
-    .fs-mini-left #fsReadVerse { max-width:58px; }
-    select.fs-mini-chap {
-      width: auto; max-width: 58px; padding: 4px 4px; border-radius: 8px;
-      border: 1px solid var(--btn-sec-border); background: var(--input-bg);
-      color: var(--gold-glow); font-weight: 700; font-size: 0.7rem; flex-shrink: 0;
-    }
+    select.fs-mini-verse { flex-basis:58px; width:58px; min-width:58px; max-width:58px; }
     input.fs-mini-search {
       flex: 1; min-width: 0; padding: 4px 6px; border-radius: 8px;
       border: 1px solid var(--btn-sec-border); background: var(--input-bg);
@@ -865,17 +861,14 @@
     .scripture:not(.paragraph-mode) .verse-p { display:block !important; }
     .scripture:not(.paragraph-mode) .scripture-paragraph { display:contents; }
     .scripture.paragraph-mode .verse-p .verse-num {
-      display:inline-block !important;
-      position:relative !important;
-      top:0 !important;
-      vertical-align:baseline !important;
-      line-height:1 !important;
-      font-size:.68em;
-      margin-right:3px;
-      color:var(--gold-glow);
-      font-weight:800;
-      white-space:nowrap;
-      transform:translateY(-.38em) !important;
+      display:inline !important; position:static !important; top:auto !important;
+      vertical-align:baseline !important; line-height:inherit !important; font-size:.68em;
+      margin-right:3px; color:var(--gold-glow); font-weight:800;
+      white-space:nowrap; transform:none !important;
+    }
+    .scripture.paragraph-mode .verse-p > sup.verse-num {
+      display:inline !important; position:static !important; vertical-align:super !important;
+      line-height:0 !important; font-size:.68em; margin-right:3px; top:auto !important;
     }
     .scripture.paragraph-mode .verse-p.selected-verse,
     .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
@@ -4171,7 +4164,7 @@ async function loadPlanDay(preserveOpts = null) {
       planMarkup += `<h4 class="scripture-section-heading">${escapeHtml(v.sectionHeading)}</h4>`;
       if (v.headingSource) planMarkup += `<small class="scripture-heading-source">${escapeHtml(v.headingSource)}</small>`;
     }
-    planMarkup += `<p id="pv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="selectPlanVerse(${v.verse})"><span class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</span>${v.html || escapeHtml(v.text)}</p>`;
+    planMarkup += `<p id="pv-${v.verse}" class="verse-p ${activeV === v.verse ? "selected-verse" : ""}" onclick="selectPlanVerse(${v.verse})"><sup class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</sup>${v.html || escapeHtml(v.text)}</p>`;
   });
   planMarkup += apiBibleAttributionMarkup(verses);
   box.innerHTML = planMarkup;
