@@ -2017,8 +2017,8 @@
 
     <div id="tool-commentary-controls">
       <div class="grid-2" style="margin-bottom:8px;">
-        <select id="toolBook" onchange="updateToolChapters()"></select>
-        <select id="toolChap" onchange="loadCurrentTool()"></select>
+        <select id="toolBook" onchange="onToolBookPicked()"></select>
+        <select id="toolChap" onchange="onToolChapterPicked()"></select>
       </div>
       <div class="grid-2" style="margin-bottom:10px;">
         <select id="toolSectionSelect" onchange="filterCommentarySection()">
@@ -5296,6 +5296,17 @@ async function jumpToPassage(book, chap, verse) {
   }
 }
 
+async function onToolBookPicked() {
+  updateToolChapters(false);
+  const chapterPicker = document.getElementById("toolChap");
+  if (chapterPicker) setTimeout(() => openAppSelectPicker(chapterPicker), 80);
+  await loadCurrentTool();
+}
+async function onToolChapterPicked() {
+  await loadCurrentTool();
+  const sectionPicker = document.getElementById("toolSectionSelect");
+  if (sectionPicker && sectionPicker.options.length > 1) setTimeout(() => openAppSelectPicker(sectionPicker), 80);
+}
 function updateToolChapters(reload = true) {
   const b = document.getElementById("toolBook").value, count = getBookMeta(b)[2];
   document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
