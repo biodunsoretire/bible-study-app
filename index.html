@@ -2654,7 +2654,7 @@ function pickWheelBook(name) {
   stopTts(); selectedReaderVerse=1;
   document.getElementById("readBook").value=name;
   const meta=getBookMeta(name), chap=document.getElementById("readChap");
-  chap.innerHTML=Array.from({length:meta[2]},(_,i)=>`<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  chap.innerHTML=Array.from({length:meta[2]},(_,i)=>`<option value="${i+1}">Ch. ${i+1}</option>`).join("");
   chap.value="1";
   renderWheelerControls(false);
   loadReadChapter({targetVerse:1,scrollTop:true});
