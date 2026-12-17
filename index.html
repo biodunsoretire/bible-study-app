@@ -2607,9 +2607,11 @@ function renderWheelerControls(repositionScroll = true) {
     `<div class="wheel-item ${ch === cNum ? "active" : ""}" data-chap="${ch}" onclick="pickWheelChap(${ch})">${ch}</div>`
   ).join("");
   const maxVerse = currentLoadedVerses?.length ? currentLoadedVerses[currentLoadedVerses.length-1].verse : 1;
-  vScroll.innerHTML = Array.from({length:maxVerse},(_,i)=>i+1).map(v =>
-    `<div class="wheel-item ${v === selectedV ? "active" : ""}" data-verse="${v}" onclick="pickWheelVerse(${v})">${v}</div>`
-  ).join("");
+  vScroll.innerHTML = (currentLoadedVerses?.length ? currentLoadedVerses : Array.from({length:maxVerse},(_,i)=>({verse:i+1}))).map(v => {
+    const verse = Number(v.verse);
+    const label = escapeHtml(v.verseLabel || String(verse));
+    return `<div class="wheel-item ${verse === selectedV ? "active" : ""}" data-verse="${verse}" onclick="pickWheelVerse(${verse})">${label}</div>`;
+  }).join("");
   if (repositionScroll) {
     suppressChapWheelSync = true;
     [["wheelBookScroll","book",bName],["wheelChapScroll","chap",String(cNum)],["wheelVerseScroll","verse",String(selectedV)]].forEach(([id,kind,value])=>{
@@ -4504,7 +4506,7 @@ async function loadReadChapter(preserveOpts = null) {
   currentLoadedVerses = verses;
   const maxVerse = verses[verses.length - 1].verse;
   const minVerse = verses[0].verse;
-  const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join("");
+  const vOpts = verses.map(v => `<option value="${v.verse}">Verse ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
   const fromSelect = document.getElementById("readVerseFrom");
   fromSelect.innerHTML = vOpts;
   const requestedVerse = preserveOpts?.targetVerse || selectedReaderVerse || minVerse;
@@ -4552,7 +4554,7 @@ function renderVerses(list) {
     } else if (v.paragraphStart && index > 0) flushParagraph();
     const hlClass = hlMap[String(v.verse)] ? `hl-${hlMap[String(v.verse)]}` : "";
     const selClass = v.verse === selectedReaderVerse ? "selected-verse" : "";
-    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${v.verse}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
+    const verseHtml = `<span id="rv-${v.verse}" class="verse-p ${hlClass} ${selClass}" onclick="selectReaderVerse(${v.verse})"><span class="verse-num">${escapeHtml(v.verseLabel || String(v.verse))}</span>${linkifyWebsterWords(linkifyISBEEntities(v.html || escapeHtml(v.text)))}</span>`;
     paragraph.push(verseHtml);
     if (!paragraphMode) { flushParagraph(); }
   });
@@ -4576,7 +4578,7 @@ function syncRangeEndOptions() {
     const isPlay = id === "audioRangeEnd";
     const defaultLabel = id === "highlightRangeEnd" ? "Highlight" : (id === "copyRangeEnd" ? "Copy" : "");
     el.innerHTML = isPlay ? "" : `<option value="">${defaultLabel}</option>`;
-    el.insertAdjacentHTML("beforeend", options.map(v => `<option value="${v.verse}">Verse ${v.verse}</option>`).join(""));
+    el.insertAdjacentHTML("beforeend", options.map(v => `<option value="${v.verse}">Verse ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join(""));
     const fallback = options.length ? options[options.length - 1].verse : start;
     el.value = options.some(v => v.verse === previous) ? previous : (isPlay ? String(fallback) : "");
   });
