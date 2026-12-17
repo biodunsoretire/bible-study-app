@@ -3751,7 +3751,7 @@ function splitApiBibleMsgGroupsWithReference(groups, referenceRows) {
 
 async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
   const config=API_BIBLE_TRANSLATIONS[ver]; if(!config) return null;
-  const key=`apiBible_v7_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
+  const key=`apiBible_v8_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
   const cached=await idbGet("chapters",key), fetchedAt=Number(await idbGet("meta",timeKey)||0), age=fetchedAt?Date.now()-fetchedAt:Infinity;
   if(Array.isArray(cached)&&cached.length&&age<=API_BIBLE_CACHE_FRESH_MS){reportApiBibleFums(cached[0].apiBibleFumsToken);return cached;}
   if(navigator.onLine===false){
