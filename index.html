@@ -3577,7 +3577,8 @@ function cleanApiBibleVerseFragment(holder) {
   // Headings between verse markers must not remain inside the preceding verse.
   Array.from(holder.querySelectorAll("*")).forEach(el => {
     const classes = Array.from(el.classList || []);
-    if (classes.some(name => /^(s\\d*|ms|mr|r|d|sp|sr)$/.test(name))) el.remove();
+    const isSectionHeading = classes.some(name => /^(s\d*|ms|mr|r|d|sp|sr)$/.test(name));
+    if (isSectionHeading || /^H[1-6]$/.test(el.tagName)) el.remove();
   });
   // The verse is rendered inside an inline span; unwrap source block tags
   // to prevent the browser from detaching its verse number from its text.
