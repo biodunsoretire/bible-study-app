@@ -3673,7 +3673,7 @@ function splitApiBibleMsgGroupsWithReference(groups, referenceRows) {
 
 async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
   const config=API_BIBLE_TRANSLATIONS[ver]; if(!config) return null;
-  const key=`apiBible_v5_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
+  const key=`apiBible_v6_${ver}_${usfm}_${chapNum}`, timeKey=key+"_fetchedAt";
   const cached=await idbGet("chapters",key), fetchedAt=Number(await idbGet("meta",timeKey)||0), age=fetchedAt?Date.now()-fetchedAt:Infinity;
   if(Array.isArray(cached)&&cached.length&&age<=API_BIBLE_CACHE_FRESH_MS){reportApiBibleFums(cached[0].apiBibleFumsToken);return cached;}
   if(navigator.onLine===false){
@@ -3691,7 +3691,10 @@ async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
       if(!verses.length) throw new Error("No readable verse markers in API.Bible response.");
       if (ver === "MSG") {
         try {
-          const referenceResponse = await fetchWithTimeout(`https://bolls.life/get-text/MSG/${bookId}/${chapNum}/`, 12000);
+          const referenceUrl = new URL(API_BIBLE_GATEWAY + "/api/msg-reference");
+          referenceUrl.searchParams.set("bookId", String(bookId));
+          referenceUrl.searchParams.set("chapter", String(chapNum));
+          const referenceResponse = await fetchWithTimeout(referenceUrl.toString(), 12000);
           if (referenceResponse.ok) {
             const referenceRows = await referenceResponse.json();
             verses = splitApiBibleMsgGroupsWithReference(verses, referenceRows);
