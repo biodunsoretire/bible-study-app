@@ -2564,18 +2564,8 @@ function syncFsMiniHudControls() {
     fsTChap.value = tChap;
   }
 }
-function onFsReadBookChange(bookName) {
-  document.getElementById("readBook").value = bookName;
-  // updateReadChapters synchronizes and opens the full-view chapter picker.
-  updateReadChapters(null, true, "fsReadChap");
-}
-function onFsReadChapChange(chapNum) {
-  document.getElementById("readChap").value = chapNum;
-  selectedReaderVerse = 1;
-  // loadReadChapter opens the full-view verse picker before fetching the chapter.
-  // Do not resync here: that would replace its temporary loading option with stale verses.
-  loadReadChapter({ targetVerse: 1, scrollTop: true }, true, "fsReadVerse");
-}
+function onFsReadBookChange(bookName) { document.getElementById("readBook").value = bookName; updateReadChapters(null, true, "fsReadChap"); syncFsMiniHudControls(); }
+function onFsReadChapChange(chapNum) { document.getElementById("readChap").value = chapNum; selectedReaderVerse = 1; loadReadChapter({ targetVerse: 1, scrollTop: true }, true, "fsReadVerse"); syncFsMiniHudControls(); }
 function onFsReadVerseChange(verseNum) { selectReaderVerse(Number(verseNum)); }
 function onFsPlanJump(val) {
   if (val === "PREV_DAY") changePlanDay(-1);
@@ -3564,7 +3554,6 @@ function reportApiBibleFums(token) {
 function parseApiBibleChapter(content, copyright, fumsToken) {
   const doc = new DOMParser().parseFromString(String(content || ""), "text/html");
   const verses = [];
-  const parsedVerses = [];
   const markerSelector = "span.v[data-number], span.v[data-sid], span.v[data-eid], [data-number][data-sid], [data-number][data-eid]";
   const markers = Array.from(doc.body.querySelectorAll(markerSelector)).filter(el => !el.parentElement.closest(markerSelector));
   const emittedHeadingNodes = new WeakSet();
@@ -3609,12 +3598,6 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
       sectionHeading = (headingNode.textContent || "").trim();
     }
     const item = { verse: rangeInfo.start, verseLabel: rangeInfo.label, verseEnd: rangeInfo.end, text, html: holder.innerHTML.trim(), paragraphStart: index === 0 || currentBlock !== previousBlock, sectionHeading, headingSource: "", apiBibleCopyright: copyright || "", apiBibleFumsToken: fumsToken || "" };
-    parsedVerses.push(item);
-  });
-  // API.Bible may return verse marker elements in a non-numeric DOM order.
-  // Sort the extracted verse records before merging ranges or rendering them.
-  parsedVerses.sort((a, b) => a.verse - b.verse || a.verseEnd - b.verseEnd);
-  parsedVerses.forEach(item => {
     const previous = verses[verses.length - 1];
     if (previous && item.verse <= previous.verseEnd) {
       previous.verseEnd = Math.max(previous.verseEnd, item.verseEnd);
@@ -3770,13 +3753,10 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
   const sourceVer = ver === "KJVLITE" ? "KJV" : ver;
-  // v9 separates the plain KJV Lite cache from the Strong's-enabled KJV.
-  const key = `ch_v9_${ver}_${bookId}_${chapNum}`;
+  // v8 separates the plain KJV Lite cache from the Strong's-enabled KJV.
+  const key = `ch_v8_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
-  if (Array.isArray(cached) && cached.length > 0) {
-    // KJV Lite must never reuse cached Strong's-linked HTML from an older build.
-    return ver === "KJVLITE" ? cached.map(v => ({ ...v, html: escapeHtml(v.text) })) : cached;
-  }
+  if (Array.isArray(cached) && cached.length > 0) return cached;
   let clean = await loadBundledBibleChapter(sourceVer, usfm, chapNum);
   if (ver === "KJVLITE" && clean) clean = clean.map(v => ({ ...v, html: escapeHtml(v.text) }));
   if (ver === "YOR") {
@@ -3817,14 +3797,6 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     if (fallback?.id && !fallback.isFallback) clean = await fetchFromHelloAo(fallback.id, usfm, chapNum);
   }
   if (!clean?.length) return null;
-  if (ver === "KJVLITE") {
-    clean = clean.map(v => {
-      const plain = stripTags(String(v.text || "").replace(/<S\b[^>]*>.*?<\/S>/gi, ""))
-        .replace(/\[\[STRONG:[HG]\d+\]\]/gi, "")
-        .replace(/\s+/g, " ").trim();
-      return { ...v, text: plain, html: escapeHtml(plain) };
-    });
-  }
   const hasSectionHeadings = clean.some(v => String(v.sectionHeading || "").trim());
   const hasUsefulStructure = clean.some(v => v.sectionHeading || (v.paragraphStart && Number(v.verse) > 1));
   const needsStructure = sourceVer === "OYCB" ? false : (sourceVer === "KJV" ? !hasSectionHeadings : !hasUsefulStructure);
