@@ -860,21 +860,16 @@
     .scripture:not(.paragraph-mode) .scripture-paragraph { display:contents; }
     .scripture.paragraph-mode .verse-p .verse-num {
       display:inline-block !important;
-      position:relative;
-      top:-0.38em;
-      vertical-align:baseline;
-      line-height:1;
+      position:static !important;
+      top:auto !important;
+      vertical-align:super;
+      line-height:0;
       font-size:.68em;
-      margin-right:2px;
+      margin-right:3px;
       color:var(--gold-glow);
       font-weight:800;
       white-space:nowrap;
-    }
-    /* Keep the three persistently high verse markers aligned with their text. */
-    .scripture.paragraph-mode .verse-p#rv-3 .verse-num,
-    .scripture.paragraph-mode .verse-p#rv-4 .verse-num,
-    .scripture.paragraph-mode .verse-p#rv-9 .verse-num {
-      top:-0.12em;
+      transform:none !important;
     }
     .scripture.paragraph-mode .verse-p.selected-verse,
     .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
@@ -4686,7 +4681,7 @@ function renderVerses(list) {
   const c = Number(document.getElementById("readChap").value);
   const ver = getVersion();
   const hlMap = getChapterHighlights(b, c, ver);
-  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : ver;
+  const label = ver === "YOR" ? "Bíbélì Mímọ́" : ver === "OYCB" ? "Biblica® Open Yoruba Contemporary Bible™" : ver === "KJVLITE" ? "KJV Lite" : ver;
   const box = document.getElementById("readScripture");
   const paragraphMode = (localStorage.getItem("dw_scriptureLayout") || "verse") === "paragraph";
   box.classList.toggle("paragraph-mode", paragraphMode);
