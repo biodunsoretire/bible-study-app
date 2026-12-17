@@ -3817,6 +3817,14 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
     if (fallback?.id && !fallback.isFallback) clean = await fetchFromHelloAo(fallback.id, usfm, chapNum);
   }
   if (!clean?.length) return null;
+  if (ver === "KJVLITE") {
+    clean = clean.map(v => {
+      const plain = stripTags(String(v.text || "").replace(/<S\\b[^>]*>.*?<\\/S>/gi, ""))
+        .replace(/\\[\\[STRONG:[HG]\\d+\\]\\]/gi, "")
+        .replace(/\\s+/g, " ").trim();
+      return { ...v, text: plain, html: escapeHtml(plain) };
+    });
+  }
   const hasSectionHeadings = clean.some(v => String(v.sectionHeading || "").trim());
   const hasUsefulStructure = clean.some(v => v.sectionHeading || (v.paragraphStart && Number(v.verse) > 1));
   const needsStructure = sourceVer === "OYCB" ? false : (sourceVer === "KJV" ? !hasSectionHeadings : !hasUsefulStructure);
