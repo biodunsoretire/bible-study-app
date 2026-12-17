@@ -4041,6 +4041,12 @@ async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
   }
   throw lastErr || new Error("Failed to fetch commentary");
 }
+async function addPackBadge(label) {
+  const key = "offline_pack_badges";
+  const badges = (await idbGet("meta", key)) || [];
+  if (!badges.includes(label)) badges.push(label);
+  await idbSet("meta", key, badges);
+}
 async function idbGetAllKeys(storeName) {
   try {
     const db = await openOfflineDB();
