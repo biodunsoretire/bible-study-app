@@ -4752,11 +4752,13 @@ function openAppSelectPicker(selectEl) {
   if (selected && !isBook) selected.scrollIntoView({block:"nearest"});
 }
 function openReaderSelectPicker(selectEl) { openAppSelectPicker(selectEl); }
-document.addEventListener("pointerdown", function(event) {
+document.addEventListener("click", function(event) {
   const selectEl = event.target && event.target.closest ? event.target.closest("select") : null;
   if (!selectEl || selectEl.disabled) return;
   event.preventDefault();
   event.stopPropagation();
+  const modal = document.getElementById("appSelectPicker");
+  if (activeAppSelect === selectEl && modal && modal.style.display === "flex") return;
   openAppSelectPicker(selectEl);
 }, true);
 document.addEventListener("keydown", function(event) {
