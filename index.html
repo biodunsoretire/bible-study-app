@@ -2104,7 +2104,7 @@
       <h3 style="margin:20px 0 8px;color:var(--gold-glow);font-size:1rem;">2. Copyrighted Bible Editions</h3>
       <div class="tool-entry" style="border-color:rgba(217,168,78,.35);">
         <strong>AMP · NLT · MSG — Automatic Chapter Caching</strong>
-        <p style="font-size:.78rem;color:var(--text-muted);margin:5px 0 0;">These translations are supplied through API.Bible under the app’s active non-commercial access. Each chapter you open is cached automatically on this device for offline reading and refreshed within the provider’s 30-day limit. The current licence does not include complete Bible bulk downloads, so these editions do not have a “Download All” button.</p>
+        <p style="font-size:.78rem;color:var(--text-muted);margin:5px 0 0;">These translations are supplied through API.Bible under the app’s active access. Each chapter you open is cached automatically on this device for offline reading and must be refreshed within 30 days. Complete-book bulk downloads remain unavailable under the current permissions. Temporary in-app text-to-speech is available for NLT and MSG one chapter at a time; AMP audio requires separate written permission from The Lockman Foundation.</p>
       </div>
 
       <h3 style="margin:20px 0 8px;color:var(--gold-glow);font-size:1rem;">3. Public-Domain Study Library</h3>
@@ -3228,12 +3228,30 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
   if (!("speechSynthesis" in window)) { showToast("Text-to-Speech is not supported in this browser."); return; }
   if (!itemsList || !itemsList.length) return;
   const requestedVersion = forceEnglish ? "KJV" : getVersion();
-  if (!forceEnglish && API_BIBLE_TRANSLATIONS[requestedVersion]) {
+  const apiBibleTtsVersion = !forceEnglish && ["NLT", "MSG"].includes(requestedVersion);
+  if (!forceEnglish && API_BIBLE_TRANSLATIONS[requestedVersion] && !apiBibleTtsVersion) {
     stopTts();
-    showToast("Audio for AMP, NLT and MSG is disabled. API.Bible does not permit text-to-speech of copyrighted Scripture without prior written permission.");
+    showToast("AMP audio requires separate written permission from The Lockman Foundation. NLT and MSG support in-app temporary reading.");
     return;
   }
+  if (apiBibleTtsVersion) {
+    // API.Bible's current terms expressly permit ephemeral in-app TTS for
+    // Tyndale's NLT and The Message, limited to one chapter at a time.
+    if (context !== "reader") {
+      stopTts();
+      showToast("NLT and MSG audio is available in Bible Reader, one chapter at a time.");
+      return;
+    }
+    const loadedVerseNumbers = new Set((currentLoadedVerses || []).map(v => Number(v.verse)));
+    if (!currentLoadedVerses?.length || itemsList.length > currentLoadedVerses.length ||
+        !itemsList.every(item => loadedVerseNumbers.has(Number(item.verse)))) {
+      stopTts();
+      showToast("Please load the required NLT or MSG chapter in Bible Reader before listening.");
+      return;
+    }
+  }
   stopTts();
+  if (apiBibleTtsVersion) { readerContinuousActive = false; repeat = false; }
   const session=++ttsSessionId;
   ttsActiveContext=context; ttsQueue=itemsList; ttsIndex=0; ttsIsPaused=false; ttsRepeatActive=!!repeat;
   const ver=forceEnglish?"KJV":getVersion();
