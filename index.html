@@ -2564,8 +2564,18 @@ function syncFsMiniHudControls() {
     fsTChap.value = tChap;
   }
 }
-function onFsReadBookChange(bookName) { document.getElementById("readBook").value = bookName; updateReadChapters(null, true, "fsReadChap"); syncFsMiniHudControls(); }
-function onFsReadChapChange(chapNum) { document.getElementById("readChap").value = chapNum; selectedReaderVerse = 1; loadReadChapter({ targetVerse: 1, scrollTop: true }, true, "fsReadVerse"); syncFsMiniHudControls(); }
+function onFsReadBookChange(bookName) {
+  document.getElementById("readBook").value = bookName;
+  updateReadChapters(null, true, "fsReadChap");
+  syncFsMiniHudControls();
+}
+function onFsReadChapChange(chapNum) {
+  document.getElementById("readChap").value = chapNum;
+  selectedReaderVerse = 1;
+  // Open the full-view verse selector immediately, before the chapter fetch.
+  loadReadChapter({ targetVerse: 1, scrollTop: true }, true, "fsReadVerse");
+  syncFsMiniHudControls();
+}
 function onFsReadVerseChange(verseNum) { selectReaderVerse(Number(verseNum)); }
 function onFsPlanJump(val) {
   if (val === "PREV_DAY") changePlanDay(-1);
@@ -3554,6 +3564,7 @@ function reportApiBibleFums(token) {
 function parseApiBibleChapter(content, copyright, fumsToken) {
   const doc = new DOMParser().parseFromString(String(content || ""), "text/html");
   const verses = [];
+  const parsedVerses = [];
   const markerSelector = "span.v[data-number], span.v[data-sid], span.v[data-eid], [data-number][data-sid], [data-number][data-eid]";
   const markers = Array.from(doc.body.querySelectorAll(markerSelector)).filter(el => !el.parentElement.closest(markerSelector));
   const emittedHeadingNodes = new WeakSet();
@@ -3598,6 +3609,12 @@ function parseApiBibleChapter(content, copyright, fumsToken) {
       sectionHeading = (headingNode.textContent || "").trim();
     }
     const item = { verse: rangeInfo.start, verseLabel: rangeInfo.label, verseEnd: rangeInfo.end, text, html: holder.innerHTML.trim(), paragraphStart: index === 0 || currentBlock !== previousBlock, sectionHeading, headingSource: "", apiBibleCopyright: copyright || "", apiBibleFumsToken: fumsToken || "" };
+    parsedVerses.push(item);
+  });
+  // API.Bible may return verse marker elements in a non-numeric DOM order.
+  // Sort the extracted verse records before merging ranges or rendering them.
+  parsedVerses.sort((a, b) => a.verse - b.verse || a.verseEnd - b.verseEnd);
+  parsedVerses.forEach(item => {
     const previous = verses[verses.length - 1];
     if (previous && item.verse <= previous.verseEnd) {
       previous.verseEnd = Math.max(previous.verseEnd, item.verseEnd);
@@ -3754,9 +3771,12 @@ async function fetchChapter(bookName, chapNum, ver = getVersion()) {
   if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
   const sourceVer = ver === "KJVLITE" ? "KJV" : ver;
   // v8 separates the plain KJV Lite cache from the Strong's-enabled KJV.
-  const key = `ch_v8_${ver}_${bookId}_${chapNum}`;
+  const key = `ch_v9_${ver}_${bookId}_${chapNum}`;
   const cached = await idbGet("chapters", key);
-  if (Array.isArray(cached) && cached.length > 0) return cached;
+  if (Array.isArray(cached) && cached.length > 0) {
+    // KJV Lite must never reuse cached Strong's-linked HTML from an older build.
+    return ver === "KJVLITE" ? cached.map(v => ({ ...v, html: escapeHtml(v.text) })) : cached;
+  }
   let clean = await loadBundledBibleChapter(sourceVer, usfm, chapNum);
   if (ver === "KJVLITE" && clean) clean = clean.map(v => ({ ...v, html: escapeHtml(v.text) }));
   if (ver === "YOR") {
