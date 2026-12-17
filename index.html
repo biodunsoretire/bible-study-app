@@ -4725,11 +4725,10 @@ function openAppSelectPicker(selectEl) {
   const label = selectEl.getAttribute("aria-label") || selectEl.id.replace(/([A-Z])/g," $1").replace(/Select|read|fs/gi,"").trim();
   title.textContent = "Choose " + (label ? label.toLowerCase() : "an option");
   list.innerHTML = "";
-  const isBook = /book/i.test((selectEl.id || "") + " " + (selectEl.getAttribute("aria-label") || ""));
-  const isChapter = /chap/i.test((selectEl.id || "") + " " + (selectEl.getAttribute("aria-label") || ""));
-  list.classList.toggle("is-book-list", isBook);
-  if (!isBook) list.style.gridTemplateColumns = isChapter ? "repeat(4,minmax(0,1fr))" : "";
-  else list.style.gridTemplateColumns = "";
+  const identity = (selectEl.id || "") + " " + (selectEl.name || "") + " " + (selectEl.getAttribute("aria-label") || "");
+  const isNumberPicker = /chapter|chap|verse/i.test(identity);
+  list.classList.toggle("is-book-list", !isNumberPicker);
+  list.style.gridTemplateColumns = isNumberPicker ? "repeat(4,minmax(0,1fr))" : "";
   Array.from(selectEl.options).forEach((option) => {
     if (option.hidden) return;
     const button = document.createElement("button");
@@ -4749,23 +4748,31 @@ function openAppSelectPicker(selectEl) {
   });
   modal.style.display = "flex";
   const selected = list.querySelector(".is-selected");
-  if (selected && !isBook) selected.scrollIntoView({block:"nearest"});
+  if (selected && isNumberPicker) selected.scrollIntoView({block:"nearest"});
 }
 function openReaderSelectPicker(selectEl) { openAppSelectPicker(selectEl); }
-document.addEventListener("click", function(event) {
+
+/* Suppress the operating-system select popup before it can appear.
+   Open our own picker from the same early, cancelable pointer event. */
+document.addEventListener("pointerdown", function(event) {
   const selectEl = event.target && event.target.closest ? event.target.closest("select") : null;
   if (!selectEl || selectEl.disabled) return;
-  event.preventDefault();
-  event.stopPropagation();
-  const modal = document.getElementById("appSelectPicker");
-  if (activeAppSelect === selectEl && modal && modal.style.display === "flex") return;
+  if (event.cancelable) event.preventDefault();
+  event.stopImmediatePropagation();
   openAppSelectPicker(selectEl);
-}, true);
+}, {capture:true, passive:false});
+document.addEventListener("touchstart", function(event) {
+  const selectEl = event.target && event.target.closest ? event.target.closest("select") : null;
+  if (!selectEl || selectEl.disabled) return;
+  if (event.cancelable) event.preventDefault();
+  event.stopImmediatePropagation();
+  openAppSelectPicker(selectEl);
+}, {capture:true, passive:false});
 document.addEventListener("keydown", function(event) {
   const selectEl = event.target && event.target.closest ? event.target.closest("select") : null;
   if (!selectEl || selectEl.disabled || !["Enter"," ","ArrowDown"].includes(event.key)) return;
   event.preventDefault();
-  event.stopPropagation();
+  event.stopImmediatePropagation();
   openAppSelectPicker(selectEl);
 }, true);
 function openReaderVersePicker(loading = false) {
