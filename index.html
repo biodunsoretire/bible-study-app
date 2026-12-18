@@ -2110,6 +2110,7 @@
       <div id="offlineResourceList">
         <div class="offline-group-title">Bible translations</div>
         <div class="offline-resource" data-resource-id="KJV"><div class="offline-resource-copy"><span class="offline-resource-name">KJV · King James Version</span><span class="offline-resource-note">Complete King James Version with Strong's numbers.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('KJV',()=>downloadFullEnglishOffline('KJV'))">Download full Bible</button></div>
+        <div class="offline-resource" data-resource-id="WEY"><div class="offline-resource-copy"><span class="offline-resource-name">WEY · Weymouth New Testament in Modern Speech</span><span class="offline-resource-note">Public-domain historical English translation · New Testament (27 books, 260 chapters).</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('WEY',()=>downloadFullOpenBibleOffline('WEY'))">Download New Testament</button></div>
         <div class="offline-resource" data-resource-id="BSB"><div class="offline-resource-copy"><span class="offline-resource-name">BSB · Berean Standard Bible</span><span class="offline-resource-note">Complete Bible for offline reading.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('BSB',()=>downloadFullEnglishOffline('BSB'))">Download full Bible</button></div>
         <div class="offline-resource" data-resource-id="YOR"><div class="offline-resource-copy"><span class="offline-resource-name">Bíbélì Mímọ́ · Yoruba</span><span class="offline-resource-note">All 66 books and 1,189 chapters.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('YOR',downloadFullYorubaOffline)">Download full Bible</button></div>
 
@@ -2374,6 +2375,7 @@ const TRANSLATIONS = [
   ["AMP", "AMP (Amplified)"],
   ["MSG", "MSG (The Message)"],
   ["BSB", "BSB (Modern Clear)"],
+  ["WEY", "Weymouth New Testament in Modern Speech (NT only)"],
   ["IBO", "Open Igbo Contemporary Bible"],
   ["LSG", "Louis Segond 1910 (French)"],
   ["OST", "Ostervald (French)"],
@@ -3631,7 +3633,7 @@ async function loadBundledGzipJson(path) {
   } catch (e) { return null; }
 }
 async function loadBundledBibleChapter(ver, usfm, chapNum) {
-  if (!["KJV","BSB","OYCB","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(ver)) return null;
+  if (!["KJV","BSB","WEY","OYCB","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(ver)) return null;
   const pack = await loadBundledGzipJson(`bible/${ver}/${usfm}`);
   const rows = pack?.[String(chapNum)];
   if (!Array.isArray(rows) || !rows.length) return null;
@@ -4161,10 +4163,10 @@ async function idbGetAllKeys(storeName) {
   } catch (e) { return []; }
 }
 async function isOfflineResourceComplete(id) {
-  const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : ["KJV","BSB","YOR","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(id) ? "chapters" : "meta");
+  const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : ["KJV","BSB","WEY","YOR","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(id) ? "chapters" : "meta");
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
-  const scopedChapterTotals={IBO:1189,LSG:1189,OST:1189,BLI:1189,HAU:1189,HEB:929,GRK:260,LAT:1189};
+  const scopedChapterTotals={WEY:260,IBO:1189,LSG:1189,OST:1189,BLI:1189,HAU:1189,HEB:929,GRK:260,LAT:1189};
   if (scopedChapterTotals[id]) return countPrefix(`ch_v14_${id}_`) >= scopedChapterTotals[id];
   if (id === "YOR") {
     const yorChapters = new Set(keys.map(key => {
@@ -4262,8 +4264,8 @@ async function downloadFullEnglishOffline(verOverride = null) {
 }
 async function downloadFullOpenBibleOffline(ver) {
   const pBox=document.getElementById("offlineProgressBox"), pTxt=document.getElementById("offlineProgressText"), pFill=document.getElementById("offlineProgressFill");
-  const names={IBO:"Open Igbo Contemporary Bible",LSG:"Louis Segond 1910",OST:"Ostervald",BLI:"Bíblia Livre",HAU:"Biblica Open Hausa Contemporary Bible",HEB:"Westminster Leningrad Codex",GRK:"SBL Greek New Testament",LAT:"Clementine Vulgate"};
-  const scopedBooks=ver==="HEB"?BOOKS.slice(0,39):ver==="GRK"?BOOKS.slice(39):BOOKS;
+  const names={WEY:"Weymouth New Testament in Modern Speech",IBO:"Open Igbo Contemporary Bible",LSG:"Louis Segond 1910",OST:"Ostervald",BLI:"Bíblia Livre",HAU:"Biblica Open Hausa Contemporary Bible",HEB:"Westminster Leningrad Codex",GRK:"SBL Greek New Testament",LAT:"Clementine Vulgate"};
+  const scopedBooks=ver==="HEB"?BOOKS.slice(0,39):(["GRK","WEY"].includes(ver)?BOOKS.slice(39):BOOKS);
   const totalChapters=scopedBooks.reduce((sum,row)=>sum+row[2],0);
   pBox.style.display="block"; let done=0;
   try {
