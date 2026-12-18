@@ -4150,7 +4150,7 @@ async function idbGetAllKeys(storeName) {
   } catch (e) { return []; }
 }
 async function isOfflineResourceComplete(id) {
-  const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : id === "KJV" || id === "BSB" || id === "YOR" ? "chapters" : "meta");
+  const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : ["KJV","BSB","YOR","IBO","LSG","OST","BLI"].includes(id) ? "chapters" : "meta");
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
   if (["IBO","LSG","OST","BLI"].includes(id)) return countPrefix(`ch_v14_${id}_`) >= 1189;
