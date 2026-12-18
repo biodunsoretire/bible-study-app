@@ -2839,7 +2839,7 @@ function renderWheelerControls(repositionScroll = true) {
   const cScroll = document.getElementById("wheelChapScroll");
   const vScroll = document.getElementById("wheelVerseScroll");
   if (!bScroll || !cScroll || !vScroll) return;
-  bScroll.innerHTML = BOOKS.map(([, name, , abbr]) =>
+  bScroll.innerHTML = getActiveReaderBooks().map(([, name, , abbr]) =>
     `<div class="wheel-item ${name === bName ? "active" : ""}" data-book="${name}" onclick="pickWheelBook('${name}')">${abbr || name.slice(0,3)}</div>`
   ).join("");
   const maxChap = getBookMeta(bName)[2];
@@ -2863,7 +2863,7 @@ function renderWheelerControls(repositionScroll = true) {
   }
 }
 function pickWheelBook(name) {
-  if (!BOOKS.some(b=>b[1]===name)) return;
+  if (!getActiveReaderBooks().some(b=>b[1]===name)) return;
   stopTts(); selectedReaderVerse=1;
   document.getElementById("readBook").value=name;
   const meta=getBookMeta(name), chap=document.getElementById("readChap");
@@ -2920,7 +2920,7 @@ function onWheelScroll(kind) {
 function parseAndJumpPassageText(rawText) {
   const cleaned = String(rawText || "").replace(/\b(chapter|verse)\b/gi, " ").replace(/\s+/g, " ").trim();
   if (!cleaned) return false;
-  const sortedBooks = [...BOOKS].sort((a, b) => b[1].length - a[1].length);
+  const sortedBooks = [...getActiveReaderBooks()].sort((a, b) => b[1].length - a[1].length);
   const lower = cleaned.toLowerCase();
   for (const [, bName, maxChap] of sortedBooks) {
     const bLower = bName.toLowerCase();
@@ -3623,6 +3623,7 @@ function getBookMeta(name) {
   // Hebrew/English book structure used by the other translations.
   return getVersion()==="LXX" && row[3]==="PRO" ? [row[0],row[1],29,row[3]] : row;
 }
+function getActiveReaderBooks() { return getVersion()==="LXX" ? BOOKS.slice(0,39) : BOOKS; }
 function stripTags(html) { const tmp = document.createElement("div"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; }
 function cleanKJVFootnoteText(value) {
   // KJV source sometimes double-escapes inline tags such as &lt;sup&gt;.
@@ -4666,7 +4667,14 @@ async function onVersionChange(nextVer = null) {
   const readerAnchor = captureScrollAnchor("readScripture");
   // Rebuild the chapter selector for the newly selected edition. Swete's
   // Proverbs has 29 chapters, so clamp a prior 30/31 selection safely.
-  const readerBook=document.getElementById("readBook").value;
+  const readerBookSelect=document.getElementById("readBook");
+  const activeReaderBooks=getActiveReaderBooks();
+  if(!activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
+    readerBookSelect.innerHTML=activeReaderBooks.map(([,name])=>'<option value="'+name+'">'+name+'</option>').join("");
+    readerBookSelect.value=activeReaderBooks[0][1];
+    selectedReaderVerse=1;
+  }
+  const readerBook=readerBookSelect.value;
   const readerChapterCount=getBookMeta(readerBook)[2];
   const readerChapter=Math.max(1,Math.min(readerChapterCount,Number(document.getElementById("readChap").value)||1));
   document.getElementById("readChap").innerHTML=Array.from({length:readerChapterCount},(_,i)=>'<option value="'+(i+1)+'">Ch. '+(i+1)+'</option>').join("");
@@ -5391,7 +5399,8 @@ function getSelectedVerseRange(endId) {
 
 function stepReadChap(delta) {
   const bEl = document.getElementById("readBook"), cEl = document.getElementById("readChap");
-  const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = getBookMeta(bEl.value)[2];
+  const activeBooks=getActiveReaderBooks();
+  const bookIdx = activeBooks.findIndex(item => item[1] === bEl.value), maxChap = getBookMeta(bEl.value)[2];
   const nextChap = Number(cEl.value) + delta;
   selectedReaderVerse = 1;
   if (nextChap >= 1 && nextChap <= maxChap) {
@@ -5399,15 +5408,15 @@ function stepReadChap(delta) {
     if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
     loadReadChapter({ targetVerse: 1, scrollTop: true });
   } else if (nextChap < 1 && bookIdx > 0) {
-    const prevBook = BOOKS[bookIdx - 1];
+    const prevBook = activeBooks[bookIdx - 1];
     bEl.value = prevBook[1];
     const prevCount=getBookMeta(prevBook[1])[2];
     cEl.innerHTML = Array.from({ length: prevCount }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
     cEl.value = prevCount;
     if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
     loadReadChapter({ targetVerse: 1, scrollTop: true });
-  } else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) {
-    const nextBook = BOOKS[bookIdx + 1];
+  } else if (nextChap > maxChap && bookIdx < activeBooks.length - 1) {
+    const nextBook = activeBooks[bookIdx + 1];
     bEl.value = nextBook[1];
     const nextCount=getBookMeta(nextBook[1])[2];
     cEl.innerHTML = Array.from({ length: nextCount }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
