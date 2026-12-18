@@ -4138,7 +4138,13 @@ async function isOfflineResourceComplete(id) {
   const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : id === "KJV" || id === "BSB" || id === "YOR" ? "chapters" : "meta");
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
-  if (id === "YOR") return countPrefix("ch_v11_YOR_") >= 1189;
+  if (id === "YOR") {
+    const yorChapters = new Set(keys.map(key => {
+      const match = String(key).match(/^ch_v\\d+_YOR_(\\d+)_(\\d+)$/);
+      return match ? match[1] + "." + match[2] : null;
+    }).filter(Boolean));
+    return yorChapters.size >= 1189;
+  }
   if (id === "MH" || id === "JG") return countPrefix(`comm_v2_${id === "MH" ? "matthew-henry" : "john-gill"}_`) >= 1189;
   if (id === "STRONGS") { const data = await idbGet("meta","strongs_dict"); return !!data && Object.keys(data).length > 1000; }
   if (id === "ISBE") { const data = await idbGet("meta","isbe_articles_1915"); return Array.isArray(data) && data.length > 9000; }
@@ -5282,7 +5288,10 @@ async function searchOfflineIndexedDB(query, ver) {
         if (cursor) {
           const key = String(cursor.key);
           let bookId = null, chap = null;
-          if (key.startsWith(`ch_${packId}_`)) {
+          if (packId === "YOR" && /^ch_v\\d+_YOR_/.test(key)) {
+            const parts = key.split("_");
+            bookId = Number(parts[3]); chap = Number(parts[4]);
+          } else if (key.startsWith(`ch_${packId}_`)) {
             const parts = key.split("_");
             bookId = Number(parts[2]); chap = Number(parts[3]);
           }
