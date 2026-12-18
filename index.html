@@ -4009,6 +4009,8 @@ async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
 
 async function fetchChapter(bookName, chapNum, ver = getVersion(), options = {}) {
   const [bookId, , , usfm] = getBookMeta(bookName);
+  if (ver === "HEB" && bookId > 39) { showToast("The Hebrew Westminster Leningrad Codex contains the Old Testament only."); return null; }
+  if (ver === "GRK" && bookId <= 39) { showToast("The SBL Greek New Testament contains the New Testament only."); return null; }
   if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
   const sourceVer = ver === "KJVLITE" ? "KJV" : ver;
   // v10 stores KJV Lite as plain text, independently of Strong's-enabled KJV.
