@@ -1543,8 +1543,8 @@
     </div>
     <div class="theme-version-row">
       <div class="theme-dots" title="Display Theme" aria-label="Display Theme">
-        <div class="theme-dot dot-black active" id="th-black" onclick="setTheme('black')" title="Midnight Obsidian"></div>
-        <div class="theme-dot dot-white" id="th-white" onclick="setTheme('white')" title="Warm Parchment"></div>
+        <div class="theme-dot dot-white active" id="th-white" onclick="setTheme('white')" title="Warm Parchment"></div>
+        <div class="theme-dot dot-black" id="th-black" onclick="setTheme('black')" title="Midnight Obsidian"></div>
         <div class="theme-dot dot-gray" id="th-gray" onclick="setTheme('gray')" title="Slate Graphite"></div>
         <div class="theme-dot dot-sapphire" id="th-sapphire" onclick="setTheme('sapphire')" title="Sapphire Night"></div>
         <div class="theme-dot dot-olive" id="th-olive" onclick="setTheme('olive')" title="Olive Sanctuary"></div>
@@ -3499,7 +3499,7 @@ window.addEventListener("offline", updateNetBadge);
 
 let currentFontSize = Number(localStorage.getItem("dw_fontSize") || 1.04);
 let currentFontType = localStorage.getItem("dw_fontType") || "sans";
-let currentTheme = localStorage.getItem("dw_theme") || "black";
+let currentTheme = localStorage.getItem("dw_theme") || "white";
 const THEME_META_COLORS = {
   black: "#090c14", white: "#faf8f5", gray: "#23252b",
   sapphire: "#071324", olive: "#121811", rosewood: "#1b0d12"
