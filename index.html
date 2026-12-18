@@ -5390,13 +5390,23 @@ function linkifyHenryVerseRanges(value) {
   names.forEach(name=>{aliases.push(name);const short=name.replace(/^(\d)\s+/,"$1 ").split(" ").map((part,i)=>i===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");if(short.toLowerCase()!==name.toLowerCase())aliases.push(short);});
   const escaped=aliases.sort((x,y)=>y.length-x.length).map(x=>x.replace(/[.*+?^$()|[\]\\]/g,"\\$&")).join("|");
   const findBook=token=>BOOKS.find(b=>b[1].toLowerCase()===token.toLowerCase())||BOOKS.find(b=>b[1].toLowerCase().replace(/\s/g,"").startsWith(token.toLowerCase().replace(/[.\s]/g,"")));
-  const link=(label,book,chapter,start,end)=>'<a href="#" class="henry-kjv-link" onclick="event.preventDefault();event.stopImmediatePropagation();window.openHenryKjvPopup('+start+','+end+','+JSON.stringify(book)+','+chapter+')">'+label+'</a>';
+  const link=(label,book,chapter,start,end)=>'<a href="#" class="henry-kjv-link" data-book="'+escapeHtml(book)+'" data-chapter="'+chapter+'" data-start="'+start+'" data-end="'+end+'">'+label+'</a>';
   const explicit=new RegExp('\\b('+escaped+')\\.?\\s+(\\d{1,3}):(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?','gi');
   html=html.replace(explicit,(match,bk,ch,v1,ch2,v2)=>{const found=findBook(bk);if(!found)return match;return link(match,found[1],Number(ch),Number(v1),Number(v2||v1));});
   const relative=/\b(?:vv?|verses?|ver\.?)\s*\.?\s*(\d{1,3})(?:\s*(?:;?\s*through\s+|[-–—]\s*(?:through\s+)?)(?:vv?|verses?|ver\.?)?\s*\.?\s*(\d{1,3}))?\b/gi;
   html=html.replace(relative,(match,start,end)=>link(match,document.getElementById("toolBook")?.value||"Genesis",Number(document.getElementById("toolChap")?.value||1),Number(start),Number(end||start)));
   return html;
 }
+
+window.openHenryKjvPopup = openHenryKjvPopup;
+document.addEventListener("click", function(event) {
+  const link = event.target.closest && event.target.closest("a.henry-kjv-link");
+  if (!link) return;
+  event.preventDefault();
+  event.stopPropagation();
+  openHenryKjvPopup(Number(link.dataset.start), Number(link.dataset.end), link.dataset.book, Number(link.dataset.chapter));
+}, true);
+
 function renderCommentarySections() {
   const box = document.getElementById("toolContent"), sel = document.getElementById("toolSectionSelect").value, q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
   let list = currentCommentarySections;
