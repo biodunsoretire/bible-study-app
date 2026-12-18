@@ -2134,7 +2134,7 @@
         <div class="offline-resource" data-resource-id="IBO"><div class="offline-resource-copy"><span class="offline-resource-name">IBO · Open Igbo Contemporary Bible</span><span class="offline-resource-note">Complete Igbo Bible · CC BY-SA 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('IBO',()=>downloadFullOpenBibleOffline('IBO'))">Download full Bible</button></div>
         <div class="offline-resource" data-resource-id="HAU"><div class="offline-resource-copy"><span class="offline-resource-name">HAU · Biblica Open Hausa Contemporary Bible</span><span class="offline-resource-note">Complete 66-book Hausa Bible (2020) · CC BY-SA 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('HAU',()=>downloadFullOpenBibleOffline('HAU'))">Download full Bible</button></div>
         <div class="offline-group-title">Original biblical-language texts</div>
-        <div class="offline-resource" data-resource-id="LXX"><div class="offline-resource-copy"><span class="offline-resource-name">LXX · Swete Septuagint (Greek Old Testament)</span><span class="offline-resource-note">Ancient Greek Old Testament · CC BY-SA 4.0 · 38 books in the current app canon scope; Ecclesiastes is not supplied by this digital source.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LXX',()=>downloadFullOpenBibleOffline('LXX'))">Download Greek Old Testament</button></div>
+        <div class="offline-resource" data-resource-id="LXX"><div class="offline-resource-copy"><span class="offline-resource-name">LXX · Swete Septuagint (Greek Old Testament)</span><span class="offline-resource-note">Ancient Greek Old Testament · CC BY-SA 4.0 · 37 books in the current app canon scope; Ecclesiastes is absent and Proverbs is incomplete in this digital source.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LXX',()=>downloadFullOpenBibleOffline('LXX'))">Download Greek Old Testament</button></div>
         <div class="offline-resource" data-resource-id="HEB"><div class="offline-resource-copy"><span class="offline-resource-name">HEB · Westminster Leningrad Codex</span><span class="offline-resource-note">Hebrew Old Testament · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('HEB',()=>downloadFullOpenBibleOffline('HEB'))">Download Old Testament</button></div>
         <div class="offline-resource" data-resource-id="GRK"><div class="offline-resource-copy"><span class="offline-resource-name">GRK · SBL Greek New Testament</span><span class="offline-resource-note">Ancient Greek New Testament · CC BY 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('GRK',()=>downloadFullOpenBibleOffline('GRK'))">Download New Testament</button></div>
         <div class="offline-resource" data-resource-id="LAT"><div class="offline-resource-copy"><span class="offline-resource-name">LAT · Clementine Vulgate (1598)</span><span class="offline-resource-note">Latin Bible, 66-book app canon · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LAT',()=>downloadFullOpenBibleOffline('LAT'))">Download Latin Bible</button></div>
@@ -2384,7 +2384,7 @@ const TRANSLATIONS = [
   ["MSG", "MSG (The Message)"],
   ["BSB", "BSB (Modern Clear)"],
   ["WEY", "Weymouth New Testament in Modern Speech (NT only)"],
-  ["LXX", "Swete Septuagint · Greek Old Testament (38 books; Ecclesiastes unavailable)"],
+  ["LXX", "Swete Septuagint · Greek Old Testament (37 books; Ecclesiastes and Proverbs unavailable)"],
   ["IBO", "Open Igbo Contemporary Bible"],
   ["LSG", "Louis Segond 1910 (French)"],
   ["OST", "Ostervald (French)"],
@@ -4021,7 +4021,7 @@ async function fetchApiBibleChapter(ver, usfm, chapNum, bookId) {
 async function fetchChapter(bookName, chapNum, ver = getVersion(), options = {}) {
   const [bookId, , , usfm] = getBookMeta(bookName);
   if ((ver === "HEB" || ver === "LXX") && bookId > 39) { showToast(ver === "HEB" ? "The Hebrew Westminster Leningrad Codex contains the Old Testament only." : "The Swete Septuagint pack contains Old Testament books only."); return null; }
-  if (ver === "LXX" && usfm === "ECC") { showToast("Ecclesiastes is not present in the available Swete Septuagint digital source."); return null; }
+  if (ver === "LXX" && ["ECC","PRO"].includes(usfm)) { showToast(usfm === "ECC" ? "Ecclesiastes is not present in the available Swete Septuagint digital source." : "Proverbs is incomplete in the available Swete Septuagint digital source."); return null; }
   if (ver === "GRK" && bookId <= 39) { showToast("The SBL Greek New Testament contains the New Testament only."); return null; }
   if (API_BIBLE_TRANSLATIONS[ver]) return fetchApiBibleChapter(ver, usfm, chapNum, bookId);
   const sourceVer = ver === "KJVLITE" ? "KJV" : ver;
@@ -4176,7 +4176,7 @@ async function isOfflineResourceComplete(id) {
   const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : ["KJV","BSB","WEY","LXX","YOR","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(id) ? "chapters" : "meta");
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
-  const scopedChapterTotals={WEY:260,LXX:917,IBO:1189,LSG:1189,OST:1189,BLI:1189,HAU:1189,HEB:929,GRK:260,LAT:1189};
+  const scopedChapterTotals={WEY:260,LXX:886,IBO:1189,LSG:1189,OST:1189,BLI:1189,HAU:1189,HEB:929,GRK:260,LAT:1189};
   if (scopedChapterTotals[id]) return countPrefix(`ch_v14_${id}_`) >= scopedChapterTotals[id];
   if (id === "YOR") {
     const yorChapters = new Set(keys.map(key => {
@@ -4275,7 +4275,7 @@ async function downloadFullEnglishOffline(verOverride = null) {
 async function downloadFullOpenBibleOffline(ver) {
   const pBox=document.getElementById("offlineProgressBox"), pTxt=document.getElementById("offlineProgressText"), pFill=document.getElementById("offlineProgressFill");
   const names={WEY:"Weymouth New Testament in Modern Speech",LXX:"Swete Septuagint (Greek Old Testament)",IBO:"Open Igbo Contemporary Bible",LSG:"Louis Segond 1910",OST:"Ostervald",BLI:"Bíblia Livre",HAU:"Biblica Open Hausa Contemporary Bible",HEB:"Westminster Leningrad Codex",GRK:"SBL Greek New Testament",LAT:"Clementine Vulgate"};
-  const scopedBooks=(ver==="HEB"||ver==="LXX")?BOOKS.slice(0,39).filter(row=>row[3]!=="ECC"):((["GRK","WEY"].includes(ver))?BOOKS.slice(39):BOOKS);
+  const scopedBooks=(ver==="HEB"||ver==="LXX")?BOOKS.slice(0,39).filter(row=>row[3]!=="ECC"&&row[3]!=="PRO"):((["GRK","WEY"].includes(ver))?BOOKS.slice(39):BOOKS);
   const totalChapters=scopedBooks.reduce((sum,row)=>sum+row[2],0);
   pBox.style.display="block"; let done=0;
   try {
