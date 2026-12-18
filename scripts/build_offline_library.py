@@ -606,7 +606,7 @@ def main():
         build_usfm_translation(translation)
     manifest = {
         "schemaVersion": 1,
-        "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, CCEL and eBible.org",
+        "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, CCEL, eBible.org and Open Greek and Latin / First1KGreek",
         "bibles": ["KJV", "BSB", "WEY", "LXX", "OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"],
         "commentaries": ["john-gill", "matthew-henry"],
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
