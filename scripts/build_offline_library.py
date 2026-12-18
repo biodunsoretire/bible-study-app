@@ -532,7 +532,7 @@ LXX_SWETE_BOOKS = [
     ("HAB", "43.Habacuc.txt"), ("ZEP", "44.Sophonias.txt"), ("HAG", "45.Aggaeus.txt"),
     ("ZEC", "46.Zacharias.txt"), ("MAL", "47.Malachias.txt")
 ]
-LXX_SWETE_SOURCE = "https://raw.githubusercontent.com/nathans/lxx-swete/eb81494731fd632f582c4b94634127bdbd596b43/data/"
+LXX_SWETE_SOURCE = "https://raw.githubusercontent.com/nathans/lxx-swete/26bad3eb42bba98471d154c954e36a6f30a0279d/data/"
 
 def join_greek_tokens(tokens):
     text_value = " ".join(tokens).strip()
