@@ -2113,6 +2113,12 @@
         <div class="offline-resource" data-resource-id="BSB"><div class="offline-resource-copy"><span class="offline-resource-name">BSB · Berean Standard Bible</span><span class="offline-resource-note">Complete Bible for offline reading.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('BSB',()=>downloadFullEnglishOffline('BSB'))">Download full Bible</button></div>
         <div class="offline-resource" data-resource-id="YOR"><div class="offline-resource-copy"><span class="offline-resource-name">Bíbélì Mímọ́ · Yoruba</span><span class="offline-resource-note">All 66 books and 1,189 chapters.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('YOR',downloadFullYorubaOffline)">Download full Bible</button></div>
 
+
+        <div class="offline-resource" data-resource-id="IBO"><div class="offline-resource-copy"><span class="offline-resource-name">IBO · Open Igbo Contemporary Bible</span><span class="offline-resource-note">Complete Igbo Bible · CC BY-SA 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('IBO',()=>downloadFullOpenBibleOffline('IBO'))">Download full Bible</button></div>
+        <div class="offline-resource" data-resource-id="LSG"><div class="offline-resource-copy"><span class="offline-resource-name">LSG · Louis Segond 1910 (French)</span><span class="offline-resource-note">Complete French Bible · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LSG',()=>downloadFullOpenBibleOffline('LSG'))">Download full Bible</button></div>
+        <div class="offline-resource" data-resource-id="OST"><div class="offline-resource-copy"><span class="offline-resource-name">OST · Ostervald (French)</span><span class="offline-resource-note">Complete French Bible · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('OST',()=>downloadFullOpenBibleOffline('OST'))">Download full Bible</button></div>
+        <div class="offline-resource" data-resource-id="BLI"><div class="offline-resource-copy"><span class="offline-resource-name">BLI · Bíblia Livre (Portuguese)</span><span class="offline-resource-note">Complete Portuguese Bible · CC BY 3.0 Brazil.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('BLI',()=>downloadFullOpenBibleOffline('BLI'))">Download full Bible</button></div>
+
         <div class="offline-group-title">Bible editions with chapter caching</div>
         <div class="offline-resource" data-resource-id="NLT"><div class="offline-resource-copy"><span class="offline-resource-name">NLT · New Living Translation</span><span class="offline-resource-note">Opened chapters are cached automatically for offline reading; complete-book download is not enabled under current permissions. Cache refresh is required within 30 days.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
         <div class="offline-resource" data-resource-id="AMP"><div class="offline-resource-copy"><span class="offline-resource-name">AMP · Amplified Bible</span><span class="offline-resource-note">Opened chapters are cached automatically. Complete-book downloads and audio require additional publisher permissions.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
@@ -2362,7 +2368,11 @@ const TRANSLATIONS = [
   ["NLT", "NLT (New Living)"],
   ["AMP", "AMP (Amplified)"],
   ["MSG", "MSG (The Message)"],
-  ["BSB", "BSB (Modern Clear)"]
+  ["BSB", "BSB (Modern Clear)"],
+  ["IBO", "Open Igbo Contemporary Bible"],
+  ["LSG", "Louis Segond 1910 (French)"],
+  ["OST", "Ostervald (French)"],
+  ["BLI", "Bíblia Livre (Portuguese)"]
 ];
 function populateVersionSelects() {
   const fullOpts = TRANSLATIONS.map(([val, label]) => `<option value="${val}">${label}</option>`).join("");
@@ -3612,7 +3622,7 @@ async function loadBundledGzipJson(path) {
   } catch (e) { return null; }
 }
 async function loadBundledBibleChapter(ver, usfm, chapNum) {
-  if (!["KJV","BSB","OYCB"].includes(ver)) return null;
+  if (!["KJV","BSB","OYCB","IBO","LSG","OST","BLI"].includes(ver)) return null;
   const pack = await loadBundledGzipJson(`bible/${ver}/${usfm}`);
   const rows = pack?.[String(chapNum)];
   if (!Array.isArray(rows) || !rows.length) return null;
@@ -4143,6 +4153,7 @@ async function isOfflineResourceComplete(id) {
   const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : id === "KJV" || id === "BSB" || id === "YOR" ? "chapters" : "meta");
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
+  if (["IBO","LSG","OST","BLI"].includes(id)) return countPrefix(`ch_v14_${id}_`) >= 1189;
   if (id === "YOR") {
     const yorChapters = new Set(keys.map(key => {
       const match = String(key).match(/^ch_v\d+_YOR_(\d+)_(\d+)$/);
@@ -4204,7 +4215,7 @@ async function refreshOfflineStatus() {
     state.classList.toggle("is-saved",complete);
     button.disabled = complete || busy;
     button.classList.toggle("is-saved",complete);
-    button.textContent = complete ? "✓ Downloaded" : busy ? "Downloading…" : id === "KJV" || id === "BSB" || id === "YOR" ? "Download full Bible" : "Download complete";
+    button.textContent = complete ? "✓ Downloaded" : busy ? "Downloading…" : ["KJV","BSB","YOR","IBO","LSG","OST","BLI"].includes(id) ? "Download full Bible" : "Download complete";
     if (complete) saved++;
   }
   if (badge) badge.textContent = saved ? `${saved} complete resources saved on this device` : "No complete resources downloaded yet";
@@ -4236,6 +4247,25 @@ async function downloadFullEnglishOffline(verOverride = null) {
     });
     pFill.style.width = "100%"; pTxt.textContent = `✓ ${ver} Bible saved! Works 100% offline.`;
   } catch (e) { pTxt.textContent = "Download failed. Please ensure you have an active internet connection."; }
+}
+async function downloadFullOpenBibleOffline(ver) {
+  const pBox=document.getElementById("offlineProgressBox"), pTxt=document.getElementById("offlineProgressText"), pFill=document.getElementById("offlineProgressFill");
+  const names={IBO:"Open Igbo Contemporary Bible",LSG:"Louis Segond 1910",OST:"Ostervald",BLI:"Bíblia Livre"};
+  pBox.style.display="block"; let done=0;
+  try {
+    for (const [bookId,bookName,chapterCount,usfm] of BOOKS) {
+      const pack=await loadBundledGzipJson(`bible/${ver}/${usfm}`);
+      if (!pack) throw new Error(`${bookName} could not be loaded from the bundled ${names[ver]} pack.`);
+      for(let chapter=1;chapter<=chapterCount;chapter++) {
+        const rows=pack[String(chapter)];
+        if(!Array.isArray(rows)||!rows.length) throw new Error(`${bookName} ${chapter} is missing from the pack.`);
+        const verses=rows.map(v=>({verse:Number(v.verse),text:String(v.text||""),html:escapeHtml(String(v.text||"")),paragraphStart:!!v.paragraphStart,sectionHeading:String(v.sectionHeading||""),headingSource:String(v.headingSource||"")}));
+        await idbSet("chapters",`ch_v14_${ver}_${bookId}_${chapter}`,verses); done++;
+      }
+      const pct=Math.round(done/1189*100); pFill.style.width=pct+"%"; pTxt.textContent=`Saving ${names[ver]}: ${bookName} (${pct}%)…`;
+    }
+    pFill.style.width="100%"; pTxt.textContent=`✓ Complete ${names[ver]} saved for offline reading.`;
+  } catch(e) { pTxt.textContent="Download paused: "+(e?.message||"A chapter could not be saved")+". Please retry."; }
 }
 async function downloadFullYorubaOffline() {
   const pBox=document.getElementById("offlineProgressBox"), pTxt=document.getElementById("offlineProgressText"), pFill=document.getElementById("offlineProgressFill");
