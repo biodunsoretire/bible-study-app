@@ -1706,6 +1706,26 @@
 
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
+    <div style="margin-top:14px;padding:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--surface-bg);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div><strong style="color:var(--gold-glow);">Expanded Septuagint Library</strong><div class="sub">Additional ancient Greek books and textual additions from the Swete edition.</div></div>
+        <button class="sm secondary" onclick="toggleLxxExtendedReader()">Open Greek Library</button>
+      </div>
+      <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
+        <div class="row" style="gap:6px;flex-wrap:wrap;">
+          <select id="lxxExtBook" aria-label="Septuagint book" onchange="onLxxExtendedBookChange(this.value)" style="flex:2;min-width:160px;"></select>
+          <select id="lxxExtChapter" aria-label="Septuagint chapter" onchange="loadLxxExtendedChapter()" style="flex:1;min-width:90px;"></select>
+          <select id="lxxExtVerse" aria-label="Septuagint verse" onchange="selectLxxExtendedVerse(Number(this.value))" style="flex:1;min-width:90px;"><option value="">Verse</option></select>
+        </div>
+        <div class="row" style="justify-content:space-between;margin:8px 0;">
+          <button class="sm secondary" onclick="stepLxxExtendedChapter(-1)">‹ Previous</button>
+          <span id="lxxExtHeading" style="font-size:.78rem;color:var(--gold-glow);font-weight:750;">Select a book</span>
+          <button class="sm secondary" onclick="stepLxxExtendedChapter(1)">Next ›</button>
+        </div>
+        <div id="lxxExtScripture" class="scripture" aria-live="polite">Choose a book and chapter to begin reading.</div>
+        <div id="lxxExtStatus" class="sub" style="margin-top:8px;">The Greek source text is included in the app's library. Use Offline Assets to save all 218 chapters to device storage.</div>
+      </div>
+    </div>
     <div class="sub" style="margin-top:7px;">Tap underlined gold Bible terms to open the corresponding 1915 ISBE article.</div>
   </div>
 
@@ -2135,6 +2155,7 @@
         <div class="offline-resource" data-resource-id="HAU"><div class="offline-resource-copy"><span class="offline-resource-name">HAU · Biblica Open Hausa Contemporary Bible</span><span class="offline-resource-note">Complete 66-book Hausa Bible (2020) · CC BY-SA 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('HAU',()=>downloadFullOpenBibleOffline('HAU'))">Download full Bible</button></div>
         <div class="offline-group-title">Original biblical-language texts</div>
         <div class="offline-resource" data-resource-id="LXX"><div class="offline-resource-copy"><span class="offline-resource-name">LXX · Swete Septuagint (Greek Old Testament)</span><span class="offline-resource-note">Ancient Greek Old Testament · 39 books · Swete CC BY-SA 4.0 with Public Domain Proverbs and Ecclesiastes supplements.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LXX',()=>downloadFullOpenBibleOffline('LXX'))">Download Greek Old Testament</button></div>
+        <div class="offline-resource" data-resource-id="LXXEXT"><div class="offline-resource-copy"><span class="offline-resource-name">LXXEXT · Expanded Greek Septuagint books</span><span class="offline-resource-note">16 additional books and Greek additions · 218 chapters · Swete / First1KGreek transcription · CC BY-SA 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LXXEXT',downloadExtendedSeptuagintOffline)">Download expanded collection</button></div>
         <div class="offline-resource" data-resource-id="HEB"><div class="offline-resource-copy"><span class="offline-resource-name">HEB · Westminster Leningrad Codex</span><span class="offline-resource-note">Hebrew Old Testament · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('HEB',()=>downloadFullOpenBibleOffline('HEB'))">Download Old Testament</button></div>
         <div class="offline-resource" data-resource-id="GRK"><div class="offline-resource-copy"><span class="offline-resource-name">GRK · SBL Greek New Testament</span><span class="offline-resource-note">Ancient Greek New Testament · CC BY 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('GRK',()=>downloadFullOpenBibleOffline('GRK'))">Download New Testament</button></div>
         <div class="offline-resource" data-resource-id="LAT"><div class="offline-resource-copy"><span class="offline-resource-name">LAT · Clementine Vulgate (1598)</span><span class="offline-resource-note">Latin Bible, 66-book app canon · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LAT',()=>downloadFullOpenBibleOffline('LAT'))">Download Latin Bible</button></div>
@@ -2426,6 +2447,25 @@ const BOOKS = [
   [56,"Titus",3,"TIT"],[57,"Philemon",1,"PHM"],[58,"Hebrews",13,"HEB"],[59,"James",5,"JAS"],[60,"1 Peter",5,"1PE"],
   [61,"2 Peter",3,"2PE"],[62,"1 John",5,"1JN"],[63,"2 John",1,"2JN"],[64,"3 John",1,"3JN"],[65,"Jude",1,"JUD"],[66,"Revelation",22,"REV"]
 ];
+const LXX_EXTENDED_BOOKS = [
+  {id:"1ES",name:"1 Esdras",chapters:9,group:"Historical books"},
+  {id:"JDT",name:"Judith",chapters:16,group:"Historical books"},
+  {id:"TOB",name:"Tobit",chapters:14,group:"Historical books"},
+  {id:"1MA",name:"1 Maccabees",chapters:16,group:"Historical books"},
+  {id:"2MA",name:"2 Maccabees",chapters:15,group:"Historical books"},
+  {id:"3MA",name:"3 Maccabees",chapters:7,group:"Historical books"},
+  {id:"4MA",name:"4 Maccabees",chapters:18,group:"Historical books"},
+  {id:"WIS",name:"Wisdom of Solomon",chapters:20,group:"Wisdom books"},
+  {id:"SIR",name:"Sirach (Ecclesiasticus)",chapters:51,group:"Wisdom books"},
+  {id:"PS2",name:"Psalms of Solomon",chapters:18,group:"Wisdom books"},
+  {id:"BAR",name:"Baruch",chapters:5,group:"Prophetic books"},
+  {id:"LJE",name:"Letter of Jeremiah",chapters:1,group:"Prophetic books"},
+  {id:"ODE",name:"Odes",chapters:14,group:"Other Greek collections"},
+  {id:"SUS",name:"Susanna (Greek)",chapters:1,group:"Other Greek collections"},
+  {id:"DANOG",name:"Daniel (Old Greek)",chapters:12,group:"Other Greek collections"},
+  {id:"BEL",name:"Bel and the Dragon (Greek)",chapters:1,group:"Other Greek collections"}
+];
+const LXX_EXTENDED_TOTAL_CHAPTERS = LXX_EXTENDED_BOOKS.reduce((sum,book)=>sum+book.chapters,0);
 const OT_CHAPS = [], NT_CHAPS = [];
 BOOKS.forEach(([id, name, count]) => {
   for (let c = 1; c <= count; c++) {
@@ -3654,6 +3694,91 @@ async function loadBundledBibleChapter(ver, usfm, chapNum) {
     paragraphStart:!!v.paragraphStart, sectionHeading:String(v.sectionHeading || ""), headingSource:String(v.headingSource || "")
   }));
 }
+
+function populateLxxExtendedBooks() {
+  const sel=document.getElementById("lxxExtBook");
+  if(!sel) return;
+  const groups=[...new Set(LXX_EXTENDED_BOOKS.map(book=>book.group))];
+  sel.innerHTML=groups.map(group=>'<optgroup label="'+group+'">'+LXX_EXTENDED_BOOKS.filter(book=>book.group===group).map(book=>'<option value="'+book.id+'">'+book.name+'</option>').join("")+"</optgroup>").join("");
+  updateLxxExtendedChapters();
+}
+function updateLxxExtendedChapters() {
+  const book=LXX_EXTENDED_BOOKS.find(item=>item.id===document.getElementById("lxxExtBook")?.value)||LXX_EXTENDED_BOOKS[0];
+  const sel=document.getElementById("lxxExtChapter");
+  if(!sel||!book) return;
+  sel.innerHTML=Array.from({length:book.chapters},(_,i)=>'<option value="'+(i+1)+'">Chapter '+(i+1)+'</option>').join("");
+  sel.value="1";
+}
+function toggleLxxExtendedReader() {
+  const panel=document.getElementById("lxxExtendedReader");
+  if(!panel) return;
+  const opening=panel.style.display==="none";
+  panel.style.display=opening?"block":"none";
+  if(opening&&!document.getElementById("lxxExtScripture").dataset.loaded) loadLxxExtendedChapter();
+}
+function onLxxExtendedBookChange() { updateLxxExtendedChapters(); loadLxxExtendedChapter(); }
+async function loadLxxExtendedChapter() {
+  const book=LXX_EXTENDED_BOOKS.find(item=>item.id===document.getElementById("lxxExtBook")?.value)||LXX_EXTENDED_BOOKS[0];
+  const chapter=Number(document.getElementById("lxxExtChapter")?.value||1);
+  const box=document.getElementById("lxxExtScripture"), heading=document.getElementById("lxxExtHeading");
+  if(!book||!box) return;
+  heading.textContent=book.name+" "+chapter;
+  box.innerHTML='<p style="color:var(--text-muted);">Loading Greek text…</p>';
+  const pack=await loadBundledGzipJson("bible/LXXEXT/"+book.id);
+  const rows=pack?.[String(chapter)];
+  if(!Array.isArray(rows)||!rows.length) { box.innerHTML='<p style="color:var(--text-muted);">This chapter is not available in the bundled Greek text.</p>'; return; }
+  box.innerHTML=rows.map(row=>'<p class="verse-p" id="lxxext-v-'+Number(row.verse)+'" onclick="selectLxxExtendedVerse('+Number(row.verse)+')"><sup class="v-num">'+Number(row.verse)+'</sup> <span lang="grc">'+escapeHtml(String(row.text||""))+'</span></p>').join("");
+  box.dataset.loaded="1";
+  const verseSel=document.getElementById("lxxExtVerse");
+  verseSel.innerHTML='<option value="">Verse</option>'+rows.map(row=>'<option value="'+Number(row.verse)+'">Verse '+Number(row.verse)+'</option>').join("");
+  document.getElementById("lxxExtStatus").textContent=book.name+" "+chapter+" · "+rows.length+" verses · Ancient Greek (Swete edition).";
+}
+function selectLxxExtendedVerse(verse) {
+  if(!verse) return;
+  const el=document.getElementById("lxxext-v-"+verse);
+  if(!el) return;
+  document.querySelectorAll("#lxxExtScripture .verse-p").forEach(row=>row.classList.toggle("selected-verse",row===el));
+  el.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function stepLxxExtendedChapter(delta) {
+  const bookIndex=LXX_EXTENDED_BOOKS.findIndex(item=>item.id===document.getElementById("lxxExtBook")?.value);
+  const book=LXX_EXTENDED_BOOKS[bookIndex], chapter=Number(document.getElementById("lxxExtChapter")?.value||1)+delta;
+  if(!book) return;
+  if(chapter>=1&&chapter<=book.chapters) document.getElementById("lxxExtChapter").value=String(chapter);
+  else {
+    const nextIndex=bookIndex+(delta>0?1:-1);
+    if(nextIndex<0||nextIndex>=LXX_EXTENDED_BOOKS.length) return;
+    document.getElementById("lxxExtBook").value=LXX_EXTENDED_BOOKS[nextIndex].id;
+    updateLxxExtendedChapters();
+    document.getElementById("lxxExtChapter").value=delta>0?"1":String(LXX_EXTENDED_BOOKS[nextIndex].chapters);
+  }
+  loadLxxExtendedChapter();
+}
+async function downloadExtendedSeptuagintOffline() {
+  const pBox=document.getElementById("offlineProgressBox"),pTxt=document.getElementById("offlineProgressText"),pFill=document.getElementById("offlineProgressFill");
+  pBox.style.display="block";
+  let done=0;
+  try {
+    for(const book of LXX_EXTENDED_BOOKS) {
+      const pack=await loadBundledGzipJson("bible/LXXEXT/"+book.id);
+      if(!pack) throw new Error(book.name+" source pack is missing.");
+      for(let chapter=1;chapter<=book.chapters;chapter++) {
+        const rows=pack[String(chapter)];
+        if(!Array.isArray(rows)||!rows.length) throw new Error(book.name+" "+chapter+" is missing.");
+        const verses=rows.map(row=>({verse:Number(row.verse),text:String(row.text||""),html:'<span lang="grc">'+escapeHtml(String(row.text||""))+'</span>'}));
+        await idbSet("chapters","ch_lxxext_"+book.id+"_"+chapter,verses);
+        done++;
+      }
+      const pct=Math.round(done/LXX_EXTENDED_TOTAL_CHAPTERS*100);
+      pFill.style.width=pct+"%";
+      pTxt.textContent="Saving expanded Septuagint: "+book.name+" ("+pct+"%)…";
+    }
+    pFill.style.width="100%";
+    pTxt.textContent="✓ Expanded Septuagint collection saved · "+LXX_EXTENDED_BOOKS.length+" books, "+LXX_EXTENDED_TOTAL_CHAPTERS+" chapters.";
+  } catch(error) {
+    pTxt.textContent="Download paused: "+(error?.message||"A chapter could not be saved")+". Saved chapters are kept; retry when ready.";
+  }
+}
 async function loadBundledCommentaryChapter(slug, usfm, chapNum) {
   const pack = await loadBundledGzipJson(`commentaries/${slug}/${usfm}`);
   return pack?.[String(chapNum)] || null;
@@ -4173,11 +4298,12 @@ async function idbGetAllKeys(storeName) {
   } catch (e) { return []; }
 }
 async function isOfflineResourceComplete(id) {
-  const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : ["KJV","BSB","WEY","LXX","YOR","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(id) ? "chapters" : "meta");
+  const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : ["KJV","BSB","WEY","LXX","LXXEXT","YOR","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(id) ? "chapters" : "meta");
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
   const scopedChapterTotals={WEY:260,LXX:929,IBO:1189,LSG:1189,OST:1189,BLI:1189,HAU:1189,HEB:929,GRK:260,LAT:1189};
   if (scopedChapterTotals[id]) return countPrefix(`ch_v14_${id}_`) >= scopedChapterTotals[id];
+  if (id === "LXXEXT") return countPrefix("ch_lxxext_") >= LXX_EXTENDED_TOTAL_CHAPTERS;
   if (id === "YOR") {
     const yorChapters = new Set(keys.map(key => {
       const match = String(key).match(/^ch_v\d+_YOR_(\d+)_(\d+)$/);
@@ -4239,7 +4365,7 @@ async function refreshOfflineStatus() {
     state.classList.toggle("is-saved",complete);
     button.disabled = complete || busy;
     button.classList.toggle("is-saved",complete);
-    button.textContent = complete ? "✓ Downloaded" : busy ? "Downloading…" : ["KJV","BSB","YOR","IBO","LSG","OST","BLI","HAU","LAT"].includes(id) ? "Download full Bible" : id==="HEB" ? "Download Old Testament" : id==="GRK" ? "Download New Testament" : "Download complete";
+    button.textContent = complete ? "✓ Downloaded" : busy ? "Downloading…" : id==="LXXEXT" ? "Download expanded collection" : ["KJV","BSB","YOR","IBO","LSG","OST","BLI","HAU","LAT"].includes(id) ? "Download full Bible" : id==="HEB" ? "Download Old Testament" : id==="GRK" ? "Download New Testament" : "Download complete";
     if (complete) saved++;
   }
   if (badge) badge.textContent = saved ? `${saved} complete resources saved on this device` : "No complete resources downloaded yet";
@@ -6026,6 +6152,7 @@ populateVersionSelects();
 applyDisplaySettings();
 updateNetBadge();
 populateBooks();
+populateLxxExtendedBooks();
 const restoredAppPosition = restoreLastAppPosition();
 setScriptureLayout(localStorage.getItem("dw_scriptureLayout") || "verse");
 onNavigatorModeChange(currentNavigatorMode);
