@@ -391,12 +391,14 @@ USFM_TRANSLATIONS = {
     "HAU": {"url":"https://ebible.org/Scriptures/hausa_usfm.zip","heading_source":"Original Biblica Open Hausa section heading","licence":"CC BY-SA 4.0","notice":"Biblica® Open Hausa Contemporary Bible™ (2020), Copyright © 2009, 2020 Biblica, Inc.; CC BY-SA 4.0. Original work available at www.biblica.com and open.bible. Changes: USFM converted to compressed chapter JSON and structural markers retained. Source: https://ebible.org/hausa/ ."},
     "HEB": {"url":"https://ebible.org/Scriptures/hebwlc_usfm.zip","heading_source":"Westminster Leningrad Codex section heading","licence":"Public Domain","books":[book for book,_ in BOOKS[:39]],"notice":"Westminster Leningrad Codex Hebrew Old Testament, Westminster Hebrew Institute, Philadelphia; Public Domain. Chapter alignment: Malachi 3:19-24 is presented as Malachi 4:1-6 to match the app navigator. Source: https://ebible.org/hebwlc/ ."},
     "GRK": {"url":"https://ebible.org/Scriptures/grcsbl_usfm.zip","heading_source":"SBL Greek New Testament section heading","licence":"CC BY 4.0","books":[book for book,_ in BOOKS[39:]],"notice":"The SBL Greek New Testament, Copyright © 2010 Society of Biblical Literature and Logos Bible Software; CC BY 4.0. Changes: USFM converted to compressed chapter JSON and structural markers retained. Source: https://ebible.org/grcsbl/ ."},
-    "LAT": {"url":"https://ebible.org/Scriptures/latVUC_usfm.zip","heading_source":"Clementine Vulgate section heading","licence":"Public Domain","notice":"Clementine Vulgate of 1598 with Glossa Ordinaria Migne edition 1880; Public Domain. Packaged for the app's existing 66-book navigator; additional deuterocanonical books are not included in this build. Source: https://ebible.org/latVUC/ ."}
+    "LAT": {"url":"https://ebible.org/Scriptures/latVUC_usfm.zip","heading_source":"Clementine Vulgate section heading","licence":"Public Domain","notice":"Clementine Vulgate of 1598 with Glossa Ordinaria Migne edition 1880; Public Domain. Packaged for the app's existing 66-book navigator; additional deuterocanonical books are not included in this build. Source: https://ebible.org/latVUC/ ."},
+    "LXXSUP": {"url":"https://ebible.org/Scriptures/grclxx_usfm.zip","heading_source":"eBible.org Greek Septuagint section heading (Ecclesiastes supplement)","licence":"Public Domain","books":["ECC"],"output_translation":"LXX","notice":"Ancient Greek Septuagint (Ecclesiastes supplement), eBible.org edition GRCLXX; source identifies the text as Public Domain. Converted from USFM to compressed chapter JSON; source: https://ebible.org/details.php?id=grclxx ."}
 }
 
 def build_usfm_translation(translation):
     """Download, validate and package the licensed testament/canon scope for an edition."""
     config = USFM_TRANSLATIONS[translation]
+    output_translation = config.get("output_translation", translation)
     expected_books = config.get("books", [book for book, _ in BOOKS])
     expected_book_rows = [(book, count) for book, count in BOOKS if book in expected_books]
     req = urllib.request.Request(config["url"], headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
@@ -438,7 +440,7 @@ def build_usfm_translation(translation):
             numbers = [int(row["verse"]) for row in rows]
             if not numbers or numbers != sorted(numbers) or len(numbers) != len(set(numbers)):
                 raise RuntimeError(f"{translation} {book} {chapter_number}: invalid verse sequence")
-        write_pack(ROOT / "bible" / translation / f"{book}.json.gz", chapters)
+        write_pack(ROOT / "bible" / output_translation / f"{book}.json.gz", chapters)
         total += sum(len(v) for v in chapters.values())
     print(f"{translation}: validated {len(books_found)} books, {total:,} verses, {total_headings:,} headings ({config['licence']}).", flush=True)
 
@@ -523,7 +525,7 @@ LXX_SWETE_BOOKS = [
     ("2SA", "12.Regnorum_II.txt"), ("1KI", "13.Regnorum_III.txt"), ("2KI", "14.Regnorum_IV.txt"),
     ("1CH", "15.Paralipomenon_I.txt"), ("2CH", "16.Paralipomenon_II.txt"),
     ("EZR", "18.Esdras_B.txt"), ("EST", "19.Esther.txt"), ("JOB", "32.Job.txt"),
-    ("PSA", "27.Psalmi.txt"), ("PRO", None), ("ECC", None),
+    ("PSA", "27.Psalmi.txt"), ("PRO", "29.Proverbia.txt"), ("ECC", None),
     ("SNG", "31.Canticum.txt"), ("ISA", "48.Isaias.txt"), ("JER", "49.Jeremias.txt"),
     ("LAM", "51.Threni_seu_Lamentationes.txt"), ("EZK", "53.Ezechiel.txt"),
     ("DAN", "57.Daniel_Theodotionis_versio.txt"), ("HOS", "36.Osee.txt"),
@@ -545,7 +547,7 @@ def build_swete_lxx():
         if not filename:
             continue
         chapter_count = next(count for code, count in BOOKS if code == book)
-        source_chapter_count = 23 if book == "EZR" else chapter_count
+        source_chapter_count = 23 if book == "EZR" else (29 if book == "PRO" else chapter_count)
         source = fetch_text(LXX_SWETE_SOURCE + filename)
         chapters = {}
         for line in source.splitlines():
@@ -585,10 +587,83 @@ def build_swete_lxx():
         else:
             packed[book] = normalized
             write_pack(ROOT / "bible" / "LXX" / f"{book}.json.gz", normalized)
-            print(f"LXX {book}: validated {chapter_count} chapters, {sum(map(len, normalized.values()))} verses.", flush=True)
-    if len(packed) != 37:
-        raise RuntimeError(f"LXX: expected 37 mapped OT books (Ecclesiastes and Proverbs are unavailable in this source set), found {len(packed)}")
-    print("LXX: packaged 37 mapped Old Testament books under CC BY-SA 4.0; Ecclesiastes and Proverbs are not supplied in this source set.", flush=True)
+            print(f"LXX {book}: validated {source_chapter_count} source chapters, {sum(map(len, normalized.values()))} verses.", flush=True)
+    if len(packed) != 38:
+        raise RuntimeError(f"LXX: expected 38 Swete app-mapped book packs (including the Ezra/Nehemiah split), found {len(packed)}")
+    print("LXX: packaged 37 Swete source works as 38 app-mapped Old Testament book packs from the pinned transcription under CC BY-SA 4.0; Ecclesiastes is supplied separately.", flush=True)
+
+
+LXX_EXTENDED_SOURCE_BOOKS = [
+    ("1ES", "1 Esdras", list(range(1, 10)), "17.Esdras_A.txt"),
+    ("JDT", "Judith", list(range(1, 17)), "20.Judith.txt"),
+    ("TOB", "Tobit", list(range(1, 15)), "21.Tobias.txt"),
+    ("1MA", "1 Maccabees", list(range(1, 17)), "23.Machabaeorum_i.txt"),
+    ("2MA", "2 Maccabees", list(range(1, 16)), "24.Machabaeorum_ii.txt"),
+    ("3MA", "3 Maccabees", list(range(1, 8)), "25.Machabaeorum_iii.txt"),
+    ("4MA", "4 Maccabees", list(range(1, 19)), "26.Machabaeorum_iv.txt"),
+    # The pinned transcription omits Ode 4; preserve the source's chapter numbering.
+    ("ODE", "Odes", [1, 2, 3, *range(5, 15)], "28.Odae.txt"),
+    # The pinned transcription omits Wisdom 15; do not invent or renumber it.
+    ("WIS", "Wisdom of Solomon", [*range(1, 15), *range(16, 21)], "33.Sapientia_Salomonis.txt"),
+    ("SIR", "Sirach", list(range(1, 52)), "34.Ecclesiasticus.txt"),
+    ("PS2", "Psalms of Solomon", list(range(1, 19)), "35.Psalmi_Salomonis.txt"),
+    ("PS151", "Psalm 151", [1], "27.Psalmi.txt"),
+    ("BAR", "Baruch", list(range(1, 6)), "50.Baruch.txt"),
+    ("LJE", "Letter of Jeremiah", [1], "52.Epistula_Jeremiae.txt"),
+    ("SUS", "Susanna (Greek)", [1], "54.Susanna_translatio_Graeca.txt"),
+    ("DANOG", "Daniel (Old Greek)", list(range(1, 13)), "56.Daniel_translatio_Graeca.txt"),
+    ("BEL", "Bel and the Dragon (Greek)", [1], "58.Bel_et_Draco_translatio_Graeca.txt"),
+]
+
+def build_extended_swete_lxx():
+    """Build additional Septuagint books from the same pinned Swete transcription."""
+    total_chapters = total_verses = 0
+    for book, title, chapter_numbers, filename in LXX_EXTENDED_SOURCE_BOOKS:
+        source = fetch_text(LXX_SWETE_SOURCE + filename)
+        grouped = {}
+        ps151_started = False
+        for line in source.splitlines():
+            match = re.match(r"^(\d+)\.(\d+)\.(\d+)\s+(.+?)\s*$", line)
+            if not match:
+                continue
+            chapter, verse = map(int, match.group(2, 3))
+            token = match.group(4)
+            # Letter of Jeremiah is stored in chapter 0; map it to chapter 1
+            # and merge its unnumbered title (verse 0) into the opening verse.
+            if book == "PS151":
+                # Swete encodes the psalm's superscription under verse 6 before
+                # the numbered verses. Skip that header block; keep the true vv. 1–7.
+                if chapter != 151 or verse <= 0:
+                    continue
+                if verse == 1:
+                    ps151_started = True
+                if ps151_started:
+                    grouped.setdefault(1, {}).setdefault(verse, []).append(token)
+            elif book == "LJE":
+                grouped.setdefault(1, {}).setdefault(max(1, verse), []).append(token)
+            elif chapter > 0 and verse > 0:
+                grouped.setdefault(chapter, {}).setdefault(verse, []).append(token)
+        expected = set(chapter_numbers)
+        missing = sorted(expected - set(grouped))
+        if missing:
+            raise RuntimeError(f"LXXEXT {book} ({title}): source missing chapters {missing}")
+        packed = {}
+        for chapter in sorted(expected):
+            verse_map = grouped[chapter]
+            if not verse_map:
+                raise RuntimeError(f"LXXEXT {book} {chapter}: no verse text")
+            packed[str(chapter)] = [
+                {"verse": verse, "text": join_greek_tokens(verse_map[verse])}
+                for verse in sorted(verse_map)
+            ]
+            if any(not row["text"] for row in packed[str(chapter)]):
+                raise RuntimeError(f"LXXEXT {book} {chapter}: empty verse text")
+        write_pack(ROOT / "bible" / "LXXEXT" / f"{book}.json.gz", packed)
+        verses = sum(len(rows) for rows in packed.values())
+        total_chapters += len(chapter_numbers)
+        total_verses += verses
+        print(f"LXXEXT {book}: validated {len(chapter_numbers)} chapters, {verses} verses ({title}).", flush=True)
+    print(f"LXXEXT: packaged {len(LXX_EXTENDED_SOURCE_BOOKS)} additional Greek books, {total_chapters} chapters, {total_verses:,} verses under CC BY-SA 4.0.", flush=True)
 
 def build_oycb():
     build_usfm_translation("OYCB")
@@ -599,6 +674,8 @@ def main():
     build_bible("BSB", structure)
     build_weymouth()
     build_swete_lxx()
+    build_extended_swete_lxx()
+    build_usfm_translation("LXXSUP")
     build_commentary("john-gill")
     build_commentary("matthew-henry")
     build_ccel_song_of_solomon()
@@ -607,7 +684,7 @@ def main():
     manifest = {
         "schemaVersion": 1,
         "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, CCEL, eBible.org and Open Greek and Latin / First1KGreek",
-        "bibles": ["KJV", "BSB", "WEY", "LXX", "OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"],
+        "bibles": ["KJV", "BSB", "WEY", "LXX", "LXXEXT", "OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"],
         "commentaries": ["john-gill", "matthew-henry"],
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
         "assets": [str(path.relative_to(ROOT)).replace("\\\\", "/") for path in sorted(ROOT.rglob("*.json.gz"))],
@@ -615,7 +692,9 @@ def main():
             "KJV: public domain; text supplied by Bolls Life.",
             "BSB: public domain (CC0); Berean Standard Bible.",
             "WEY: Weymouth New Testament in Modern Speech, third edition (1913); public-domain historical text. Converted into compressed chapter JSON; New Testament only, 27 books and 260 chapters.",
-            "LXX: Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Converted from token-level source files to verse JSON; mapped canonical OT scope only. Source: https://github.com/nathans/lxx-swete ; text licence: https://creativecommons.org/licenses/by-sa/4.0/ .",
+            "LXX: 39-book Old Testament coverage. 38 books use Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Proverbs retains Swete's 29-chapter Greek arrangement rather than forcing the 31-chapter Hebrew/English numbering. Ecclesiastes is supplemented from eBible.org GRCLXX, identified by that source as Public Domain. Each source and licence is separately attributed; source files are converted to chapter JSON. Swete source: https://github.com/nathans/lxx-swete ; pinned revision: 26bad3eb42bba98471d154c954e36a6f30a0279d ; CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; Ecclesiastes supplement: https://ebible.org/details.php?id=grclxx .",
+            "LXXEXT: Additional Greek Septuagint books from Henry Barclay Swete's edition, transcribed by Open Greek and Latin / First1KGreek and redistributed via nathans/lxx-swete at pinned revision 26bad3eb42bba98471d154c954e36a6f30a0279d. Digital text and annotations CC BY-SA 4.0. Includes 1 Esdras, Judith, Tobit, 1–4 Maccabees, Odes (including the Prayer of Manasseh), Wisdom of Solomon, Sirach, Psalms of Solomon, Psalm 151, Baruch, Letter of Jeremiah, Susanna, Old Greek Daniel, and Bel and the Dragon. The pinned transcription omits Odes 4 and Wisdom 15; these chapter numbers are not fabricated or silently renumbered. Letter of Jeremiah's source chapter 0 is mapped to one reader chapter while retaining its verse divisions. Source: https://github.com/nathans/lxx-swete ; licence: https://creativecommons.org/licenses/by-sa/4.0/ .",
+            USFM_TRANSLATIONS["LXXSUP"]["notice"],
             "John Gill and Matthew Henry: public-domain commentary texts.",
             "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
             "IBO: " + USFM_TRANSLATIONS["IBO"]["notice"],
