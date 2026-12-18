@@ -4663,6 +4663,14 @@ async function onVersionChange(nextVer = null) {
   const fromEl = document.getElementById("readVerseFrom");
   const preservedFrom = fromEl ? parseInt(fromEl.value) : null;
   const readerAnchor = captureScrollAnchor("readScripture");
+  // Rebuild the chapter selector for the newly selected edition. Swete's
+  // Proverbs has 29 chapters, so clamp a prior 30/31 selection safely.
+  const readerBook=document.getElementById("readBook").value;
+  const readerChapterCount=getBookMeta(readerBook)[2];
+  const readerChapter=Math.max(1,Math.min(readerChapterCount,Number(document.getElementById("readChap").value)||1));
+  document.getElementById("readChap").innerHTML=Array.from({length:readerChapterCount},(_,i)=>'<option value="'+(i+1)+'">Ch. '+(i+1)+'</option>').join("");
+  document.getElementById("readChap").value=String(readerChapter);
+  updateToolChapters(false);
   const planAnchor = captureScrollAnchor("planScripture"), preservedPlanVerse = selectedPlanVerse;
   const studyAnchor = captureScrollAnchor("studyScripture"), preservedStudyVerse = selectedStudyVerse;
   await Promise.all([
