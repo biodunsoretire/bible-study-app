@@ -547,6 +547,7 @@ def build_swete_lxx():
         if not filename:
             continue
         chapter_count = next(count for code, count in BOOKS if code == book)
+        source_chapter_count = 23 if book == "EZR" else chapter_count
         source = fetch_text(LXX_SWETE_SOURCE + filename)
         chapters = {}
         for line in source.splitlines():
@@ -555,11 +556,11 @@ def build_swete_lxx():
                 continue
             source_book, chapter, verse = map(int, match.group(1, 2, 3))
             token = match.group(4)
-            if chapter < 1 or chapter > chapter_count or verse < 1:
+            if chapter < 1 or chapter > source_chapter_count or verse < 1:
                 continue
             rows = chapters.setdefault(str(chapter), {})
             rows.setdefault(verse, []).append(token)
-        expected = set(range(1, chapter_count + 1))
+        expected = set(range(1, source_chapter_count + 1))
         missing = sorted(expected - {int(ch) for ch in chapters})
         if missing:
             raise RuntimeError(f"LXX {book}: Swete source missing app chapters {missing}")
@@ -577,12 +578,19 @@ def build_swete_lxx():
             ]
             if any(not row["text"] for row in normalized[str(chapter)]):
                 raise RuntimeError(f"LXX {book} {chapter}: empty verse text")
-        packed[book] = normalized
-        write_pack(ROOT / "bible" / "LXX" / f"{book}.json.gz", normalized)
-        print(f"LXX {book}: validated {chapter_count} chapters, {sum(map(len, normalized.values()))} verses.", flush=True)
-    if len(packed) != len(LXX_SWETE_BOOKS) - 1:
-        raise RuntimeError(f"LXX: expected {len(LXX_SWETE_BOOKS)-1} mapped OT books, found {len(packed)}")
-    print(f"LXX: packaged {len(packed)} mapped Old Testament books under CC BY-SA 4.0.", flush=True)
+        if book == "EZR":
+            packed["EZR"] = {str(n): normalized[str(n)] for n in range(1, 11)}
+            packed["NEH"] = {str(n): normalized[str(n + 10)] for n in range(1, 14)}
+            write_pack(ROOT / "bible" / "LXX" / "EZR.json.gz", packed["EZR"])
+            write_pack(ROOT / "bible" / "LXX" / "NEH.json.gz", packed["NEH"])
+            print("LXX EZR/NEH: split Greek Esdras B into 10 Ezra and 13 Nehemiah chapters.", flush=True)
+        else:
+            packed[book] = normalized
+            write_pack(ROOT / "bible" / "LXX" / f"{book}.json.gz", normalized)
+            print(f"LXX {book}: validated {chapter_count} chapters, {sum(map(len, normalized.values()))} verses.", flush=True)
+    if len(packed) != 38:
+        raise RuntimeError(f"LXX: expected 38 mapped OT books (Ecclesiastes absent from this source set), found {len(packed)}")
+    print("LXX: packaged 38 mapped Old Testament books under CC BY-SA 4.0; Ecclesiastes is not supplied in this source set.", flush=True)
 
 def build_oycb():
     build_usfm_translation("OYCB")
