@@ -5161,7 +5161,7 @@ async function compareMemoryVersions() {
 // --- TAB 4: BIBLE READER & TOGGLEABLE ENDLESS COMPARE ---
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  const readerOpts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
+  const readerOpts = getActiveReaderBooks().map(([, name]) => `<option value="${name}">${name}</option>`).join("");
   document.getElementById("readBook").innerHTML = readerOpts;
   document.getElementById("toolBook").innerHTML = opts;
   document.getElementById("offlineCommBook").innerHTML = opts;
@@ -6187,7 +6187,7 @@ const restoredAppPosition = restoreLastAppPosition();
 setScriptureLayout(localStorage.getItem("dw_scriptureLayout") || "verse");
 onNavigatorModeChange(currentNavigatorMode);
 requestAnimationFrame(() => pinFirstThreeSectionRows(activeSectionTab || "reader"));
-if (!localStorage.getItem("dw_lastPosition")) document.getElementById("readBook").value = "John";
+if (!localStorage.getItem("dw_lastPosition")) document.getElementById("readBook").value = getActiveReaderBooks().some(row=>row[1]==="John") ? "John" : getActiveReaderBooks()[0][1];
 updateReadChapters(restoredAppPosition ? {
   chapter: restoredAppPosition.chapter,
   targetVerse: restoredAppPosition.verse,
