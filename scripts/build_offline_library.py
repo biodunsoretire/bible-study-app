@@ -523,7 +523,7 @@ LXX_SWETE_BOOKS = [
     ("2SA", "12.Regnorum_II.txt"), ("1KI", "13.Regnorum_III.txt"), ("2KI", "14.Regnorum_IV.txt"),
     ("1CH", "15.Paralipomenon_I.txt"), ("2CH", "16.Paralipomenon_II.txt"),
     ("EZR", "18.Esdras_B.txt"), ("EST", "19.Esther.txt"), ("JOB", "32.Job.txt"),
-    ("PSA", "27.Psalmi.txt"), ("PRO", "29.Proverbia.txt"), ("ECC", None),
+    ("PSA", "27.Psalmi.txt"), ("PRO", None), ("ECC", None),
     ("SNG", "31.Canticum.txt"), ("ISA", "48.Isaias.txt"), ("JER", "49.Jeremias.txt"),
     ("LAM", "51.Threni_seu_Lamentationes.txt"), ("EZK", "53.Ezechiel.txt"),
     ("DAN", "57.Daniel_Theodotionis_versio.txt"), ("HOS", "36.Osee.txt"),
@@ -586,9 +586,9 @@ def build_swete_lxx():
             packed[book] = normalized
             write_pack(ROOT / "bible" / "LXX" / f"{book}.json.gz", normalized)
             print(f"LXX {book}: validated {chapter_count} chapters, {sum(map(len, normalized.values()))} verses.", flush=True)
-    if len(packed) != 38:
-        raise RuntimeError(f"LXX: expected 38 mapped OT books (Ecclesiastes absent from this source set), found {len(packed)}")
-    print("LXX: packaged 38 mapped Old Testament books under CC BY-SA 4.0; Ecclesiastes is not supplied in this source set.", flush=True)
+    if len(packed) != 37:
+        raise RuntimeError(f"LXX: expected 37 mapped OT books (Ecclesiastes and Proverbs are unavailable in this source set), found {len(packed)}")
+    print("LXX: packaged 37 mapped Old Testament books under CC BY-SA 4.0; Ecclesiastes and Proverbs are not supplied in this source set.", flush=True)
 
 def build_oycb():
     build_usfm_translation("OYCB")
