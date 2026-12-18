@@ -5482,8 +5482,7 @@ function linkifyGillBibleReferences(html) {
     ).join(" ");
     if (short.toLowerCase() !== name.toLowerCase()) aliases.push(short);
   });
-  const escaped = aliases.sort((a, b) => b.length - a.length)
-    .map(name => name.replace(/[.*+?^$()|[\]\\]/g, "\\function linkifyHenryVerseRanges(value, contextBook = null, contextChapter = null) {")).join("|");
+  const escaped = aliases.sort((a, b) => b.length - a.length).join("|");
   const findBook = token => BOOKS.find(book => book[1].toLowerCase() === token.toLowerCase())
     || BOOKS.find(book => book[1].toLowerCase().replace(/\s/g, "").startsWith(token.toLowerCase().replace(/[.\s]/g, "")));
   const reference = new RegExp("\\b(" + escaped + ")\\.?\\s+(\\d{1,3}):(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?", "gi");
