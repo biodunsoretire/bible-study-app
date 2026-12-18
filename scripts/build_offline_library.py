@@ -536,8 +536,8 @@ LXX_SWETE_SOURCE = "https://raw.githubusercontent.com/nathans/lxx-swete/26bad3eb
 
 def join_greek_tokens(tokens):
     text_value = " ".join(tokens).strip()
-    text_value = re.sub(r"\\s+([,.;:!?··;)\\]»”’])", r"\\1", text_value)
-    text_value = re.sub(r"([(\\[«“‘])\\s+", r"\\1", text_value)
+    text_value = re.sub(r"\s+([,.;:!?··;)\]»”’])", r"\1", text_value)
+    text_value = re.sub(r"([ (\\[«“‘])\s+", r"\1", text_value)
     return text_value
 
 def build_swete_lxx():
@@ -551,7 +551,7 @@ def build_swete_lxx():
         source = fetch_text(LXX_SWETE_SOURCE + filename)
         chapters = {}
         for line in source.splitlines():
-            match = re.match(r"^(\\d+)\\.(\\d+)\\.(\\d+)\\s+(.+?)\\s*$", line)
+            match = re.match(r"^(\d+)\.(\d+)\.(\d+)\s+(.+?)\s*$", line)
             if not match:
                 continue
             source_book, chapter, verse = map(int, match.group(1, 2, 3))
