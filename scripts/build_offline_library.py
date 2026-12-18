@@ -442,6 +442,55 @@ def build_usfm_translation(translation):
         total += sum(len(v) for v in chapters.values())
     print(f"{translation}: validated {len(books_found)} books, {total:,} verses, {total_headings:,} headings ({config['licence']}).", flush=True)
 
+def build_weymouth():
+    """Download and validate Weymouth's 27 public-domain NT book texts."""
+    # Project Gutenberg's Weymouth NT books are numbered consecutively in
+    # canonical NT order: Matthew #8828 through Revelation #8854.
+    nt_books = BOOKS[39:]
+    packed_books = {}
+    for offset, (book, book_name, chapter_count, _usfm) in enumerate(nt_books):
+        ebook_id = 8828 + offset
+        url = f"https://www.gutenberg.org/cache/epub/{ebook_id}/pg{ebook_id}.txt"
+        source = fetch_text(url)
+        if "Weymouth New Testament in Modern Speech" not in source:
+            raise RuntimeError(f"WEY {book_name}: source title check failed for eBook {ebook_id}")
+        book_match = re.search(r"^Book\s+(\d+)\s+(.+?)\s*$", source, re.MULTILINE)
+        expected_number = 40 + offset
+        if not book_match or int(book_match.group(1)) != expected_number:
+            raise RuntimeError(f"WEY {book_name}: unexpected source book marker in eBook {ebook_id}")
+        chapters = {}
+        current = None
+        for line in source.splitlines():
+            match = re.match(r"^\s*(\d{3}):(\d{3})\s*(.*)$", line)
+            if match:
+                chapter_number, verse_number = int(match.group(1)), int(match.group(2))
+                current = chapters.setdefault(str(chapter_number), [])
+                if current and int(current[-1]["verse"]) >= verse_number:
+                    raise RuntimeError(f"WEY {book_name} {chapter_number}: duplicate/out-of-order verse {verse_number}")
+                current.append({"verse": verse_number, "text": match.group(3).strip()})
+            elif current is not None and line.strip():
+                current[-1]["text"] = (current[-1]["text"] + " " + line.strip()).strip()
+        expected_chapters = {str(n) for n in range(1, chapter_count + 1)}
+        if set(chapters) != expected_chapters:
+            missing = sorted(expected_chapters - set(chapters), key=int)
+            extra = sorted(set(chapters) - expected_chapters, key=int)
+            raise RuntimeError(f"WEY {book_name}: chapter coverage mismatch; missing={missing}, extra={extra}")
+        for chapter_number, rows in chapters.items():
+            numbers = [int(row["verse"]) for row in rows]
+            if not numbers or numbers != list(range(1, len(numbers) + 1)):
+                raise RuntimeError(f"WEY {book_name} {chapter_number}: verse sequence is not contiguous from 1")
+            if any(not row["text"] for row in rows):
+                raise RuntimeError(f"WEY {book_name} {chapter_number}: empty verse text")
+        packed_books[book] = chapters
+        verse_total = sum(len(rows) for rows in chapters.values())
+        print(f"WEY {book_name}: validated {chapter_count} chapters, {verse_total} verses (eBook {ebook_id}).", flush=True)
+
+    total_verses = 0
+    for book, chapters in packed_books.items():
+        write_pack(ROOT / "bible" / "WEY" / f"{book}.json.gz", chapters)
+        total_verses += sum(len(rows) for rows in chapters.values())
+    print(f"WEY: validated 27 New Testament books, 260 chapters, {total_verses:,} verses.", flush=True)
+
 def build_oycb():
     build_usfm_translation("OYCB")
 
@@ -449,6 +498,7 @@ def main():
     structure = build_structure()
     build_bible("KJV", structure)
     build_bible("BSB", structure)
+    build_weymouth()
     build_commentary("john-gill")
     build_commentary("matthew-henry")
     build_ccel_song_of_solomon()
@@ -457,13 +507,14 @@ def main():
     manifest = {
         "schemaVersion": 1,
         "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, CCEL and eBible.org",
-        "bibles": ["KJV", "BSB", "OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"],
+        "bibles": ["KJV", "BSB", "WEY", "OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"],
         "commentaries": ["john-gill", "matthew-henry"],
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
         "assets": [str(path.relative_to(ROOT)).replace("\\\\", "/") for path in sorted(ROOT.rglob("*.json.gz"))],
         "notes": [
             "KJV: public domain; text supplied by Bolls Life.",
             "BSB: public domain (CC0); Berean Standard Bible.",
+            "WEY: Weymouth New Testament in Modern Speech, third edition (1913); public-domain historical text. Converted into compressed chapter JSON; New Testament only, 27 books and 260 chapters.",
             "John Gill and Matthew Henry: public-domain commentary texts.",
             "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
             "IBO: " + USFM_TRANSLATIONS["IBO"]["notice"],
