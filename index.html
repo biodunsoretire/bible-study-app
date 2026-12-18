@@ -4669,10 +4669,11 @@ async function onVersionChange(nextVer = null) {
   // Proverbs has 29 chapters, so clamp a prior 30/31 selection safely.
   const readerBookSelect=document.getElementById("readBook");
   const activeReaderBooks=getActiveReaderBooks();
-  if(!activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
+  if(readerBookSelect.options.length!==activeReaderBooks.length || !activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
+    const previousReaderBook=readerBookSelect.value;
     readerBookSelect.innerHTML=activeReaderBooks.map(([,name])=>'<option value="'+name+'">'+name+'</option>').join("");
-    readerBookSelect.value=activeReaderBooks[0][1];
-    selectedReaderVerse=1;
+    readerBookSelect.value=activeReaderBooks.some(row=>row[1]===previousReaderBook)?previousReaderBook:activeReaderBooks[0][1];
+    if(readerBookSelect.value!==previousReaderBook) selectedReaderVerse=1;
   }
   const readerBook=readerBookSelect.value;
   const readerChapterCount=getBookMeta(readerBook)[2];
