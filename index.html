@@ -5442,9 +5442,32 @@ async function openHenryKjvPopup(startVerse,endVerse,bookName,chapterNumber) {
 // before the exposition. Emphasise only that opening quoted Scripture, not Gill's explanation.
 function formatJohnGillText(value) {
   const source = String(value || "");
-  const match = source.match(/^(\\s*(?:Ver(?:se)?\\.?\\s*\\d+\\.?\\s*)?)([\\s\\S]*?)(\\s*(?:…|\\.{3,})\\s*)/i);
-  if (!match || !match[2].trim()) return escapeHtml(source);
-  return escapeHtml(match[1]) + "<strong><em>" + escapeHtml(match[2]) + "</em></strong>" + escapeHtml(match[3]) + escapeHtml(source.slice(match[0].length));
+  const emphasis = text => text
+    ? "<strong><em>" + escapeHtml(text) + "</em></strong>"
+    : "";
+  const formatOpeningQuotation = paragraph => {
+    const match = paragraph.match(/^(\\s*(?:Ver(?:se)?\\.?\\s*\\d+\\.?\\s*)?)([\\s\\S]*?)(\\s*(?:…|\\.{3,})\\s*)/i);
+    if (!match || !match[2].trim()) return escapeHtml(paragraph);
+    return escapeHtml(match[1]) + emphasis(match[2]) + escapeHtml(match[3]) + escapeHtml(paragraph.slice(match[0].length));
+  };
+  const formatSemicolonQuotation = paragraph => {
+    const match = paragraph.match(/^(\\s*)([\\s\\S]*?;)([\\s\\S]*)$/);
+    if (!match || !match[2].trim()) return escapeHtml(paragraph);
+    return escapeHtml(match[1]) + emphasis(match[2]) + escapeHtml(match[3]);
+  };
+
+  // Gill commonly gives the first Scripture clause before an ellipsis, then
+  // places each further Scripture clause in its own paragraph, ending at a semicolon.
+  const paragraphs = source.split(/(\\r?\\n+)/);
+  let isFirstParagraph = true;
+  return paragraphs.map(part => {
+    if (/^\\r?\\n+$/.test(part)) return escapeHtml(part);
+    const formatted = isFirstParagraph
+      ? formatOpeningQuotation(part)
+      : formatSemicolonQuotation(part);
+    isFirstParagraph = false;
+    return formatted;
+  }).join("");
 }
 
 function linkifyHenryVerseRanges(value, contextBook = null, contextChapter = null) {
