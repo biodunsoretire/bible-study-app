@@ -2677,18 +2677,32 @@ function onFsToolChapChange(chapNum) { document.getElementById("toolChap").value
 function runFsToolSearch() { document.getElementById("toolQuery").value = document.getElementById("fsToolQuery")?.value || ""; runToolSearch(); }
 
 // --- LINK FROM DEEP STUDY TO COMMENTARY ---
-function openCommentaryFromDeepStudy() {
-  const entry = DEEP_STUDY_365[studyDay - 1];
-  if (!entry) return;
-  const wasFullscreen = activeFullscreenSection === "study1";
-  const targetTool = (currentTool === "jg") ? "jg" : "mh";
-  switchTab("tools");
-  if (wasFullscreen) toggleSectionFullscreen("tools");
-  document.getElementById("toolBook").value = entry.book;
-  updateToolChapters(false);
-  document.getElementById("toolChap").value = String(entry.chap);
-  switchTool(targetTool);
-  showToast(`Opened Commentary for ${entry.book} ${entry.chap}`);
+function closeDeepStudyHenryPopup() {
+  const modal=document.getElementById("deepStudyHenryPopup");
+  if(modal) modal.style.display="none";
+}
+async function openCommentaryFromDeepStudy() {
+  const entry=DEEP_STUDY_365[studyDay-1];
+  if(!entry)return;
+  const modal=document.getElementById("deepStudyHenryPopup");
+  const title=document.getElementById("deepStudyHenryTitle");
+  const body=document.getElementById("deepStudyHenryBody");
+  if(!modal||!body||!title)return;
+  title.textContent="Matthew Henry — "+entry.book+" "+entry.chap;
+  body.innerHTML="<p style='color:var(--text-muted)'>Loading Matthew Henry commentary…</p>";
+  modal.style.display="flex";
+  try {
+    const meta=getBookMeta(entry.book), usfm=meta[3];
+    const sections=await fetchCommentaryChapter("matthew-henry",usfm,entry.chap,2);
+    if(!sections||!sections.length){body.innerHTML="<p>No Matthew Henry commentary is available for this chapter.</p>";return;}
+    body.innerHTML=sections.map(section=>{
+      const label=linkifyHenryVerseRanges(section.label||"");
+      const text=linkifyHenryVerseRanges(section.text||"");
+      return '<article style="padding:10px 2px;border-bottom:1px solid var(--card-border);"><strong style="display:block;color:var(--gold-glow);margin-bottom:5px;">'+label+'</strong><div style="white-space:pre-line;line-height:1.7;">'+text+'</div></article>';
+    }).join("");
+  } catch(error) {
+    body.innerHTML="<p>Could not load Matthew Henry commentary. Please try again while online.</p>";
+  }
 }
 
 // --- NAVIGATOR MODES (DROPDOWN, WHEELER, TYPE TEXT, VOICE TYPING) ---
@@ -5857,6 +5871,16 @@ ensureISBEHeadings().then(ready => {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;"><strong id="henryKjvPopupTitle" style="color:var(--gold-glow);">KJV Lite</strong><button class="sm" type="button" onclick="closeHenryKjvPopup()">Close ✕</button></div>
       <div id="henryKjvPopupBody" style="overflow-y:auto;line-height:1.75;"></div>
     </div>
+  </div>
+
+  <div id="deepStudyHenryPopup" role="dialog" aria-modal="true" aria-labelledby="deepStudyHenryTitle" onclick="if(event.target===this)closeDeepStudyHenryPopup()" style="display:none;position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
+    <section style="width:min(96vw,760px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;background:var(--panel-bg,var(--card-bg,#151923));color:var(--text-color,#fff);border:1px solid var(--gold-glow);border-radius:18px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.55);">
+      <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--card-border);">
+        <strong id="deepStudyHenryTitle" style="color:var(--gold-glow);">Matthew Henry Commentary</strong>
+        <button class="sm" type="button" onclick="closeDeepStudyHenryPopup()">Close ✕</button>
+      </header>
+      <div id="deepStudyHenryBody" style="overflow-y:auto;overscroll-behavior:contain;padding-top:8px;line-height:1.7;"></div>
+    </section>
   </div>
 </body>
 </html>
