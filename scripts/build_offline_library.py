@@ -515,6 +515,75 @@ def build_weymouth():
         total_verses += sum(len(rows) for rows in chapters.values())
     print(f"WEY: validated 27 New Testament books, 260 chapters, {total_verses:,} verses.", flush=True)
 
+
+LXX_SWETE_BOOKS = [
+    ("GEN", "01.Genesis.txt"), ("EXO", "02.Exodus.txt"), ("LEV", "03.Leviticus.txt"),
+    ("NUM", "04.Numeri.txt"), ("DEU", "05.Deuteronomium.txt"), ("JOS", "06.Josue.txt"),
+    ("JDG", "08.Judices.txt"), ("RUT", "10.Ruth.txt"), ("1SA", "11.Regnorum_I.txt"),
+    ("2SA", "12.Regnorum_II.txt"), ("1KI", "13.Regnorum_III.txt"), ("2KI", "14.Regnorum_IV.txt"),
+    ("1CH", "15.Paralipomenon_I.txt"), ("2CH", "16.Paralipomenon_II.txt"),
+    ("EZR", "18.Esdras_B.txt"), ("EST", "19.Esther.txt"), ("JOB", "32.Job.txt"),
+    ("PSA", "27.Psalmi.txt"), ("PRO", "29.Proverbia.txt"), ("ECC", None),
+    ("SNG", "31.Canticum.txt"), ("ISA", "48.Isaias.txt"), ("JER", "49.Jeremias.txt"),
+    ("LAM", "51.Threni_seu_Lamentationes.txt"), ("EZK", "53.Ezechiel.txt"),
+    ("DAN", "57.Daniel_Theodotionis_versio.txt"), ("HOS", "36.Osee.txt"),
+    ("JOL", "39.Joel.txt"), ("AMO", "37.Amos.txt"), ("OBA", "40.Abdias.txt"),
+    ("JON", "41.Jonas.txt"), ("MIC", "38.Michaeas.txt"), ("NAM", "42.Nahum.txt"),
+    ("HAB", "43.Habacuc.txt"), ("ZEP", "44.Sophonias.txt"), ("HAG", "45.Aggaeus.txt"),
+    ("ZEC", "46.Zacharias.txt"), ("MAL", "47.Malachias.txt")
+]
+LXX_SWETE_SOURCE = "https://raw.githubusercontent.com/nathans/lxx-swete/eb81494731fd632f582c4b94634127bdbd596b43/data/"
+
+def join_greek_tokens(tokens):
+    text_value = " ".join(tokens).strip()
+    text_value = re.sub(r"\\s+([,.;:!?··;)\\]»”’])", r"\\1", text_value)
+    text_value = re.sub(r"([(\\[«“‘])\\s+", r"\\1", text_value)
+    return text_value
+
+def build_swete_lxx():
+    """Build the verified 38-book Swete Greek OT scope for the app's OT navigator."""
+    packed = {}
+    for book, filename in LXX_SWETE_BOOKS:
+        if not filename:
+            continue
+        chapter_count = next(count for code, count in BOOKS if code == book)
+        source = fetch_text(LXX_SWETE_SOURCE + filename)
+        chapters = {}
+        for line in source.splitlines():
+            match = re.match(r"^(\\d+)\\.(\\d+)\\.(\\d+)\\s+(.+?)\\s*$", line)
+            if not match:
+                continue
+            source_book, chapter, verse = map(int, match.group(1, 2, 3))
+            token = match.group(4)
+            if chapter < 1 or chapter > chapter_count or verse < 1:
+                continue
+            rows = chapters.setdefault(str(chapter), {})
+            rows.setdefault(verse, []).append(token)
+        expected = set(range(1, chapter_count + 1))
+        missing = sorted(expected - {int(ch) for ch in chapters})
+        if missing:
+            raise RuntimeError(f"LXX {book}: Swete source missing app chapters {missing}")
+        normalized = {}
+        for chapter in sorted(expected):
+            verse_map = chapters[str(chapter)]
+            if not verse_map:
+                raise RuntimeError(f"LXX {book} {chapter}: no verse text")
+            verse_numbers = sorted(verse_map)
+            if verse_numbers[0] != 1 or verse_numbers != list(range(1, verse_numbers[-1] + 1)):
+                raise RuntimeError(f"LXX {book} {chapter}: non-contiguous verse sequence")
+            normalized[str(chapter)] = [
+                {"verse": number, "text": join_greek_tokens(verse_map[number])}
+                for number in verse_numbers
+            ]
+            if any(not row["text"] for row in normalized[str(chapter)]):
+                raise RuntimeError(f"LXX {book} {chapter}: empty verse text")
+        packed[book] = normalized
+        write_pack(ROOT / "bible" / "LXX" / f"{book}.json.gz", normalized)
+        print(f"LXX {book}: validated {chapter_count} chapters, {sum(map(len, normalized.values()))} verses.", flush=True)
+    if len(packed) != len(LXX_SWETE_BOOKS) - 1:
+        raise RuntimeError(f"LXX: expected {len(LXX_SWETE_BOOKS)-1} mapped OT books, found {len(packed)}")
+    print(f"LXX: packaged {len(packed)} mapped Old Testament books under CC BY-SA 4.0.", flush=True)
+
 def build_oycb():
     build_usfm_translation("OYCB")
 
@@ -523,6 +592,7 @@ def main():
     build_bible("KJV", structure)
     build_bible("BSB", structure)
     build_weymouth()
+    build_swete_lxx()
     build_commentary("john-gill")
     build_commentary("matthew-henry")
     build_ccel_song_of_solomon()
@@ -531,7 +601,7 @@ def main():
     manifest = {
         "schemaVersion": 1,
         "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, CCEL and eBible.org",
-        "bibles": ["KJV", "BSB", "WEY", "OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"],
+        "bibles": ["KJV", "BSB", "WEY", "LXX", "OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"],
         "commentaries": ["john-gill", "matthew-henry"],
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
         "assets": [str(path.relative_to(ROOT)).replace("\\\\", "/") for path in sorted(ROOT.rglob("*.json.gz"))],
@@ -539,6 +609,7 @@ def main():
             "KJV: public domain; text supplied by Bolls Life.",
             "BSB: public domain (CC0); Berean Standard Bible.",
             "WEY: Weymouth New Testament in Modern Speech, third edition (1913); public-domain historical text. Converted into compressed chapter JSON; New Testament only, 27 books and 260 chapters.",
+            "LXX: Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Converted from token-level source files to verse JSON; mapped canonical OT scope only. Source: https://github.com/nathans/lxx-swete ; text licence: https://creativecommons.org/licenses/by-sa/4.0/ .","
             "John Gill and Matthew Henry: public-domain commentary texts.",
             "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
             "IBO: " + USFM_TRANSLATIONS["IBO"]["notice"],
