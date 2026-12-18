@@ -1926,7 +1926,7 @@
       </div>
     </div>
     <div class="study-nav-row">
-      <button class="comm-link-btn" onclick="openCommentaryFromDeepStudy()" title="Read Commentary for this chapter">Commentary</button>
+      <select class="comm-link-btn" aria-label="Choose chapter commentary" title="Read this chapter in Matthew Henry or John Gill" onchange="if(this.value)openCommentaryFromDeepStudy(this.value);this.selectedIndex=0;"><option value="" selected>Commentary ▾</option><option value="matthew-henry">Matthew Henry</option><option value="john-gill">John Gill</option></select>
       <button class="sm secondary" onclick="changeStudyDay(-1)">‹ Prev</button>
       <button class="sm" onclick="changeStudyDay(1)">Next ›</button>
     </div>
@@ -2681,27 +2681,29 @@ function closeDeepStudyHenryPopup() {
   const modal=document.getElementById("deepStudyHenryPopup");
   if(modal) modal.style.display="none";
 }
-async function openCommentaryFromDeepStudy() {
+async function openCommentaryFromDeepStudy(source = "matthew-henry") {
   const entry=DEEP_STUDY_365[studyDay-1];
   if(!entry)return;
+  const isHenry=source==="matthew-henry";
+  const sourceName=isHenry?"Matthew Henry":"John Gill";
   const modal=document.getElementById("deepStudyHenryPopup");
   const title=document.getElementById("deepStudyHenryTitle");
   const body=document.getElementById("deepStudyHenryBody");
   if(!modal||!body||!title)return;
-  title.textContent="Matthew Henry — "+entry.book+" "+entry.chap;
-  body.innerHTML="<p style='color:var(--text-muted)'>Loading Matthew Henry commentary…</p>";
+  title.textContent=sourceName+" — "+entry.book+" "+entry.chap;
+  body.innerHTML="<p style='color:var(--text-muted)'>Loading "+sourceName+" commentary…</p>";
   modal.style.display="flex";
   try {
     const meta=getBookMeta(entry.book), usfm=meta[3];
-    const sections=await fetchCommentaryChapter("matthew-henry",usfm,entry.chap,2);
-    if(!sections||!sections.length){body.innerHTML="<p>No Matthew Henry commentary is available for this chapter.</p>";return;}
+    const sections=await fetchCommentaryChapter(source,usfm,entry.chap,2);
+    if(!sections||!sections.length){body.innerHTML="<p>No "+sourceName+" commentary is available for this chapter.</p>";return;}
     body.innerHTML=sections.map(section=>{
-      const label=linkifyHenryVerseRanges(section.label||"");
-      const text=linkifyHenryVerseRanges(section.text||"");
+      const label=isHenry?linkifyHenryVerseRanges(section.label||"",entry.book,entry.chap):escapeHtml(section.label||"");
+      const text=isHenry?linkifyHenryVerseRanges(section.text||"",entry.book,entry.chap):escapeHtml(section.text||"");
       return '<article style="padding:10px 2px;border-bottom:1px solid var(--card-border);"><strong style="display:block;color:var(--gold-glow);margin-bottom:5px;">'+label+'</strong><div style="white-space:pre-line;line-height:1.7;">'+text+'</div></article>';
     }).join("");
   } catch(error) {
-    body.innerHTML="<p>Could not load Matthew Henry commentary. Please try again while online.</p>";
+    body.innerHTML="<p>Could not load "+sourceName+" commentary. Please try again while online.</p>";
   }
 }
 
