@@ -1653,8 +1653,13 @@
 
     <!-- BIBLE SEARCH BAR PLACED DIRECTLY BELOW NAVIGATOR -->
     <div class="reader-search-box fs-hide-in-fs">
-      <div class="row">
+      <div class="row" style="flex-wrap:wrap;">
         <input type="text" id="searchInput" placeholder="Search Bible word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
+        <select id="searchScope" aria-label="Search range" style="width:auto;min-width:112px;max-width:135px;padding:8px 9px;font-size:.78rem;">
+          <option value="bible">Entire Bible</option>
+          <option value="book">This book</option>
+          <option value="chapter">This chapter</option>
+        </select>
         <button onclick="searchBible()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           Search
@@ -5258,10 +5263,21 @@ async function stepCompareVerseEndless(delta) {
 }
 
 function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function normalizeBibleSearchText(value) {
+  return String(value || "").toLocaleLowerCase().normalize("NFD").replace(/\u0323/g, "").normalize("NFC");
+}
 function highlightSearchTerms(text, query) {
-  const safeText = stripTags(text), terms = query.trim().split(/\s+/).filter(Boolean).map(escapeRegExp);
-  if (terms.length === 0) return safeText;
-  return safeText.replace(new RegExp(`(${terms.join("|")})`, "gi"), `<mark class="search-hit">$1</mark>`);
+  const safeText = stripTags(text), terms = query.trim().split(/\s+/).filter(Boolean);
+  if (!terms.length) return safeText;
+  const variants = ch => {
+    const lower = ch.toLocaleLowerCase();
+    if (lower === "e") return "[eẹ]";
+    if (lower === "o") return "[oọ]";
+    if (lower === "s") return "[sṣ]";
+    return escapeRegExp(ch);
+  };
+  const patterns = terms.map(term => Array.from(term).map(variants).join(""));
+  return safeText.replace(new RegExp(`(${patterns.join("|")})`, "gi"), `<mark class="search-hit">$1</mark>`);
 }
 function highlightSearchTermsRich(html, query) {
   return String(html || "").split(/(<a\b[^>]*>[\s\S]*?<\/a>)/gi)
@@ -5271,13 +5287,17 @@ function clearSearchResults() { const resBox = document.getElementById("searchRe
 function renderSearchItems(headingText, items) {
   return `<div class="res-header"><span style="font-size:0.78rem;color:var(--gold-glow);font-weight:700;">${headingText}</span><button class="sm secondary" onclick="clearSearchResults()">✕ Clear</button></div>` + items.join("");
 }
-async function searchOfflineIndexedDB(query, ver) {
+function searchScopeAllows(bookName, chapterNumber, scope) {
+  if (scope === "chapter") return bookName === document.getElementById("readBook")?.value && Number(chapterNumber) === Number(document.getElementById("readChap")?.value);
+  if (scope === "book") return bookName === document.getElementById("readBook")?.value;
+  return true;
+}
+async function searchOfflineIndexedDB(query, ver, scope = "bible") {
   // Only use local search when the complete translation pack is present.
-  // Individual auto-cached chapters must not make an incomplete Bible look downloadable.
   const packId = ver === "KJVLITE" ? "KJV" : ver;
   if (!["KJV", "BSB", "YOR"].includes(packId)) return null;
   if (!(await isOfflineResourceComplete(packId))) return null;
-  const lower = query.toLocaleLowerCase();
+  const lower = normalizeBibleSearchText(query);
   try {
     const db = await openOfflineDB();
     return await new Promise((resolve) => {
@@ -5297,9 +5317,10 @@ async function searchOfflineIndexedDB(query, ver) {
           }
           if (bookId && chap) {
             const bName = BOOKS.find(x => Number(x[0]) === bookId)?.[1] || "Genesis";
+            if (!searchScopeAllows(bName, chap, scope)) { cursor.continue(); return; }
             for (const verse of (Array.isArray(cursor.value) ? cursor.value : [])) {
               const text = String(verse.text || stripTags(verse.html || ""));
-              if (text.toLocaleLowerCase().includes(lower)) {
+              if (normalizeBibleSearchText(text).includes(lower)) {
                 matches.push({ bName, chap, verse: verse.verse, text });
                 if (matches.length >= 100) break;
               }
@@ -5317,7 +5338,8 @@ async function searchBible() {
   const query = document.getElementById("searchInput").value.trim(), resBox = document.getElementById("searchResults");
   if (!query) return;
   resBox.innerHTML = "<p style='color:var(--text-muted);font-size:0.8rem;'>Searching Bible...</p>";
-  const activeVer = getVersion(), localMatches = await searchOfflineIndexedDB(query, activeVer);
+  const activeVer = getVersion(), scope = document.getElementById("searchScope")?.value || "bible";
+  const localMatches = await searchOfflineIndexedDB(query, activeVer, scope);
   if (localMatches !== null) {
     resBox.innerHTML = localMatches.length
       ? renderSearchItems(`Local matches in downloaded ${activeVer}:`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`))
