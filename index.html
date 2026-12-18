@@ -6184,6 +6184,8 @@ updateNetBadge();
 populateBooks();
 populateLxxExtendedBooks();
 const restoredAppPosition = restoreLastAppPosition();
+const startupReaderBooks=getActiveReaderBooks();
+if(!startupReaderBooks.some(row=>row[1]===document.getElementById("readBook").value)) document.getElementById("readBook").value=startupReaderBooks[0][1];
 setScriptureLayout(localStorage.getItem("dw_scriptureLayout") || "verse");
 onNavigatorModeChange(currentNavigatorMode);
 requestAnimationFrame(() => pinFirstThreeSectionRows(activeSectionTab || "reader"));
