@@ -3616,7 +3616,12 @@ function syncVersionSelects(ver) {
   if (mainSel && mainSel.value !== ver) mainSel.value = ver;
   document.querySelectorAll("select[data-ver-abbr]").forEach(sel => { if (sel.value !== ver) sel.value = ver; });
 }
-function getBookMeta(name) { return BOOKS.find(b => b[1] === name) || BOOKS[0]; }
+function getBookMeta(name) {
+  const row=BOOKS.find(b => b[1] === name) || BOOKS[0];
+  // Swete's Greek Proverbs is arranged in 29 chapters, unlike the 31-chapter
+  // Hebrew/English book structure used by the other translations.
+  return getVersion()==="LXX" && row[3]==="PRO" ? [row[0],row[1],29,row[3]] : row;
+}
 function stripTags(html) { const tmp = document.createElement("div"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; }
 function cleanKJVFootnoteText(value) {
   // KJV source sometimes double-escapes inline tags such as &lt;sup&gt;.
@@ -4405,7 +4410,7 @@ async function downloadFullEnglishOffline(verOverride = null) {
 async function downloadFullOpenBibleOffline(ver) {
   const pBox=document.getElementById("offlineProgressBox"), pTxt=document.getElementById("offlineProgressText"), pFill=document.getElementById("offlineProgressFill");
   const names={WEY:"Weymouth New Testament in Modern Speech",LXX:"Greek Septuagint (Swete + public-domain supplements; Old Testament)",IBO:"Open Igbo Contemporary Bible",LSG:"Louis Segond 1910",OST:"Ostervald",BLI:"Bíblia Livre",HAU:"Biblica Open Hausa Contemporary Bible",HEB:"Westminster Leningrad Codex",GRK:"SBL Greek New Testament",LAT:"Clementine Vulgate"};
-  const scopedBooks=(ver==="HEB"||ver==="LXX")?BOOKS.slice(0,39):((["GRK","WEY"].includes(ver))?BOOKS.slice(39):BOOKS);
+  const scopedBooks=((ver==="HEB"||ver==="LXX")?BOOKS.slice(0,39):((["GRK","WEY"].includes(ver))?BOOKS.slice(39):BOOKS)).map(row=>ver==="LXX"&&row[3]==="PRO"?[row[0],row[1],29,row[3]]:row);
   const totalChapters=scopedBooks.reduce((sum,row)=>sum+row[2],0);
   pBox.style.display="block"; let done=0;
   try {
@@ -5377,7 +5382,7 @@ function getSelectedVerseRange(endId) {
 
 function stepReadChap(delta) {
   const bEl = document.getElementById("readBook"), cEl = document.getElementById("readChap");
-  const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = BOOKS[bookIdx][2];
+  const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = getBookMeta(bEl.value)[2];
   const nextChap = Number(cEl.value) + delta;
   selectedReaderVerse = 1;
   if (nextChap >= 1 && nextChap <= maxChap) {
@@ -5387,14 +5392,16 @@ function stepReadChap(delta) {
   } else if (nextChap < 1 && bookIdx > 0) {
     const prevBook = BOOKS[bookIdx - 1];
     bEl.value = prevBook[1];
-    cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
-    cEl.value = prevBook[2];
+    const prevCount=getBookMeta(prevBook[1])[2];
+    cEl.innerHTML = Array.from({ length: prevCount }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
+    cEl.value = prevCount;
     if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
     loadReadChapter({ targetVerse: 1, scrollTop: true });
   } else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) {
     const nextBook = BOOKS[bookIdx + 1];
     bEl.value = nextBook[1];
-    cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
+    const nextCount=getBookMeta(nextBook[1])[2];
+    cEl.innerHTML = Array.from({ length: nextCount }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
     cEl.value = 1;
     if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
     loadReadChapter({ targetVerse: 1, scrollTop: true });
