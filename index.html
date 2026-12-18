@@ -1274,25 +1274,17 @@
 </script>
 </head>
 <body style="background-color:#090c14;">
-<div id="landingSplash" class="landing-splash" role="dialog" aria-label="Welcome to Daily Word 365">
-  <div class="splash-glow"></div>
-  <div class="splash-card">
-    <div class="splash-emblem" aria-hidden="true">
-      <svg class="ico ico-xl" viewBox="0 0 24 24"><path d="M2 7l5 5 5-7 5 7 5-5-2 12H4L2 7z"/><path d="M4 19h16"/></svg>
-    </div>
+<div id="landingSplash" class="landing-splash" role="status" aria-label="Daily Word 365 copyright notice">
+  <div class="splash-card" style="max-width:420px;padding:24px 22px;">
     <h1 class="splash-title">Daily Word 365</h1>
     <div class="splash-sub">Bible Study &amp; Ministry Companion</div>
     <div class="splash-divider"></div>
-    <div class="splash-credit-label">App Developed By</div>
-    <div class="splash-author">Abiodun Soretire</div>
-    <div class="splash-org-box">
-      <div class="splash-credit-label" style="margin-bottom:6px;">Prepared For</div>
-      <div class="splash-org-item">Biodun Soretire Ministries (BSM)</div>
-      <div class="splash-org-amp">&amp;</div>
-      <div class="splash-org-item">Stature of Fullness of Christ (SFC) Fellowship</div>
-    </div>
-    <div class="splash-bar-track"><div id="splashBarFill" class="splash-bar-fill"></div></div>
-    <button class="splash-enter-btn" onclick="dismissLandingSplash()">Enter Study App →</button>
+    <p style="margin:0;color:#f1f5f9;font-size:.82rem;line-height:1.6;">
+      &copy; 2026 <strong>Abiodun Soretire</strong>. All rights reserved.
+    </p>
+    <p style="margin:8px 0 0;color:#cbd5e1;font-size:.76rem;line-height:1.55;">
+      Developed for Biodun Soretire Ministries (BSM) and Stature of Fullness of Christ (SFC) Fellowship.
+    </p>
   </div>
 </div>
 
@@ -2255,20 +2247,9 @@ function dismissLandingSplash() {
   const el = document.getElementById("landingSplash");
   if (el) el.classList.add("hidden");
 }
-function showLandingSplash() {
-  const el = document.getElementById("landingSplash");
-  const fill = document.getElementById("splashBarFill");
-  if (!el) return;
-  if (fill) {
-    fill.style.animation = "none";
-    fill.offsetHeight;
-    fill.style.animation = "splashLoad 2.3s linear forwards";
-  }
-  el.classList.remove("hidden");
-  clearTimeout(splashTimeout);
-  splashTimeout = setTimeout(dismissLandingSplash, 2400);
-}
-// HTML splash is not auto-shown on app resume; native Android splash is configured in PWABuilder.
+// Keep one brief copyright notice after the native app icon, then reveal the app.
+// Do not replay it on resume or add a separate HTML loading scene.
+splashTimeout = setTimeout(dismissLandingSplash, 950);
 
 function openAppGuide() {
   const modal = document.getElementById("guideModal");
