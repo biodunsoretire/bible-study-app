@@ -1258,7 +1258,8 @@
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
     .dw-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  </style>
+  .henry-kjv-link{color:var(--gold-glow);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;font-weight:700;cursor:pointer}
+</style>
 <script type="text/javascript" src="https://pkg.api.bible/fumsV3.min.js" defer></script>
 <script>
   window.fumsData = window.fumsData || [];
@@ -5364,13 +5365,36 @@ function highlightActiveCommentaryItem() {
   const target = items[activeCommIndex];
   if (target) box.scrollTop = Math.max(0, target.offsetTop - box.offsetTop - 10);
 }
+function closeHenryKjvPopup() {
+  const modal=document.getElementById("henryKjvPopup");
+  if(modal) modal.style.display="none";
+}
+async function openHenryKjvPopup(startVerse,endVerse) {
+  const modal=document.getElementById("henryKjvPopup"), title=document.getElementById("henryKjvPopupTitle"), body=document.getElementById("henryKjvPopupBody");
+  const book=document.getElementById("toolBook")?.value || "Genesis", chapter=Number(document.getElementById("toolChap")?.value || 1);
+  const start=Math.max(1,Number(startVerse)||1), end=Math.max(start,Number(endVerse)||start);
+  if(!modal||!body||!title) return;
+  title.textContent="KJV Lite — "+book+" "+chapter+":"+start+(end>start?"–"+end:"");
+  body.innerHTML="<p style='color:var(--text-muted)'>Loading KJV Lite verses…</p>"; modal.style.display="flex";
+  try {
+    const verses=await fetchChapter(book,chapter,"KJVLITE");
+    const selected=(verses||[]).filter(v=>Number(v.verse)>=start&&Number(v.verse)<=end);
+    if(!selected.length){body.innerHTML="<p>These KJV Lite verses are not available offline or online right now.</p>";return;}
+    body.innerHTML=selected.map(v=>'<div style="padding:8px 2px;border-bottom:1px solid var(--card-border);"><strong style="color:var(--gold-glow);margin-right:7px;">'+Number(v.verse)+'</strong><span>'+String(v.html||escapeHtml(v.text||""))+'</span></div>').join("");
+  } catch(error){body.innerHTML="<p>Could not load KJV Lite right now. Please try again while online.</p>";}
+}
+function linkifyHenryVerseRanges(value) {
+  const safe=escapeHtml(String(value||""));
+  return safe.replace(/\b(?:v|ver|verse)\.?\s*(\d{1,3})\s*(?:;\s*through\s+|through\s+|[-–—]\s*(?:through\s+)?)(?:v|ver|verse)\.?\s*(\d{1,3})\b/gi,
+    (match,a,b)=>'<a href="#" class="henry-kjv-link" onclick="event.preventDefault();openHenryKjvPopup('+Number(a)+','+Number(b)+')">'+match+'</a>');
+}
 function renderCommentarySections() {
   const box = document.getElementById("toolContent"), sel = document.getElementById("toolSectionSelect").value, q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
   let list = currentCommentarySections;
   if (sel !== "ALL") list = list.filter(s => s.id === sel);
   if (q) list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
   if (list.length === 0) { box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>"; return; }
-  box.innerHTML = list.map((s, idx) => `<div id="comm-item-${idx}" class="tool-entry ${idx === activeCommIndex ? "active-comm-item" : ""}" onclick="activeCommIndex=${idx}; highlightActiveCommentaryItem();"><strong style="color:var(--gold-glow);">${s.label}</strong><div style="margin-top:4px;white-space:pre-line;">${s.text}</div></div>`).join("");
+  box.innerHTML = list.map((s, idx) => { const content = currentTool === "mh" ? linkifyHenryVerseRanges(s.text) : escapeHtml(s.text || ""); return `<div id="comm-item-${idx}" class="tool-entry ${idx === activeCommIndex ? "active-comm-item" : ""}" onclick="activeCommIndex=${idx}; highlightActiveCommentaryItem();"><strong style="color:var(--gold-glow);">${escapeHtml(s.label || "")}</strong><div style="margin-top:4px;white-space:pre-line;">${content}</div></div>`; }).join("");
   highlightActiveCommentaryItem();
 }
 function filterCommentarySection() { activeCommIndex = 0; renderCommentarySections(); }
@@ -5808,5 +5832,12 @@ ensureISBEHeadings().then(ready => {
   loadStudyDay({silentLoad:true, targetVerse:selectedStudyVerse}).catch(()=>{});
 });
 </script>
+  <!-- Matthew Henry KJV Lite verse pop-up -->
+  <div id="henryKjvPopup" class="reader-modal-overlay" style="display:none;z-index:1200;" onclick="if(event.target===this)closeHenryKjvPopup()">
+    <div class="reader-modal" style="width:min(94vw,680px);max-height:82vh;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;"><strong id="henryKjvPopupTitle" style="color:var(--gold-glow);">KJV Lite</strong><button class="sm" type="button" onclick="closeHenryKjvPopup()">Close ✕</button></div>
+      <div id="henryKjvPopupBody" style="overflow-y:auto;line-height:1.75;"></div>
+    </div>
+  </div>
 </body>
 </html>
