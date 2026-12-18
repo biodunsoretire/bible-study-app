@@ -387,12 +387,18 @@ USFM_TRANSLATIONS = {
     "IBO": {"url":"https://ebible.org/Scriptures/ibo_usfm.zip","heading_source":"Original Igbo section heading","licence":"CC BY-SA 4.0","notice":"Biblica Open Igbo Contemporary Bible; CC BY-SA 4.0. Source: https://ebible.org/ibo/ ."},
     "LSG": {"url":"https://ebible.org/Scriptures/fraLSG_usfm.zip","heading_source":"Original Louis Segond 1910 section heading","licence":"Public Domain","notice":"Louis Segond 1910; public-domain edition. Source: https://ebible.org/fraLSG/ ."},
     "OST": {"url":"https://ebible.org/Scriptures/fra_fob_usfm.zip","heading_source":"Original Ostervald section heading","licence":"Public Domain","notice":"Ostervald Bible; public-domain edition. Source: https://ebible.org/fra_fob/ ."},
-    "BLI": {"url":"https://ebible.org/Scriptures/porbr2018_usfm.zip","heading_source":"Original Bíblia Livre section heading","licence":"CC BY 3.0 Brazil","notice":"Bíblia Livre (porbr2018); Creative Commons Attribution 3.0 Brazil. Source: https://ebible.org/porbr2018/ ."}
+    "BLI": {"url":"https://ebible.org/Scriptures/porbr2018_usfm.zip","heading_source":"Original Bíblia Livre section heading","licence":"CC BY 3.0 Brazil","notice":"Bíblia Livre (porbr2018); Creative Commons Attribution 3.0 Brazil. Source: https://ebible.org/porbr2018/ ."},
+    "HAU": {"url":"https://ebible.org/Scriptures/hausa_usfm.zip","heading_source":"Original Biblica Open Hausa section heading","licence":"CC BY-SA 4.0","notice":"Biblica® Open Hausa Contemporary Bible™ (2020), Copyright © 2009, 2020 Biblica, Inc.; CC BY-SA 4.0. Original work available at www.biblica.com and open.bible. Changes: USFM converted to compressed chapter JSON and structural markers retained. Source: https://ebible.org/hausa/ ."},
+    "HEB": {"url":"https://ebible.org/Scriptures/hebwlc_usfm.zip","heading_source":"Westminster Leningrad Codex section heading","licence":"Public Domain","books":[book for book,_ in BOOKS[:39]],"notice":"Westminster Leningrad Codex Hebrew Old Testament, Westminster Hebrew Institute, Philadelphia; Public Domain. Source: https://ebible.org/hebwlc/ ."},
+    "GRK": {"url":"https://ebible.org/Scriptures/grcsbl_usfm.zip","heading_source":"SBL Greek New Testament section heading","licence":"CC BY 4.0","books":[book for book,_ in BOOKS[39:]],"notice":"The SBL Greek New Testament, Copyright © 2010 Society of Biblical Literature and Logos Bible Software; CC BY 4.0. Changes: USFM converted to compressed chapter JSON and structural markers retained. Source: https://ebible.org/grcsbl/ ."},
+    "LAT": {"url":"https://ebible.org/Scriptures/latVUC_usfm.zip","heading_source":"Clementine Vulgate section heading","licence":"Public Domain","notice":"Clementine Vulgate of 1598 with Glossa Ordinaria Migne edition 1880; Public Domain. Packaged for the app's existing 66-book navigator; additional deuterocanonical books are not included in this build. Source: https://ebible.org/latVUC/ ."}
 }
 
 def build_usfm_translation(translation):
-    """Download, validate and package a complete USFM Bible edition."""
+    """Download, validate and package the licensed testament/canon scope for an edition."""
     config = USFM_TRANSLATIONS[translation]
+    expected_books = config.get("books", [book for book, _ in BOOKS])
+    expected_book_rows = [(book, count) for book, count in BOOKS if book in expected_books]
     req = urllib.request.Request(config["url"], headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
     with urllib.request.urlopen(req, timeout=120) as response:
         archive_bytes = response.read()
@@ -408,12 +414,12 @@ def build_usfm_translation(translation):
                     raise RuntimeError(f"{translation}: duplicate USFM book {book}")
                 books_found[book] = chapters
                 total_headings += heading_count
-    expected = {book for book, _ in BOOKS}
+    expected = set(expected_books)
     missing = sorted(expected - set(books_found))
     if missing:
         raise RuntimeError(f"{translation} archive is missing books: " + ", ".join(missing))
     total = 0
-    for book, chapter_count in BOOKS:
+    for book, chapter_count in expected_book_rows:
         chapters = books_found[book]
         missing_chapters = [str(n) for n in range(1, chapter_count + 1) if not chapters.get(str(n))]
         if missing_chapters:
@@ -436,12 +442,12 @@ def main():
     build_commentary("john-gill")
     build_commentary("matthew-henry")
     build_ccel_song_of_solomon()
-    for translation in ("OYCB", "IBO", "LSG", "OST", "BLI"):
+    for translation in ("OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"):
         build_usfm_translation(translation)
     manifest = {
         "schemaVersion": 1,
         "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, CCEL and eBible.org",
-        "bibles": ["KJV", "BSB", "OYCB", "IBO", "LSG", "OST", "BLI"],
+        "bibles": ["KJV", "BSB", "OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"],
         "commentaries": ["john-gill", "matthew-henry"],
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
         "assets": [str(path.relative_to(ROOT)).replace("\\\\", "/") for path in sorted(ROOT.rglob("*.json.gz"))],
@@ -454,6 +460,10 @@ def main():
             "LSG: " + USFM_TRANSLATIONS["LSG"]["notice"],
             "OST: " + USFM_TRANSLATIONS["OST"]["notice"],
             "BLI: " + USFM_TRANSLATIONS["BLI"]["notice"],
+            "HAU: " + USFM_TRANSLATIONS["HAU"]["notice"],
+            "HEB: " + USFM_TRANSLATIONS["HEB"]["notice"],
+            "GRK: " + USFM_TRANSLATIONS["GRK"]["notice"],
+            "LAT: " + USFM_TRANSLATIONS["LAT"]["notice"],
             "Commentary API source: https://bible.helloao.org/ ; API terms: https://bible.helloao.org/docs/terms.html"
         ]
     }
