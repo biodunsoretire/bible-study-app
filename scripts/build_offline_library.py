@@ -389,7 +389,7 @@ USFM_TRANSLATIONS = {
     "OST": {"url":"https://ebible.org/Scriptures/fra_fob_usfm.zip","heading_source":"Original Ostervald section heading","licence":"Public Domain","notice":"Ostervald Bible; public-domain edition. Source: https://ebible.org/fra_fob/ ."},
     "BLI": {"url":"https://ebible.org/Scriptures/porbr2018_usfm.zip","heading_source":"Original Bíblia Livre section heading","licence":"CC BY 3.0 Brazil","notice":"Bíblia Livre (porbr2018); Creative Commons Attribution 3.0 Brazil. Source: https://ebible.org/porbr2018/ ."},
     "HAU": {"url":"https://ebible.org/Scriptures/hausa_usfm.zip","heading_source":"Original Biblica Open Hausa section heading","licence":"CC BY-SA 4.0","notice":"Biblica® Open Hausa Contemporary Bible™ (2020), Copyright © 2009, 2020 Biblica, Inc.; CC BY-SA 4.0. Original work available at www.biblica.com and open.bible. Changes: USFM converted to compressed chapter JSON and structural markers retained. Source: https://ebible.org/hausa/ ."},
-    "HEB": {"url":"https://ebible.org/Scriptures/hebwlc_usfm.zip","heading_source":"Westminster Leningrad Codex section heading","licence":"Public Domain","books":[book for book,_ in BOOKS[:39]],"notice":"Westminster Leningrad Codex Hebrew Old Testament, Westminster Hebrew Institute, Philadelphia; Public Domain. Source: https://ebible.org/hebwlc/ ."},
+    "HEB": {"url":"https://ebible.org/Scriptures/hebwlc_usfm.zip","heading_source":"Westminster Leningrad Codex section heading","licence":"Public Domain","books":[book for book,_ in BOOKS[:39]],"notice":"Westminster Leningrad Codex Hebrew Old Testament, Westminster Hebrew Institute, Philadelphia; Public Domain. Chapter alignment: Malachi 3:19-24 is presented as Malachi 4:1-6 to match the app navigator. Source: https://ebible.org/hebwlc/ ."},
     "GRK": {"url":"https://ebible.org/Scriptures/grcsbl_usfm.zip","heading_source":"SBL Greek New Testament section heading","licence":"CC BY 4.0","books":[book for book,_ in BOOKS[39:]],"notice":"The SBL Greek New Testament, Copyright © 2010 Society of Biblical Literature and Logos Bible Software; CC BY 4.0. Changes: USFM converted to compressed chapter JSON and structural markers retained. Source: https://ebible.org/grcsbl/ ."},
     "LAT": {"url":"https://ebible.org/Scriptures/latVUC_usfm.zip","heading_source":"Clementine Vulgate section heading","licence":"Public Domain","notice":"Clementine Vulgate of 1598 with Glossa Ordinaria Migne edition 1880; Public Domain. Packaged for the app's existing 66-book navigator; additional deuterocanonical books are not included in this build. Source: https://ebible.org/latVUC/ ."}
 }
@@ -414,6 +414,16 @@ def build_usfm_translation(translation):
                     raise RuntimeError(f"{translation}: duplicate USFM book {book}")
                 books_found[book] = chapters
                 total_headings += heading_count
+    # The Hebrew Tanakh numbers Malachi as three chapters; split its final
+    # six verses into chapter 4 to match the app's standard 66-book navigator.
+    if translation == "HEB" and "MAL" in books_found and "4" not in books_found["MAL"]:
+        malachi_three = books_found["MAL"].get("3", [])
+        final_verses = [row for row in malachi_three if int(row["verse"]) > 18]
+        if len(final_verses) == 6 and [int(row["verse"]) for row in final_verses] == [19, 20, 21, 22, 23, 24]:
+            books_found["MAL"]["3"] = [row for row in malachi_three if int(row["verse"]) <= 18]
+            books_found["MAL"]["4"] = [{**row, "verse": int(row["verse"]) - 18} for row in final_verses]
+        else:
+            raise RuntimeError("HEB MAL: expected Tanakh chapter 3 verses 19-24 for alignment with app chapter 4")
     expected = set(expected_books)
     missing = sorted(expected - set(books_found))
     if missing:
