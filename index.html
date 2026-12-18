@@ -4521,10 +4521,13 @@ async function openStudyVerseCommentary(verseNum, preferredSource = "jg") {
     body.innerHTML = "";
     const heading = document.createElement("strong");
     heading.style.cssText = "display:block;color:var(--gold-glow);margin-bottom:12px;";
-    heading.textContent = section.label || `${entry.book} ${entry.chap}:${verseNum}`;
+    const headingText = section.label || `${entry.book} ${entry.chap}:${verseNum}`;
+    if (isHenry) heading.innerHTML = linkifyHenryVerseRanges(headingText, entry.book, entry.chap);
+    else heading.textContent = headingText;
     const content = document.createElement("div");
     content.style.whiteSpace = "pre-wrap";
-    content.textContent = section.text || "No commentary text is available.";
+    if (isHenry) content.innerHTML = linkifyHenryVerseRanges(section.text || "No commentary text is available.", entry.book, entry.chap);
+    else content.textContent = section.text || "No commentary text is available.";
     body.append(heading, content);
   } catch (error) {
     body.textContent = `${sourceName} commentary could not be loaded. If you have not saved this commentary offline, connect to the internet and try again. (${error.message || "Load failed"})`;
@@ -5398,7 +5401,7 @@ async function openHenryKjvPopup(startVerse,endVerse,bookName,chapterNumber) {
     body.innerHTML=selected.map(v=>'<div style="padding:8px 2px;border-bottom:1px solid var(--card-border);"><strong style="color:var(--gold-glow);margin-right:7px;">'+Number(v.verse)+'</strong><span>'+String(v.html||escapeHtml(v.text||""))+'</span></div>').join("");
   } catch(error){body.innerHTML="<p>Could not load KJV Lite right now. Please try again while online.</p>";}
 }
-function linkifyHenryVerseRanges(value) {
+function linkifyHenryVerseRanges(value, contextBook = null, contextChapter = null) {
   let html=escapeHtml(String(value||""));
   const names=BOOKS.map(b=>b[1]).sort((x,y)=>y.length-x.length), aliases=[];
   names.forEach(name=>{aliases.push(name);const short=name.replace(/^(\d)\s+/,"$1 ").split(" ").map((part,i)=>i===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");if(short.toLowerCase()!==name.toLowerCase())aliases.push(short);});
@@ -5408,7 +5411,7 @@ function linkifyHenryVerseRanges(value) {
   const explicit=new RegExp('\\b('+escaped+')\\.?\\s+(\\d{1,3}):(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?','gi');
   html=html.replace(explicit,(match,bk,ch,v1,ch2,v2)=>{const found=findBook(bk);if(!found)return match;return link(match,found[1],Number(ch),Number(v1),Number(v2||v1));});
   const relative=/\b(?:vv?|verses?|ver\.?)\s*\.?\s*(\d{1,3})(?:\s*(?:;?\s*through\s+|[-–—]\s*(?:through\s+)?)(?:vv?|verses?|ver\.?)?\s*\.?\s*(\d{1,3}))?\b/gi;
-  html=html.replace(relative,(match,start,end)=>link(match,document.getElementById("toolBook")?.value||"Genesis",Number(document.getElementById("toolChap")?.value||1),Number(start),Number(end||start)));
+  html=html.replace(relative,(match,start,end)=>link(match,contextBook||document.getElementById("toolBook")?.value||"Genesis",Number(contextChapter||document.getElementById("toolChap")?.value||1),Number(start),Number(end||start)));
   return html;
 }
 
