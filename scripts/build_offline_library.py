@@ -466,9 +466,21 @@ def build_weymouth():
             if match:
                 chapter_number, verse_number = int(match.group(1)), int(match.group(2))
                 current = chapters.setdefault(str(chapter_number), [])
-                if current and int(current[-1]["verse"]) >= verse_number:
-                    raise RuntimeError(f"WEY {book_name} {chapter_number}: duplicate/out-of-order verse {verse_number}")
-                current.append({"verse": verse_number, "text": match.group(3).strip()})
+                verse_text = match.group(3).strip()
+                if current:
+                    previous_number = int(current[-1]["verse"])
+                    if previous_number > verse_number:
+                        raise RuntimeError(f"WEY {book_name} {chapter_number}: out-of-order verse {verse_number} after {previous_number}")
+                    if previous_number == verse_number:
+                        # Some Gutenberg plain-text book files repeat a verse
+                        # marker at a line/page boundary. Merge only genuinely
+                        # additional text; the chapter-level sequence check below
+                        # still rejects skipped or reordered verse numbers.
+                        previous_text = current[-1]["text"]
+                        if verse_text and verse_text not in previous_text:
+                            current[-1]["text"] = (previous_text + " " + verse_text).strip()
+                        continue
+                current.append({"verse": verse_number, "text": verse_text})
             elif current is not None and line.strip():
                 current[-1]["text"] = (current[-1]["text"] + " " + line.strip()).strip()
         expected_chapters = {str(n) for n in range(1, chapter_count + 1)}
