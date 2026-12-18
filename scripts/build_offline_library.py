@@ -594,28 +594,30 @@ def build_swete_lxx():
 
 
 LXX_EXTENDED_SOURCE_BOOKS = [
-    ("1ES", "1 Esdras", 9, "17.Esdras_A.txt"),
-    ("JDT", "Judith", 16, "20.Judith.txt"),
-    ("TOB", "Tobit", 14, "21.Tobias.txt"),
-    ("1MA", "1 Maccabees", 16, "23.Machabaeorum_i.txt"),
-    ("2MA", "2 Maccabees", 15, "24.Machabaeorum_ii.txt"),
-    ("3MA", "3 Maccabees", 7, "25.Machabaeorum_iii.txt"),
-    ("4MA", "4 Maccabees", 18, "26.Machabaeorum_iv.txt"),
-    ("ODE", "Odes", 14, "28.Odae.txt"),
-    ("WIS", "Wisdom of Solomon", 20, "33.Sapientia_Salomonis.txt"),
-    ("SIR", "Sirach", 51, "34.Ecclesiasticus.txt"),
-    ("PS2", "Psalms of Solomon", 18, "35.Psalmi_Salomonis.txt"),
-    ("BAR", "Baruch", 5, "50.Baruch.txt"),
-    ("LJE", "Letter of Jeremiah", 1, "52.Epistula_Jeremiae.txt"),
-    ("SUS", "Susanna (Greek)", 1, "54.Susanna_translatio_Graeca.txt"),
-    ("DANOG", "Daniel (Old Greek)", 12, "56.Daniel_translatio_Graeca.txt"),
-    ("BEL", "Bel and the Dragon (Greek)", 1, "58.Bel_et_Draco_translatio_Graeca.txt"),
+    ("1ES", "1 Esdras", list(range(1, 10)), "17.Esdras_A.txt"),
+    ("JDT", "Judith", list(range(1, 17)), "20.Judith.txt"),
+    ("TOB", "Tobit", list(range(1, 15)), "21.Tobias.txt"),
+    ("1MA", "1 Maccabees", list(range(1, 17)), "23.Machabaeorum_i.txt"),
+    ("2MA", "2 Maccabees", list(range(1, 16)), "24.Machabaeorum_ii.txt"),
+    ("3MA", "3 Maccabees", list(range(1, 8)), "25.Machabaeorum_iii.txt"),
+    ("4MA", "4 Maccabees", list(range(1, 19)), "26.Machabaeorum_iv.txt"),
+    # The pinned transcription omits Ode 4; preserve the source's chapter numbering.
+    ("ODE", "Odes", [1, 2, 3, *range(5, 15)], "28.Odae.txt"),
+    # The pinned transcription omits Wisdom 15; do not invent or renumber it.
+    ("WIS", "Wisdom of Solomon", [*range(1, 15), *range(16, 21)], "33.Sapientia_Salomonis.txt"),
+    ("SIR", "Sirach", list(range(1, 52)), "34.Ecclesiasticus.txt"),
+    ("PS2", "Psalms of Solomon", list(range(1, 19)), "35.Psalmi_Salomonis.txt"),
+    ("BAR", "Baruch", list(range(1, 6)), "50.Baruch.txt"),
+    ("LJE", "Letter of Jeremiah", [1], "52.Epistula_Jeremiae.txt"),
+    ("SUS", "Susanna (Greek)", [1], "54.Susanna_translatio_Graeca.txt"),
+    ("DANOG", "Daniel (Old Greek)", list(range(1, 13)), "56.Daniel_translatio_Graeca.txt"),
+    ("BEL", "Bel and the Dragon (Greek)", [1], "58.Bel_et_Draco_translatio_Graeca.txt"),
 ]
 
 def build_extended_swete_lxx():
     """Build additional Septuagint books from the same pinned Swete transcription."""
     total_chapters = total_verses = 0
-    for book, title, chapter_count, filename in LXX_EXTENDED_SOURCE_BOOKS:
+    for book, title, chapter_numbers, filename in LXX_EXTENDED_SOURCE_BOOKS:
         source = fetch_text(LXX_SWETE_SOURCE + filename)
         grouped = {}
         for line in source.splitlines():
@@ -624,12 +626,13 @@ def build_extended_swete_lxx():
                 continue
             chapter, verse = map(int, match.group(2, 3))
             token = match.group(4)
-            # The Letter of Jeremiah source is unsegmented (0.0 throughout).
+            # Letter of Jeremiah is stored in chapter 0; map it to chapter 1
+            # and merge its unnumbered title (verse 0) into the opening verse.
             if book == "LJE":
-                grouped.setdefault(1, {}).setdefault(1, []).append(token)
+                grouped.setdefault(1, {}).setdefault(max(1, verse), []).append(token)
             elif chapter > 0 and verse > 0:
                 grouped.setdefault(chapter, {}).setdefault(verse, []).append(token)
-        expected = set(range(1, chapter_count + 1))
+        expected = set(chapter_numbers)
         missing = sorted(expected - set(grouped))
         if missing:
             raise RuntimeError(f"LXXEXT {book} ({title}): source missing chapters {missing}")
@@ -646,9 +649,9 @@ def build_extended_swete_lxx():
                 raise RuntimeError(f"LXXEXT {book} {chapter}: empty verse text")
         write_pack(ROOT / "bible" / "LXXEXT" / f"{book}.json.gz", packed)
         verses = sum(len(rows) for rows in packed.values())
-        total_chapters += chapter_count
+        total_chapters += len(chapter_numbers)
         total_verses += verses
-        print(f"LXXEXT {book}: validated {chapter_count} chapters, {verses} verses ({title}).", flush=True)
+        print(f"LXXEXT {book}: validated {len(chapter_numbers)} chapters, {verses} verses ({title}).", flush=True)
     print(f"LXXEXT: packaged {len(LXX_EXTENDED_SOURCE_BOOKS)} additional Greek books, {total_chapters} chapters, {total_verses:,} verses under CC BY-SA 4.0.", flush=True)
 
 def build_oycb():
@@ -679,7 +682,7 @@ def main():
             "BSB: public domain (CC0); Berean Standard Bible.",
             "WEY: Weymouth New Testament in Modern Speech, third edition (1913); public-domain historical text. Converted into compressed chapter JSON; New Testament only, 27 books and 260 chapters.",
             "LXX: 39-book Old Testament navigator coverage. 38 books use Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Ecclesiastes is supplemented from eBible.org GRCLXX, identified by that source as Public Domain. Each source and licence is separately attributed; source files are converted to chapter JSON. Swete source: https://github.com/nathans/lxx-swete ; pinned revision: 26bad3eb42bba98471d154c954e36a6f30a0279d ; CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; Ecclesiastes supplement: https://ebible.org/details.php?id=grclxx .",
-            "LXXEXT: Additional Greek Septuagint books from Henry Barclay Swete's edition, transcribed by Open Greek and Latin / First1KGreek and redistributed via nathans/lxx-swete at pinned revision 26bad3eb42bba98471d154c954e36a6f30a0279d. Digital text and annotations CC BY-SA 4.0. Includes 1 Esdras, Judith, Tobit, 1–4 Maccabees, Odes, Wisdom of Solomon, Sirach, Psalms of Solomon, Baruch, Letter of Jeremiah, Susanna, Old Greek Daniel, and Bel and the Dragon. Chapter/verse segmentation is retained where present; Letter of Jeremiah is represented as one chapter where the source has no verse divisions. Source: https://github.com/nathans/lxx-swete ; licence: https://creativecommons.org/licenses/by-sa/4.0/ .",
+            "LXXEXT: Additional Greek Septuagint books from Henry Barclay Swete's edition, transcribed by Open Greek and Latin / First1KGreek and redistributed via nathans/lxx-swete at pinned revision 26bad3eb42bba98471d154c954e36a6f30a0279d. Digital text and annotations CC BY-SA 4.0. Includes 1 Esdras, Judith, Tobit, 1–4 Maccabees, Odes, Wisdom of Solomon, Sirach, Psalms of Solomon, Baruch, Letter of Jeremiah, Susanna, Old Greek Daniel, and Bel and the Dragon. The pinned transcription omits Odes 4 and Wisdom 15; these chapter numbers are not fabricated or silently renumbered. Letter of Jeremiah's source chapter 0 is mapped to one reader chapter while retaining its verse divisions. Source: https://github.com/nathans/lxx-swete ; licence: https://creativecommons.org/licenses/by-sa/4.0/ .",
             USFM_TRANSLATIONS["LXXSUP"]["notice"],
             "John Gill and Matthew Henry: public-domain commentary texts.",
             "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
