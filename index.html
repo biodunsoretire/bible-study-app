@@ -5266,33 +5266,38 @@ function renderSearchItems(headingText, items) {
   return `<div class="res-header"><span style="font-size:0.78rem;color:var(--gold-glow);font-weight:700;">${headingText}</span><button class="sm secondary" onclick="clearSearchResults()">✕ Clear</button></div>` + items.join("");
 }
 async function searchOfflineIndexedDB(query, ver) {
-  const lower = query.toLowerCase();
+  // Only use local search when the complete translation pack is present.
+  // Individual auto-cached chapters must not make an incomplete Bible look downloadable.
+  const packId = ver === "KJVLITE" ? "KJV" : ver;
+  if (!["KJV", "BSB", "YOR"].includes(packId)) return null;
+  if (!(await isOfflineResourceComplete(packId))) return null;
+  const lower = query.toLocaleLowerCase();
   try {
     const db = await openOfflineDB();
     return await new Promise((resolve) => {
-      const matches = [], timer = setTimeout(() => resolve(matches), 2500);
+      const matches = [], timer = setTimeout(() => resolve(matches), 10000);
       const req = db.transaction("chapters", "readonly").objectStore("chapters").openCursor();
       req.onsuccess = (e) => {
         const cursor = e.target.result;
-        if (cursor && matches.length < 20) {
+        if (cursor) {
           const key = String(cursor.key);
           let bookId = null, chap = null;
-          if (API_BIBLE_TRANSLATIONS[ver]) {
-            if (key.startsWith(`apiBible_v3_${ver}_`)) {
-              const parts = key.split("_"); bookId = BOOKS.find(x => x[3] === parts[3])?.[0]; chap = Number(parts[4]);
-            }
-          } else if (ver === "KJVLITE" && key.startsWith("ch_v8_KJVLITE_")) {
-            const parts = key.split("_"); bookId = Number(parts[3]); chap = Number(parts[4]);
-          } else if (key.startsWith(`ch_${ver}_`)) {
-            const parts = key.split("_"); bookId = Number(parts[2]); chap = Number(parts[3]);
+          if (key.startsWith(`ch_${packId}_`)) {
+            const parts = key.split("_");
+            bookId = Number(parts[2]); chap = Number(parts[3]);
           }
           if (bookId && chap) {
-            const bName = BOOKS.find(x => x[0] === bookId)?.[1] || "Genesis";
-            for (const v of cursor.value) {
-              if (v.text && v.text.toLowerCase().includes(lower)) { matches.push({ bName, chap, verse: v.verse, text: v.text }); if (matches.length >= 20) break; }
+            const bName = BOOKS.find(x => Number(x[0]) === bookId)?.[1] || "Genesis";
+            for (const verse of (Array.isArray(cursor.value) ? cursor.value : [])) {
+              const text = String(verse.text || stripTags(verse.html || ""));
+              if (text.toLocaleLowerCase().includes(lower)) {
+                matches.push({ bName, chap, verse: verse.verse, text });
+                if (matches.length >= 100) break;
+              }
             }
           }
-          cursor.continue();
+          if (matches.length < 100) cursor.continue();
+          else { clearTimeout(timer); resolve(matches); }
         } else { clearTimeout(timer); resolve(matches); }
       };
       req.onerror = () => { clearTimeout(timer); resolve(matches); };
@@ -5304,11 +5309,18 @@ async function searchBible() {
   if (!query) return;
   resBox.innerHTML = "<p style='color:var(--text-muted);font-size:0.8rem;'>Searching Bible...</p>";
   const activeVer = getVersion(), localMatches = await searchOfflineIndexedDB(query, activeVer);
-  if (localMatches.length > 0 && (!navigator.onLine || activeVer === "YOR" || activeVer === "KJVLITE")) {
-    resBox.innerHTML = renderSearchItems(`Offline/Local matches in ${activeVer}:`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`));
+  if (localMatches !== null) {
+    resBox.innerHTML = localMatches.length
+      ? renderSearchItems(`Local matches in downloaded ${activeVer}:`, localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`))
+      : renderSearchItems(`No matches found in downloaded ${activeVer}.`, []);
     return;
   }
-  const ver = (activeVer === "YOR" || activeVer === "KJVLITE") ? "KJV" : activeVer;
+  if (!navigator.onLine) {
+    resBox.innerHTML = renderSearchItems(`The full ${activeVer} translation is not downloaded. Connect to the internet to search it online.`, []);
+    return;
+  }
+  // Search the same translation selected in the Bible reader.
+  const ver = activeVer === "KJVLITE" ? "KJV" : activeVer;
   if (API_BIBLE_TRANSLATIONS[activeVer]) {
     if (!navigator.onLine) {
       resBox.innerHTML = renderSearchItems("Offline matches in cached " + activeVer + " chapters:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span>${highlightSearchTermsRich(escapeHtml(r.text), query)}</span></div>`));
