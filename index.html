@@ -1265,6 +1265,7 @@
     }
     .dw-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .henry-kjv-link{color:var(--gold-glow);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;font-weight:700;cursor:pointer}
+.john-gill-scripture { color: var(--gold-glow); }
 </style>
 <script type="text/javascript" src="https://pkg.api.bible/fumsV3.min.js" defer></script>
 <script>
@@ -5443,7 +5444,7 @@ async function openHenryKjvPopup(startVerse,endVerse,bookName,chapterNumber) {
 function formatJohnGillText(value) {
   const source = String(value || "");
   const emphasis = text => text
-    ? "<strong><em>" + escapeHtml(text) + "</em></strong>"
+    ? "<strong><em><span class=\"john-gill-scripture\">" + escapeHtml(text) + "</span></em></strong>"
     : "";
 
   const formatOpeningQuotation = paragraph => {
