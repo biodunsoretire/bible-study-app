@@ -678,12 +678,18 @@
     .reader-action-group .hl-swatches { display:inline-flex; align-items:center; gap:3px; }
     .reader-action-group .range-end-select { min-width:72px; max-width:82px; }
     .tts-controls #readerPlayMode { min-width:118px; max-width:136px; flex:0 0 auto; }
-    .study-nav-row { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin:4px 0 8px; }
-    .study-nav-row button { padding:5px 8px; font-size:.7rem; }
+    .study-nav-row { display:flex; align-items:center; justify-content:flex-start; gap:10px; margin:4px 0 10px; flex-wrap:wrap; }
+    .study-nav-row > button { padding:6px 11px; font-size:.74rem; min-width:62px; }
+    .study-commentary-menu { position:relative; display:inline-flex; flex:0 0 auto; }
+    .study-commentary-trigger { width:auto !important; min-width:112px; max-width:132px; padding:6px 10px; font-size:.74rem; white-space:nowrap; }
+    .study-commentary-options { display:none; position:absolute; z-index:10020; top:calc(100% + 5px); left:0; min-width:150px; padding:5px; flex-direction:column; gap:3px; background:var(--panel-bg,var(--card-bg,#151923)); border:1px solid var(--card-border-accent); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.35); }
+    .study-commentary-options.open { display:flex; }
+    .study-commentary-options button { display:block; width:100%; text-align:left; padding:9px 11px; border-radius:7px; font-size:.76rem; white-space:nowrap; }
     .return-compact-label { display:none; }
     @media (max-width:420px) {
       .sec-head h2 { font-size:.82rem; }
-      .study-nav-row { justify-content:flex-start; }
+      .study-nav-row { justify-content:flex-start; gap:9px; }
+      .study-commentary-trigger { min-width:106px; }
     }
     .any-fullscreen #view-tools .return-full-label { display:none; }
     .any-fullscreen #view-tools .return-compact-label { display:inline; }
@@ -1926,7 +1932,13 @@
       </div>
     </div>
     <div class="study-nav-row">
-      <select class="comm-link-btn" aria-label="Choose chapter commentary" title="Read this chapter in Matthew Henry or John Gill" onchange="if(this.value)openCommentaryFromDeepStudy(this.value);this.selectedIndex=0;"><option value="" selected>Commentary ▾</option><option value="matthew-henry">Matthew Henry</option><option value="john-gill">John Gill</option></select>
+      <div class="study-commentary-menu">
+        <button type="button" class="comm-link-btn study-commentary-trigger" aria-haspopup="true" aria-expanded="false" onclick="toggleStudyCommentaryMenu(this)">Commentary ▾</button>
+        <div class="study-commentary-options" role="menu">
+          <button type="button" role="menuitem" onclick="chooseStudyCommentary('matthew-henry')">Matthew Henry</button>
+          <button type="button" role="menuitem" onclick="chooseStudyCommentary('john-gill')">John Gill</button>
+        </div>
+      </div>
       <button class="sm secondary" onclick="changeStudyDay(-1)">‹ Prev</button>
       <button class="sm" onclick="changeStudyDay(1)">Next ›</button>
     </div>
@@ -2677,6 +2689,29 @@ function onFsToolChapChange(chapNum) { document.getElementById("toolChap").value
 function runFsToolSearch() { document.getElementById("toolQuery").value = document.getElementById("fsToolQuery")?.value || ""; runToolSearch(); }
 
 // --- LINK FROM DEEP STUDY TO COMMENTARY ---
+function toggleStudyCommentaryMenu(trigger) {
+  const menu=trigger?.nextElementSibling;
+  if(!menu)return;
+  const opening=!menu.classList.contains("open");
+  document.querySelectorAll(".study-commentary-options.open").forEach(el=>el.classList.remove("open"));
+  menu.classList.toggle("open",opening);
+  trigger.setAttribute("aria-expanded",String(opening));
+}
+function chooseStudyCommentary(source) {
+  document.querySelectorAll(".study-commentary-options.open").forEach(el=>{
+    el.classList.remove("open");
+    el.previousElementSibling?.setAttribute("aria-expanded","false");
+  });
+  openCommentaryFromDeepStudy(source);
+}
+document.addEventListener("click",event=>{
+  if(event.target.closest(".study-commentary-menu"))return;
+  document.querySelectorAll(".study-commentary-options.open").forEach(el=>{
+    el.classList.remove("open");
+    el.previousElementSibling?.setAttribute("aria-expanded","false");
+  });
+});
+
 function closeDeepStudyHenryPopup() {
   const modal=document.getElementById("deepStudyHenryPopup");
   if(modal) modal.style.display="none";
