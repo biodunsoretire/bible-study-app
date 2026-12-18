@@ -5331,10 +5331,6 @@ async function searchBible() {
   // Search the same translation selected in the Bible reader.
   const ver = activeVer === "KJVLITE" ? "KJV" : activeVer;
   if (API_BIBLE_TRANSLATIONS[activeVer]) {
-    if (!navigator.onLine) {
-      resBox.innerHTML = renderSearchItems("Offline matches in cached " + activeVer + " chapters:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span>${highlightSearchTermsRich(escapeHtml(r.text), query)}</span></div>`));
-      return;
-    }
     try {
       const searchUrl = new URL(API_BIBLE_GATEWAY + "/api/search");
       searchUrl.searchParams.set("bibleId", API_BIBLE_TRANSLATIONS[activeVer].id);
@@ -5354,10 +5350,10 @@ async function searchBible() {
           return `<div class="res-item" onclick="jumpToPassage('${escapeHtml(book)}', ${chapter}, ${verse})"><strong style="color:var(--gold-glow);">${escapeHtml(ref)}</strong><br><span style="font-size:.84rem;">${highlightSearchTermsRich(escapeHtml(item.text || ""), query)}</span></div>`;
         })) + (copyright ? `<div class="api-bible-attribution">${escapeHtml(copyright)} <a href="#" onclick="openAboutPage();return false;">Copyright details</a> · <a href="https://api.bible" target="_blank" rel="noopener noreferrer">API.Bible</a></div>` : `<div class="api-bible-attribution"><a href="#" onclick="openAboutPage();return false;">Copyright details</a> · <a href="https://api.bible" target="_blank" rel="noopener noreferrer">Scripture search provided by API.Bible</a></div>`);
       } else {
-        resBox.innerHTML = renderSearchItems("No matches found in " + activeVer + ".", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong>${r.bName} ${r.chap}:${r.verse}</strong><br>${escapeHtml(r.text)}</div>`));
+        resBox.innerHTML = renderSearchItems("No matches found in " + activeVer + ".", []);
       }
     } catch (error) {
-      resBox.innerHTML = renderSearchItems("Online search is temporarily unavailable. Cached chapters remain searchable:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong>${r.bName} ${r.chap}:${r.verse}</strong><br>${escapeHtml(r.text)}</div>`));
+      resBox.innerHTML = renderSearchItems("Online search is temporarily unavailable. Please try again when connected.", []);
     }
     return;
   }
@@ -5381,13 +5377,9 @@ async function searchBible() {
           : formatVerseHtml(r.text, r.book, ver);
         return `<div class="res-item" onclick="jumpToPassage('${bName}', ${r.chapter}, ${r.verse})"><strong style="color:var(--gold-glow);">${bName} ${r.chapter}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(resultHtml), query)}</span></div>`;
       }));
-    } else if (localMatches.length > 0) {
-      resBox.innerHTML = renderSearchItems("Local matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`));
-    } else resBox.innerHTML = renderSearchItems("No matching verses found.", []);
+    } else resBox.innerHTML = renderSearchItems("No matching verses found in " + activeVer + ".", []);
   } catch (e) {
-    resBox.innerHTML = localMatches.length > 0
-      ? renderSearchItems("Offline matches:", localMatches.map(r => `<div class="res-item" onclick="jumpToPassage('${r.bName}', ${r.chap}, ${r.verse})"><strong style="color:var(--gold-glow);">${r.bName} ${r.chap}:${r.verse}</strong><br><span style="font-size:0.84rem;">${highlightSearchTermsRich(linkifyISBEEntities(escapeHtml(r.text)), query)}</span></div>`))
-      : renderSearchItems("Offline search only searches downloaded/cached chapters.", []);
+    resBox.innerHTML = renderSearchItems("Online search is temporarily unavailable. Please try again when connected.", []);
   }
 }
 async function jumpToPassage(book, chap, verse) {
