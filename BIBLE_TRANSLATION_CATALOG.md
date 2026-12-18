@@ -86,3 +86,28 @@ The eBible Nigeria catalogue is a discovery list, not a blanket licence. Every e
 - CrossWire FAQ warns that some modules are licensed to CrossWire for distribution only: https://crosswire.org/faq/
 
 This is a research and engineering clearance register, not a legal opinion. Re-check source notices and files at the time of each release.
+
+
+## Translation-method balance target (18 December 2026)
+
+The app's agreed comparison set uses four reader-facing method families. Counts below include the editions already integrated; API.Bible access remains subject to its existing publisher/API terms and is not a grant of offline redistribution rights.
+
+| Method family | Existing editions counted | Current count | Target | Status |
+|---|---|---:|---:|---|
+| Formal / literal and balanced | KJV (formal/traditional); BSB (balanced/optimal equivalence) | 2 | 2 | Met |
+| Dynamic / meaning-based | NLT (API.Bible); OYCB (contemporary meaning-based) | 2 | 2 | Met |
+| Expanded / explanatory | AMP (API.Bible) | 1 | 2 | One more needed |
+| Paraphrase | The Message / MSG (API.Bible) | 1 | 2 | One more needed |
+
+AMP is retained as an expanded/explanatory rendering, not mislabelled as a conventional dynamic translation. BSB is retained in the balanced/formal comparison family as previously agreed, while its distinct "optimal equivalence" description is preserved. These labels describe broad reader-facing families, not a claim that every translation fits one exclusive scholarly taxonomy.
+
+### Audited candidates for the two outstanding places
+
+| Candidate | Method fit | Coverage | Rights / source finding | Decision |
+|---|---|---|---|---|
+| Rotherham's Emphasized Bible (1902) | Literal translation with emphatic typography, symbols, and structural layout; it is **not** an Amplified-style lexical expansion | Complete Bible | The specific CrossWire module identifies the text as Public Domain; source edition and module details: https://crosswire.org/sword/modules/ModInfo.jsp?modName=Rotherham | Eligible as a formal/emphasis study edition, but do not count it as a second AMP-style expanded translation without clearly renaming the family. |
+| Baxter's Paraphrase of the New Testament (1685) | Explicit paraphrase | New Testament | The 1685 work is catalogued as a public-domain paraphrase, but the currently located record is a scan rather than a verified structured redistribution source: https://arc.dbs.org/data/scripture/ENGBAX/index.html | Candidate only; obtain/validate a source text and verse alignment before packaging. |
+| The Living Oracles (1826/1835) | Free, explanatory New Testament rendering with editorial emendations; paraphrastic elements | New Testament | Historical editions are public domain, but the CrossWire module's distribution licence is listed as null. CrossWire warns that module availability does not itself grant redistribution rights: https://crosswire.org/sword/modules/ModInfo.jsp?modName=LO and https://www.crosswire.org/sword/about/license.jsp | Do not use the CrossWire module as a redistribution source. Seek an independently verified public-domain transcription. |
+| Weymouth New Testament in Modern Speech (1903) | Idiomatic, meaning-focused modern-English translation; its preface describes accurate, natural expression of the Greek sense | New Testament | Public domain in the United States; source and preface: https://www.gutenberg.org/ebooks/8827 | Eligible dynamic/idiomatic candidate, but does not fill the outstanding expanded or paraphrase slot. |
+
+**Release gate:** Do not claim the four-family two-edition target is complete until a second expanded/explanatory edition and a second paraphrase have both passed exact-edition rights review, source-text provenance review, verse/book coverage checks, and app-reader validation. An edition may be New-Testament-only if the catalogue and download manager explicitly say so. Never convert a CrossWire module with a null or restricted module licence merely because the module can be downloaded.
