@@ -4145,7 +4145,7 @@ async function isOfflineResourceComplete(id) {
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
   if (id === "YOR") {
     const yorChapters = new Set(keys.map(key => {
-      const match = String(key).match(/^ch_v\\d+_YOR_(\\d+)_(\\d+)$/);
+      const match = String(key).match(/^ch_v\d+_YOR_(\d+)_(\d+)$/);
       return match ? match[1] + "." + match[2] : null;
     }).filter(Boolean));
     return yorChapters.size >= 1189;
@@ -5308,7 +5308,7 @@ async function searchOfflineIndexedDB(query, ver, scope = "bible") {
         if (cursor) {
           const key = String(cursor.key);
           let bookId = null, chap = null;
-          if (packId === "YOR" && /^ch_v\\d+_YOR_/.test(key)) {
+          if (packId === "YOR" && /^ch_v\d+_YOR_/.test(key)) {
             const parts = key.split("_");
             bookId = Number(parts[3]); chap = Number(parts[4]);
           } else if (key.startsWith(`ch_${packId}_`)) {
@@ -5356,13 +5356,13 @@ async function searchBible() {
     try {
       const searchUrl = new URL(API_BIBLE_GATEWAY + "/api/search");
       searchUrl.searchParams.set("bibleId", API_BIBLE_TRANSLATIONS[activeVer].id);
-      searchUrl.searchParams.set("query", query);
-      searchUrl.searchParams.set("limit", "12");
+      searchUrl.searchParams.set("query", activeVer === "YOR" ? normalizeBibleSearchText(query) : query);
+      searchUrl.searchParams.set("limit", "100");
       const response = await fetchWithTimeout(searchUrl.toString(), 12000);
       if (!response.ok) throw new Error("API.Bible search HTTP " + response.status);
       const result = await response.json();
       reportApiBibleFums(result.meta?.fumsToken);
-      const hits = result.data?.verses || [];
+      const hits = (result.data?.verses || []).filter(item => { const m = String(item.reference || "").match(/^(.+?)\\s+(\\d+):(\\d+)/); return !m || searchScopeAllows(m[1], Number(m[2]), scope); });
       if (hits.length) {
         const copyright = hits.find(item => item.copyright)?.copyright || result.data?.copyright || "";
         resBox.innerHTML = renderSearchItems("Search results in " + activeVer + ":", hits.slice(0,12).map(item => {
@@ -5384,15 +5384,15 @@ async function searchBible() {
     // Use explicit whole-phrase lexical matching for predictable word/phrase lookup,
     // and the current slashless endpoint documented by the service.
     const searchUrl = new URL(`https://bolls.life/v2/find/${encodeURIComponent(ver)}`);
-    searchUrl.searchParams.set("search", query);
+    searchUrl.searchParams.set("search", activeVer === "YOR" ? normalizeBibleSearchText(query) : query);
     searchUrl.searchParams.set("match_whole", "true");
-    searchUrl.searchParams.set("limit", "12");
+    searchUrl.searchParams.set("limit", "100");
     searchUrl.searchParams.set("page", "1");
     const res = await fetchWithTimeout(searchUrl.toString(), 15000);
     if (!res.ok) throw new Error("Bible search HTTP " + res.status);
     const data = await res.json();
     if (data?.results?.length > 0) {
-      resBox.innerHTML = renderSearchItems("Top matches (tap verse to open full chapter):", data.results.slice(0, 12).map(r => {
+      resBox.innerHTML = renderSearchItems("Top matches (tap verse to open full chapter):", data.results.filter(r => searchScopeAllows(BOOKS.find(x => Number(x[0]) === Number(r.book))?.[1] || "Genesis", Number(r.chapter), scope)).slice(0, 12).map(r => {
         const bName = BOOKS.find(x => x[0] === r.book)?.[1] || "Genesis";
         const resultHtml = activeVer === "KJVLITE"
           ? escapeHtml(stripTags(String(r.text || "").replace(/<S>.*?<\/S>/gi, "")))
