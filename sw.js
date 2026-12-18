@@ -1,4 +1,4 @@
-const CACHE_NAME = "daily-word-365-v60";
+const CACHE_NAME = "daily-word-365-v61";
 const ASSETS = [
   "./",
   "./index.html",
@@ -51,34 +51,10 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
+  // Install only the lightweight app shell. Large Bible/commentary packs are
+  // cached on demand, so first installation is not held hostage by the library.
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(ASSETS);
-      try {
-        const response = await cache.match("./offline-library/manifest.json");
-        const manifest = response ? await response.json() : null;
-        const packs = Array.isArray(manifest?.assets)
-          ? manifest.assets.map(path => `./offline-library/${path}`)
-          : [];
-        let cached = 0;
-        const failed = [];
-        for (const pack of packs) {
-          try {
-            await cache.add(pack);
-            cached++;
-          } catch (error) {
-            failed.push(pack);
-            console.warn("Offline pack could not be cached:", pack, error);
-          }
-        }
-        console.info(`Offline library cache: ${cached}/${packs.length} packs saved.`);
-        if (failed.length) {
-          console.warn(`${failed.length} offline packs remain unavailable until fetched online.`);
-        }
-      } catch (error) {
-        console.warn("Bundled offline library precache incomplete:", error);
-      }
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
   self.skipWaiting();
 });
@@ -96,6 +72,8 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
+  // API/licensing endpoints must remain live network requests. They are not
+  // required to render the locally bundled app shell or downloaded resources.
   if (url.hostname === "silent-cherry-b51a.biodunsoretire.workers.dev" ||
       url.hostname === "pkg.api.bible" ||
       url.hostname === "fums.api.bible") {
@@ -104,15 +82,37 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.origin === location.origin) {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return res;
-        })
-        .catch(() => caches.match(event.request))
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(event.request);
+
+      // Serve local bytes immediately. Refresh the cache in the background
+      // whenever a connection is available.
+      const refresh = fetch(event.request).then((response) => {
+        if (response && response.ok) {
+          cache.put(event.request, response.clone()).catch(() => {});
+        }
+        return response;
+      });
+
+      if (cached) {
+        refresh.catch(() => {});
+        return cached;
+      }
+
+      try {
+        return await refresh;
+      } catch (error) {
+        if (event.request.mode === "navigate") {
+          const shell = await cache.match("./index.html");
+          if (shell) return shell;
+        }
+        return new Response("This resource is not available offline yet.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+    })());
     return;
   }
 
@@ -120,12 +120,12 @@ self.addEventListener("fetch", (event) => {
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
-          return res;
+          return response;
         })
         .catch(() => new Response(JSON.stringify({ offline: true }), {
           headers: { "Content-Type": "application/json" }
