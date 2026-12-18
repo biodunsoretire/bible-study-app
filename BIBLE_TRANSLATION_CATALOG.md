@@ -19,7 +19,7 @@ The three API.Bible texts must remain subject to their API.Bible/publisher agree
 |---|---|---|---|---|
 | Yoruba — Open Yoruba Contemporary Bible (OYCB) | Complete Bible | CC BY-SA 4.0; Biblica trademark and attribution notice required | Already present; keep source notices and preserve trademark when distributing unchanged text | https://ebible.org/details.php?id=yor — USFM, USFX, Browser Bible, HTML, ePub |
 | Igbo — Biblica Open Igbo Contemporary Bible | Complete Bible listing | CC BY-SA 4.0; Biblica trademark notice required | Eligible | https://ebible.org/details.php?id=ibo — USFM, USFX, Browser Bible |
-| Hausa — Biblica Open Hausa Contemporary Bible | Complete Bible listing | CC BY-SA 4.0; Biblica trademark notice required | Eligible | https://ebible.org/details.php?id=hausa — zipped HTML, ePub, PDF, SWORD module, plain-text chapters |
+| Hausa — Biblica Open Hausa Contemporary Bible (2020) | Complete 66-book Bible | CC BY-SA 4.0; Biblica trademark and attribution notice required | Integrated into offline-pack build; preserve notice and identify conversion changes | https://ebible.org/details.php?id=hausa — USFM, USFX, HTML, ePub; source archive https://ebible.org/Scriptures/hausa_usfm.zip |
 | Hausa — Litafi Mai-tsarki | New Testament | CC BY-SA 4.0 | Eligible as NT-only; label coverage clearly | https://ebible.org/details.php?id=hauulb |
 | Tarok Bible | Published as a Bible, but available book list is a selection rather than the complete 66-book canon | CC BY-SA 4.0 | Eligible as a partial translation; verify book list against downloaded USFM before packaging | https://ebible.org/details.php?id=yer — USFM, USFX, HTML, ePub, SWORD |
 | Etulo NT | New Testament | CC BY-SA 4.0 | Eligible as NT-only | https://ebible.org/details.php?id=utr — USFM, USFX, Browser Bible |
@@ -62,13 +62,13 @@ The eBible Nigeria catalogue is a discovery list, not a blanket licence. Every e
 | Language / edition | Coverage | Licence | Decision | Source |
 |---|---|---|---|---|
 | Ancient Greek — Tischendorf 8th edition | New Testament | Public Domain | Eligible | https://ebible.org/details.php?id=grc-tisch |
-| Ancient Greek — SBL Greek New Testament | New Testament | CC BY 4.0 | Eligible with attribution | https://ebible.org/details.php?id=grcsbl |
-| Hebrew — Westminster Leningrad Codex / Masoretic text | Old Testament | Public Domain text; validate the precise digital edition and apparatus | Candidate; package text separately from any copyrighted editorial apparatus | https://ebible.org/Scriptures/copyright.php (ID hbo) |
+| Ancient Greek — SBL Greek New Testament | New Testament (27 books) | CC BY 4.0 | Integrated into offline-pack build; retain copyright/source notice and indicate conversion changes | https://ebible.org/details.php?id=grcsbl — USFM; source archive https://ebible.org/Scriptures/grcsbl_usfm.zip |
+| Hebrew — Westminster Leningrad Codex (eBible edition) | Old Testament (39 books) | Public Domain | Integrated into offline-pack build; use the eBible public-domain edition, not the separate Groves Center NC-ND morphology/syntax datasets | https://ebible.org/details.php?id=hebwlc — USFM; source archive https://ebible.org/Scriptures/hebwlc_usfm.zip |
 | Hebrew — Franz Delitzsch Modern Hebrew Bible | Complete Bible edition listing | Public Domain | Eligible | https://ebible.org/heb/copyright.htm |
-| Latin — Clementine Vulgate 1598 | Complete Bible | Public Domain | Eligible | https://ebible.org/Scriptures/copyright.php (ID latVUC) |
+| Latin — Clementine Vulgate 1598 (with Glossa Ordinaria Migne 1880 source edition) | Complete source edition; current app pack limited to its 66-book navigator | Public Domain | Integrated into offline-pack build for the app-supported 66 books; deuterocanonical books are not yet represented in the app | https://ebible.org/details.php?id=latVUC — USFM; source archive https://ebible.org/Scriptures/latVUC_usfm.zip |
 | Syriac / Aramaic | No source-level text edition with sufficiently clear redistribution terms confirmed in this audit | Not yet cleared | Do not package until the exact Peshitta/Aramaic edition and digital text licence are verified | CrossWire module-level licences vary; inspect each module's About file and obtain direct permission where necessary |
 
-## Implementation and compliance rules
+## Current implementation status\n\nThe offline builder now targets four additional editions: HAU (66 books), HEB (39 Old Testament books), GRK (27 New Testament books), and LAT (the 66 books currently supported by the app). The builder validates each declared book/chapter scope before writing compressed chapter packs. These editions must not be described as a full 66-book coverage for HEB or GRK. Generated packs are committed by the GitHub Actions offline-library workflow.\n\n## Implementation and compliance rules
 
 1. Store each Scripture text as a separately identifiable resource with its own source URL, copyright notice, licence identifier, language, dialect, canon/book coverage, edition date, and checksum.
 2. Include an in-app copyright/licence page and a bundled text-resource notice for every edition. Preserve Biblica notices and trademarks exactly where required.
