@@ -2119,6 +2119,11 @@
         <div class="offline-resource" data-resource-id="OST"><div class="offline-resource-copy"><span class="offline-resource-name">OST · Ostervald (French)</span><span class="offline-resource-note">Complete French Bible · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('OST',()=>downloadFullOpenBibleOffline('OST'))">Download full Bible</button></div>
         <div class="offline-resource" data-resource-id="BLI"><div class="offline-resource-copy"><span class="offline-resource-name">BLI · Bíblia Livre (Portuguese)</span><span class="offline-resource-note">Complete Portuguese Bible · CC BY 3.0 Brazil.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('BLI',()=>downloadFullOpenBibleOffline('BLI'))">Download full Bible</button></div>
 
+
+        <div class="offline-resource" data-resource-id="HAU"><div class="offline-resource-copy"><span class="offline-resource-name">HAU · Biblica Open Hausa Contemporary Bible</span><span class="offline-resource-note">Complete 66-book Hausa Bible (2020) · CC BY-SA 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('HAU',()=>downloadFullOpenBibleOffline('HAU'))">Download full Bible</button></div>
+        <div class="offline-resource" data-resource-id="HEB"><div class="offline-resource-copy"><span class="offline-resource-name">HEB · Westminster Leningrad Codex</span><span class="offline-resource-note">Hebrew Old Testament · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('HEB',()=>downloadFullOpenBibleOffline('HEB'))">Download Old Testament</button></div>
+        <div class="offline-resource" data-resource-id="GRK"><div class="offline-resource-copy"><span class="offline-resource-name">GRK · SBL Greek New Testament</span><span class="offline-resource-note">Ancient Greek New Testament · CC BY 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('GRK',()=>downloadFullOpenBibleOffline('GRK'))">Download New Testament</button></div>
+        <div class="offline-resource" data-resource-id="LAT"><div class="offline-resource-copy"><span class="offline-resource-name">LAT · Clementine Vulgate (1598)</span><span class="offline-resource-note">Latin Bible, 66-book app canon · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LAT',()=>downloadFullOpenBibleOffline('LAT'))">Download Latin Bible</button></div>
         <div class="offline-group-title">Bible editions with chapter caching</div>
         <div class="offline-resource" data-resource-id="NLT"><div class="offline-resource-copy"><span class="offline-resource-name">NLT · New Living Translation</span><span class="offline-resource-note">Opened chapters are cached automatically for offline reading; complete-book download is not enabled under current permissions. Cache refresh is required within 30 days.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
         <div class="offline-resource" data-resource-id="AMP"><div class="offline-resource-copy"><span class="offline-resource-name">AMP · Amplified Bible</span><span class="offline-resource-note">Opened chapters are cached automatically. Complete-book downloads and audio require additional publisher permissions.</span><span class="offline-resource-state">Automatic chapter caching</span></div><button class="offline-resource-action is-unavailable" disabled>Chapter cache</button></div>
@@ -2372,7 +2377,11 @@ const TRANSLATIONS = [
   ["IBO", "Open Igbo Contemporary Bible"],
   ["LSG", "Louis Segond 1910 (French)"],
   ["OST", "Ostervald (French)"],
-  ["BLI", "Bíblia Livre (Portuguese)"]
+  ["BLI", "Bíblia Livre (Portuguese)"],
+  ["HAU", "Biblica® Open Hausa Contemporary Bible™ (2020)"],
+  ["HEB", "Hebrew Old Testament · Westminster Leningrad Codex"],
+  ["GRK", "Ancient Greek New Testament · SBL Greek NT"],
+  ["LAT", "Latin · Clementine Vulgate (1598)"]
 ];
 function populateVersionSelects() {
   const fullOpts = TRANSLATIONS.map(([val, label]) => `<option value="${val}">${label}</option>`).join("");
@@ -3622,7 +3631,7 @@ async function loadBundledGzipJson(path) {
   } catch (e) { return null; }
 }
 async function loadBundledBibleChapter(ver, usfm, chapNum) {
-  if (!["KJV","BSB","OYCB","IBO","LSG","OST","BLI"].includes(ver)) return null;
+  if (!["KJV","BSB","OYCB","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(ver)) return null;
   const pack = await loadBundledGzipJson(`bible/${ver}/${usfm}`);
   const rows = pack?.[String(chapNum)];
   if (!Array.isArray(rows) || !rows.length) return null;
@@ -3630,7 +3639,7 @@ async function loadBundledBibleChapter(ver, usfm, chapNum) {
   return rows.map(v => ({
     verse:Number(v.verse),
     text:ver === "KJV" ? cleanKJVVerseText(v.text || "") : stripTags(String(v.text || "").replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(),
-    html:formatVerseHtml(String(v.text || ""), bookId, ver),
+    html:ver === "HEB" ? `<span dir="rtl" lang="he">${formatVerseHtml(String(v.text || ""), bookId, ver)}</span>` : formatVerseHtml(String(v.text || ""), bookId, ver),
     paragraphStart:!!v.paragraphStart, sectionHeading:String(v.sectionHeading || ""), headingSource:String(v.headingSource || "")
   }));
 }
@@ -4150,10 +4159,11 @@ async function idbGetAllKeys(storeName) {
   } catch (e) { return []; }
 }
 async function isOfflineResourceComplete(id) {
-  const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : ["KJV","BSB","YOR","IBO","LSG","OST","BLI"].includes(id) ? "chapters" : "meta");
+  const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : ["KJV","BSB","YOR","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(id) ? "chapters" : "meta");
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
-  if (["IBO","LSG","OST","BLI"].includes(id)) return countPrefix(`ch_v14_${id}_`) >= 1189;
+  const scopedChapterTotals={IBO:1189,LSG:1189,OST:1189,BLI:1189,HAU:1189,HEB:929,GRK:260,LAT:1189};
+  if (scopedChapterTotals[id]) return countPrefix(`ch_v14_${id}_`) >= scopedChapterTotals[id];
   if (id === "YOR") {
     const yorChapters = new Set(keys.map(key => {
       const match = String(key).match(/^ch_v\d+_YOR_(\d+)_(\d+)$/);
@@ -4215,7 +4225,7 @@ async function refreshOfflineStatus() {
     state.classList.toggle("is-saved",complete);
     button.disabled = complete || busy;
     button.classList.toggle("is-saved",complete);
-    button.textContent = complete ? "✓ Downloaded" : busy ? "Downloading…" : ["KJV","BSB","YOR","IBO","LSG","OST","BLI"].includes(id) ? "Download full Bible" : "Download complete";
+    button.textContent = complete ? "✓ Downloaded" : busy ? "Downloading…" : ["KJV","BSB","YOR","IBO","LSG","OST","BLI","HAU","LAT"].includes(id) ? "Download full Bible" : id==="HEB" ? "Download Old Testament" : id==="GRK" ? "Download New Testament" : "Download complete";
     if (complete) saved++;
   }
   if (badge) badge.textContent = saved ? `${saved} complete resources saved on this device` : "No complete resources downloaded yet";
@@ -4250,19 +4260,21 @@ async function downloadFullEnglishOffline(verOverride = null) {
 }
 async function downloadFullOpenBibleOffline(ver) {
   const pBox=document.getElementById("offlineProgressBox"), pTxt=document.getElementById("offlineProgressText"), pFill=document.getElementById("offlineProgressFill");
-  const names={IBO:"Open Igbo Contemporary Bible",LSG:"Louis Segond 1910",OST:"Ostervald",BLI:"Bíblia Livre"};
+  const names={IBO:"Open Igbo Contemporary Bible",LSG:"Louis Segond 1910",OST:"Ostervald",BLI:"Bíblia Livre",HAU:"Biblica Open Hausa Contemporary Bible",HEB:"Westminster Leningrad Codex",GRK:"SBL Greek New Testament",LAT:"Clementine Vulgate"};
+  const scopedBooks=ver==="HEB"?BOOKS.slice(0,39):ver==="GRK"?BOOKS.slice(39):BOOKS;
+  const totalChapters=scopedBooks.reduce((sum,row)=>sum+row[2],0);
   pBox.style.display="block"; let done=0;
   try {
-    for (const [bookId,bookName,chapterCount,usfm] of BOOKS) {
+    for (const [bookId,bookName,chapterCount,usfm] of scopedBooks) {
       const pack=await loadBundledGzipJson(`bible/${ver}/${usfm}`);
       if (!pack) throw new Error(`${bookName} could not be loaded from the bundled ${names[ver]} pack.`);
       for(let chapter=1;chapter<=chapterCount;chapter++) {
         const rows=pack[String(chapter)];
         if(!Array.isArray(rows)||!rows.length) throw new Error(`${bookName} ${chapter} is missing from the pack.`);
-        const verses=rows.map(v=>({verse:Number(v.verse),text:String(v.text||""),html:escapeHtml(String(v.text||"")),paragraphStart:!!v.paragraphStart,sectionHeading:String(v.sectionHeading||""),headingSource:String(v.headingSource||"")}));
+        const verses=rows.map(v=>({verse:Number(v.verse),text:String(v.text||""),html:ver==="HEB"?`<span dir="rtl" lang="he">${escapeHtml(String(v.text||""))}</span>`:escapeHtml(String(v.text||"")),paragraphStart:!!v.paragraphStart,sectionHeading:String(v.sectionHeading||""),headingSource:String(v.headingSource||"")}));
         await idbSet("chapters",`ch_v14_${ver}_${bookId}_${chapter}`,verses); done++;
       }
-      const pct=Math.round(done/1189*100); pFill.style.width=pct+"%"; pTxt.textContent=`Saving ${names[ver]}: ${bookName} (${pct}%)…`;
+      const pct=Math.round(done/totalChapters*100); pFill.style.width=pct+"%"; pTxt.textContent=`Saving ${names[ver]}: ${bookName} (${pct}%)…`;
     }
     pFill.style.width="100%"; pTxt.textContent=`✓ Complete ${names[ver]} saved for offline reading.`;
   } catch(e) { pTxt.textContent="Download paused: "+(e?.message||"A chapter could not be saved")+". Please retry."; }
