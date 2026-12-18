@@ -5362,7 +5362,7 @@ async function searchBible() {
       if (!response.ok) throw new Error("API.Bible search HTTP " + response.status);
       const result = await response.json();
       reportApiBibleFums(result.meta?.fumsToken);
-      const hits = (result.data?.verses || []).filter(item => { const m = String(item.reference || "").match(/^(.+?)\\s+(\\d+):(\\d+)/); return !m || searchScopeAllows(m[1], Number(m[2]), scope); });
+      const hits = (result.data?.verses || []).filter(item => { const m = String(item.reference || "").match(/^(.+?)\s+(\d+):(\d+)/); return !m || searchScopeAllows(m[1], Number(m[2]), scope); });
       if (hits.length) {
         const copyright = hits.find(item => item.copyright)?.copyright || result.data?.copyright || "";
         resBox.innerHTML = renderSearchItems("Search results in " + activeVer + ":", hits.slice(0,12).map(item => {
