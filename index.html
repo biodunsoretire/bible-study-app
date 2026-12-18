@@ -5448,13 +5448,12 @@ function formatJohnGillText(value) {
     : "";
 
   const formatParagraphOpening = (paragraph, isFirstParagraph) => {
-    const prefix = isFirstParagraph
-      ? String.raw`^(\\s*(?:Ver(?:se)?\\.?\\s*\\d+\\.?\\s*)?)`
-      : String.raw`^(\\s*)`;
-    const prefixMatch = paragraph.match(new RegExp(prefix));
+    const prefixMatch = isFirstParagraph
+      ? paragraph.match(/^(\s*(?:Ver(?:se)?\.?\s*\d+\.?\s*)?)/i)
+      : paragraph.match(/^(\s*)/);
     const leading = prefixMatch ? prefixMatch[1] : "";
     const remainder = paragraph.slice(leading.length);
-    // Scripture quotation runs from the paragraph opening through its first
+    // Emphasise the paragraph's opening Scripture clause through its first
     // ellipsis, semicolon, colon, full stop, or question mark.
     const boundary = remainder.match(/(?:…|\.{3,}|[;:.?])/);
     if (!boundary || boundary.index === undefined) return escapeHtml(paragraph);
