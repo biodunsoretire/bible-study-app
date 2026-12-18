@@ -617,7 +617,7 @@ def main():
             "KJV: public domain; text supplied by Bolls Life.",
             "BSB: public domain (CC0); Berean Standard Bible.",
             "WEY: Weymouth New Testament in Modern Speech, third edition (1913); public-domain historical text. Converted into compressed chapter JSON; New Testament only, 27 books and 260 chapters.",
-            "LXX: Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Converted from token-level source files to verse JSON; mapped canonical OT scope only. Source: https://github.com/nathans/lxx-swete ; text licence: https://creativecommons.org/licenses/by-sa/4.0/ .","
+            "LXX: Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Converted from token-level source files to verse JSON; mapped canonical OT scope only. Source: https://github.com/nathans/lxx-swete ; text licence: https://creativecommons.org/licenses/by-sa/4.0/ .",
             "John Gill and Matthew Henry: public-domain commentary texts.",
             "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
             "IBO: " + USFM_TRANSLATIONS["IBO"]["notice"],
