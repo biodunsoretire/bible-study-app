@@ -2734,8 +2734,8 @@ async function openCommentaryFromDeepStudy(source = "matthew-henry") {
     const sections=await fetchCommentaryChapter(source,usfm,entry.chap,2);
     if(!sections||!sections.length){body.innerHTML="<p>No "+sourceName+" commentary is available for this chapter.</p>";return;}
     body.innerHTML=sections.map(section=>{
-      const label=isHenry?linkifyHenryVerseRanges(section.label||"",entry.book,entry.chap):escapeHtml(section.label||"");
-      const text=isHenry?linkifyHenryVerseRanges(section.text||"",entry.book,entry.chap):formatJohnGillText(section.text||"");
+      const label=isHenry?linkifyHenryVerseRanges(section.label||"",entry.book,entry.chap):linkifyGillBibleReferences(escapeHtml(section.label||""));
+      const text=isHenry?linkifyHenryVerseRanges(section.text||"",entry.book,entry.chap):linkifyGillBibleReferences(formatJohnGillText(section.text||""));
       return '<article style="padding:10px 2px;border-bottom:1px solid var(--card-border);"><strong style="display:block;color:var(--gold-glow);margin-bottom:5px;">'+label+'</strong><div style="white-space:pre-line;line-height:1.7;">'+text+'</div></article>';
     }).join("");
   } catch(error) {
@@ -4561,11 +4561,11 @@ async function openStudyVerseCommentary(verseNum, preferredSource = "jg") {
     heading.style.cssText = "display:block;color:var(--gold-glow);margin-bottom:12px;";
     const headingText = section.label || `${entry.book} ${entry.chap}:${verseNum}`;
     if (isHenry) heading.innerHTML = linkifyHenryVerseRanges(headingText, entry.book, entry.chap);
-    else heading.textContent = headingText;
+    else heading.innerHTML = linkifyGillBibleReferences(escapeHtml(headingText));
     const content = document.createElement("div");
     content.style.whiteSpace = "pre-wrap";
     if (isHenry) content.innerHTML = linkifyHenryVerseRanges(section.text || "No commentary text is available.", entry.book, entry.chap);
-    else content.innerHTML = formatJohnGillText(section.text || "No commentary text is available.");
+    else content.innerHTML = linkifyGillBibleReferences(formatJohnGillText(section.text || "No commentary text is available."));
     body.append(heading, content);
   } catch (error) {
     body.textContent = `${sourceName} commentary could not be loaded. If you have not saved this commentary offline, connect to the internet and try again. (${error.message || "Load failed"})`;
@@ -5472,6 +5472,32 @@ function formatJohnGillText(value) {
     return formatted;
   }).join("");
 }
+function linkifyGillBibleReferences(html) {
+  const names = BOOKS.map(book => book[1]).sort((a, b) => b.length - a.length);
+  const aliases = [];
+  names.forEach(name => {
+    aliases.push(name);
+    const short = name.replace(/^(\d)\s+/, "$1 ").split(" ").map((part, index) =>
+      index === 0 && /^\d$/.test(part) ? part : part.slice(0, 3)
+    ).join(" ");
+    if (short.toLowerCase() !== name.toLowerCase()) aliases.push(short);
+  });
+  const escaped = aliases.sort((a, b) => b.length - a.length)
+    .map(name => name.replace(/[.*+?^$()|[\]\\]/g, "\\function linkifyHenryVerseRanges(value, contextBook = null, contextChapter = null) {")).join("|");
+  const findBook = token => BOOKS.find(book => book[1].toLowerCase() === token.toLowerCase())
+    || BOOKS.find(book => book[1].toLowerCase().replace(/\s/g, "").startsWith(token.toLowerCase().replace(/[.\s]/g, "")));
+  const reference = new RegExp("\\b(" + escaped + ")\\.?\\s+(\\d{1,3}):(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?", "gi");
+  return String(html || "").replace(reference, (match, bookToken, chapter, verseStart, chapterEnd, verseEnd) => {
+    const book = findBook(bookToken);
+    if (!book) return match;
+    const start = Number(verseStart);
+    const end = Number(verseEnd || verseStart);
+    return '<a href="#" class="henry-kjv-link" data-book="' + escapeHtml(book[1]) +
+      '" data-chapter="' + Number(chapter) + '" data-start="' + start +
+      '" data-end="' + end + '">' + match + '</a>';
+  });
+}
+
 function linkifyHenryVerseRanges(value, contextBook = null, contextChapter = null) {
   let html=escapeHtml(String(value||""));
   const names=BOOKS.map(b=>b[1]).sort((x,y)=>y.length-x.length), aliases=[];
@@ -5501,7 +5527,7 @@ function renderCommentarySections() {
   if (sel !== "ALL") list = list.filter(s => s.id === sel);
   if (q) list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
   if (list.length === 0) { box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>"; return; }
-  box.innerHTML = list.map((s, idx) => { const content = currentTool === "mh" ? linkifyHenryVerseRanges(s.text) : currentTool === "jg" ? formatJohnGillText(s.text) : escapeHtml(s.text || ""); return `<div id="comm-item-${idx}" class="tool-entry ${idx === activeCommIndex ? "active-comm-item" : ""}" onclick="activeCommIndex=${idx}; highlightActiveCommentaryItem();"><strong style="color:var(--gold-glow);">${currentTool === "mh" ? linkifyHenryVerseRanges(s.label || "") : escapeHtml(s.label || "")}</strong><div style="margin-top:4px;white-space:pre-line;">${content}</div></div>`; }).join("");
+  box.innerHTML = list.map((s, idx) => { const content = currentTool === "mh" ? linkifyHenryVerseRanges(s.text) : currentTool === "jg" ? linkifyGillBibleReferences(formatJohnGillText(s.text)) : escapeHtml(s.text || ""); return `<div id="comm-item-${idx}" class="tool-entry ${idx === activeCommIndex ? "active-comm-item" : ""}" onclick="activeCommIndex=${idx}; highlightActiveCommentaryItem();"><strong style="color:var(--gold-glow);">${currentTool === "mh" ? linkifyHenryVerseRanges(s.label || "") : currentTool === "jg" ? linkifyGillBibleReferences(escapeHtml(s.label || "")) : escapeHtml(s.label || "")}</strong><div style="margin-top:4px;white-space:pre-line;">${content}</div></div>`; }).join("");
   highlightActiveCommentaryItem();
 }
 function filterCommentarySection() { activeCommIndex = 0; renderCommentarySections(); }
