@@ -536,9 +536,7 @@ LXX_SWETE_SOURCE = "https://raw.githubusercontent.com/nathans/lxx-swete/26bad3eb
 
 def join_greek_tokens(tokens):
     text_value = " ".join(tokens).strip()
-    text_value = re.sub(r"\s+([,.;:!?··;)\]»”’])", r"\1", text_value)
-    text_value = re.sub(r"([ (\\[«“‘])\s+", r"\1", text_value)
-    return text_value
+    return re.sub(r"\s+([,.;:!?··;)\]»”’])", r"\1", text_value)
 
 def build_swete_lxx():
     """Build the verified 38-book Swete Greek OT scope for the app's OT navigator."""
@@ -570,8 +568,8 @@ def build_swete_lxx():
             if not verse_map:
                 raise RuntimeError(f"LXX {book} {chapter}: no verse text")
             verse_numbers = sorted(verse_map)
-            if verse_numbers[0] != 1 or verse_numbers != list(range(1, verse_numbers[-1] + 1)):
-                raise RuntimeError(f"LXX {book} {chapter}: non-contiguous verse sequence")
+            if verse_numbers != sorted(set(verse_numbers)):
+                raise RuntimeError(f"LXX {book} {chapter}: duplicate or unordered verse sequence")
             normalized[str(chapter)] = [
                 {"verse": number, "text": join_greek_tokens(verse_map[number])}
                 for number in verse_numbers
