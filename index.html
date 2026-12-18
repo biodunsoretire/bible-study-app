@@ -5263,17 +5263,27 @@ async function stepCompareVerseEndless(delta) {
 }
 
 function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
-function normalizeBibleSearchText(value) {
-  return String(value || "").toLocaleLowerCase().normalize("NFD").replace(/\u0323/g, "").normalize("NFC");
+function yorubaQueryUsesExactUnderdots(query) {
+  return /[ẹọṣẸỌṢ]/.test(String(query || ""));
+}
+function normalizeBibleSearchText(value, preserveUnderdots = false) {
+  let text = String(value || "").toLocaleLowerCase().normalize("NFD");
+  if (!preserveUnderdots) text = text.replace(/\u0323/g, "");
+  return text.normalize("NFC");
+}
+function bibleSearchTextMatches(text, query, translation) {
+  const exactYoruba = translation === "YOR" && yorubaQueryUsesExactUnderdots(query);
+  return normalizeBibleSearchText(text, exactYoruba).includes(normalizeBibleSearchText(query, exactYoruba));
 }
 function highlightSearchTerms(text, query) {
   const safeText = stripTags(text), terms = query.trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return safeText;
+  const exactYoruba = yorubaQueryUsesExactUnderdots(query);
   const variants = ch => {
     const lower = ch.toLocaleLowerCase();
-    if (lower === "e") return "[eẹ]";
-    if (lower === "o") return "[oọ]";
-    if (lower === "s") return "[sṣ]";
+    if (!exactYoruba && lower === "e") return "[eẹ]";
+    if (!exactYoruba && lower === "o") return "[oọ]";
+    if (!exactYoruba && lower === "s") return "[sṣ]";
     return escapeRegExp(ch);
   };
   const patterns = terms.map(term => Array.from(term).map(variants).join(""));
@@ -5297,7 +5307,8 @@ async function searchOfflineIndexedDB(query, ver, scope = "bible") {
   const packId = ver === "KJVLITE" ? "KJV" : ver;
   if (!["KJV", "BSB", "YOR"].includes(packId)) return null;
   if (!(await isOfflineResourceComplete(packId))) return null;
-  const lower = normalizeBibleSearchText(query);
+  const exactYoruba = packId === "YOR" && yorubaQueryUsesExactUnderdots(query);
+  const lower = normalizeBibleSearchText(query, exactYoruba);
   try {
     const db = await openOfflineDB();
     return await new Promise((resolve) => {
@@ -5320,7 +5331,7 @@ async function searchOfflineIndexedDB(query, ver, scope = "bible") {
             if (!searchScopeAllows(bName, chap, scope)) { cursor.continue(); return; }
             for (const verse of (Array.isArray(cursor.value) ? cursor.value : [])) {
               const text = String(verse.text || stripTags(verse.html || ""));
-              if (normalizeBibleSearchText(text).includes(lower)) {
+              if (normalizeBibleSearchText(text, exactYoruba).includes(lower)) {
                 matches.push({ bName, chap, verse: verse.verse, text });
                 if (matches.length >= 100) break;
               }
@@ -5356,13 +5367,19 @@ async function searchBible() {
     try {
       const searchUrl = new URL(API_BIBLE_GATEWAY + "/api/search");
       searchUrl.searchParams.set("bibleId", API_BIBLE_TRANSLATIONS[activeVer].id);
-      searchUrl.searchParams.set("query", activeVer === "YOR" ? normalizeBibleSearchText(query) : query);
+      searchUrl.searchParams.set("query", query);
       searchUrl.searchParams.set("limit", "100");
       const response = await fetchWithTimeout(searchUrl.toString(), 12000);
       if (!response.ok) throw new Error("API.Bible search HTTP " + response.status);
       const result = await response.json();
       reportApiBibleFums(result.meta?.fumsToken);
-      const hits = (result.data?.verses || []).filter(item => { const m = String(item.reference || "").match(/^(.+?)\s+(\d+):(\d+)/); return !m || searchScopeAllows(m[1], Number(m[2]), scope); });
+      const hits = (result.data?.verses || []).filter(item => {
+        const ref = String(item.reference || "");
+        const m = ref.match(/^(.+?)\s+(\d+):(\d+)/);
+        const inScope = !m || searchScopeAllows(m[1], Number(m[2]), scope);
+        const matchesYoruba = activeVer !== "YOR" || !yorubaQueryUsesExactUnderdots(query) || bibleSearchTextMatches(item.text || "", query, "YOR");
+        return inScope && matchesYoruba;
+      });
       if (hits.length) {
         const copyright = hits.find(item => item.copyright)?.copyright || result.data?.copyright || "";
         resBox.innerHTML = renderSearchItems("Search results in " + activeVer + ":", hits.slice(0,12).map(item => {
@@ -5384,7 +5401,7 @@ async function searchBible() {
     // Use explicit whole-phrase lexical matching for predictable word/phrase lookup,
     // and the current slashless endpoint documented by the service.
     const searchUrl = new URL(`https://bolls.life/v2/find/${encodeURIComponent(ver)}`);
-    searchUrl.searchParams.set("search", activeVer === "YOR" ? normalizeBibleSearchText(query) : query);
+    searchUrl.searchParams.set("search", query);
     searchUrl.searchParams.set("match_whole", "true");
     searchUrl.searchParams.set("limit", "100");
     searchUrl.searchParams.set("page", "1");
