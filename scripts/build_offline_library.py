@@ -300,8 +300,8 @@ def clean_usfm_verse(value):
     value = value.replace("|", " ")
     return re.sub(r"\s+", " ", value).strip()
 
-def parse_oycb_usfm(source):
-    """Parse OYCB USFM while retaining its original Yoruba headings and paragraph markers."""
+def parse_oycb_usfm(source, heading_source="Original translation section heading"):
+    """Parse standard USFM while retaining original section headings and paragraph markers."""
     id_match = re.search(r"\\id\s+([A-Z0-9]{3})", source)
     if not id_match:
         return None, {}, 0
@@ -339,7 +339,7 @@ def parse_oycb_usfm(source):
                     "text": text_value,
                     "paragraphStart": bool(paragraph_pending) if number == current_verse else False,
                     "sectionHeading": pending_heading if number == current_verse else "",
-                    "headingSource": "Original OYCB Yoruba heading" if number == current_verse and pending_heading else ""
+                    "headingSource": heading_source if number == current_verse and pending_heading else ""
                 })
             if pending_heading:
                 pending_heading = ""
@@ -382,37 +382,52 @@ def parse_oycb_usfm(source):
     flush_verse()
     return book, chapters, heading_count
 
-def build_oycb():
-    """Bundle Biblica Open Yoruba Contemporary Bible (2017), under CC BY-SA 4.0."""
-    req = urllib.request.Request(OYCB_USFM_URL, headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
-    with urllib.request.urlopen(req, timeout=90) as response:
+USFM_TRANSLATIONS = {
+    "OYCB": {"url":"https://ebible.org/Scriptures/yor_usfm.zip","heading_source":"Original OYCB Yoruba heading","licence":"CC BY-SA 4.0","notice":"Biblica Open Yoruba Contemporary Bible; Copyright © 2009, 2017 Biblica, Inc.; used under CC BY-SA 4.0. Source: https://ebible.org/yor/ ."},
+    "IBO": {"url":"https://ebible.org/Scriptures/ibo_usfm.zip","heading_source":"Original Igbo section heading","licence":"CC BY-SA 4.0","notice":"Biblica Open Igbo Contemporary Bible; CC BY-SA 4.0. Source: https://ebible.org/ibo/ ."},
+    "LSG": {"url":"https://ebible.org/Scriptures/fraLSG_usfm.zip","heading_source":"Original Louis Segond 1910 section heading","licence":"Public Domain","notice":"Louis Segond 1910; public-domain edition. Source: https://ebible.org/fraLSG/ ."},
+    "OST": {"url":"https://ebible.org/Scriptures/fra_fob_usfm.zip","heading_source":"Original Ostervald section heading","licence":"Public Domain","notice":"Ostervald Bible; public-domain edition. Source: https://ebible.org/fra_fob/ ."},
+    "BLI": {"url":"https://ebible.org/Scriptures/porbr2018_usfm.zip","heading_source":"Original Bíblia Livre section heading","licence":"CC BY 3.0 Brazil","notice":"Bíblia Livre (porbr2018); Creative Commons Attribution 3.0 Brazil. Source: https://ebible.org/porbr2018/ ."}
+}
+
+def build_usfm_translation(translation):
+    """Download, validate and package a complete USFM Bible edition."""
+    config = USFM_TRANSLATIONS[translation]
+    req = urllib.request.Request(config["url"], headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as response:
         archive_bytes = response.read()
-    books_found = {}
-    total_headings = 0
+    books_found, total_headings = {}, 0
     with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
         for name in archive.namelist():
-            if not name.lower().endswith((".usfm",".sfm")):
+            if not name.lower().endswith((".usfm", ".sfm")):
                 continue
             source = archive.read(name).decode("utf-8-sig", errors="replace")
-            book, chapters, heading_count = parse_oycb_usfm(source)
+            book, chapters, heading_count = parse_oycb_usfm(source, config["heading_source"])
             if book and chapters:
+                if book in books_found:
+                    raise RuntimeError(f"{translation}: duplicate USFM book {book}")
                 books_found[book] = chapters
                 total_headings += heading_count
-    expected = {book for book,_ in BOOKS}
+    expected = {book for book, _ in BOOKS}
     missing = sorted(expected - set(books_found))
     if missing:
-        raise RuntimeError("OYCB USFM archive is missing books: " + ", ".join(missing))
-    if total_headings < 100:
-        raise RuntimeError(f"OYCB USFM parser found only {total_headings} original section headings; refusing to build a heading-free translation.")
+        raise RuntimeError(f"{translation} archive is missing books: " + ", ".join(missing))
     total = 0
     for book, chapter_count in BOOKS:
         chapters = books_found[book]
-        missing_chapters = [str(n) for n in range(1,chapter_count+1) if str(n) not in chapters]
+        missing_chapters = [str(n) for n in range(1, chapter_count + 1) if not chapters.get(str(n))]
         if missing_chapters:
-            raise RuntimeError(f"OYCB {book} is missing chapters: {', '.join(missing_chapters)}")
-        write_pack(ROOT / "bible" / "OYCB" / f"{book}.json.gz", chapters)
+            raise RuntimeError(f"{translation} {book} is missing chapters: {', '.join(missing_chapters)}")
+        for chapter_number, rows in chapters.items():
+            numbers = [int(row["verse"]) for row in rows]
+            if not numbers or numbers != sorted(numbers) or len(numbers) != len(set(numbers)):
+                raise RuntimeError(f"{translation} {book} {chapter_number}: invalid verse sequence")
+        write_pack(ROOT / "bible" / translation / f"{book}.json.gz", chapters)
         total += sum(len(v) for v in chapters.values())
-    print(f"OYCB: {len(books_found)} books, {total:,} verses and {total_headings:,} original Yoruba headings packaged.", flush=True)
+    print(f"{translation}: validated {len(books_found)} books, {total:,} verses, {total_headings:,} headings ({config['licence']}).", flush=True)
+
+def build_oycb():
+    build_usfm_translation("OYCB")
 
 def main():
     structure = build_structure()
@@ -421,11 +436,12 @@ def main():
     build_commentary("john-gill")
     build_commentary("matthew-henry")
     build_ccel_song_of_solomon()
-    build_oycb()
+    for translation in ("OYCB", "IBO", "LSG", "OST", "BLI"):
+        build_usfm_translation(translation)
     manifest = {
         "schemaVersion": 1,
         "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, CCEL and eBible.org",
-        "bibles": ["KJV", "BSB", "OYCB"],
+        "bibles": ["KJV", "BSB", "OYCB", "IBO", "LSG", "OST", "BLI"],
         "commentaries": ["john-gill", "matthew-henry"],
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
         "assets": [str(path.relative_to(ROOT)).replace("\\\\", "/") for path in sorted(ROOT.rglob("*.json.gz"))],
@@ -433,7 +449,11 @@ def main():
             "KJV: public domain; text supplied by Bolls Life.",
             "BSB: public domain (CC0); Berean Standard Bible.",
             "John Gill and Matthew Henry: public-domain commentary texts.",
-            "OYCB: Biblica® ní oore ọ̀fẹ́ láti lo Bíbélì Mímọ́ ní Èdè Yorùbá Òde-Òní™; Ẹ̀tọ́ àdàkọ © 2009, 2017 Biblica, Inc.; Biblica® Open Yoruba Contemporary Bible™; Copyright © 2009, 2017 by Biblica, Inc.; used with permission. CC BY-SA 4.0. Source: https://ebible.org/yor/ .",
+            "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
+            "IBO: " + USFM_TRANSLATIONS["IBO"]["notice"],
+            "LSG: " + USFM_TRANSLATIONS["LSG"]["notice"],
+            "OST: " + USFM_TRANSLATIONS["OST"]["notice"],
+            "BLI: " + USFM_TRANSLATIONS["BLI"]["notice"],
             "Commentary API source: https://bible.helloao.org/ ; API terms: https://bible.helloao.org/docs/terms.html"
         ]
     }
