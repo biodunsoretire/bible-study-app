@@ -5445,31 +5445,32 @@ function formatJohnGillText(value) {
   const emphasis = text => text
     ? "<strong><em>" + escapeHtml(text) + "</em></strong>"
     : "";
+
   const formatOpeningQuotation = paragraph => {
-    const match = paragraph.match(/^(\\s*(?:Ver(?:se)?\\.?\\s*\\d+\\.?\\s*)?)([\\s\\S]*?)(\\s*(?:…|\\.{3,})\\s*)/i);
+    const match = paragraph.match(/^(\s*(?:Ver(?:se)?\.?\s*\d+\.?\s*)?)([\s\S]*?)(\s*(?:…|\.{3,})\s*)/i);
     if (!match || !match[2].trim()) return escapeHtml(paragraph);
     return escapeHtml(match[1]) + emphasis(match[2]) + escapeHtml(match[3]) + escapeHtml(paragraph.slice(match[0].length));
   };
-  const formatSemicolonQuotation = paragraph => {
-    const match = paragraph.match(/^(\\s*)([\\s\\S]*?;)([\\s\\S]*)$/);
+
+  const formatFollowingQuotation = paragraph => {
+    const match = paragraph.match(/^(\s*)([\s\S]*?;)([\s\S]*)$/);
     if (!match || !match[2].trim()) return escapeHtml(paragraph);
     return escapeHtml(match[1]) + emphasis(match[2]) + escapeHtml(match[3]);
   };
 
-  // Gill commonly gives the first Scripture clause before an ellipsis, then
-  // places each further Scripture clause in its own paragraph, ending at a semicolon.
-  const paragraphs = source.split(/(\\r?\\n+)/);
-  let isFirstParagraph = true;
+  // The opening Scripture clause ends at an ellipsis. Each following
+  // Scripture clause is a separate paragraph and ends at its first semicolon.
+  const paragraphs = source.split(/(\r?\n+)/);
+  let paragraphNumber = 0;
   return paragraphs.map(part => {
-    if (/^\\r?\\n+$/.test(part)) return escapeHtml(part);
-    const formatted = isFirstParagraph
+    if (/^\r?\n+$/.test(part)) return escapeHtml(part);
+    const formatted = paragraphNumber === 0
       ? formatOpeningQuotation(part)
-      : formatSemicolonQuotation(part);
-    isFirstParagraph = false;
+      : formatFollowingQuotation(part);
+    paragraphNumber++;
     return formatted;
   }).join("");
 }
-
 function linkifyHenryVerseRanges(value, contextBook = null, contextChapter = null) {
   let html=escapeHtml(String(value||""));
   const names=BOOKS.map(b=>b[1]).sort((x,y)=>y.length-x.length), aliases=[];
