@@ -5390,7 +5390,7 @@ function linkifyHenryVerseRanges(value) {
   names.forEach(name=>{aliases.push(name);const short=name.replace(/^(\d)\s+/,"$1 ").split(" ").map((part,i)=>i===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");if(short.toLowerCase()!==name.toLowerCase())aliases.push(short);});
   const escaped=aliases.sort((x,y)=>y.length-x.length).map(x=>x.replace(/[.*+?^$()|[\]\\]/g,"\\$&")).join("|");
   const findBook=token=>BOOKS.find(b=>b[1].toLowerCase()===token.toLowerCase())||BOOKS.find(b=>b[1].toLowerCase().replace(/\s/g,"").startsWith(token.toLowerCase().replace(/[.\s]/g,"")));
-  const link=(label,book,chapter,start,end)=>'<a href="#" class="henry-kjv-link" onclick="event.preventDefault();event.stopPropagation();openHenryKjvPopup('+start+','+end+','+JSON.stringify(book)+','+chapter+')">'+label+'</a>';
+  const link=(label,book,chapter,start,end)=>'<a href="#" class="henry-kjv-link" onclick="event.preventDefault();event.stopImmediatePropagation();window.openHenryKjvPopup('+start+','+end+','+JSON.stringify(book)+','+chapter+')">'+label+'</a>';
   const explicit=new RegExp('\\b('+escaped+')\\.?\\s+(\\d{1,3}):(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?','gi');
   html=html.replace(explicit,(match,bk,ch,v1,ch2,v2)=>{const found=findBook(bk);if(!found)return match;return link(match,found[1],Number(ch),Number(v1),Number(v2||v1));});
   const relative=/\b(?:vv?|verses?|ver\.?)\s*\.?\s*(\d{1,3})(?:\s*(?:;?\s*through\s+|[-–—]\s*(?:through\s+)?)(?:vv?|verses?|ver\.?)?\s*\.?\s*(\d{1,3}))?\b/gi;
@@ -5842,8 +5842,8 @@ ensureISBEHeadings().then(ready => {
 });
 </script>
   <!-- Matthew Henry KJV Lite verse pop-up -->
-  <div id="henryKjvPopup" class="reader-modal-overlay" style="display:none;z-index:1200;" onclick="if(event.target===this)closeHenryKjvPopup()">
-    <div class="reader-modal" style="width:min(94vw,680px);max-height:82vh;display:flex;flex-direction:column;">
+  <div id="henryKjvPopup" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:18px;box-sizing:border-box;" onclick="if(event.target===this)closeHenryKjvPopup()">
+    <div style="width:min(94vw,680px);max-height:82vh;overflow:hidden;background:var(--panel-bg,var(--card-bg,#151923));color:var(--text-color,#fff);border:1px solid var(--gold-glow);border-radius:18px;padding:16px;display:flex;flex-direction:column;box-shadow:0 18px 60px rgba(0,0,0,.55);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;"><strong id="henryKjvPopupTitle" style="color:var(--gold-glow);">KJV Lite</strong><button class="sm" type="button" onclick="closeHenryKjvPopup()">Close ✕</button></div>
       <div id="henryKjvPopupBody" style="overflow-y:auto;line-height:1.75;"></div>
     </div>
