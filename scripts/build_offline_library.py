@@ -161,7 +161,7 @@ def build_bible(translation, structure):
                     else "BSB sectional headings used as structural guide"
                 ) if verse["sectionHeading"] else ""
         if chapters:
-            write_pack(ROOT / "bible" / translation / f"{book}.json.gz", chapters)
+            write_pack(ROOT / "bible" / output_translation / f"{book}.json.gz", chapters)
     print(f"{translation}: {len(rows):,} verses packaged with sectional structure.", flush=True)
 
 def fetch_commentary_chapter(args):
@@ -391,12 +391,14 @@ USFM_TRANSLATIONS = {
     "HAU": {"url":"https://ebible.org/Scriptures/hausa_usfm.zip","heading_source":"Original Biblica Open Hausa section heading","licence":"CC BY-SA 4.0","notice":"Biblica® Open Hausa Contemporary Bible™ (2020), Copyright © 2009, 2020 Biblica, Inc.; CC BY-SA 4.0. Original work available at www.biblica.com and open.bible. Changes: USFM converted to compressed chapter JSON and structural markers retained. Source: https://ebible.org/hausa/ ."},
     "HEB": {"url":"https://ebible.org/Scriptures/hebwlc_usfm.zip","heading_source":"Westminster Leningrad Codex section heading","licence":"Public Domain","books":[book for book,_ in BOOKS[:39]],"notice":"Westminster Leningrad Codex Hebrew Old Testament, Westminster Hebrew Institute, Philadelphia; Public Domain. Chapter alignment: Malachi 3:19-24 is presented as Malachi 4:1-6 to match the app navigator. Source: https://ebible.org/hebwlc/ ."},
     "GRK": {"url":"https://ebible.org/Scriptures/grcsbl_usfm.zip","heading_source":"SBL Greek New Testament section heading","licence":"CC BY 4.0","books":[book for book,_ in BOOKS[39:]],"notice":"The SBL Greek New Testament, Copyright © 2010 Society of Biblical Literature and Logos Bible Software; CC BY 4.0. Changes: USFM converted to compressed chapter JSON and structural markers retained. Source: https://ebible.org/grcsbl/ ."},
-    "LAT": {"url":"https://ebible.org/Scriptures/latVUC_usfm.zip","heading_source":"Clementine Vulgate section heading","licence":"Public Domain","notice":"Clementine Vulgate of 1598 with Glossa Ordinaria Migne edition 1880; Public Domain. Packaged for the app's existing 66-book navigator; additional deuterocanonical books are not included in this build. Source: https://ebible.org/latVUC/ ."}
+    "LAT": {"url":"https://ebible.org/Scriptures/latVUC_usfm.zip","heading_source":"Clementine Vulgate section heading","licence":"Public Domain","notice":"Clementine Vulgate of 1598 with Glossa Ordinaria Migne edition 1880; Public Domain. Packaged for the app's existing 66-book navigator; additional deuterocanonical books are not included in this build. Source: https://ebible.org/latVUC/ ."},
+    "LXXSUP": {"url":"https://ebible.org/Scriptures/grclxx_usfm.zip","heading_source":"eBible.org Greek Septuagint section heading (Proverbs and Ecclesiastes supplement)","licence":"Public Domain","books":["PRO","ECC"],"output_translation":"LXX","notice":"Ancient Greek Septuagint (Proverbs and Ecclesiastes supplement), eBible.org edition GRCLXX; source identifies the text as Public Domain. Converted from USFM to compressed chapter JSON; source: https://ebible.org/details.php?id=grclxx ."}
 }
 
 def build_usfm_translation(translation):
     """Download, validate and package the licensed testament/canon scope for an edition."""
     config = USFM_TRANSLATIONS[translation]
+    output_translation = config.get("output_translation", translation)
     expected_books = config.get("books", [book for book, _ in BOOKS])
     expected_book_rows = [(book, count) for book, count in BOOKS if book in expected_books]
     req = urllib.request.Request(config["url"], headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
@@ -599,6 +601,7 @@ def main():
     build_bible("BSB", structure)
     build_weymouth()
     build_swete_lxx()
+    build_usfm_translation("LXXSUP")
     build_commentary("john-gill")
     build_commentary("matthew-henry")
     build_ccel_song_of_solomon()
@@ -615,7 +618,7 @@ def main():
             "KJV: public domain; text supplied by Bolls Life.",
             "BSB: public domain (CC0); Berean Standard Bible.",
             "WEY: Weymouth New Testament in Modern Speech, third edition (1913); public-domain historical text. Converted into compressed chapter JSON; New Testament only, 27 books and 260 chapters.",
-            "LXX: Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Converted from token-level source files to verse JSON; mapped canonical OT scope only. Source: https://github.com/nathans/lxx-swete ; text licence: https://creativecommons.org/licenses/by-sa/4.0/ .",
+            "LXX: 39-book Old Testament navigator coverage. 37 books use Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Proverbs and Ecclesiastes are supplemented from eBible.org GRCLXX, identified by that source as Public Domain. Each source and licence is separately attributed; source files are converted to chapter JSON. Swete source: https://github.com/nathans/lxx-swete ; CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; supplements: https://ebible.org/details.php?id=grclxx .",
             "John Gill and Matthew Henry: public-domain commentary texts.",
             "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
             "IBO: " + USFM_TRANSLATIONS["IBO"]["notice"],
