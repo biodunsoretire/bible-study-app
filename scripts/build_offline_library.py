@@ -448,7 +448,8 @@ def build_weymouth():
     # canonical NT order: Matthew #8828 through Revelation #8854.
     nt_books = BOOKS[39:]
     packed_books = {}
-    for offset, (book, book_name, chapter_count, _usfm) in enumerate(nt_books):
+    for offset, (book, chapter_count) in enumerate(nt_books):
+        book_name = book
         ebook_id = 8828 + offset
         url = f"https://www.gutenberg.org/cache/epub/{ebook_id}/pg{ebook_id}.txt"
         source = fetch_text(url)
