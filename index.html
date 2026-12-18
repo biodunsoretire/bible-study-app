@@ -5369,24 +5369,33 @@ function closeHenryKjvPopup() {
   const modal=document.getElementById("henryKjvPopup");
   if(modal) modal.style.display="none";
 }
-async function openHenryKjvPopup(startVerse,endVerse) {
+async function openHenryKjvPopup(startVerse,endVerse,bookName,chapterNumber) {
   const modal=document.getElementById("henryKjvPopup"), title=document.getElementById("henryKjvPopupTitle"), body=document.getElementById("henryKjvPopupBody");
-  const book=document.getElementById("toolBook")?.value || "Genesis", chapter=Number(document.getElementById("toolChap")?.value || 1);
+  const book=bookName || document.getElementById("toolBook")?.value || "Genesis";
+  const chapter=Number(chapterNumber || document.getElementById("toolChap")?.value || 1);
   const start=Math.max(1,Number(startVerse)||1), end=Math.max(start,Number(endVerse)||start);
-  if(!modal||!body||!title) return;
+  if(!modal||!body||!title)return;
   title.textContent="KJV Lite — "+book+" "+chapter+":"+start+(end>start?"–"+end:"");
   body.innerHTML="<p style='color:var(--text-muted)'>Loading KJV Lite verses…</p>"; modal.style.display="flex";
   try {
     const verses=await fetchChapter(book,chapter,"KJVLITE");
     const selected=(verses||[]).filter(v=>Number(v.verse)>=start&&Number(v.verse)<=end);
-    if(!selected.length){body.innerHTML="<p>These KJV Lite verses are not available offline or online right now.</p>";return;}
+    if(!selected.length){body.innerHTML="<p>KJV Lite verses "+start+"–"+end+" are not available for "+book+" "+chapter+".</p>";return;}
     body.innerHTML=selected.map(v=>'<div style="padding:8px 2px;border-bottom:1px solid var(--card-border);"><strong style="color:var(--gold-glow);margin-right:7px;">'+Number(v.verse)+'</strong><span>'+String(v.html||escapeHtml(v.text||""))+'</span></div>').join("");
   } catch(error){body.innerHTML="<p>Could not load KJV Lite right now. Please try again while online.</p>";}
 }
 function linkifyHenryVerseRanges(value) {
-  const safe=escapeHtml(String(value||""));
-  return safe.replace(/\b(?:v|ver|verse)\.?\s*(\d{1,3})\s*(?:;\s*through\s+|through\s+|[-–—]\s*(?:through\s+)?)(?:v|ver|verse)\.?\s*(\d{1,3})\b/gi,
-    (match,a,b)=>'<a href="#" class="henry-kjv-link" onclick="event.preventDefault();openHenryKjvPopup('+Number(a)+','+Number(b)+')">'+match+'</a>');
+  let html=escapeHtml(String(value||""));
+  const names=BOOKS.map(b=>b[1]).sort((x,y)=>y.length-x.length), aliases=[];
+  names.forEach(name=>{aliases.push(name);const short=name.replace(/^(\d)\s+/,"$1 ").split(" ").map((part,i)=>i===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");if(short.toLowerCase()!==name.toLowerCase())aliases.push(short);});
+  const escaped=aliases.sort((x,y)=>y.length-x.length).map(x=>x.replace(/[.*+?^$()|[\]\\]/g,"\\$&")).join("|");
+  const findBook=token=>BOOKS.find(b=>b[1].toLowerCase()===token.toLowerCase())||BOOKS.find(b=>b[1].toLowerCase().replace(/\s/g,"").startsWith(token.toLowerCase().replace(/[.\s]/g,"")));
+  const link=(label,book,chapter,start,end)=>'<a href="#" class="henry-kjv-link" onclick="event.preventDefault();event.stopPropagation();openHenryKjvPopup('+start+','+end+','+JSON.stringify(book)+','+chapter+')">'+label+'</a>';
+  const explicit=new RegExp('\\b('+escaped+')\\.?\\s+(\\d{1,3}):(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?','gi');
+  html=html.replace(explicit,(match,bk,ch,v1,ch2,v2)=>{const found=findBook(bk);if(!found)return match;return link(match,found[1],Number(ch),Number(v1),Number(v2||v1));});
+  const relative=/\b(?:vv?|verses?|ver\.?)\s*\.?\s*(\d{1,3})(?:\s*(?:;?\s*through\s+|[-–—]\s*(?:through\s+)?)(?:vv?|verses?|ver\.?)?\s*\.?\s*(\d{1,3}))?\b/gi;
+  html=html.replace(relative,(match,start,end)=>link(match,document.getElementById("toolBook")?.value||"Genesis",Number(document.getElementById("toolChap")?.value||1),Number(start),Number(end||start)));
+  return html;
 }
 function renderCommentarySections() {
   const box = document.getElementById("toolContent"), sel = document.getElementById("toolSectionSelect").value, q = document.getElementById("toolCommFilter").value.trim().toLowerCase();
