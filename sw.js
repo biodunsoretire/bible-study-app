@@ -96,7 +96,7 @@ self.addEventListener("fetch", (event) => {
       });
 
       if (cached) {
-        event.waitUntil(refresh.then(() => {}).catch(() => {}));
+        refresh.catch(() => {});
         return cached;
       }
 
