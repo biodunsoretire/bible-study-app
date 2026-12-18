@@ -5447,27 +5447,28 @@ function formatJohnGillText(value) {
     ? "<strong><em><span class=\"john-gill-scripture\">" + escapeHtml(text) + "</span></em></strong>"
     : "";
 
-  const formatOpeningQuotation = paragraph => {
-    const match = paragraph.match(/^(\s*(?:Ver(?:se)?\.?\s*\d+\.?\s*)?)([\s\S]*?)(\s*(?:…|\.{3,})\s*)/i);
-    if (!match || !match[2].trim()) return escapeHtml(paragraph);
-    return escapeHtml(match[1]) + emphasis(match[2]) + escapeHtml(match[3]) + escapeHtml(paragraph.slice(match[0].length));
+  const formatParagraphOpening = (paragraph, isFirstParagraph) => {
+    const prefix = isFirstParagraph
+      ? String.raw`^(\\s*(?:Ver(?:se)?\\.?\\s*\\d+\\.?\\s*)?)`
+      : String.raw`^(\\s*)`;
+    const prefixMatch = paragraph.match(new RegExp(prefix));
+    const leading = prefixMatch ? prefixMatch[1] : "";
+    const remainder = paragraph.slice(leading.length);
+    // Scripture quotation runs from the paragraph opening through its first
+    // ellipsis, semicolon, colon, full stop, or question mark.
+    const boundary = remainder.match(/(?:…|\.{3,}|[;:.?])/);
+    if (!boundary || boundary.index === undefined) return escapeHtml(paragraph);
+    const quoteEnd = boundary.index + boundary[0].length;
+    const quotation = remainder.slice(0, quoteEnd);
+    if (!quotation.trim()) return escapeHtml(paragraph);
+    return escapeHtml(leading) + emphasis(quotation) + escapeHtml(remainder.slice(quoteEnd));
   };
 
-  const formatFollowingQuotation = paragraph => {
-    const match = paragraph.match(/^(\s*)([\s\S]*?;)([\s\S]*)$/);
-    if (!match || !match[2].trim()) return escapeHtml(paragraph);
-    return escapeHtml(match[1]) + emphasis(match[2]) + escapeHtml(match[3]);
-  };
-
-  // The opening Scripture clause ends at an ellipsis. Each following
-  // Scripture clause is a separate paragraph and ends at its first semicolon.
   const paragraphs = source.split(/(\r?\n+)/);
   let paragraphNumber = 0;
   return paragraphs.map(part => {
     if (/^\r?\n+$/.test(part)) return escapeHtml(part);
-    const formatted = paragraphNumber === 0
-      ? formatOpeningQuotation(part)
-      : formatFollowingQuotation(part);
+    const formatted = formatParagraphOpening(part, paragraphNumber === 0);
     paragraphNumber++;
     return formatted;
   }).join("");
