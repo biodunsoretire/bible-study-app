@@ -161,7 +161,7 @@ def build_bible(translation, structure):
                     else "BSB sectional headings used as structural guide"
                 ) if verse["sectionHeading"] else ""
         if chapters:
-            write_pack(ROOT / "bible" / output_translation / f"{book}.json.gz", chapters)
+            write_pack(ROOT / "bible" / translation / f"{book}.json.gz", chapters)
     print(f"{translation}: {len(rows):,} verses packaged with sectional structure.", flush=True)
 
 def fetch_commentary_chapter(args):
@@ -440,7 +440,7 @@ def build_usfm_translation(translation):
             numbers = [int(row["verse"]) for row in rows]
             if not numbers or numbers != sorted(numbers) or len(numbers) != len(set(numbers)):
                 raise RuntimeError(f"{translation} {book} {chapter_number}: invalid verse sequence")
-        write_pack(ROOT / "bible" / translation / f"{book}.json.gz", chapters)
+        write_pack(ROOT / "bible" / output_translation / f"{book}.json.gz", chapters)
         total += sum(len(v) for v in chapters.values())
     print(f"{translation}: validated {len(books_found)} books, {total:,} verses, {total_headings:,} headings ({config['licence']}).", flush=True)
 
@@ -619,6 +619,7 @@ def main():
             "BSB: public domain (CC0); Berean Standard Bible.",
             "WEY: Weymouth New Testament in Modern Speech, third edition (1913); public-domain historical text. Converted into compressed chapter JSON; New Testament only, 27 books and 260 chapters.",
             "LXX: 39-book Old Testament navigator coverage. 37 books use Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Proverbs and Ecclesiastes are supplemented from eBible.org GRCLXX, identified by that source as Public Domain. Each source and licence is separately attributed; source files are converted to chapter JSON. Swete source: https://github.com/nathans/lxx-swete ; CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; supplements: https://ebible.org/details.php?id=grclxx .",
+            USFM_TRANSLATIONS["LXXSUP"]["notice"],
             "John Gill and Matthew Henry: public-domain commentary texts.",
             "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
             "IBO: " + USFM_TRANSLATIONS["IBO"]["notice"],
