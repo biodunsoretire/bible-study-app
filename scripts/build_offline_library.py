@@ -587,10 +587,10 @@ def build_swete_lxx():
         else:
             packed[book] = normalized
             write_pack(ROOT / "bible" / "LXX" / f"{book}.json.gz", normalized)
-            print(f"LXX {book}: validated {chapter_count} chapters, {sum(map(len, normalized.values()))} verses.", flush=True)
-    if len(packed) != 38:
-        raise RuntimeError(f"LXX: expected 38 mapped Swete Old Testament books, found {len(packed)}")
-    print("LXX: packaged 38 mapped Old Testament books from the pinned Swete transcription under CC BY-SA 4.0.", flush=True)
+            print(f"LXX {book}: validated {source_chapter_count} source chapters, {sum(map(len, normalized.values()))} verses.", flush=True)
+    if len(packed) != 39:
+        raise RuntimeError(f"LXX: expected 39 app-mapped Old Testament book packs (including the Ezra/Nehemiah split), found {len(packed)}")
+    print("LXX: packaged 38 Swete source works as 39 app-mapped Old Testament books from the pinned transcription under CC BY-SA 4.0.", flush=True)
 
 
 LXX_EXTENDED_SOURCE_BOOKS = [
