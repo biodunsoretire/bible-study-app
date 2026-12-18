@@ -5394,7 +5394,7 @@ function renderCommentarySections() {
   if (sel !== "ALL") list = list.filter(s => s.id === sel);
   if (q) list = list.filter(s => `${s.label} ${s.text}`.toLowerCase().includes(q));
   if (list.length === 0) { box.innerHTML = "<p style='color:var(--text-muted);'>No matching commentary section or verse found.</p>"; return; }
-  box.innerHTML = list.map((s, idx) => { const content = currentTool === "mh" ? linkifyHenryVerseRanges(s.text) : escapeHtml(s.text || ""); return `<div id="comm-item-${idx}" class="tool-entry ${idx === activeCommIndex ? "active-comm-item" : ""}" onclick="activeCommIndex=${idx}; highlightActiveCommentaryItem();"><strong style="color:var(--gold-glow);">${escapeHtml(s.label || "")}</strong><div style="margin-top:4px;white-space:pre-line;">${content}</div></div>`; }).join("");
+  box.innerHTML = list.map((s, idx) => { const content = currentTool === "mh" ? linkifyHenryVerseRanges(s.text) : escapeHtml(s.text || ""); return `<div id="comm-item-${idx}" class="tool-entry ${idx === activeCommIndex ? "active-comm-item" : ""}" onclick="activeCommIndex=${idx}; highlightActiveCommentaryItem();"><strong style="color:var(--gold-glow);">${currentTool === "mh" ? linkifyHenryVerseRanges(s.label || "") : escapeHtml(s.label || "")}</strong><div style="margin-top:4px;white-space:pre-line;">${content}</div></div>`; }).join("");
   highlightActiveCommentaryItem();
 }
 function filterCommentarySection() { activeCommIndex = 0; renderCommentarySections(); }
