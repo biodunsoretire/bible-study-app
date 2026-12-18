@@ -621,6 +621,7 @@ def build_extended_swete_lxx():
     for book, title, chapter_numbers, filename in LXX_EXTENDED_SOURCE_BOOKS:
         source = fetch_text(LXX_SWETE_SOURCE + filename)
         grouped = {}
+        ps151_started = False
         for line in source.splitlines():
             match = re.match(r"^(\d+)\.(\d+)\.(\d+)\s+(.+?)\s*$", line)
             if not match:
@@ -629,10 +630,17 @@ def build_extended_swete_lxx():
             token = match.group(4)
             # Letter of Jeremiah is stored in chapter 0; map it to chapter 1
             # and merge its unnumbered title (verse 0) into the opening verse.
-            if book == "LJE":
+            if book == "PS151":
+                # Swete encodes the psalm's superscription under verse 6 before
+                # the numbered verses. Skip that header block; keep the true vv. 1–7.
+                if chapter != 151 or verse <= 0:
+                    continue
+                if verse == 1:
+                    ps151_started = True
+                if ps151_started:
+                    grouped.setdefault(1, {}).setdefault(verse, []).append(token)
+            elif book == "LJE":
                 grouped.setdefault(1, {}).setdefault(max(1, verse), []).append(token)
-            elif book == "PS151" and chapter == 151 and verse > 0:
-                grouped.setdefault(1, {}).setdefault(verse, []).append(token)
             elif chapter > 0 and verse > 0:
                 grouped.setdefault(chapter, {}).setdefault(verse, []).append(token)
         expected = set(chapter_numbers)
