@@ -3,6 +3,7 @@ name: Build bundled offline Bible library
 on:
   push:
     branches:
+      - main
       - feature/bundled-offline-library
       - fix/offline-sectional-headings
     paths:
