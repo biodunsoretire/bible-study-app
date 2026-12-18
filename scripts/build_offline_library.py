@@ -461,21 +461,32 @@ def build_weymouth():
             raise RuntimeError(f"WEY {book_name}: unexpected source book marker in eBook {ebook_id}")
         chapters = {}
         current = None
+        current_chapter = None
         for line in source.splitlines():
             match = re.match(r"^\s*(\d{3}):(\d{3})\s*(.*)$", line)
             if match:
                 chapter_number, verse_number = int(match.group(1)), int(match.group(2))
-                current = chapters.setdefault(str(chapter_number), [])
                 verse_text = match.group(3).strip()
+                # Gutenberg's Luke text contains one demonstrable chapter typo:
+                # Luke 8:23 is labelled 002:023 between 008:022 and 008:024.
+                # When an existing active chapter is followed by its exact next
+                # verse under a lower, already-seen chapter label, retain the
+                # active chapter and report the source correction.
+                if current_chapter is not None and chapter_number != current_chapter:
+                    active_rows = chapters[str(current_chapter)]
+                    previous_number = int(active_rows[-1]["verse"]) if active_rows else 0
+                    if chapter_number < current_chapter and verse_number == previous_number + 1 and str(chapter_number) in chapters:
+                        print(f"WEY {book_name}: corrected source marker {chapter_number:03d}:{verse_number:03d} to {current_chapter:03d}:{verse_number:03d}.", flush=True)
+                        chapter_number = current_chapter
+                current = chapters.setdefault(str(chapter_number), [])
+                current_chapter = chapter_number
                 if current:
                     previous_number = int(current[-1]["verse"])
                     if previous_number > verse_number:
                         raise RuntimeError(f"WEY {book_name} {chapter_number}: out-of-order verse {verse_number} after {previous_number}")
                     if previous_number == verse_number:
-                        # Some Gutenberg plain-text book files repeat a verse
-                        # marker at a line/page boundary. Merge only genuinely
-                        # additional text; the chapter-level sequence check below
-                        # still rejects skipped or reordered verse numbers.
+                        # Merge a repeated Gutenberg marker only when it is the
+                        # same verse; never create a duplicate verse record.
                         previous_text = current[-1]["text"]
                         if verse_text and verse_text not in previous_text:
                             current[-1]["text"] = (previous_text + " " + verse_text).strip()
