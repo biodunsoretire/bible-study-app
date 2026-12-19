@@ -5576,7 +5576,10 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   const vOpts = verses.map(v => `<option value="${v.verse}">V. ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
   const fromSelect = document.getElementById("readVerseFrom");
   fromSelect.innerHTML = vOpts;
-  const requestedVerse = Number(preserveOpts?.targetVerse) || selectedReaderVerse || minVerse;
+  // A verse may be chosen while this chapter is still loading. In that case
+  // selectedReaderVerse is the latest user choice and must override the
+  // targetVerse captured when the load originally began.
+  const requestedVerse = Number(selectedReaderVerse) || Number(preserveOpts?.targetVerse) || minVerse;
   selectedReaderVerse = verses.some(v => Number(v.verse) === requestedVerse) ? requestedVerse : minVerse;
   fromSelect.value = selectedReaderVerse;
   syncRangeEndOptions();
