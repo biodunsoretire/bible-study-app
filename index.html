@@ -1641,7 +1641,11 @@
       <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,.82fr);gap:5px;margin-bottom:8px;">
         <select id="readBook" class="reader-book-select" onchange="updateReadChapters(null,true)" aria-label="Book"></select>
         <select id="readChap" class="reader-chapter-select" onchange="loadReadChapter(null,true)" aria-label="Chapter"></select>
-        <select id="readVerseFrom" class="reader-verse-select" onchange="selectReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
+        <div class="reader-verse-stepper" style="display:grid;grid-template-columns:22px minmax(0,1fr) 22px;gap:2px;min-width:0;">
+          <button type="button" class="sm secondary" style="padding:3px 0;min-width:0;" onclick="stepReadVerse(-1)" aria-label="Previous verse">‹</button>
+          <select id="readVerseFrom" class="reader-verse-select" onchange="chooseReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse" style="min-width:0;width:100%;"></select>
+          <button type="button" class="sm secondary" style="padding:3px 0;min-width:0;" onclick="stepReadVerse(1)" aria-label="Next verse">›</button>
+        </div>
       </div>
     </div>
 
@@ -2700,9 +2704,12 @@ function syncFsMiniHudControls() {
     fsRChap.value = rChap;
   }
   if (fsRVerse) {
-    const verseRows = currentLoadedVerses || [];
+    const verseKey = getReaderChapterKey(rBook, rChap);
+    const verseRows = readerLoadedChapterKey === verseKey
+      ? currentLoadedVerses
+      : Array.from({length:getReaderVerseCount(rBook, rChap)}, (_, i) => ({verse:i + 1}));
     fsRVerse.innerHTML = verseRows.map(v => `<option value="${v.verse}">V. ${escapeHtml(v.verseLabel || String(v.verse))}</option>`).join("");
-    if (verseRows.length) fsRVerse.value = verseRows.some(v => String(v.verse) === rVerse) ? rVerse : String(verseRows[0].verse);
+    if (verseRows.length) fsRVerse.value = verseRows.some(v => String(v.verse) === String(selectedReaderVerse)) ? String(selectedReaderVerse) : String(verseRows[0].verse);
   }
   const fsPlanSel = document.getElementById("fsPlanJumpSelect");
   if (fsPlanSel) {
@@ -2762,7 +2769,7 @@ function onFsReadChapChange(chapNum) {
   // Do not resync here: that would replace its temporary loading option with stale verses.
   loadReadChapter({ targetVerse: 1, scrollTop: true }, true, "fsReadVerse");
 }
-function onFsReadVerseChange(verseNum) { selectReaderVerse(Number(verseNum)); }
+function onFsReadVerseChange(verseNum) { chooseReaderVerse(Number(verseNum)); }
 function onFsPlanJump(val) {
   if (val === "PREV_DAY") changePlanDay(-1);
   else if (val === "NEXT_DAY") changePlanDay(1);
@@ -2869,8 +2876,11 @@ function renderWheelerControls(repositionScroll = true) {
   cScroll.innerHTML = Array.from({length:maxChap},(_,i)=>i+1).map(ch =>
     `<div class="wheel-item ${ch === cNum ? "active" : ""}" data-chap="${ch}" onclick="pickWheelChap(${ch})">${ch}</div>`
   ).join("");
-  const maxVerse = currentLoadedVerses?.length ? currentLoadedVerses[currentLoadedVerses.length-1].verse : 1;
-  vScroll.innerHTML = (currentLoadedVerses?.length ? currentLoadedVerses : Array.from({length:maxVerse},(_,i)=>({verse:i+1}))).map(v => {
+  const chapterKey = getReaderChapterKey(bName, cNum);
+  const chapterVerses = readerLoadedChapterKey === chapterKey ? currentLoadedVerses : [];
+  const maxVerse = chapterVerses.length ? Number(chapterVerses[chapterVerses.length-1].verse) : getReaderVerseCount(bName, cNum);
+  const verseRows = chapterVerses.length ? chapterVerses : Array.from({length:maxVerse},(_,i)=>({verse:i+1}));
+  vScroll.innerHTML = verseRows.map(v => {
     const verse = Number(v.verse);
     const label = escapeHtml(v.verseLabel || String(verse));
     return `<div class="wheel-item ${verse === selectedV ? "active" : ""}" data-verse="${verse}" onclick="pickWheelVerse(${verse})">${label}</div>`;
@@ -2904,7 +2914,17 @@ function pickWheelChap(ch) {
 }
 function pickWheelVerse(v) {
   const target=Math.max(1,Number(v)||1);
-  selectReaderVerse(target);
+  const book=document.getElementById("readBook").value;
+  const chapter=Number(document.getElementById("readChap").value);
+  const key=getReaderChapterKey(book,chapter);
+  if(readerLoadedChapterKey===key && currentLoadedVerses?.some(row=>Number(row.verse)===target)) {
+    selectReaderVerse(target);
+  } else {
+    selectedReaderVerse=target;
+    const box=document.getElementById("readScripture");
+    if(box) box.innerHTML=`<p style="color:var(--text-muted);">Opening <strong>${escapeHtml(book)} ${chapter}:${target}</strong>…</p>`;
+    saveLastAppPosition();
+  }
   const from=document.getElementById("readVerseFrom");
   if(from) from.value=String(target);
   syncRangeEndOptions();
@@ -2943,6 +2963,37 @@ function onWheelScroll(kind) {
 function parseAndJumpPassageText(rawText) {
   const cleaned = String(rawText || "").replace(/\b(chapter|verse)\b/gi, " ").replace(/\s+/g, " ").trim();
   if (!cleaned) return false;
+  const extraAliases = {
+    "Genesis":["Gen"],"Exodus":["Ex","Exod"],"Leviticus":["Lev"],"Numbers":["Num"],
+    "Deuteronomy":["Deut","Deu"],"Joshua":["Josh"],"Judges":["Judg"],"Ruth":["Ru"],
+    "1 Samuel":["1 Sam","1Sam"],"2 Samuel":["2 Sam","2Sam"],"1 Kings":["1 Kgs","1 Ki","1Kgs","1Ki"],
+    "2 Kings":["2 Kgs","2 Ki","2Kgs","2Ki"],"1 Chronicles":["1 Chr","1 Chron","1Chr","1Chron"],
+    "2 Chronicles":["2 Chr","2 Chron","2Chr","2Chron"],"Ezra":["Ezr"],"Nehemiah":["Neh"],
+    "Esther":["Est"],"Psalms":["Psalm","Ps","Psa"],"Proverbs":["Prov","Pro"],
+    "Ecclesiastes":["Eccl","Ecc"],"Song of Solomon":["Song of Songs","Song","SOS"],
+    "Isaiah":["Isa"],"Jeremiah":["Jer"],"Lamentations":["Lam"],"Ezekiel":["Ezek","Eze"],
+    "Daniel":["Dan"],"Hosea":["Hos"],"Joel":["Joe"],"Amos":["Amo"],"Obadiah":["Obad","Ob"],
+    "Jonah":["Jon"],"Micah":["Mic"],"Nahum":["Nah"],"Habakkuk":["Hab"],
+    "Zephaniah":["Zeph","Zep"],"Haggai":["Hag"],"Zechariah":["Zech","Zec"],"Malachi":["Mal"],
+    "Matthew":["Matt","Mt"],"Mark":["Mk","Mrk"],"Luke":["Lk","Luk"],"John":["Jn","Joh"],
+    "Acts":["Act"],"Romans":["Rom"],"1 Corinthians":["1 Cor","1Cor"],"2 Corinthians":["2 Cor","2Cor"],
+    "Galatians":["Gal"],"Ephesians":["Eph"],"Philippians":["Phil","Php"],"Colossians":["Col"],
+    "1 Thessalonians":["1 Thess","1 Th","1Thess","1Th"],"2 Thessalonians":["2 Thess","2 Th","2Thess","2Th"],
+    "1 Timothy":["1 Tim","1 Ti","1Tim","1Ti"],"2 Timothy":["2 Tim","2 Ti","2Tim","2Ti"],
+    "Titus":["Tit"],"Philemon":["Phlm","Phm"],"Hebrews":["Heb"],"James":["Jas","Jam"],
+    "1 Peter":["1 Pet","1Pe"],"2 Peter":["2 Pet","2Pe"],"1 John":["1 Jn","1Jn"],
+    "2 John":["2 Jn","2Jn"],"3 John":["3 Jn","3Jn"],"Jude":["Jud"],"Revelation":["Rev","Re"]
+  };
+  const candidates = [];
+  for (const [, bookName, maxChap, usfm] of getActiveReaderBooks()) {
+    const aliases = [bookName, usfm, ...(extraAliases[bookName] || [])];
+    aliases.forEach(alias => candidates.push({alias,bookName,maxChap}));
+  }
+  candidates.sort((a,b)=>b.alias.length-a.alias.length);
+  for (const item of candidates) {
+    const escaped = item.alias.replace(/[.*+?^\$\{\}()|[\]\\]/g,"\\function parseAndJumpPassageText(rawText) {
+  const cleaned = String(rawText || "").replace(/\b(chapter|verse)\b/gi, " ").replace(/\s+/g, " ").trim();
+  if (!cleaned) return false;
   const sortedBooks = [...getActiveReaderBooks()].sort((a, b) => b[1].length - a[1].length);
   const lower = cleaned.toLowerCase();
   for (const [, bName, maxChap] of sortedBooks) {
@@ -2955,6 +3006,24 @@ function parseAndJumpPassageText(rawText) {
       jumpToPassage(bName, chap, verse);
       return true;
     }
+  }
+  return false;
+}");
+    const match = cleaned.match(new RegExp("^" + escaped + "\\.?\\s*(\\d+)?(?:\\s*[:.]\\s*(\\d+))?\\s*$","i"));
+    if (!match) continue;
+    const chapter = match[1] ? Number(match[1]) : 1;
+    const verse = match[2] ? Number(match[2]) : 1;
+    if (chapter < 1 || chapter > item.maxChap) {
+      showToast(`Invalid chapter for ${item.bookName}.`);
+      return true;
+    }
+    const count = getReaderVerseCount(item.bookName, chapter);
+    if (count && (verse < 1 || verse > count)) {
+      showToast(`Verse ${verse} does not exist in ${item.bookName} ${chapter}.`);
+      return true;
+    }
+    jumpToPassage(item.bookName, chapter, verse);
+    return true;
   }
   return false;
 }
@@ -5513,6 +5582,42 @@ function getSelectedVerseRange(endId) {
   return { start, end };
 }
 
+function stepReadVerse(delta) {
+  const books=getActiveReaderBooks();
+  const bookEl=document.getElementById("readBook");
+  const chapEl=document.getElementById("readChap");
+  const bookIndex=books.findIndex(row=>row[1]===bookEl.value);
+  const book=bookEl.value, chapter=Number(chapEl.value);
+  const key=getReaderChapterKey(book,chapter);
+  const loaded=readerLoadedChapterKey===key ? currentLoadedVerses : [];
+  const verseNumbers=loaded.length ? loaded.map(row=>Number(row.verse)) : Array.from({length:getReaderVerseCount(book,chapter)},(_,i)=>i+1);
+  const current=Math.max(1,Number(selectedReaderVerse)||1);
+  const position=verseNumbers.indexOf(current);
+  const nextPosition=position<0 ? 0 : position+Math.sign(delta);
+  if(nextPosition>=0 && nextPosition<verseNumbers.length) {
+    const target=verseNumbers[nextPosition];
+    if(loaded.length) selectReaderVerse(target);
+    else { selectedReaderVerse=target; saveLastAppPosition(); }
+    return;
+  }
+  let nextBook=book, nextChapter=chapter, nextVerse=1;
+  if(delta>0) {
+    if(chapter<getBookMeta(book)[2]) nextChapter=chapter+1;
+    else if(bookIndex>=0 && bookIndex<books.length-1) { nextBook=books[bookIndex+1][1]; nextChapter=1; }
+    else { showToast("You have reached the end of the Bible."); return; }
+  } else {
+    if(chapter>1) nextChapter=chapter-1;
+    else if(bookIndex>0) { nextBook=books[bookIndex-1][1]; nextChapter=getBookMeta(nextBook)[2]; }
+    else { showToast("You are at the beginning of the Bible."); return; }
+    const cached=readerChapterMemoryCache.get(getReaderChapterKey(nextBook,nextChapter));
+    nextVerse=cached?.length ? Number(cached[cached.length-1].verse) : getReaderVerseCount(nextBook,nextChapter);
+  }
+  bookEl.value=nextBook;
+  chapEl.innerHTML=Array.from({length:getBookMeta(nextBook)[2]},(_,i)=>`<option value="${i+1}">Ch. ${i+1}</option>`).join("");
+  chapEl.value=String(nextChapter);
+  selectedReaderVerse=nextVerse||1;
+  loadReadChapter({targetVerse:selectedReaderVerse,scrollTop:true});
+}
 function stepReadChap(delta) {
   const bEl = document.getElementById("readBook"), cEl = document.getElementById("readChap");
   const activeBooks=getActiveReaderBooks();
