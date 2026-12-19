@@ -1274,28 +1274,6 @@
 </script>
 </head>
 <body style="background-color:#090c14;">
-<div id="landingSplash" class="landing-splash" role="dialog" aria-label="Welcome to Daily Word 365">
-  <div class="splash-glow"></div>
-  <div class="splash-card">
-    <div class="splash-emblem" aria-hidden="true">
-      <svg class="ico ico-xl" viewBox="0 0 24 24"><path d="M2 7l5 5 5-7 5 7 5-5-2 12H4L2 7z"/><path d="M4 19h16"/></svg>
-    </div>
-    <h1 class="splash-title">Daily Word 365</h1>
-    <div class="splash-sub">Bible Study &amp; Ministry Companion</div>
-    <div class="splash-divider"></div>
-    <div class="splash-credit-label">App Developed By</div>
-    <div class="splash-author">Abiodun Soretire</div>
-    <div class="splash-org-box">
-      <div class="splash-credit-label" style="margin-bottom:6px;">Prepared For</div>
-      <div class="splash-org-item">Biodun Soretire Ministries (BSM)</div>
-      <div class="splash-org-amp">&amp;</div>
-      <div class="splash-org-item">Stature of Fullness of Christ (SFC) Fellowship</div>
-    </div>
-    <div class="splash-bar-track"><div id="splashBarFill" class="splash-bar-fill"></div></div>
-    <button class="splash-enter-btn" onclick="dismissLandingSplash()">Enter Study App →</button>
-  </div>
-</div>
-
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
   <div class="guide-sheet" role="dialog" aria-labelledby="guideModalTitle">
     <div class="guide-header">
@@ -2249,26 +2227,7 @@
 <script>
 // Keep recently loaded chapter data in memory so reopening its verse selector is immediate.
 const readerChapterMemoryCache = new Map();
-let splashTimeout = null;
-function dismissLandingSplash() {
-  clearTimeout(splashTimeout);
-  const el = document.getElementById("landingSplash");
-  if (el) el.classList.add("hidden");
-}
-function showLandingSplash() {
-  const el = document.getElementById("landingSplash");
-  const fill = document.getElementById("splashBarFill");
-  if (!el) return;
-  if (fill) {
-    fill.style.animation = "none";
-    fill.offsetHeight;
-    fill.style.animation = "splashLoad 2.3s linear forwards";
-  }
-  el.classList.remove("hidden");
-  clearTimeout(splashTimeout);
-  splashTimeout = setTimeout(dismissLandingSplash, 2400);
-}
-// HTML splash is not auto-shown on app resume; native Android splash is configured in PWABuilder.
+
 
 function openAppGuide() {
   const modal = document.getElementById("guideModal");
