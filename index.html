@@ -1379,6 +1379,17 @@
   }
 </style>
 
+<style id="dw-frosted-base-navigation">
+  /* Theme-aware frosted glass for the fixed bottom navigation. */
+  nav.dock {
+    background: color-mix(in srgb, var(--dock-bg) 70%, transparent) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+    backdrop-filter: blur(24px) saturate(165%) !important;
+    border-top: 1px solid color-mix(in srgb, var(--card-border) 72%, transparent) !important;
+    box-shadow: 0 -8px 26px rgba(0, 0, 0, .08);
+  }
+</style>
+
 
 <style id="dw-verse-bar-fit">
   /* Give the verse selector enough room to show its selected number. */
