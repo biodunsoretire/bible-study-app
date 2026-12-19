@@ -2482,24 +2482,24 @@ const API_BIBLE_CACHE_FRESH_MS = 14 * 24 * 60 * 60 * 1000;
 const API_BIBLE_CACHE_MAX_MS = 30 * 24 * 60 * 60 * 1000;
 const API_BIBLE_PENDING = new Map();
 const TRANSLATIONS = [
-  ["KJV", "KJV (King James + Strong's)"],
-  ["KJVLITE", "KJV Lite (King James, without Strong's)"],
-  ["YOR", "Bíbélì Mímọ́ (Yoruba)"],
-  ["OYCB", "Biblica® Open Yoruba Contemporary Bible™ (2017)"],
-  ["NLT", "NLT (New Living)"],
-  ["AMP", "AMP (Amplified)"],
-  ["MSG", "MSG (The Message)"],
-  ["BSB", "BSB (Modern Clear)"],
-  ["WEY", "Weymouth New Testament in Modern Speech (NT only)"],
-  ["LXX", "Greek Septuagint · Old Testament (39 books; Swete with Public Domain Proverbs and Ecclesiastes supplements)"],
-  ["IBO", "Open Igbo Contemporary Bible"],
-  ["LSG", "Louis Segond 1910 (French)"],
-  ["OST", "Ostervald (French)"],
-  ["BLI", "Bíblia Livre (Portuguese)"],
-  ["HAU", "Biblica® Open Hausa Contemporary Bible™ (2020)"],
-  ["HEB", "Hebrew Old Testament · Westminster Leningrad Codex"],
-  ["GRK", "Ancient Greek New Testament · SBL Greek NT"],
-  ["LAT", "Latin · Clementine Vulgate (1598)"]
+  ["KJV", "KJV · King James (Strong's)"],
+  ["KJVLITE", "KJV Lite · No Strong's"],
+  ["YOR", "Bíbélì Mímọ́ · Yoruba"],
+  ["OYCB", "Open Yoruba Bible"],
+  ["NLT", "NLT · New Living"],
+  ["AMP", "AMP · Amplified"],
+  ["MSG", "MSG · The Message"],
+  ["BSB", "BSB · Berean Standard"],
+  ["WEY", "Weymouth · New Testament"],
+  ["LXX", "Greek Septuagint · Old Testament"],
+  ["IBO", "Open Igbo Bible"],
+  ["LSG", "Louis Segond · French"],
+  ["OST", "Ostervald · French"],
+  ["BLI", "Bíblia Livre · Portuguese"],
+  ["HAU", "Open Hausa Bible"],
+  ["HEB", "Hebrew Old Testament · WLC"],
+  ["GRK", "Greek New Testament · SBLGNT"],
+  ["LAT", "Latin Vulgate · Clementine"]
 ];
 function populateVersionSelects() {
   const fullOpts = TRANSLATIONS.map(([val, label]) => `<option value="${val}">${label}</option>`).join("");
