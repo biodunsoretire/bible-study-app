@@ -58,7 +58,7 @@
       --scripture-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
     /* 2. Warm Parchment (White Theme) */
-    body.theme-white {
+    :is(body.theme-white, html.dw-theme-white body) {
       --bg-body: linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%);
       --header-bg: rgba(250, 248, 245, 0.9);
       --card-bg: #ffffff;
@@ -82,7 +82,7 @@
       --shadow-card: 0 12px 30px -10px rgba(28, 25, 23, 0.08), 0 1px 3px rgba(28, 25, 23, 0.04);
     }
     /* 3. Slate Graphite (Gray Theme) */
-    body.theme-gray {
+    :is(body.theme-gray, html.dw-theme-gray body) {
       --bg-body: radial-gradient(circle at 20% 0%, #32353d 0%, #23252b 60%, #1c1e23 100%);
       --header-bg: rgba(35, 37, 43, 0.9);
       --card-bg: linear-gradient(165deg, #2d3038 0%, #262830 100%);
@@ -106,7 +106,7 @@
       --shadow-card: 0 16px 36px -12px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
     }
     /* 4. Sapphire Night */
-    body.theme-sapphire {
+    :is(body.theme-sapphire, html.dw-theme-sapphire body) {
       --bg-body: radial-gradient(circle at 18% 0%, #0e294b 0%, #071324 58%, #040b16 100%);
       --header-bg: rgba(7, 19, 36, 0.9);
       --card-bg: linear-gradient(165deg, rgba(13, 33, 62, 0.95) 0%, rgba(8, 20, 40, 0.98) 100%);
@@ -130,7 +130,7 @@
       --shadow-card: 0 18px 42px -12px rgba(2, 8, 20, 0.65), 0 1px 0 rgba(186, 230, 253, 0.08) inset;
     }
     /* 5. Olive Sanctuary */
-    body.theme-olive {
+    :is(body.theme-olive, html.dw-theme-olive body) {
       --bg-body: radial-gradient(circle at 15% 0%, #243022 0%, #121811 58%, #0b0f0a 100%);
       --header-bg: rgba(18, 24, 17, 0.9);
       --card-bg: linear-gradient(165deg, rgba(29, 39, 27, 0.95) 0%, rgba(19, 26, 18, 0.98) 100%);
@@ -154,7 +154,7 @@
       --shadow-card: 0 18px 40px -12px rgba(4, 8, 3, 0.62), 0 1px 0 rgba(217, 249, 157, 0.06) inset;
     }
     /* 6. Rosewood Dawn */
-    body.theme-rosewood {
+    :is(body.theme-rosewood, html.dw-theme-rosewood body) {
       --bg-body: radial-gradient(circle at 18% 0%, #3b1c26 0%, #1b0d12 58%, #10070a 100%);
       --header-bg: rgba(27, 13, 18, 0.9);
       --card-bg: linear-gradient(165deg, rgba(46, 22, 30, 0.95) 0%, rgba(29, 14, 19, 0.98) 100%);
@@ -382,28 +382,28 @@
       --picker-accent-soft:rgba(217,168,78,.16); --picker-selected:#3b3427;
       --picker-backdrop:rgba(0,0,0,.76); --picker-shadow:rgba(0,0,0,.62);
     }
-    body.theme-white {
+    :is(body.theme-white, html.dw-theme-white body) {
       --picker-bg-top:#fffdfa; --picker-bg-bottom:#f2efe9; --picker-panel:#f4f1ea;
       --picker-text:#292524; --picker-muted:rgba(120,113,108,.12);
       --picker-border:rgba(120,113,108,.22); --picker-accent:#b46914;
       --picker-accent-soft:rgba(180,105,20,.12); --picker-selected:#f2e4cf;
       --picker-backdrop:rgba(28,25,23,.48); --picker-shadow:rgba(28,25,23,.24);
     }
-    body.theme-gray {
+    :is(body.theme-gray, html.dw-theme-gray body) {
       --picker-bg-top:#343842; --picker-bg-bottom:#1c1e23; --picker-panel:rgba(65,68,78,.72);
       --picker-text:#f4f4f5; --picker-muted:rgba(212,212,216,.13);
       --picker-border:rgba(212,212,216,.22); --picker-accent:#e5b84b;
       --picker-accent-soft:rgba(229,184,75,.16); --picker-selected:#494333;
       --picker-backdrop:rgba(0,0,0,.78); --picker-shadow:rgba(0,0,0,.62);
     }
-    body.theme-sapphire {
+    :is(body.theme-sapphire, html.dw-theme-sapphire body) {
       --picker-bg-top:#102c50; --picker-bg-bottom:#040b16; --picker-panel:rgba(12,43,77,.76);
       --picker-text:#f0f9ff; --picker-muted:rgba(125,211,252,.14);
       --picker-border:rgba(125,211,252,.24); --picker-accent:#38bdf8;
       --picker-accent-soft:rgba(56,189,248,.17); --picker-selected:#103a5b;
       --picker-backdrop:rgba(1,8,19,.8); --picker-shadow:rgba(0,0,0,.66);
     }
-    body.theme-olive {
+    :is(body.theme-olive, html.dw-theme-olive body) {
       --picker-bg-top:#263624; --picker-bg-bottom:#0b0f0a; --picker-panel:rgba(36,52,32,.76);
       --picker-text:#f4f7f2; --picker-muted:rgba(163,177,138,.14);
       --picker-border:rgba(163,177,138,.23); --picker-accent:#a3be6e;
@@ -411,7 +411,7 @@
       --picker-backdrop:rgba(3,8,2,.8); --picker-shadow:rgba(0,0,0,.66);
     }
     /* Rosewood is the original deep burgundy design; keep its appearance unchanged. */
-    body.theme-rosewood {
+    :is(body.theme-rosewood, html.dw-theme-rosewood body) {
       --picker-bg-top:#28121c; --picker-bg-bottom:#190a11; --picker-panel:rgba(61,25,42,.58);
       --picker-text:#f8edf1; --picker-muted:rgba(245,210,224,.14);
       --picker-border:rgba(225,155,185,.38); --picker-accent:#f472b6;
@@ -422,7 +422,7 @@
     select, select option, select optgroup {
       background-color:var(--picker-bg-bottom) !important; color:var(--picker-text) !important;
     }
-    body.theme-white select { color-scheme:light; }
+    :is(body.theme-white, html.dw-theme-white body) select { color-scheme:light; }
     .app-select-picker-backdrop {
       position:fixed; inset:0; z-index:10080; display:none; align-items:center;
       justify-content:center; padding:16px; background:var(--picker-backdrop);
@@ -916,7 +916,7 @@
       outline: 2px solid var(--blue-accent);
       box-shadow: 0 0 0 3px var(--blue-soft);
     }
-    body.theme-white button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle):not(.fs-btn):not(.fs-exit-mini):not(.menu-bars-btn):not(.wakelock-btn):not(.comm-link-btn) {
+    :is(body.theme-white, html.dw-theme-white body) button:not(.secondary):not(.success):not(.disp-btn):not(.header-mem-toggle):not(.fs-btn):not(.fs-exit-mini):not(.menu-bars-btn):not(.wakelock-btn):not(.comm-link-btn) {
       background: linear-gradient(135deg, #c27419, #9a540c); color: #ffffff;
     }
     button.success {
@@ -944,7 +944,7 @@
       color: #0b0f19; border-color: transparent; font-weight: 700;
       box-shadow: 0 4px 12px rgba(217, 168, 78, 0.28);
     }
-    body.theme-white .chap-pill.active {
+    :is(body.theme-white, html.dw-theme-white body) .chap-pill.active {
       background: linear-gradient(135deg, #c27419, #9a540c); color: #ffffff;
     }
     .scripture, .tool-content, .mem-box {
@@ -1008,10 +1008,10 @@
     .verse-p.hl-blue { background: rgba(56, 189, 248, 0.22); color: #e0f2fe; }
     .verse-p.hl-green { background: rgba(16, 185, 129, 0.22); color: #d1fae5; }
     .verse-p.hl-rose { background: rgba(244, 63, 94, 0.22); color: #ffe4e6; }
-    body.theme-white .verse-p.hl-gold { background: rgba(250, 204, 21, 0.36); color: #1c1917; }
-    body.theme-white .verse-p.hl-blue { background: rgba(56, 189, 248, 0.26); color: #1c1917; }
-    body.theme-white .verse-p.hl-green { background: rgba(16, 185, 129, 0.24); color: #1c1917; }
-    body.theme-white .verse-p.hl-rose { background: rgba(244, 63, 94, 0.22); color: #1c1917; }
+    :is(body.theme-white, html.dw-theme-white body) .verse-p.hl-gold { background: rgba(250, 204, 21, 0.36); color: #1c1917; }
+    :is(body.theme-white, html.dw-theme-white body) .verse-p.hl-blue { background: rgba(56, 189, 248, 0.26); color: #1c1917; }
+    :is(body.theme-white, html.dw-theme-white body) .verse-p.hl-green { background: rgba(16, 185, 129, 0.24); color: #1c1917; }
+    :is(body.theme-white, html.dw-theme-white body) .verse-p.hl-rose { background: rgba(244, 63, 94, 0.22); color: #1c1917; }
     .verse-p.speaking-verse,
     .tool-entry.speaking-verse {
       background: rgba(217, 168, 78, 0.28) !important; border-left-color: var(--gold-glow);
@@ -1153,8 +1153,8 @@
       background: rgba(244, 63, 94, 0.16);
       color: #fda4af;
     }
-    body.theme-white .mem-blank-input.ok { color: #065f46; }
-    body.theme-white .mem-blank-input.err { color: #9f1239; }
+    :is(body.theme-white, html.dw-theme-white body) .mem-blank-input.ok { color: #065f46; }
+    :is(body.theme-white, html.dw-theme-white body) .mem-blank-input.err { color: #9f1239; }
     .mem-firstletter-box {
       font-family: Georgia, serif;
       font-size: 1.02rem;
@@ -1272,7 +1272,7 @@
       background: rgba(234, 179, 8, 0.32); color: #fef08a; padding: 0 3px;
       border-radius: 4px; font-weight: 700;
     }
-    body.theme-white mark.search-hit { background: rgba(250, 204, 21, 0.55); color: #78350f; }
+    :is(body.theme-white, html.dw-theme-white body) mark.search-hit { background: rgba(250, 204, 21, 0.55); color: #78350f; }
     .progress-track {
       width: 100%; height: 8px; background: var(--input-bg); border-radius: 999px;
       overflow: hidden; border: 1px solid var(--card-border); margin: 8px 0;
