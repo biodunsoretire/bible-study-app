@@ -3583,6 +3583,14 @@ const THEME_META_COLORS = {
   black: "#090c14", white: "#faf8f5", gray: "#23252b",
   sapphire: "#071324", olive: "#121811", rosewood: "#1b0d12"
 };
+const THEME_BACKGROUNDS = {
+  black: "radial-gradient(circle at 15% 0%, #131c31 0%, #090c14 55%, #06080e 100%)",
+  white: "linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%)",
+  gray: "radial-gradient(circle at 20% 0%, #32353d 0%, #23252b 60%, #1c1e23 100%)",
+  sapphire: "radial-gradient(circle at 18% 0%, #0e294b 0%, #071324 58%, #040b16 100%)",
+  olive: "radial-gradient(circle at 15% 0%, #243022 0%, #121811 58%, #0b0f0a 100%)",
+  rosewood: "radial-gradient(circle at 18% 0%, #3b1c26 0%, #1b0d12 58%, #10070a 100%)"
+};
 function applyDisplaySettings() {
   document.documentElement.style.setProperty("--scripture-size", currentFontSize.toFixed(2) + "rem");
   document.getElementById("fontSizeLabel").textContent = Math.round((currentFontSize / 1.04) * 100) + "%";
@@ -3595,10 +3603,25 @@ function applyDisplaySettings() {
   };
   document.documentElement.style.setProperty("--scripture-font", fontMap[currentFontType] || fontMap.sans);
   document.getElementById("fontSelect").value = currentFontType;
+  if (!THEME_META_COLORS[currentTheme]) currentTheme = "white";
+  const themeColor = THEME_META_COLORS[currentTheme];
+  const themeBackground = THEME_BACKGROUNDS[currentTheme];
+  const themeScheme = currentTheme === "white" ? "light" : "dark";
+  document.documentElement.style.setProperty("--page-background", themeColor);
+  document.documentElement.style.backgroundColor = themeColor;
+  document.documentElement.style.colorScheme = themeScheme;
   document.body.classList.remove("theme-white", "theme-gray", "theme-sapphire", "theme-olive", "theme-rosewood");
-  if (currentTheme && currentTheme !== "black") document.body.classList.add(`theme-${currentTheme}`);
+  if (currentTheme !== "black") document.body.classList.add(`theme-${currentTheme}`);
+  const criticalStyle = document.getElementById("dw-theme-critical");
+  if (criticalStyle) criticalStyle.textContent =
+    "html, body { background-color: " + themeColor + " !important; }" +
+    "body { background-image: " + themeBackground + " !important; }";
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute("content", THEME_META_COLORS[currentTheme] || "#090c14");
+  if (metaTheme) metaTheme.setAttribute("content", themeColor);
+  const backgroundMeta = document.querySelector('meta[name="background-color"]');
+  if (backgroundMeta) backgroundMeta.setAttribute("content", themeColor);
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+  if (schemeMeta) schemeMeta.setAttribute("content", themeScheme);
   ["black", "white", "gray", "sapphire", "olive", "rosewood"].forEach(t => {
     const dot = document.getElementById(`th-${t}`);
     if (dot) dot.classList.toggle("active", t === currentTheme);
@@ -6188,12 +6211,10 @@ async function runToolSearch() {
 // --- INITIALIZATION ---
 populateVersionSelects();
 applyDisplaySettings();
-const earlyThemeStyle = document.getElementById("dw-theme-critical");
-// Keep the selected background locked through the browser's first paint.
-// Remove the temporary rule only after the normal theme CSS has rendered.
+// Keep the critical theme background in place for the page lifetime.
+// applyDisplaySettings() updates it whenever the user changes themes.
 requestAnimationFrame(() => {
   requestAnimationFrame(() => {
-    if (earlyThemeStyle) earlyThemeStyle.remove();
     document.documentElement.classList.remove("dw-theme-boot");
   });
 });
