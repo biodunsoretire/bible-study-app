@@ -1347,6 +1347,38 @@
   }
 </style>
 
+<style id="dw-compact-two-line-dock">
+  /* Keep bottom navigation labels readable, balanced and compact on phones. */
+  nav.dock .nav-item {
+    gap: 2px !important;
+    padding: 3px 1px 2px !important;
+    white-space: normal !important;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  nav.dock .nav-item > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 2.15em;
+    padding: 0 1px;
+    font-size: .68rem !important;
+    line-height: 1.05;
+    font-weight: 700;
+    white-space: normal !important;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: normal;
+  }
+  nav.dock .nav-icon-wrap {
+    flex: 0 0 24px;
+  }
+  @media (max-width: 380px) {
+    nav.dock .nav-item > span { font-size: .64rem !important; }
+  }
+</style>
+
 
 <style id="dw-verse-bar-fit">
   /* Give the verse selector enough room to show its selected number. */
