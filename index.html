@@ -5,11 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Daily Word — 365 Bible Study</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#090c14" />
-  <meta name="background-color" content="#090c14" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <meta name="theme-color" content="#07152f" />
+  <meta name="background-color" content="#07152f" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <style>
-    html {
-      background-color: #090c14;
+    html, body {
+      background-color: #07152f;
+      color-scheme: dark;
+    }
+    /* First-paint curtain: prevents the WebView's white/black unstyled frame
+       from appearing between Android's native launch screen and the app. */
+    #startup-cover {
+      position: fixed; inset: 0; z-index: 100000;
+      display: grid; place-items: center; overflow: hidden;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      background: radial-gradient(ellipse at 50% 34%, #142e59 0%, #091a38 48%, #040b19 100%);
+      opacity: 1; visibility: visible;
+      transition: opacity .18s ease, visibility .18s ease;
+      contain: strict;
+    }
+    #startup-cover img {
+      display: block; width: min(82vw, 430px); max-height: 76svh;
+      aspect-ratio: 1; object-fit: contain;
+      filter: drop-shadow(0 20px 42px rgba(0,0,0,.38));
+    }
+    #startup-cover.is-ready { opacity: 0; visibility: hidden; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) {
+      #startup-cover { transition: none; }
     }
     :root {
       /* 1. Midnight Obsidian (Default Dark Theme) */
@@ -1273,7 +1299,10 @@
   window.fums = window.fums || function () { window.fumsData.push(arguments); };
 </script>
 </head>
-<body style="background-color:#090c14;">
+<body style="background-color:#07152f;">
+<div id="startup-cover" aria-hidden="true">
+  <img src="./icon.svg" alt="" fetchpriority="high" decoding="sync" />
+</div>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
   <div class="guide-sheet" role="dialog" aria-labelledby="guideModalTitle">
     <div class="guide-header">
@@ -6217,5 +6246,16 @@ ensureISBEHeadings().then(ready => {
       <div id="deepStudyHenryBody" style="overflow-y:auto;overscroll-behavior:contain;padding-top:8px;line-height:1.7;"></div>
     </section>
   </div>
+<script>
+  // Dismiss the full-screen brand curtain only after the app DOM and its
+  // synchronous startup code have been parsed. No timed welcome-screen delay.
+  document.addEventListener("DOMContentLoaded", () => {
+    const cover = document.getElementById("startup-cover");
+    if (!cover) return;
+    requestAnimationFrame(() => cover.classList.add("is-ready"));
+    cover.addEventListener("transitionend", () => cover.remove(), { once: true });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) cover.remove();
+  }, { once: true });
+</script>
 </body>
 </html>
