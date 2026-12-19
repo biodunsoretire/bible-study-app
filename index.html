@@ -25,8 +25,14 @@
         };
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", colors[theme]);
+        var backgroundMeta = document.querySelector('meta[name="background-color"]');
+        if (backgroundMeta) backgroundMeta.setAttribute("content", colors[theme]);
+        var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+        var scheme = theme === "white" ? "light" : "dark";
+        if (schemeMeta) schemeMeta.setAttribute("content", scheme);
+        document.documentElement.style.setProperty("--page-background", colors[theme]);
         document.documentElement.style.backgroundColor = colors[theme];
-        document.documentElement.style.colorScheme = theme === "white" ? "light" : "dark";
+        document.documentElement.style.colorScheme = scheme;
       } catch (e) {}
     })();
   </script>
@@ -189,10 +195,11 @@
     html.dw-theme-olive { --bg-body: radial-gradient(circle at 15% 0%, #243022 0%, #121811 58%, #0b0f0a 100%); }
     html.dw-theme-rosewood { --bg-body: radial-gradient(circle at 18% 0%, #3b1c26 0%, #1b0d12 58%, #10070a 100%); }
     html.dw-theme-boot body { transition: none !important; }
+    html { background-color: var(--page-background, #090c14); }
     body {
       margin: 0;
       padding: 0 12px 92px 12px;
-      background: #07152f;
+      background-color: var(--page-background, #090c14);
       background-image: var(--bg-body);
       background-attachment: fixed;
       color: var(--text-light);
