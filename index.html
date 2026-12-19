@@ -4367,15 +4367,43 @@ async function isOfflineResourceComplete(id) {
   return false;
 }
 let offlineDownloadLocks = new Set();
+let offlineDownloadBatchFailed = false;
+let offlineProgressHideTimer = null;
 async function runOfflineDownload(id, task) {
   if (offlineDownloadLocks.has(id)) return;
   const row = [...document.querySelectorAll("#offlineResourceList .offline-resource")].find(el => el.dataset.resourceId === id);
   const button = row?.querySelector("button");
   if (row && await isOfflineResourceComplete(id)) { await refreshOfflineStatus(); showToast("This resource is already saved on this device."); return; }
+  if (offlineDownloadLocks.size === 0) {
+    offlineDownloadBatchFailed = false;
+    if (offlineProgressHideTimer) { clearTimeout(offlineProgressHideTimer); offlineProgressHideTimer = null; }
+  }
   offlineDownloadLocks.add(id);
   if (button) { button.disabled = true; button.textContent = "Downloading…"; }
-  try { await task(); }
-  finally { offlineDownloadLocks.delete(id); await refreshOfflineStatus(); }
+  try {
+    await task();
+    const progressText = document.getElementById("offlineProgressText")?.textContent || "";
+    if (/paused|failed|could not|error|please retry/i.test(progressText)) offlineDownloadBatchFailed = true;
+  } catch (error) {
+    offlineDownloadBatchFailed = true;
+    throw error;
+  } finally {
+    offlineDownloadLocks.delete(id);
+    await refreshOfflineStatus();
+    if (offlineDownloadLocks.size === 0) {
+      const progressBox = document.getElementById("offlineProgressBox");
+      if (progressBox && !offlineDownloadBatchFailed) {
+        offlineProgressHideTimer = setTimeout(() => {
+          if (offlineDownloadLocks.size === 0 && !offlineDownloadBatchFailed) {
+            progressBox.style.display = "none";
+            const fill = document.getElementById("offlineProgressFill");
+            if (fill) fill.style.width = "0%";
+          }
+          offlineProgressHideTimer = null;
+        }, 1200);
+      }
+    }
+  }
 }
 async function refreshOfflineStatus() {
   populateAndroidVoices();
