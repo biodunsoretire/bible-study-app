@@ -11,6 +11,25 @@
   <meta name="color-scheme" content="dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>
+    // Set the saved appearance before the browser paints the page.
+    (function () {
+      try {
+        var theme = localStorage.getItem("dw_theme") || "white";
+        var allowed = ["black", "white", "gray", "sapphire", "olive", "rosewood"];
+        if (!allowed.includes(theme)) theme = "white";
+        document.documentElement.classList.add("dw-theme-" + theme, "dw-theme-boot");
+        var colors = {
+          black: "#090c14", white: "#faf8f5", gray: "#23252b",
+          sapphire: "#071324", olive: "#121811", rosewood: "#1b0d12"
+        };
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", colors[theme]);
+        document.documentElement.style.backgroundColor = colors[theme];
+        document.documentElement.style.colorScheme = theme === "white" ? "light" : "dark";
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       /* 1. Midnight Obsidian (Default Dark Theme) */
@@ -163,6 +182,13 @@
       font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
+    /* Match the saved theme before body-level theme initialization runs. */
+    html.dw-theme-white { --bg-body: linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%); --text-light: #292524; }
+    html.dw-theme-gray { --bg-body: radial-gradient(circle at 20% 0%, #32353d 0%, #23252b 60%, #1c1e23 100%); }
+    html.dw-theme-sapphire { --bg-body: radial-gradient(circle at 18% 0%, #0e294b 0%, #071324 58%, #040b16 100%); }
+    html.dw-theme-olive { --bg-body: radial-gradient(circle at 15% 0%, #243022 0%, #121811 58%, #0b0f0a 100%); }
+    html.dw-theme-rosewood { --bg-body: radial-gradient(circle at 18% 0%, #3b1c26 0%, #1b0d12 58%, #10070a 100%); }
+    html.dw-theme-boot body { transition: none !important; }
     body {
       margin: 0;
       padding: 0 12px 92px 12px;
