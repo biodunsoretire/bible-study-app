@@ -5850,7 +5850,9 @@ async function jumpToPassage(book, chap, verse) {
   const targetVerse = verse ? Number(verse) : 1;
   selectedReaderVerse = targetVerse;
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
+  const targetChapterKey = getReaderChapterKey(book, chap);
   await loadReadChapter({ targetVerse });
+  if (readerLoadedChapterKey !== targetChapterKey) return;
   if (currentLoadedVerses?.length > 0) {
     document.getElementById("readVerseFrom").value = targetVerse;
     selectReaderVerse(targetVerse);
