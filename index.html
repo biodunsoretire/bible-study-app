@@ -1322,6 +1322,31 @@
   window.fumsData = window.fumsData || [];
   window.fums = window.fums || function () { window.fumsData.push(arguments); };
 </script>
+
+<style id="dw-readable-compact-typography">
+  /* Improve small interface text without enlarging cards, controls or Bible text. */
+  .brand-subtitle { font-size: .66rem !important; }
+  select.ver, .theme-version-row select.ver, select.fs-abbr-sel, select.fs-mini-nav,
+  select.hud-sel, select.tts-rate, select.font-sel { font-size: .8rem !important; }
+  .wakelock-btn, .header-mem-ref, .header-mem-toggle, .fs-btn,
+  .comm-link-btn, .fs-go-mini, .fs-exit-mini, .sec-head-actions button,
+  .reader-action-group button, .range-end-select, .guide-header button,
+  .memory-control-row button, .action-strip button.sm, .range-control,
+  .range-control select, button.sm, .tool-tab, .mem-ex-tab, .nav-item,
+  #planPills .chap-pill, .chap-pill { font-size: .78rem !important; }
+  .disp-btn, input.fs-mini-search, .pill-badge, #readChap, #readVerseFrom,
+  .wheel-label, .tts-status, .tools-full-ds, .guide-jump,
+  .mem-ex-desc, .mem-ex-feedback, .cmp-swipe-hint { font-size: .8rem !important; }
+  .header-mem-text, .reader-search-box button { font-size: .82rem !important; }
+  .offline-resource-note { font-size: .78rem !important; }
+  .offline-resource-state { font-size: .76rem !important; }
+  .offline-resource-action { font-size: .8rem !important; }
+  @media (max-width: 380px) {
+    .brand-subtitle { font-size: .63rem !important; }
+    .header-mem-text { font-size: .78rem !important; }
+  }
+</style>
+
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
