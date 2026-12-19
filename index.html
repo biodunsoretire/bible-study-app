@@ -2986,30 +2986,16 @@ function parseAndJumpPassageText(rawText) {
   };
   const candidates = [];
   for (const [, bookName, maxChap, usfm] of getActiveReaderBooks()) {
-    const aliases = [bookName, usfm, ...(extraAliases[bookName] || [])];
-    aliases.forEach(alias => candidates.push({alias,bookName,maxChap}));
+    [bookName, usfm, ...(extraAliases[bookName] || [])].forEach(alias => candidates.push({alias,bookName,maxChap}));
   }
   candidates.sort((a,b)=>b.alias.length-a.alias.length);
+  const lower = cleaned.toLowerCase().replace(/\./g,"");
   for (const item of candidates) {
-    const escaped = item.alias.replace(/[.*+?^\$\{\}()|[\]\\]/g,"\\function parseAndJumpPassageText(rawText) {
-  const cleaned = String(rawText || "").replace(/\b(chapter|verse)\b/gi, " ").replace(/\s+/g, " ").trim();
-  if (!cleaned) return false;
-  const sortedBooks = [...getActiveReaderBooks()].sort((a, b) => b[1].length - a[1].length);
-  const lower = cleaned.toLowerCase();
-  for (const [, bName, maxChap] of sortedBooks) {
-    const bLower = bName.toLowerCase();
-    if (lower.startsWith(bLower)) {
-      const rest = cleaned.slice(bName.length).trim();
-      const m = rest.match(/^(\d+)(?:\s*[:\s]\s*(\d+))?/);
-      const chap = m ? Math.min(maxChap, Math.max(1, Number(m[1]))) : 1;
-      const verse = m && m[2] ? Math.max(1, Number(m[2])) : 1;
-      jumpToPassage(bName, chap, verse);
-      return true;
-    }
-  }
-  return false;
-}");
-    const match = cleaned.match(new RegExp("^" + escaped + "\\.?\\s*(\\d+)?(?:\\s*[:.]\\s*(\\d+))?\\s*$","i"));
+    const aliasLower = item.alias.toLowerCase().replace(/\./g,"");
+    if (!(lower === aliasLower || lower.startsWith(aliasLower + " ") ||
+          (lower.startsWith(aliasLower) && /^\d/.test(lower.slice(aliasLower.length))))) continue;
+    const rest = cleaned.slice(item.alias.length).replace(/^\s*\.?\s*/, "");
+    const match = rest.match(/^(\d+)?(?:\s*[:.]\s*(\d+))?$/);
     if (!match) continue;
     const chapter = match[1] ? Number(match[1]) : 1;
     const verse = match[2] ? Number(match[2]) : 1;
