@@ -6189,8 +6189,14 @@ async function runToolSearch() {
 populateVersionSelects();
 applyDisplaySettings();
 const earlyThemeStyle = document.getElementById("dw-theme-critical");
-if (earlyThemeStyle) earlyThemeStyle.remove();
-document.documentElement.classList.remove("dw-theme-boot");
+// Keep the selected background locked through the browser's first paint.
+// Remove the temporary rule only after the normal theme CSS has rendered.
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    if (earlyThemeStyle) earlyThemeStyle.remove();
+    document.documentElement.classList.remove("dw-theme-boot");
+  });
+});
 updateNetBadge();
 populateBooks();
 populateLxxExtendedBooks();
