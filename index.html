@@ -33,6 +33,20 @@
         document.documentElement.style.setProperty("--page-background", colors[theme]);
         document.documentElement.style.backgroundColor = colors[theme];
         document.documentElement.style.colorScheme = scheme;
+        var backgrounds = {
+          black: "radial-gradient(circle at 15% 0%, #131c31 0%, #090c14 55%, #06080e 100%)",
+          white: "linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%)",
+          gray: "radial-gradient(circle at 20% 0%, #32353d 0%, #23252b 60%, #1c1e23 100%)",
+          sapphire: "radial-gradient(circle at 18% 0%, #0e294b 0%, #071324 58%, #040b16 100%)",
+          olive: "radial-gradient(circle at 15% 0%, #243022 0%, #121811 58%, #0b0f0a 100%)",
+          rosewood: "radial-gradient(circle at 18% 0%, #3b1c26 0%, #1b0d12 58%, #10070a 100%)"
+        };
+        var criticalStyle = document.createElement("style");
+        criticalStyle.id = "dw-theme-critical";
+        criticalStyle.textContent =
+          "html, body { background-color: " + colors[theme] + " !important; }" +
+          "body { background-image: " + backgrounds[theme] + " !important; }";
+        document.head.appendChild(criticalStyle);
       } catch (e) {}
     })();
   </script>
@@ -6174,6 +6188,9 @@ async function runToolSearch() {
 // --- INITIALIZATION ---
 populateVersionSelects();
 applyDisplaySettings();
+const earlyThemeStyle = document.getElementById("dw-theme-critical");
+if (earlyThemeStyle) earlyThemeStyle.remove();
+document.documentElement.classList.remove("dw-theme-boot");
 updateNetBadge();
 populateBooks();
 populateLxxExtendedBooks();
