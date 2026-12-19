@@ -1,4 +1,4 @@
-const CACHE_NAME = "daily-word-365-v62";
+const CACHE_NAME = "daily-word-365-v63";
 const ASSETS = [
   "./",
   "./index.html",
@@ -47,7 +47,7 @@ const ASSETS = [
   "./manifest.json",
   "./offline-library/manifest.json",
   "./icon.svg",
-  "./icon-192.png",
+  "./icon.svg",
   "./icon-512.png"
 ];
 
@@ -152,8 +152,8 @@ self.addEventListener("periodicsync", (event) => {
     event.waitUntil(
       self.registration.showNotification("Daily Word 365", {
         body: "Your daily 5-Chapter reading and Deep Study chapter are ready.",
-        icon: "./icon-192.png",
-        badge: "./icon-192.png",
+        icon: "./icon.svg",
+        badge: "./icon.svg",
         tag: "daily-word-reminder"
       })
     );
