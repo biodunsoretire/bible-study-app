@@ -28,11 +28,12 @@
         var backgroundMeta = document.querySelector('meta[name="background-color"]');
         if (backgroundMeta) backgroundMeta.setAttribute("content", colors[theme]);
         var schemeMeta = document.querySelector('meta[name="color-scheme"]');
-        var scheme = theme === "white" ? "light" : "dark";
-        if (schemeMeta) schemeMeta.setAttribute("content", scheme);
+        // Keep the browser's native canvas dark during startup. The saved
+        // theme's color scheme is restored after the app's first rendered frames.
+        if (schemeMeta) schemeMeta.setAttribute("content", "dark");
         document.documentElement.style.setProperty("--page-background", colors[theme]);
         document.documentElement.style.backgroundColor = colors[theme];
-        document.documentElement.style.colorScheme = scheme;
+        document.documentElement.style.colorScheme = "dark";
         var backgrounds = {
           black: "radial-gradient(circle at 15% 0%, #131c31 0%, #090c14 55%, #06080e 100%)",
           white: "linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%)",
@@ -3609,7 +3610,8 @@ function applyDisplaySettings() {
   const themeScheme = currentTheme === "white" ? "light" : "dark";
   document.documentElement.style.setProperty("--page-background", themeColor);
   document.documentElement.style.backgroundColor = themeColor;
-  document.documentElement.style.colorScheme = themeScheme;
+  const isThemeBooting = document.documentElement.classList.contains("dw-theme-boot");
+  if (!isThemeBooting) document.documentElement.style.colorScheme = themeScheme;
   document.body.classList.remove("theme-white", "theme-gray", "theme-sapphire", "theme-olive", "theme-rosewood");
   if (currentTheme !== "black") document.body.classList.add(`theme-${currentTheme}`);
   const criticalStyle = document.getElementById("dw-theme-critical");
@@ -3621,7 +3623,7 @@ function applyDisplaySettings() {
   const backgroundMeta = document.querySelector('meta[name="background-color"]');
   if (backgroundMeta) backgroundMeta.setAttribute("content", themeColor);
   const schemeMeta = document.querySelector('meta[name="color-scheme"]');
-  if (schemeMeta) schemeMeta.setAttribute("content", themeScheme);
+  if (schemeMeta && !isThemeBooting) schemeMeta.setAttribute("content", themeScheme);
   ["black", "white", "gray", "sapphire", "olive", "rosewood"].forEach(t => {
     const dot = document.getElementById(`th-${t}`);
     if (dot) dot.classList.toggle("active", t === currentTheme);
@@ -6215,6 +6217,11 @@ applyDisplaySettings();
 // applyDisplaySettings() updates it whenever the user changes themes.
 requestAnimationFrame(() => {
   requestAnimationFrame(() => {
+    // Restore the selected native control scheme only after the app has painted.
+    const bootThemeScheme = currentTheme === "white" ? "light" : "dark";
+    document.documentElement.style.colorScheme = bootThemeScheme;
+    const bootSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (bootSchemeMeta) bootSchemeMeta.setAttribute("content", bootThemeScheme);
     document.documentElement.classList.remove("dw-theme-boot");
   });
 });
