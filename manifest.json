@@ -6,12 +6,18 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090c14",
-  "theme_color": "#090c14",
+  "background_color": "#07152f",
+  "theme_color": "#07152f",
   "launch_handler": {
     "client_mode": "focus-existing"
   },
   "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
