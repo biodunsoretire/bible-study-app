@@ -1,24 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b58"/><stop offset=".55" stop-color="#07152f"/><stop offset="1" stop-color="#030916"/></linearGradient>
-    <radialGradient id="halo"><stop stop-color="#f9d77d" stop-opacity=".48"/><stop offset="1" stop-color="#f9d77d" stop-opacity="0"/></radialGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1b5"/><stop offset=".45" stop-color="#f5c65f"/><stop offset="1" stop-color="#b87920"/></linearGradient>
-    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffef6"/><stop offset="1" stop-color="#e9d7ad"/></linearGradient>
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="12" y="12" width="488" height="488" rx="102" fill="none" stroke="#e6b957" stroke-opacity=".55" stroke-width="3"/>
-  <circle cx="256" cy="184" r="150" fill="url(#halo)"/>
-  <path d="M256 48v104M218 86h76" stroke="url(#gold)" stroke-width="19" stroke-linecap="round" filter="url(#shadow)"/>
-  <path d="M256 160v36" stroke="#fff2c4" stroke-width="5" stroke-linecap="round"/>
-  <g filter="url(#shadow)">
-    <path d="M66 218Q151 184 250 229V359Q157 320 66 354Z" fill="url(#page)" stroke="#d6a64a" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M446 218Q361 184 262 229V359Q355 320 446 354Z" fill="url(#page)" stroke="#d6a64a" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M256 230V359" stroke="#b77d2c" stroke-width="7"/>
-    <path d="M91 242Q163 220 229 247M91 264Q163 242 229 269M91 286Q163 264 229 291M91 308Q163 286 229 313" fill="none" stroke="#c4b18a" stroke-width="5" stroke-linecap="round"/>
-    <path d="M421 242Q349 220 283 247M421 264Q349 242 283 269M421 286Q349 264 283 291M421 308Q349 286 283 313" fill="none" stroke="#c4b18a" stroke-width="5" stroke-linecap="round"/>
-  </g>
-  <path d="M256 359v31l-13-10-13 10v-37" fill="#b52d2d" stroke="#f3c66b" stroke-width="3" stroke-linejoin="round"/>
-  <text x="256" y="431" text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="700" letter-spacing="1.5" fill="url(#gold)">DAILY WORD</text>
-  <text x="256" y="477" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-weight="800" letter-spacing="8" fill="#fff4d5">365</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173968"/><stop offset=".52" stop-color="#0a1d3b"/><stop offset="1" stop-color="#061126"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#f4d58b" stop-opacity=".28"/><stop offset="1" stop-color="#f4d58b" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff2c9"/><stop offset=".42" stop-color="#e8bd69"/><stop offset="1" stop-color="#a96e2b"/></linearGradient>
+ <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf4"/><stop offset="1" stop-color="#e8d8b8"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="20"/><feOffset dy="22"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1024" height="1024" rx="220" fill="url(#night)"/>
+<rect x="26" y="26" width="972" height="972" rx="196" fill="none" stroke="#e8bd69" stroke-opacity=".38" stroke-width="5"/>
+<circle cx="512" cy="420" r="350" fill="url(#aura)"/>
+<path d="M512 145v245M420 237h184" stroke="url(#gold)" stroke-width="42" stroke-linecap="round" filter="url(#shadow)"/>
+<path d="M512 390v54" stroke="#fff4d8" stroke-opacity=".8" stroke-width="10" stroke-linecap="round"/>
+<g filter="url(#shadow)">
+ <path d="M150 493Q330 418 494 505V776Q326 690 150 773Z" fill="url(#paper)" stroke="url(#gold)" stroke-width="18" stroke-linejoin="round"/>
+ <path d="M874 493Q694 418 530 505V776Q698 690 874 773Z" fill="url(#paper)" stroke="url(#gold)" stroke-width="18" stroke-linejoin="round"/>
+ <path d="M512 508V779" stroke="#b98743" stroke-width="15" stroke-linecap="round"/>
+ <path d="M202 545Q335 495 450 550M202 601Q335 551 450 606M202 657Q335 607 450 662M822 545Q689 495 574 550M822 601Q689 551 574 606M822 657Q689 607 574 662" fill="none" stroke="#bca77e" stroke-width="13" stroke-linecap="round" opacity=".72"/>
+</g>
+<path d="M512 778v80l-28-22-28 22v-80" fill="#a83235" stroke="url(#gold)" stroke-width="8" stroke-linejoin="round"/>
 </svg>
