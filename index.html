@@ -7506,5 +7506,173 @@ ensureISBEHeadings().then(ready => {
 }
 </style>
 
+
+<style id="dw365-reader-study-tools-phase5">
+/* Phase 5: focused reading, comparison and reference-study surfaces */
+#view-reader .reader-search-box {
+  padding:10px;
+  border-radius:15px;
+  background:linear-gradient(145deg,var(--surface-bg),var(--input-bg));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+#view-reader .reader-search-box .row { gap:7px; }
+#view-reader .reader-search-box input,
+#view-reader .reader-search-box select {
+  min-width:0;
+  min-height:39px;
+  border-radius:10px;
+}
+#view-reader .reader-search-box button {
+  min-height:39px;
+  border-radius:10px;
+  font-weight:700;
+}
+#searchResults {
+  padding:2px 1px 0;
+}
+#searchResults:empty { display:none; }
+#searchResults .res-header {
+  position:sticky;
+  top:0;
+  z-index:2;
+  padding:8px 9px;
+  margin:0 0 7px;
+  border:1px solid var(--card-border);
+  border-radius:11px;
+  background:var(--card-bg);
+  box-shadow:0 3px 10px rgba(10,20,35,.06);
+}
+#searchResults .res-header span {
+  line-height:1.4;
+}
+#searchResults .res-item {
+  padding:11px 12px;
+  margin-bottom:7px;
+  border-radius:12px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+  box-shadow:0 1px 4px rgba(10,20,35,.035);
+  transition:border-color .16s ease,background-color .16s ease,transform .16s ease;
+}
+#searchResults .res-item strong {
+  display:inline-block;
+  margin-bottom:3px;
+  font-family:Georgia,serif;
+  font-size:.84rem;
+  letter-spacing:.005em;
+}
+#searchResults .res-item span {
+  font-size:.83rem !important;
+  line-height:1.65;
+}
+#searchResults .res-item:active { transform:scale(.995); }
+#view-reader .cmp-box {
+  padding:13px;
+  border-radius:15px;
+  background:linear-gradient(150deg,var(--surface-bg),var(--card-bg));
+}
+#view-reader .cmp-head {
+  align-items:center;
+  gap:9px;
+  padding-bottom:10px;
+  margin-bottom:10px;
+}
+#view-reader .cmp-title {
+  font-size:1rem;
+  letter-spacing:-.01em;
+}
+#view-reader .cmp-swipe-hint {
+  padding:4px 7px;
+  border-radius:99px;
+  background:var(--input-bg);
+  font-size:.66rem;
+}
+#view-reader .cmp-item {
+  padding:10px 2px 12px;
+  margin-bottom:8px;
+  line-height:1.7;
+}
+#view-reader .cmp-item:last-child { padding-bottom:2px; }
+#view-tools #toolHeader {
+  display:flex;
+  align-items:center;
+  min-height:36px;
+  padding:7px 10px;
+  border:1px solid var(--card-border);
+  border-radius:10px;
+  background:var(--surface-bg);
+  font-family:Georgia,serif;
+  font-size:.86rem !important;
+  letter-spacing:-.005em;
+}
+#view-tools #toolContent {
+  padding:clamp(12px,3vw,18px);
+  border-radius:16px;
+  line-height:1.8;
+  scrollbar-width:thin;
+  scrollbar-color:var(--gold-glow) transparent;
+  overscroll-behavior:contain;
+}
+#view-tools #toolContent .tool-entry {
+  padding:10px 10px 13px;
+  margin:0 0 10px;
+  border-left-width:2px;
+  border-radius:0 10px 10px 0;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+#view-tools #toolContent .tool-entry:last-child { margin-bottom:0; }
+#view-tools #toolContent .tool-entry.active-comm-item {
+  padding:11px 12px;
+  border-left-width:3px;
+  border-radius:11px;
+}
+#view-tools #toolContent .tool-entry p {
+  margin:0 0 .85em;
+}
+#view-tools #toolContent .tool-entry p:last-child { margin-bottom:0; }
+#view-tools #toolContent h3,
+#view-tools #toolContent h4 {
+  margin:0 0 8px;
+  color:var(--gold-glow);
+  font-family:Georgia,serif;
+  line-height:1.35;
+}
+#view-tools #toolContent a {
+  text-underline-offset:3px;
+  text-decoration-thickness:1px;
+}
+#view-tools #tool-commentary-controls,
+#view-tools #tool-search-row {
+  padding:9px;
+  border:1px solid var(--card-border);
+  border-radius:13px;
+  background:var(--surface-bg);
+}
+#view-tools #tool-commentary-controls .grid-2 {
+  gap:7px;
+}
+#view-tools #tool-search-row {
+  gap:7px;
+  align-items:center;
+}
+#view-tools #tool-search-row input {
+  min-width:0;
+  min-height:39px;
+}
+#view-tools #tool-search-row button {
+  min-height:39px;
+  border-radius:10px;
+}
+@media(max-width:420px) {
+  #view-reader .reader-search-box { padding:8px; }
+  #view-reader .cmp-box { padding:10px; }
+  #view-tools #toolContent { padding:11px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #searchResults .res-item { transition:none; }
+}
+</style>
+
 </body>
 </html>
