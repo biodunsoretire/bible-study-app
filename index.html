@@ -7674,5 +7674,187 @@ ensureISBEHeadings().then(ready => {
 }
 </style>
 
+
+
+<style id="dw365-modal-theme-finish-phase6">
+/* Phase 6: cohesive reference panels, pickers and reading dialogs across themes */
+:root {
+  --dw365-dialog-shadow:0 24px 72px rgba(4,10,22,.34);
+  --dw365-dialog-radius:20px;
+}
+#isbeArticleModal,
+#guideModal,
+#aboutModal,
+#appSelectPicker,
+#readerVersePicker {
+  padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  background:rgba(5,10,20,.68);
+  -webkit-backdrop-filter:blur(9px);
+  backdrop-filter:blur(9px);
+}
+#isbeArticleModal .isbe-modal,
+#guideModal .guide-sheet,
+#aboutModal .guide-sheet,
+#appSelectPicker .app-select-picker,
+#readerVersePicker .reader-verse-picker {
+  border-radius:var(--dw365-dialog-radius);
+  border:1px solid var(--card-border-accent);
+  background:var(--panel-bg,var(--card-bg));
+  color:var(--text-light);
+  box-shadow:var(--dw365-dialog-shadow);
+  overflow:hidden;
+}
+#isbeArticleModal .isbe-modal {
+  width:min(760px,100%);
+  max-height:min(88dvh,900px);
+}
+#isbeArticleModal .isbe-modal-head,
+#guideModal .guide-header,
+#aboutModal .guide-header,
+#appSelectPicker .app-select-picker-head,
+#readerVersePicker .reader-verse-picker-head {
+  min-height:52px;
+  padding:11px 14px;
+  gap:10px;
+  background:var(--surface-bg);
+  border-bottom:1px solid var(--card-border);
+}
+#isbeModalTitle,#guideModalTitle,#aboutPageTitle,
+#appSelectPickerTitle,#readerVersePickerTitle {
+  font-family:Georgia,serif;
+  font-size:1rem;
+  line-height:1.3;
+  letter-spacing:-.012em;
+  color:var(--gold-glow);
+}
+#isbeModalBody,
+#guideModal .guide-body,
+#aboutModal .guide-body,
+#appSelectPicker .app-select-picker-options,
+#readerVersePicker .reader-verse-picker-grid {
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:var(--gold-glow) transparent;
+}
+#isbeModalBody {
+  padding:clamp(14px,3.5vw,22px);
+  line-height:1.82;
+  font-size:.91rem;
+}
+#isbeModalBody p { margin:0 0 .9em; }
+#isbeModalBody h2,#isbeModalBody h3,#isbeModalBody h4 {
+  margin:1.05em 0 .48em;
+  color:var(--gold-glow);
+  font-family:Georgia,serif;
+  line-height:1.35;
+}
+#isbeModalBody a,#guideModal .guide-body a,#aboutModal .guide-body a {
+  color:var(--gold-glow);
+  text-underline-offset:3px;
+}
+#isbeArticleModal button,
+#guideModal button,
+#aboutModal button,
+#appSelectPicker button,
+#readerVersePicker button,
+#henryKjvPopup button,
+#deepStudyHenryPopup button {
+  min-height:36px;
+  border-radius:10px;
+  font-weight:650;
+}
+#appSelectPicker .app-select-picker,
+#readerVersePicker .reader-verse-picker {
+  width:min(94vw,560px);
+  max-height:min(82dvh,760px);
+}
+#appSelectPicker .app-select-picker-options {
+  padding:9px;
+}
+#appSelectPicker .app-select-picker-options button {
+  width:100%;
+  min-height:43px;
+  padding:9px 12px;
+  text-align:left;
+  border:1px solid transparent;
+  border-bottom-color:var(--card-border);
+  border-radius:10px;
+  background:transparent;
+  color:var(--text-light);
+}
+#appSelectPicker .app-select-picker-options button:active,
+#appSelectPicker .app-select-picker-options button[aria-selected="true"] {
+  background:var(--gold-soft);
+  border-color:var(--card-border-accent);
+}
+#readerVersePicker .reader-verse-picker-grid {
+  padding:12px;
+  gap:7px;
+}
+#readerVersePicker .reader-verse-picker-grid button {
+  min-height:42px;
+  border-radius:11px;
+  border:1px solid var(--card-border);
+  background:var(--surface-bg);
+  color:var(--text-light);
+  font-weight:700;
+}
+#readerVersePicker .reader-verse-picker-grid button:active {
+  border-color:var(--gold-glow);
+  background:var(--gold-soft);
+}
+#guideModal .guide-sheet,#aboutModal .guide-sheet {
+  max-height:min(90dvh,960px);
+}
+#guideModal .guide-body,#aboutModal .guide-body {
+  line-height:1.7;
+}
+#guideModal .guide-sec-title,#aboutModal .guide-sec-title {
+  font-family:Georgia,serif;
+  letter-spacing:-.01em;
+}
+#guideModal .guide-section,#aboutModal .guide-section {
+  border-radius:13px;
+}
+#henryKjvPopupBody,#deepStudyHenryBody {
+  font-size:.91rem;
+  line-height:1.82 !important;
+}
+#henryKjvPopupBody a,#deepStudyHenryBody a {
+  color:var(--gold-glow);
+  text-underline-offset:3px;
+}
+#isbeArticleModal button:focus-visible,
+#guideModal button:focus-visible,
+#aboutModal button:focus-visible,
+#appSelectPicker button:focus-visible,
+#readerVersePicker button:focus-visible,
+#henryKjvPopup button:focus-visible,
+#deepStudyHenryPopup button:focus-visible {
+  outline:2px solid var(--gold-glow);
+  outline-offset:2px;
+}
+@media(max-width:480px) {
+  #isbeArticleModal,#guideModal,#aboutModal,#appSelectPicker,#readerVersePicker {
+    padding-left:9px;
+    padding-right:9px;
+  }
+  #isbeArticleModal .isbe-modal,
+  #guideModal .guide-sheet,
+  #aboutModal .guide-sheet,
+  #appSelectPicker .app-select-picker,
+  #readerVersePicker .reader-verse-picker {
+    border-radius:17px;
+  }
+  #isbeModalBody { padding:13px; font-size:.88rem; }
+  #appSelectPicker .app-select-picker-options,
+  #readerVersePicker .reader-verse-picker-grid { padding:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #isbeArticleModal *,#guideModal *,#aboutModal *,
+  #appSelectPicker *,#readerVersePicker * { scroll-behavior:auto !important; }
+}
+</style>
+
 </body>
 </html>
