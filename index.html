@@ -8013,3 +8013,127 @@ select.font-sel,select.ver {
 
 </body>
 </html>
+
+<style id="dw365-reader-experience-phase8">
+/* Phase 8: editorial reading canvas, verse rhythm and reader controls */
+#view-reader .reader-sticky-hud {
+  padding:8px 11px;
+  border-radius:13px;
+  gap:8px 12px;
+  background:var(--header-bg);
+  box-shadow:0 3px 12px rgba(5,12,25,.07),0 1px 0 rgba(255,255,255,.06) inset;
+}
+#view-reader .reader-active-chap {
+  min-height:30px;
+  font-size:.94rem;
+  letter-spacing:-.012em;
+}
+#view-reader .reader-hud-controls {
+  gap:5px;
+}
+#view-reader select.hud-sel {
+  min-height:33px;
+  padding:5px 9px;
+  border-radius:9px;
+  font-size:.7rem;
+  letter-spacing:.005em;
+}
+#view-reader .scripture {
+  padding:clamp(17px,4vw,23px) clamp(14px,4vw,21px);
+  margin-top:9px;
+  border-radius:17px;
+  line-height:1.94;
+  font-size:var(--scripture-size);
+  box-shadow:0 5px 18px rgba(5,12,25,.045),0 1px 0 rgba(255,255,255,.18) inset;
+  scrollbar-width:thin;
+  scrollbar-color:var(--gold-glow) transparent;
+  overscroll-behavior:contain;
+  scroll-padding-block:18px;
+}
+#view-reader .scripture .scripture-section-heading {
+  margin:1.45em 0 .55em;
+  padding:0 0 .42em;
+  border-bottom:1px solid var(--card-border);
+  font-size:1.02em;
+  font-weight:750;
+  letter-spacing:-.018em;
+  line-height:1.38;
+}
+#view-reader .scripture .scripture-section-heading:first-child {
+  margin-top:.1em;
+}
+#view-reader .scripture .scripture-heading-source {
+  margin:-.2em 0 .65em;
+  font-size:.61em;
+  letter-spacing:.075em;
+}
+#view-reader .scripture .scripture-paragraph {
+  margin:0 0 1.15em;
+  line-height:1.96;
+}
+#view-reader .scripture:not(.paragraph-mode) .verse-p {
+  margin:0 0 9px;
+  padding:7px 9px;
+  border-left-width:2px;
+  border-radius:0 9px 9px 0;
+  line-height:1.85;
+}
+#view-reader .scripture .verse-p:hover {
+  background:var(--gold-soft);
+}
+#view-reader .scripture .verse-p.selected-verse,
+#view-reader .scripture .verse-p.highlighted-verse {
+  border-left-color:var(--gold-glow);
+  background:var(--gold-soft);
+}
+#view-reader .scripture.paragraph-mode .verse-p.selected-verse,
+#view-reader .scripture.paragraph-mode .verse-p.highlighted-verse {
+  border-radius:3px;
+  box-shadow:inset 0 -2px 0 var(--gold-glow);
+}
+#view-reader #readScripture .verse-p > sup.verse-num {
+  margin-right:4px;
+  font-size:.64em !important;
+  font-weight:800;
+  letter-spacing:.015em;
+  opacity:.92;
+}
+#view-reader .scripture a {
+  text-underline-offset:3px;
+  text-decoration-thickness:1px;
+}
+#view-reader .scripture:focus-visible {
+  outline:2px solid var(--gold-glow);
+  outline-offset:2px;
+}
+@media(max-width:480px) {
+  #view-reader .reader-sticky-hud {
+    padding:7px 8px;
+    border-radius:11px;
+    gap:6px;
+  }
+  #view-reader .reader-active-chap {
+    font-size:.87rem;
+  }
+  #view-reader .reader-hud-controls {
+    gap:4px;
+  }
+  #view-reader select.hud-sel {
+    min-height:32px;
+    padding:5px 7px;
+    font-size:.67rem;
+  }
+  #view-reader .scripture {
+    padding:16px 13px;
+    border-radius:14px;
+    line-height:1.88;
+  }
+  #view-reader .scripture .scripture-paragraph {
+    margin-bottom:1.05em;
+    line-height:1.9;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #view-reader .scripture { scroll-behavior:auto; }
+}
+</style>
