@@ -5069,7 +5069,9 @@ function switchTab(tab) {
 (function openWidgetRequestedSection() {
   const requested = new URLSearchParams(window.location.search).get("dw365_open");
   if (!["memory", "plan", "study"].includes(requested)) return;
-  const open = () => switchTab(requested);
+  // Widget payload names are semantic; app section IDs are plan5 and study1.
+  const sectionByWidget = { memory: "memory", plan: "plan5", study: "study1" };
+  const open = () => switchTab(sectionByWidget[requested]);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", open, { once: true });
   else requestAnimationFrame(open);
 })();
