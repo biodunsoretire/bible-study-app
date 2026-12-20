@@ -3431,6 +3431,7 @@ window.addEventListener("message", function(event) {
       try { port.postMessage(JSON.stringify({type:"DW365_WEB_READY"})); } catch (e) {}
     } else if (data && data.type === "DW365_TTS_STATE") {
       dw365NativeTtsActive = !!data.active;
+      ttsIsPaused = !!data.paused;
       if (data.status && ttsActiveContext) setTtsStatus(ttsActiveContext, data.status);
       if (!dw365NativeTtsActive) {
         ttsIsPaused = false;
