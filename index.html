@@ -3421,13 +3421,11 @@ let dw365NativeTtsReady = false;
 let dw365NativeTtsActive = false;
 let dw365NativeBridgeStatus = "Waiting for Android audio connection";
 window.addEventListener("message", function(event) {
-  // Chrome may expose a different/opaque origin for the first Custom Tabs
-  // postMessage event. The transferred MessagePort plus the expected message
-  // type are the handshake; do not discard it solely on event.origin.
+  // Chrome's TWA postMessage contract delivers the native MessagePort in
+  // event.ports[0]. The first event's data is not a reliable discriminator:
+  // it may be plain text or empty depending on the browser implementation.
+  // Accept the transferred port itself, as in Google's TWA postMessage sample.
   if (!event.ports || !event.ports[0]) return;
-  let firstMessage = event.data;
-  try { if (typeof firstMessage === "string") firstMessage = JSON.parse(firstMessage); } catch (e) { return; }
-  if (!firstMessage || firstMessage.type !== "DW365_NATIVE_READY") return;
   const port = event.ports[0];
   dw365NativePort = port;
   // The host's DW365_NATIVE_READY message is the FIRST window message that
