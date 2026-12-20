@@ -8139,80 +8139,20 @@ select.font-sel,select.ver {
 </style>
 
 
-<style id="dw365-unified-menu-button-rhythm">
-/* Unified menu-button system: equal control height and repeatable row rhythm */
-:root {
-  --dw365-menu-button-height:36px;
-  --dw365-menu-row-gap:8px;
-  --dw365-menu-column-gap:8px;
+
+<style id="dw365-fully-justified-menu-bars">
+/* App-wide bar-menu contract: uniform height, fixed gutters, edge-to-edge row justification. */
+:root{--dw365-menu-button-height:36px;--dw365-menu-row-gap:8px;--dw365-menu-column-gap:8px}
+:is(.sec-head-actions,.study-nav-row,.reader-action-group,.tts-controls,.action-strip,.memory-control-row,.reader-hud-controls,.tools-nav,.tools-nav .tool-tabs,.tools-nav .tool-tab-row,#view-tools .tool-tab-row,#view-tools .tool-tabs,#view-memory .mem-ex-tabs,#view-study1 .study-commentary-options,#view-plan5 #planPills,#view-reader .reader-search-box,#view-tools #tool-search-row){
+ box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:space-between!important;align-items:center;width:100%;
+ row-gap:var(--dw365-menu-row-gap)!important;column-gap:var(--dw365-menu-column-gap)!important
 }
-.sec-head-actions,
-.study-nav-row,
-.reader-action-group,
-.tts-controls,
-.action-strip,
-.memory-control-row,
-#view-tools .tool-tab-row,
-#view-tools .tool-tabs,
-#view-memory .mem-ex-tabs,
-#view-study1 .study-commentary-options,
-#view-plan5 #planPills,
-#view-download #offlineResourceList .offline-resource {
-  row-gap:var(--dw365-menu-row-gap) !important;
-  column-gap:var(--dw365-menu-column-gap) !important;
+:is(.sec-head-actions,.study-nav-row,.reader-action-group,.tts-controls,.action-strip,.memory-control-row,.reader-hud-controls,.tools-nav,#view-tools .tool-tab-row,#view-tools .tool-tabs,#view-memory .mem-ex-tabs,#view-study1 .study-commentary-options,#view-plan5 #planPills)>:is(button,.tool-tab,.mem-ex-tab,.chap-pill,.study-commentary-menu){flex:0 1 auto}
+:is(.sec-head-actions>button,.study-nav-row>button,.study-nav-row .study-commentary-trigger,.reader-action-group>button,.tts-controls>button,.action-strip>button,.memory-control-row>button,.reader-hud-controls>button,.reader-hud-controls>select,.tools-nav .tool-tab,#view-tools .tool-tab,#view-memory .mem-ex-tab,#view-study1 .study-commentary-options button,#view-plan5 #planPills .chap-pill,#view-plan5 .chap-pill,#view-download #offlineResourceList .offline-resource-action,#view-tools #tool-search-row button,#view-reader .reader-search-box button){
+ box-sizing:border-box;height:var(--dw365-menu-button-height)!important;min-height:var(--dw365-menu-button-height)!important;max-height:var(--dw365-menu-button-height)!important;
+ width:auto;min-width:0;flex:0 1 auto;display:inline-flex;align-items:center;justify-content:center;padding:0 11px!important;line-height:1.15!important;white-space:nowrap;vertical-align:middle
 }
-.sec-head-actions > button,
-.study-nav-row > button,
-.reader-action-group > button,
-.tts-controls > button,
-.action-strip > button.sm,
-.memory-control-row > button,
-#view-tools .tool-tab,
-#view-memory .mem-ex-tab,
-#view-study1 .study-commentary-options button,
-#view-plan5 #planPills .chap-pill,
-#view-plan5 .chap-pill,
-#view-download #offlineResourceList .offline-resource-action,
-#view-tools #tool-search-row button,
-#view-reader .reader-search-box button {
-  box-sizing:border-box;
-  height:var(--dw365-menu-button-height) !important;
-  min-height:var(--dw365-menu-button-height) !important;
-  max-height:var(--dw365-menu-button-height) !important;
-  width:auto;
-  min-width:0;
-  flex:0 0 auto;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  padding:0 11px !important;
-  line-height:1.15 !important;
-  white-space:nowrap;
-  vertical-align:middle;
-}
-#view-download #offlineResourceList .offline-resource-action {
-  padding:0 10px !important;
-}
-#view-plan5 #planPills,
-#view-study1 .study-nav-row,
-#view-tools .tool-tabs,
-#view-memory .mem-ex-tabs {
-  align-items:center;
-}
-@media(max-width:480px) {
-  .sec-head-actions,
-  .study-nav-row,
-  .reader-action-group,
-  .tts-controls,
-  .action-strip,
-  .memory-control-row,
-  #view-tools .tool-tab-row,
-  #view-tools .tool-tabs,
-  #view-memory .mem-ex-tabs,
-  #view-study1 .study-commentary-options,
-  #view-plan5 #planPills {
-    row-gap:var(--dw365-menu-row-gap) !important;
-    column-gap:var(--dw365-menu-column-gap) !important;
-  }
-}
+#view-study1 .study-commentary-options,#view-plan5 #planPills,#view-memory .mem-ex-tabs{justify-content:space-between!important}
+:is(.sec-head-actions,.study-nav-row,.reader-action-group,.tts-controls,.action-strip,.memory-control-row,.reader-hud-controls)>button:has(.ico){gap:6px}
+@media(max-width:480px){:is(.sec-head-actions,.study-nav-row,.reader-action-group,.tts-controls,.action-strip,.memory-control-row,.reader-hud-controls,.tools-nav,#view-tools .tool-tab-row,#view-tools .tool-tabs,#view-memory .mem-ex-tabs,#view-study1 .study-commentary-options,#view-plan5 #planPills){row-gap:var(--dw365-menu-row-gap)!important;column-gap:var(--dw365-menu-column-gap)!important;justify-content:space-between!important}}
 </style>
