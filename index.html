@@ -3643,6 +3643,11 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
         dw365NativeTtsActive = true;
         const firstLabel = nativeQueue[0]?.label || "Reading";
         setTtsStatus(context, `Reading ${firstLabel}`);
+      } else {
+        dw365NativeTtsReady = false;
+        dw365NativePort = null;
+        ttsQueue = originalQueue;
+        speakNext();
       }
     };
     launchNativeQueue();
