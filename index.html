@@ -3988,7 +3988,7 @@ function scrollToolsNavMore() {
 }
 function changeFontSize(delta) { currentFontSize = Math.min(1.55, Math.max(0.84, currentFontSize + delta)); localStorage.setItem("dw_fontSize", currentFontSize); applyDisplaySettings(); }
 function changeFontFamily(val) { currentFontType = val; localStorage.setItem("dw_fontType", val); applyDisplaySettings(); }
-function setTheme(theme) { currentTheme = theme; localStorage.setItem("dw_theme", theme); applyDisplaySettings(); }
+function setTheme(theme) { currentTheme = theme; localStorage.setItem("dw_theme", theme); applyDisplaySettings(); syncDw365WidgetData(); }
 function getVersion() { return document.getElementById("versionSelect").value; }
 function syncVersionSelects(ver) {
   const mainSel = document.getElementById("versionSelect");
