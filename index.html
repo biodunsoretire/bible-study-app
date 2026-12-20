@@ -3414,6 +3414,44 @@ let ttsCurrentText = "", ttsCurrentChar = 0, ttsCurrentMeta = null, ttsResumeCur
 let readerContinuousActive = false;
 let ttsRepeatActive = false;
 
+// Trusted Web Activity native TTS bridge. Ordinary browser/PWA sessions keep
+// using Web Speech; the installed Android app uses its foreground TTS service.
+let dw365NativePort = null;
+let dw365NativeTtsReady = false;
+let dw365NativeTtsActive = false;
+window.addEventListener("message", function(event) {
+  if (event.origin !== window.location.origin || !event.ports || !event.ports[0]) return;
+  const port = event.ports[0];
+  dw365NativePort = port;
+  port.onmessage = function(messageEvent) {
+    let data = messageEvent.data;
+    try { if (typeof data === "string") data = JSON.parse(data); } catch (e) { return; }
+    if (data && data.type === "DW365_NATIVE_READY") {
+      dw365NativeTtsReady = true;
+      try { port.postMessage(JSON.stringify({type:"DW365_WEB_READY"})); } catch (e) {}
+    } else if (data && data.type === "DW365_TTS_STATE") {
+      dw365NativeTtsActive = !!data.active;
+      if (data.status && ttsActiveContext) setTtsStatus(ttsActiveContext, data.status);
+      if (!dw365NativeTtsActive) {
+        ttsIsPaused = false;
+        ttsActiveContext = null;
+      }
+    }
+  };
+  if (typeof port.start === "function") port.start();
+});
+function sendDw365NativeTts(message) {
+  if (!dw365NativeTtsReady || !dw365NativePort) return false;
+  try {
+    dw365NativePort.postMessage(JSON.stringify(message));
+    return true;
+  } catch (e) {
+    dw365NativeTtsReady = false;
+    dw365NativePort = null;
+    return false;
+  }
+}
+
 function populateAndroidVoices() {
   if (!("speechSynthesis" in window)) return;
   const voices = window.speechSynthesis.getVoices() || [];
@@ -3459,6 +3497,8 @@ function clearSpeakingHighlights() {
   document.querySelectorAll(".speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
 }
 function stopTts() {
+  if (dw365NativeTtsActive) sendDw365NativeTts({type:"DW365_TTS_STOP"});
+  dw365NativeTtsActive = false;
   ttsSessionId++; ttsQueue=[]; ttsIndex=0; ttsIsPaused=false; readerContinuousActive=false; ttsRepeatActive=false;
   ttsCurrentText=""; ttsCurrentChar=0; ttsCurrentMeta=null; ttsResumeCurrent=null; ttsPauseCancel=false;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -3468,6 +3508,12 @@ function stopTts() {
   if (ttsActiveContext) { setTtsStatus(ttsActiveContext,"Stopped"); ttsActiveContext=null; }
 }
 function pauseResumeTts() {
+  if (dw365NativeTtsActive && ttsActiveContext && ttsQueue.length) {
+    ttsIsPaused = !ttsIsPaused;
+    sendDw365NativeTts({type: ttsIsPaused ? "DW365_TTS_PAUSE" : "DW365_TTS_RESUME"});
+    setTtsStatus(ttsActiveContext, ttsIsPaused ? "Paused" : "Reading");
+    return;
+  }
   if (!("speechSynthesis" in window) || !ttsActiveContext || !ttsQueue.length) {
     showToast("Start playback before using Pause.");
     return;
@@ -3547,6 +3593,27 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
   const ver=forceEnglish?"KJV":getVersion();
   const voice=pickBestAndroidVoice(ver);
   const hasNativeYor=voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
+  if (dw365NativeTtsReady) {
+    const nativeQueue = ttsQueue.map(item => ({
+      text: ((ver==="YOR" || ver==="OYCB") && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text,
+      label: item.label || `Verse ${item.verse}`
+    }));
+    const sent = sendDw365NativeTts({
+      type: "DW365_TTS_START",
+      queue: nativeQueue,
+      rate: ttsRate,
+      voice: (voice && voice.name) || (ttsPreferredVoice !== "AUTO" ? ttsPreferredVoice : ""),
+      language: (ver==="YOR" || ver==="OYCB") ? "yo-NG" : ((voice && voice.lang) || "en-US"),
+      repeat: !!ttsRepeatActive && ["plan","study","memory"].includes(context),
+      title: context==="reader" ? "Daily Word 365 • Bible Reader" : "Daily Word 365 • " + context
+    });
+    if (sent) {
+      dw365NativeTtsActive = true;
+      const firstLabel = nativeQueue[0]?.label || "Reading";
+      setTtsStatus(context, `Reading ${firstLabel}`);
+      return;
+    }
+  }
   function speakNext() {
     if(session!==ttsSessionId || ttsIsPaused) return;
     if(ttsIndex>=ttsQueue.length) {
