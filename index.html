@@ -1936,7 +1936,7 @@ button:hover, select:hover {
     <div class="header-top">
       <div class="brand">
         <div class="brand-emblem" aria-hidden="true">
-          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M2 7l5 5 5-7 5 7 5-5-2 12H4L2 7z"/><path d="M4 19h16"/></svg>
+          <svg class="brand-mark" viewBox="0 0 48 48" focusable="false"><path class="brand-cross" d="M24 5v17M17 12h14"/><path class="brand-book" d="M5.5 24.5c6.8-2.7 13.1-2.2 18.5 1.7v15c-5.4-3.9-11.7-4.4-18.5-1.7zM42.5 24.5c-6.8-2.7-13.1-2.2-18.5 1.7v15c5.4-3.9 11.7-4.4 18.5-1.7z"/><path class="brand-page-lines" d="M10 30c4-1.1 8-.7 11.5 1.1M10 35c4-1.1 8-.7 11.5 1.1M38 30c-4-1.1-8-.7-11.5 1.1M38 35c-4-1.1-8-.7-11.5 1.1"/></svg>
         </div>
         <div class="brand-text">
           <h1>Daily Word 365</h1>
@@ -7853,6 +7853,161 @@ ensureISBEHeadings().then(ready => {
 @media(prefers-reduced-motion:reduce) {
   #isbeArticleModal *,#guideModal *,#aboutModal *,
   #appSelectPicker *,#readerVersePicker * { scroll-behavior:auto !important; }
+}
+</style>
+
+
+<style id="dw365-brand-identity-phase7">
+/* Phase 7: distinctive brand mark and disciplined masthead typography */
+.app > header {
+  padding:12px 13px 10px;
+  border-color:var(--card-border-accent);
+  border-radius:0 0 21px 21px;
+  box-shadow:0 9px 26px rgba(0,0,0,.17),0 1px 0 rgba(255,255,255,.05) inset;
+}
+.brand { gap:10px; align-items:center; }
+.brand-emblem {
+  position:relative;
+  width:44px;
+  height:44px;
+  flex:0 0 44px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  color:#f5d58f;
+  background:linear-gradient(145deg,#18365f 0%,#0b1b36 100%);
+  border:1px solid rgba(231,190,112,.62);
+  box-shadow:0 4px 12px rgba(4,10,22,.2),0 1px 0 rgba(255,255,255,.14) inset;
+}
+.brand-emblem::before {
+  content:"";
+  position:absolute;
+  inset:3px;
+  border:1px solid rgba(245,213,143,.22);
+  border-radius:10px;
+  pointer-events:none;
+}
+.brand-mark {
+  position:relative;
+  z-index:1;
+  width:35px;
+  height:35px;
+  overflow:visible;
+}
+.brand-cross {
+  fill:none;
+  stroke:#f4d58b;
+  stroke-width:2.7;
+  stroke-linecap:round;
+}
+.brand-book {
+  fill:#fff8e9;
+  fill-opacity:.96;
+  stroke:#d6ad68;
+  stroke-width:1.25;
+  stroke-linejoin:round;
+}
+.brand-page-lines {
+  fill:none;
+  stroke:#b89a6d;
+  stroke-width:.9;
+  stroke-linecap:round;
+  opacity:.8;
+}
+.brand-text { padding:1px 0; }
+.brand h1 {
+  font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;
+  font-size:clamp(1.08rem,4.3vw,1.23rem);
+  font-weight:700;
+  letter-spacing:-.035em;
+  line-height:1.12;
+}
+.brand-subtitle {
+  margin-top:4px;
+  font-size:.57rem;
+  font-weight:650;
+  letter-spacing:.085em;
+  line-height:1.2;
+}
+.brand-subtitle .status-dot { width:5px;height:5px; }
+.header-right { gap:7px; }
+.wakelock-btn,.menu-bars-btn {
+  min-width:38px;
+  min-height:38px;
+  border-radius:12px;
+}
+.display-bar {
+  gap:7px;
+  margin-top:10px;
+  padding-top:9px;
+  border-top-color:var(--card-border);
+}
+.size-group {
+  min-height:34px;
+  border-radius:10px;
+  background:var(--surface-bg);
+}
+.disp-btn { min-width:29px; min-height:28px; }
+select.font-sel,select.ver {
+  min-height:34px;
+  border-radius:10px;
+  font-weight:650;
+}
+.theme-version-row {
+  align-items:center;
+  gap:10px;
+  margin-top:9px;
+  padding-top:8px;
+  border-top:1px solid var(--card-border);
+}
+.theme-dots { gap:7px; }
+.theme-dot {
+  width:16px;
+  height:16px;
+  border:2px solid var(--card-bg);
+  box-shadow:0 0 0 1px var(--card-border);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+.theme-dot.active {
+  transform:scale(1.12);
+  box-shadow:0 0 0 2px var(--gold-glow),0 2px 6px rgba(0,0,0,.16);
+}
+#versionSelect {
+  min-height:35px;
+  padding:6px 9px;
+  border-radius:10px;
+  letter-spacing:.005em;
+}
+.brand-emblem:focus-visible,.theme-dot:focus-visible {
+  outline:2px solid var(--gold-glow);
+  outline-offset:3px;
+}
+@media(max-width:420px) {
+  .app > header { padding:10px 10px 9px; border-radius:0 0 18px 18px; }
+  .brand-emblem { width:40px;height:40px;flex-basis:40px;border-radius:13px; }
+  .brand-mark { width:33px;height:33px; }
+  .brand h1 { font-size:clamp(1rem,4.5vw,1.13rem); }
+  .brand-subtitle { font-size:.53rem;letter-spacing:.065em; }
+  .header-right { gap:5px; }
+  .display-bar { grid-template-columns:auto minmax(70px,1fr) minmax(94px,auto); gap:5px; }
+  .display-bar #fontSelect { max-width:112px; }
+  .theme-version-row { gap:7px; }
+  .theme-dots { gap:5px; }
+  .theme-dot { width:14px;height:14px; }
+  #versionSelect { max-width:154px !important; font-size:.67rem; }
+}
+@media(max-width:350px) {
+  .brand { gap:7px; }
+  .brand-emblem { width:36px;height:36px;flex-basis:36px; }
+  .brand-mark { width:30px;height:30px; }
+  .brand h1 { font-size:.96rem; }
+  .brand-subtitle { font-size:.49rem;letter-spacing:.04em; }
+  .theme-dots { gap:4px; }
+  .theme-dot { width:13px;height:13px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .theme-dot { transition:none; }
 }
 </style>
 
