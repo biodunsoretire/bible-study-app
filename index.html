@@ -4995,7 +4995,7 @@ function pinVisibleSectionRows() {
 function switchTab(tab) {
   // Native Android playback belongs to the foreground service and must survive
   // in-app section navigation. Browser-only speech still stops on tab changes.
-  if (!dw365NativeTtsActive) stopTts();
+  if (!dw365NativeTtsReady) stopTts();
   exitAllFullscreenModes();
   activeSectionTab = tab;
   saveLastAppPosition();
