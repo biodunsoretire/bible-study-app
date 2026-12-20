@@ -3594,25 +3594,59 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
   const voice=pickBestAndroidVoice(ver);
   const hasNativeYor=voice && voice.lang && voice.lang.toLowerCase().startsWith("yo");
   if (dw365NativeTtsReady) {
-    const nativeQueue = ttsQueue.map(item => ({
-      text: ((ver==="YOR" || ver==="OYCB") && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text,
-      label: item.label || `Verse ${item.verse}`
-    }));
-    const sent = sendDw365NativeTts({
-      type: "DW365_TTS_START",
-      queue: nativeQueue,
-      rate: ttsRate,
-      voice: (voice && voice.name) || (ttsPreferredVoice !== "AUTO" ? ttsPreferredVoice : ""),
-      language: (ver==="YOR" || ver==="OYCB") ? "yo-NG" : ((voice && voice.lang) || "en-US"),
-      repeat: !!ttsRepeatActive && ["plan","study","memory"].includes(context),
-      title: context==="reader" ? "Daily Word 365 • Bible Reader" : "Daily Word 365 • " + context
-    });
-    if (sent) {
-      dw365NativeTtsActive = true;
-      const firstLabel = nativeQueue[0]?.label || "Reading";
-      setTtsStatus(context, `Reading ${firstLabel}`);
-      return;
-    }
+    const originalQueue = ttsQueue;
+    const launchNativeQueue = async () => {
+      const nativeQueue = originalQueue.map(item => ({
+        text: ((ver==="YOR" || ver==="OYCB") && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text,
+        label: item.label || `Verse ${item.verse}`
+      }));
+      // Continuous Reader mode preloads two following chapters before handing
+      // playback to Android. The foreground service can then continue through
+      // that buffered material even after the TWA page is closed.
+      if (context==="reader" && readerContinuousActive && !apiBibleTtsVersion) {
+        const bookEl=document.getElementById("readBook");
+        const chapEl=document.getElementById("readChap");
+        let bookIndex=BOOKS.findIndex(book=>book[1]===bookEl?.value);
+        let bookName=bookEl?.value || "";
+        let chapter=Number(chapEl?.value || 1);
+        setTtsStatus(context,"Preparing background continuous reading…");
+        for (let ahead=0; ahead<2 && bookIndex>=0; ahead++) {
+          chapter++;
+          if (chapter>BOOKS[bookIndex][2]) {
+            bookIndex++;
+            if (bookIndex>=BOOKS.length) break;
+            bookName=BOOKS[bookIndex][1];
+            chapter=1;
+          }
+          try {
+            const verses=await fetchChapter(bookName,chapter,ver);
+            if (session!==ttsSessionId || !readerContinuousActive) return;
+            if (!verses?.length) break;
+            verses.forEach(item=>nativeQueue.push({
+              text: ((ver==="YOR" || ver==="OYCB") && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text,
+              label: `${bookName} ${chapter}:${item.verse}`
+            }));
+          } catch (e) { break; }
+        }
+      }
+      if (session!==ttsSessionId) return;
+      const sent = sendDw365NativeTts({
+        type: "DW365_TTS_START",
+        queue: nativeQueue,
+        rate: ttsRate,
+        voice: (voice && voice.name) || (ttsPreferredVoice !== "AUTO" ? ttsPreferredVoice : ""),
+        language: (ver==="YOR" || ver==="OYCB") ? "yo-NG" : ((voice && voice.lang) || "en-US"),
+        repeat: !!ttsRepeatActive && ["plan","study","memory"].includes(context),
+        title: context==="reader" ? "Daily Word 365 • Bible Reader" : "Daily Word 365 • " + context
+      });
+      if (sent) {
+        dw365NativeTtsActive = true;
+        const firstLabel = nativeQueue[0]?.label || "Reading";
+        setTtsStatus(context, `Reading ${firstLabel}`);
+      }
+    };
+    launchNativeQueue();
+    return;
   }
   function speakNext() {
     if(session!==ttsSessionId || ttsIsPaused) return;
