@@ -8185,4 +8185,34 @@ select.font-sel,select.ver {
   min-width:0!important;
 }
 
+
+/* Explicit row geometry: wrapped menu rows remain separate and keep their vertical gutter. */
+:is(.sec-head-actions,.study-nav-row,.reader-action-group,.tts-controls,.action-strip,.memory-control-row,.reader-hud-controls,.tools-nav,#view-tools .tool-tab-row,#view-tools .tool-tabs,#view-memory .mem-ex-tabs,#view-study1 .study-commentary-options,#view-plan5 #planPills,#view-reader .reader-search-box,#view-tools #tool-search-row) {
+  align-content:flex-start!important;
+  align-items:center!important;
+  row-gap:var(--dw365-menu-row-gap)!important;
+  column-gap:var(--dw365-menu-column-gap)!important;
+  padding-block:0!important;
+  margin-block:0!important;
+}
+:is(.sec-head-actions,.study-nav-row,.reader-action-group,.tts-controls,.action-strip,.memory-control-row,.reader-hud-controls,.tools-nav,#view-tools .tool-tab-row,#view-tools .tool-tabs,#view-memory .mem-ex-tabs,#view-study1 .study-commentary-options,#view-plan5 #planPills) > * {
+  box-sizing:border-box;
+  position:relative;
+  inset:auto;
+  transform:none;
+  margin-block:0!important;
+  align-self:center;
+}
+:is(.sec-head-actions>button,.study-nav-row>button,.study-nav-row .study-commentary-trigger,.reader-action-group>button,.tts-controls>button,.action-strip>button,.memory-control-row>button,.reader-hud-controls>button,.tools-nav .tool-tab,#view-tools .tool-tab,#view-memory .mem-ex-tab,#view-study1 .study-commentary-options button,#view-plan5 #planPills .chap-pill,#view-plan5 .chap-pill,#view-download #offlineResourceList .offline-resource-action,#view-tools #tool-search-row button,#view-reader .reader-search-box button) {
+  flex:0 1 auto!important;
+  height:var(--dw365-menu-button-height)!important;
+  min-height:var(--dw365-menu-button-height)!important;
+  max-height:var(--dw365-menu-button-height)!important;
+  padding:2px 9px!important;
+  line-height:1.02!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+
 </style>
