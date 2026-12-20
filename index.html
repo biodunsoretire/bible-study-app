@@ -7296,5 +7296,215 @@ ensureISBEHeadings().then(ready => {
 }
 </style>
 
+
+<style id="dw365-section-surfaces-phase4">
+/* Phase 4: reading-plan clarity, offline-library hierarchy and study-dialog finish */
+#view-plan5 #planProgressText {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 11px;
+  margin:0 0 10px;
+  border:1px solid var(--card-border);
+  border-radius:11px;
+  background:var(--surface-bg);
+  color:var(--text-muted);
+  font-size:.74rem;
+  line-height:1.4;
+  font-weight:650;
+}
+#view-plan5 #planPills {
+  gap:6px;
+  padding:5px;
+  border:1px solid var(--card-border);
+  border-radius:13px;
+  background:var(--surface-bg);
+}
+#view-plan5 #planPills .chap-pill {
+  min-height:34px;
+  border:1px solid transparent;
+  border-radius:9px;
+  font-weight:700;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease;
+}
+#view-plan5 #planPills .chap-pill.active,
+#view-plan5 #planPills .chap-pill[aria-current="true"] {
+  background:var(--card-bg);
+  border-color:var(--card-border-accent);
+  color:var(--gold-glow);
+  box-shadow:0 2px 7px rgba(10,20,35,.07);
+}
+#view-plan5 #completeDayBtn {
+  min-height:42px;
+  border-radius:12px;
+  box-shadow:0 3px 10px rgba(10,20,35,.08);
+}
+#view-plan5 .notif-box {
+  margin-top:18px;
+  padding:13px;
+  border:1px solid var(--card-border);
+  border-radius:15px;
+  background:var(--surface-bg);
+}
+#view-plan5 .notif-box .grid-2 { gap:8px; }
+#view-plan5 .notif-box button { min-height:36px; }
+#view-plan5 #notifHelpText { max-width:62ch; }
+#view-study1 .study-nav-row {
+  padding:5px;
+  border:1px solid var(--card-border);
+  border-radius:13px;
+  background:var(--surface-bg);
+}
+#view-study1 .study-nav-row > button {
+  min-height:35px;
+  border-radius:9px;
+}
+#view-study1 .study-commentary-options {
+  padding:6px;
+  border-radius:12px;
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+#view-study1 .study-commentary-options button {
+  min-height:37px;
+  border-radius:8px;
+}
+#view-download #tool-offline-panel > .sub {
+  max-width:60ch;
+  line-height:1.55;
+}
+#view-download #offlineSummary {
+  display:flex;
+  width:fit-content;
+  max-width:100%;
+  align-items:center;
+  line-height:1.4;
+  padding:7px 11px;
+}
+#offlineResourceList {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+#offlineResourceList .offline-group-title {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:17px 0 2px;
+  padding:0 2px 7px;
+  border-bottom:1px solid var(--card-border);
+  font-size:.76rem;
+  line-height:1.35;
+  letter-spacing:.035em;
+}
+#offlineResourceList .offline-resource {
+  min-height:78px;
+  padding:12px 13px;
+  margin:0;
+  border-radius:13px;
+  background:linear-gradient(145deg,var(--surface-bg),var(--card-bg));
+  transition:border-color .16s ease,transform .16s ease;
+}
+#offlineResourceList .offline-resource-copy {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2px;
+}
+#offlineResourceList .offline-resource-name {
+  font-size:.84rem;
+  line-height:1.35;
+  letter-spacing:-.01em;
+}
+#offlineResourceList .offline-resource-note {
+  max-width:58ch;
+  line-height:1.45;
+}
+#offlineResourceList .offline-resource-state {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:.68rem;
+  line-height:1.35;
+}
+#offlineResourceList .offline-resource-state.is-saved::before {
+  content:"✓";
+  display:inline-grid;
+  place-items:center;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  background:rgba(34,197,94,.13);
+  font-size:.62rem;
+}
+#offlineResourceList .offline-resource-action {
+  min-height:36px;
+  border-radius:10px;
+  font-weight:700;
+  letter-spacing:0;
+  box-shadow:none;
+}
+#offlineResourceList .offline-resource-action.is-saved {
+  background:rgba(34,197,94,.10);
+}
+#offlineProgressBox {
+  padding:13px 14px;
+  border-radius:15px;
+  box-shadow:0 14px 38px rgba(0,0,0,.24);
+}
+#offlineProgressBox .progress-track {
+  height:6px;
+  overflow:hidden;
+  border-radius:99px;
+}
+#offlineProgressBox .progress-fill { border-radius:inherit; }
+#henryKjvPopup,#deepStudyHenryPopup {
+  padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)) !important;
+  background:rgba(5,10,20,.72) !important;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+#henryKjvPopup > div,#deepStudyHenryPopup > section {
+  width:min(94vw,720px) !important;
+  max-height:min(86dvh,900px) !important;
+  padding:clamp(14px,3.8vw,22px) !important;
+  border:1px solid var(--card-border-accent) !important;
+  border-radius:20px !important;
+  background:var(--panel-bg,var(--card-bg)) !important;
+  color:var(--text-light) !important;
+  box-shadow:0 24px 70px rgba(0,0,0,.38) !important;
+}
+#henryKjvPopupTitle,#deepStudyHenryTitle {
+  font-family:Georgia,serif;
+  font-size:1.02rem;
+  letter-spacing:-.015em;
+}
+#henryKjvPopupBody,#deepStudyHenryBody {
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:var(--gold-glow) transparent;
+  line-height:1.78 !important;
+}
+#henryKjvPopupBody p,#deepStudyHenryBody p {
+  margin:0 0 .9em;
+}
+#henryKjvPopup button,#deepStudyHenryPopup button {
+  min-height:35px;
+  border-radius:10px;
+}
+@media(max-width:420px) {
+  #view-plan5 .notif-box { padding:11px; }
+  #view-study1 .study-nav-row { gap:6px; }
+  #offlineResourceList .offline-resource { align-items:flex-start; }
+  #offlineResourceList .offline-resource-action { min-width:94px; max-width:108px; padding:8px 7px; }
+}
+@media(max-width:350px) {
+  #offlineResourceList .offline-resource { flex-wrap:wrap; }
+  #offlineResourceList .offline-resource-action { width:100%; max-width:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #view-plan5 #planPills .chap-pill,#offlineResourceList .offline-resource { transition:none; }
+}
+</style>
+
 </body>
 </html>
