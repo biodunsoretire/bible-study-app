@@ -1431,6 +1431,52 @@
   }
 </style>
 
+<style id="dw365-refined-ui-phase1">
+/* Daily Word 365 — refined visual foundation */
+:root {
+  --dw365-radius-card: 20px;
+  --dw365-radius-control: 12px;
+  --dw365-motion: 180ms ease;
+}
+html { scroll-behavior: smooth; }
+button, select, input, textarea { transition: background-color var(--dw365-motion), border-color var(--dw365-motion), box-shadow var(--dw365-motion), transform var(--dw365-motion); }
+.card {
+  border-radius: var(--dw365-radius-card);
+  box-shadow: 0 8px 28px rgba(8, 16, 32, .075);
+}
+.sec-head {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--card-border);
+  margin-bottom: 10px;
+}
+.sec-head h2 {
+  letter-spacing: -.018em;
+  line-height: 1.25;
+}
+button, select, input, textarea {
+  border-radius: var(--dw365-radius-control);
+}
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--gold-glow);
+  outline-offset: 2px;
+}
+.header-mem-strip { display: none !important; }
+.fs-mini-hud .fs-translation-mini {
+  min-width: 104px;
+  max-width: 142px;
+  flex: 1 1 116px;
+  font-size: .72rem;
+}
+.section-pinned-row {
+  scroll-margin-top: 12px;
+  background: var(--card-bg);
+}
+@media (max-width: 420px) {
+  .fs-mini-hud .fs-mini-left { flex-wrap: wrap; }
+  .fs-mini-hud .fs-translation-mini { max-width: 128px; }
+}
+</style>
+
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -1689,16 +1735,7 @@
       </div>
       <select id="versionSelect" class="ver" style="max-width:210px;" onchange="onVersionChange(this.value)" aria-label="Bible Translation"></select>
     </div>
-    <div class="header-mem-strip" onclick="switchTab('memory')" title="Tap to open Memory Verse tab">
-      <div class="header-mem-body">
-        <div class="header-mem-ref" id="headerMemRef">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
-          <span>Week 1 Memory • Genesis 1:1</span>
-        </div>
-        <div class="header-mem-text clamped" id="headerMemText">Loading weekly memory verse...</div>
-      </div>
-      <button class="header-mem-toggle" id="headerMemToggleBtn" onclick="event.stopPropagation(); toggleHeaderMemExpand()">Expand</button>
-    </div>
+
   </header>
 
   <!-- SECTION 1: BIBLE & SEARCH -->
@@ -2800,7 +2837,27 @@ function setupSectionSwipeNavigation() {
   }, { passive: true });
 }
 
+function ensureFullscreenTranslationSelectors() {
+  const main=document.getElementById("versionSelect");
+  if(!main) return;
+  document.querySelectorAll(".fs-mini-hud .fs-mini-left").forEach(left=>{
+    let sel=left.querySelector("select[data-ver-abbr]");
+    if(!sel){
+      sel=document.createElement("select");
+      sel.className="fs-mini-nav fs-translation-mini";
+      sel.setAttribute("data-ver-abbr","");
+      sel.setAttribute("aria-label","Bible Translation");
+      sel.title="Bible Translation";
+      sel.addEventListener("change",()=>onVersionChange(sel.value));
+      left.appendChild(sel);
+    }
+    const current=main.value;
+    if(sel.innerHTML!==main.innerHTML) sel.innerHTML=main.innerHTML;
+    sel.value=current;
+  });
+}
 function syncFsMiniHudControls() {
+  ensureFullscreenTranslationSelectors();
   syncVersionSelects(getVersion());
   const rBook = document.getElementById("readBook")?.value || "John";
   const rChap = document.getElementById("readChap")?.value || "1";
@@ -5030,7 +5087,10 @@ function pinFirstThreeSectionRows(sectionId) {
     const st=window.getComputedStyle(el);
     return st.display!=="none" && el.offsetHeight>0;
   }).slice(0,3);
-  let top=0;
+  // In normal view the pinned section rows begin below the fixed masthead.
+  // In Full View the masthead is hidden, so the rows begin at the top of the card.
+  const masthead=document.querySelector(".app > header");
+  let top=document.body.classList.contains("any-fullscreen")?0:(masthead?Math.ceil(masthead.getBoundingClientRect().height):0);
   rows.forEach((el,index)=>{
     el.classList.add("section-pinned-row");
     el.style.position="sticky";
