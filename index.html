@@ -3421,15 +3421,25 @@ let dw365NativeTtsReady = false;
 let dw365NativeTtsActive = false;
 window.addEventListener("message", function(event) {
   if (event.origin !== window.location.origin || !event.ports || !event.ports[0]) return;
+  let firstMessage = event.data;
+  try { if (typeof firstMessage === "string") firstMessage = JSON.parse(firstMessage); } catch (e) { return; }
+  if (!firstMessage || firstMessage.type !== "DW365_NATIVE_READY") return;
   const port = event.ports[0];
   dw365NativePort = port;
+  // The host's DW365_NATIVE_READY message is the FIRST window message that
+  // transfers the port. It is event.data, not a later port.onmessage event.
+  // Mark the bridge ready now, otherwise native TTS silently falls back to
+  // browser speech and is stopped when the reader page is left.
+  dw365NativeTtsReady = true;
+  try { port.postMessage(JSON.stringify({type:"DW365_WEB_READY"})); } catch (e) {
+    dw365NativeTtsReady = false;
+    dw365NativePort = null;
+    return;
+  }
   port.onmessage = function(messageEvent) {
     let data = messageEvent.data;
     try { if (typeof data === "string") data = JSON.parse(data); } catch (e) { return; }
-    if (data && data.type === "DW365_NATIVE_READY") {
-      dw365NativeTtsReady = true;
-      try { port.postMessage(JSON.stringify({type:"DW365_WEB_READY"})); } catch (e) {}
-    } else if (data && data.type === "DW365_TTS_STATE") {
+    if (data && data.type === "DW365_TTS_STATE") {
       dw365NativeTtsActive = !!data.active;
       ttsIsPaused = !!data.paused;
       if (data.active && !ttsActiveContext) {
