@@ -3419,8 +3419,12 @@ let ttsRepeatActive = false;
 let dw365NativePort = null;
 let dw365NativeTtsReady = false;
 let dw365NativeTtsActive = false;
+let dw365NativeBridgeStatus = "Waiting for Android audio connection";
 window.addEventListener("message", function(event) {
-  if (event.origin !== window.location.origin || !event.ports || !event.ports[0]) return;
+  // Chrome may expose a different/opaque origin for the first Custom Tabs
+  // postMessage event. The transferred MessagePort plus the expected message
+  // type are the handshake; do not discard it solely on event.origin.
+  if (!event.ports || !event.ports[0]) return;
   let firstMessage = event.data;
   try { if (typeof firstMessage === "string") firstMessage = JSON.parse(firstMessage); } catch (e) { return; }
   if (!firstMessage || firstMessage.type !== "DW365_NATIVE_READY") return;
@@ -3431,6 +3435,7 @@ window.addEventListener("message", function(event) {
   // Mark the bridge ready now, otherwise native TTS silently falls back to
   // browser speech and is stopped when the reader page is left.
   dw365NativeTtsReady = true;
+  dw365NativeBridgeStatus = "Connected to Android audio service";
   try { port.postMessage(JSON.stringify({type:"DW365_WEB_READY"})); } catch (e) {
     dw365NativeTtsReady = false;
     dw365NativePort = null;
@@ -3439,6 +3444,11 @@ window.addEventListener("message", function(event) {
   port.onmessage = function(messageEvent) {
     let data = messageEvent.data;
     try { if (typeof data === "string") data = JSON.parse(data); } catch (e) { return; }
+    if (data && data.type === "DW365_BRIDGE_ACK") {
+      dw365NativeBridgeStatus = data.status || "Android bridge acknowledged";
+      if (data.status) showToast("Daily Word 365: " + data.status);
+      return;
+    }
     if (data && data.type === "DW365_TTS_STATE") {
       dw365NativeTtsActive = !!data.active;
       ttsIsPaused = !!data.paused;
@@ -3662,6 +3672,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
       } else {
         dw365NativeTtsReady = false;
         dw365NativePort = null;
+        dw365NativeBridgeStatus = "Android audio connection failed";
         ttsQueue = originalQueue;
         speakNext();
       }
