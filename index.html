@@ -3497,8 +3497,8 @@ function setTtsStatus(context, text) {
 function clearSpeakingHighlights() {
   document.querySelectorAll(".speaking-verse").forEach(el => el.classList.remove("speaking-verse"));
 }
-function stopTts() {
-  if (dw365NativeTtsActive) sendDw365NativeTts({type:"DW365_TTS_STOP"});
+function stopTts(suppressNativeStop=false) {
+  if (dw365NativeTtsActive && !suppressNativeStop) sendDw365NativeTts({type:"DW365_TTS_STOP"});
   dw365NativeTtsActive = false;
   ttsSessionId++; ttsQueue=[]; ttsIndex=0; ttsIsPaused=false; readerContinuousActive=false; ttsRepeatActive=false;
   ttsCurrentText=""; ttsCurrentChar=0; ttsCurrentMeta=null; ttsResumeCurrent=null; ttsPauseCancel=false;
@@ -3587,7 +3587,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
       return;
     }
   }
-  stopTts();
+  stopTts(true);
   if (apiBibleTtsVersion) { readerContinuousActive = false; repeat = false; }
   const session=++ttsSessionId;
   ttsActiveContext=context; ttsQueue=itemsList; ttsIndex=0; ttsIsPaused=false; ttsRepeatActive=!!repeat;
