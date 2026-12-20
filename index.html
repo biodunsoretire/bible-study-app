@@ -1993,6 +1993,9 @@
     <div class="pill-badge fs-hide-in-fs" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
     <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700; font-size:0.9rem;">Genesis 1:1</div>
     <div id="memText" class="mem-box">Loading verse...</div>
+    <button class="secondary full fs-hide-in-fs" id="addDw365WidgetBtn" onclick="requestDailyWordWidget()" style="margin-top:10px;">
+      Add to Home Screen Widget
+    </button>
     <div class="memory-control-row memory-audio-row fs-hide-in-fs">
       <select class="tts-rate chapter-play-mode" id="memoryPlayMode" aria-label="Memory chapter playback mode" onchange="onChapterPlayModeChange('memory',this.value)">
         <option value="">Listen</option><option value="once">Once</option><option value="repeat">Repeat</option>
@@ -2711,6 +2714,8 @@ let selectedPlanVerse = null;
 let studyDay = Number(localStorage.getItem("dw_studyDay") || 1);
 let selectedStudyVerse = null;
 let memWeek = Number(localStorage.getItem("dw_memWeek") || 1);
+let dw365WidgetMemoryText = "";
+let dw365WidgetMemoryRef = "";
 let verseHidden = false;
 let headerMemExpanded = false;
 let currentTool = "mh";
@@ -2823,6 +2828,7 @@ function syncFsMiniHudControls() {
   const fsPlanSel = document.getElementById("fsPlanJumpSelect");
   if (fsPlanSel) {
     const todays = getTodaysFiveChapters(planDay);
+  syncDw365WidgetData();
     let opts = todays.map((item, idx) => `<option value="CUR_${idx}">D${planDay}: ${item.name} ${item.c}</option>`).join("");
     if (planDay > 1) opts = `<option value="PREV_DAY">← Day ${planDay - 1}</option>` + opts;
     if (planDay < 365) opts += `<option value="NEXT_DAY">Day ${planDay + 1} →</option>`;
@@ -3442,6 +3448,10 @@ window.addEventListener("message", function(event) {
   port.onmessage = function(messageEvent) {
     let data = messageEvent.data;
     try { if (typeof data === "string") data = JSON.parse(data); } catch (e) { return; }
+    if (data && data.type === "DW365_WIDGET_PIN_RESULT") {
+      showToast(data.status || "Check your Home screen to finish adding the Daily Word 365 widget.");
+      return;
+    }
     if (data && data.type === "DW365_BRIDGE_ACK") {
       dw365NativeBridgeStatus = data.status || "Android bridge acknowledged";
       if (data.status) showToast("Daily Word 365: " + data.status);
@@ -3462,6 +3472,8 @@ window.addEventListener("message", function(event) {
     }
   };
   if (typeof port.start === "function") port.start();
+  // Sync cached scripture and selected references as soon as Android is connected.
+  syncDw365WidgetData();
 });
 function sendDw365NativeTts(message) {
   if (!dw365NativeTtsReady || !dw365NativePort) return false;
@@ -3472,6 +3484,30 @@ function sendDw365NativeTts(message) {
     dw365NativeTtsReady = false;
     dw365NativePort = null;
     return false;
+  }
+}
+
+function syncDw365WidgetData() {
+  if (!dw365NativeTtsReady || !dw365NativePort) return false;
+  const planRefs = getTodaysFiveChapters(planDay).map(item => `${item.name} ${item.c}`).join("  ·  ");
+  const study = DEEP_STUDY_365[Math.max(0, Math.min(364, studyDay - 1))];
+  if (!study) return false;
+  return sendDw365NativeTts({
+    type: "DW365_WIDGET_UPDATE",
+    memoryText: dw365WidgetMemoryText || "Open Daily Word 365 to load your selected memory verse.",
+    memoryRef: dw365WidgetMemoryRef || "Week " + memWeek + " Memory Verse",
+    planDay: String(planDay),
+    planRefs,
+    studyDay: String(studyDay),
+    studyRef: study.book + " " + study.chap,
+    translation: getVersion(),
+    theme: localStorage.getItem("dw_theme") || "dark"
+  });
+}
+
+function requestDailyWordWidget() {
+  if (!sendDw365NativeTts({ type: "DW365_WIDGET_PIN_REQUEST" })) {
+    showToast("To add the widget: long-press your Home screen, open Widgets, then choose Daily Word 365.");
   }
 }
 
@@ -5029,6 +5065,15 @@ function switchTab(tab) {
   requestAnimationFrame(() => pinFirstThreeSectionRows(tab));
 }
 
+// A widget shortcut opens the requested section directly in the TWA.
+(function openWidgetRequestedSection() {
+  const requested = new URLSearchParams(window.location.search).get("dw365_open");
+  if (!["memory", "plan", "study"].includes(requested)) return;
+  const open = () => switchTab(requested);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", open, { once: true });
+  else requestAnimationFrame(open);
+})();
+
 async function onVersionChange(nextVer = null) {
   stopTts();
   if (nextVer) syncVersionSelects(nextVer);
@@ -5166,6 +5211,7 @@ async function openStudyVerseCommentary(verseNum, preferredSource = "jg") {
 
 async function loadStudyDay(preserveOpts = null) {
   const entry = DEEP_STUDY_365[studyDay - 1], weekNum = Math.ceil(studyDay / 7);
+  syncDw365WidgetData();
   document.getElementById("studyDayTitle").innerHTML = `${ICON_BOOK}<span>Deep Study • Day ${studyDay} (W${weekNum})</span>`;
   document.getElementById("studyThemeBadge").textContent = entry.pillar;
   document.getElementById("studyNotes").value = localStorage.getItem(`dw_note_${studyDay}`) || "";
@@ -5241,6 +5287,9 @@ async function loadMemoryWeek() {
   box.innerHTML = `<div>${escapeHtml(displayTxt)}</div>${attribution}`;
   hdrTxt.innerHTML = `<span>${escapeHtml(displayTxt)}</span>${attribution}`;
   initMemoryExercises(found ? found.text : "");
+  dw365WidgetMemoryText = found ? found.text : "";
+  dw365WidgetMemoryRef = `Week ${memWeek} • ${target.book} ${target.chap}:${target.verse}`;
+  syncDw365WidgetData();
 }
 
 // --- THREE MEMORY VERSE EXERCISES ---
