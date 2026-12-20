@@ -3432,6 +3432,10 @@ window.addEventListener("message", function(event) {
     } else if (data && data.type === "DW365_TTS_STATE") {
       dw365NativeTtsActive = !!data.active;
       ttsIsPaused = !!data.paused;
+      if (data.active && !ttsActiveContext) {
+        ttsActiveContext = data.context || "reader";
+        if (!ttsQueue.length) ttsQueue = [{verse:1,text:"",label:"Background audio"}];
+      }
       if (data.status && ttsActiveContext) setTtsStatus(ttsActiveContext, data.status);
       if (!dw365NativeTtsActive) {
         ttsIsPaused = false;
@@ -3638,6 +3642,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
         voice: (voice && voice.name) || (ttsPreferredVoice !== "AUTO" ? ttsPreferredVoice : ""),
         language: (ver==="YOR" || ver==="OYCB") ? "yo-NG" : ((voice && voice.lang) || "en-US"),
         repeat: !!ttsRepeatActive && ["plan","study","memory"].includes(context),
+        context,
         title: context==="reader" ? "Daily Word 365 • Bible Reader" : "Daily Word 365 • " + context
       });
       if (sent) {
