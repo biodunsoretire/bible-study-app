@@ -129,6 +129,12 @@ def load_reference():
                 }
     return reference
 
+MANUAL_WORD_CORRECTIONS = {
+    ("ACT", "3", 7): [("ancle", "ankle")],
+    ("1CO", "4", 15): [("instructors", "instructers")],
+    ("1PE", "3", 6): [("Sarah", "Sara")]
+}
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true", help="copy reviewed repair-preview packs into the working tree")
@@ -241,6 +247,11 @@ def main():
                         "current_cleaned_text":current_cleaned,
                         "word_differences":changes
                     })
+                for old_word, new_word in MANUAL_WORD_CORRECTIONS.get((book_code, str(chapter), verse), []):
+                    corrected["text"] = re.sub(r"\\b" + re.escape(old_word) + r"\\b", new_word, str(corrected.get("text", "")), flags=re.I)
+                    corrected["footnotes"] = corrected.get("footnotes", [])
+                    corrected["footnotesReviewed"] = True
+                    totals["manual_reference_corrections"] += 1
                 repaired_rows.append(corrected)
 
             repaired_pack[str(chapter)] = repaired_rows
