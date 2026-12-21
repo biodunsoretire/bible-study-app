@@ -87,7 +87,10 @@ def load_reference():
             book, chapters, _ = parse_oycb_usfm(source, "eBible 1769 KJV reference")
             if book and chapters:
                 reference[book] = {
-                    chapter:{int(row["verse"]):str(row["text"]) for row in rows}
+                    chapter:{int(row["verse"]):{
+                        "text":str(row["text"]),
+                        "heading":str(row.get("sectionHeading", ""))
+                    } for row in rows}
                     for chapter, rows in chapters.items()
                 }
     return reference
@@ -119,25 +122,29 @@ def main():
             repaired_rows = []
             for row in rows:
                 verse = int(row["verse"])
-                ref_text = ref_rows.get(verse)
+                ref_entry = ref_rows.get(verse)
                 raw_app = str(row.get("text", ""))
-                if ref_text is None:
+                if ref_entry is None:
                     missing_reference.append(f"{book_code} {chapter}:{verse}")
                     repaired_rows.append(row)
                     continue
 
-                ref_text = decode_markup(ref_text)
+                ref_text = decode_markup(ref_entry["text"])
                 ref_tokens = words(ref_text)
+                heading_text = decode_markup(ref_entry.get("heading", ""))
+                heading_tokens = words(heading_text)
                 raw_tokens, raw_spans, raw_offsets = token_spans(raw_app)
+                heading_prefix = heading_tokens if heading_tokens and raw_tokens[:len(heading_tokens)] == heading_tokens else []
+                scripture_offset = len(heading_prefix)
                 current_cleaned = app_footnote_cleaner(raw_app)
                 current_tokens = words(current_cleaned)
                 totals["reference_verses"] += 1
 
                 corrected = dict(row)
-                if raw_tokens[:len(ref_tokens)] == ref_tokens:
+                if raw_tokens[scripture_offset:scripture_offset + len(ref_tokens)] == ref_tokens:
                     totals["repairable_prefix_matches"] += 1
-                    if len(raw_tokens) > len(ref_tokens):
-                        cut_plain_index = raw_spans[len(ref_tokens)].start()
+                    if len(raw_tokens) > scripture_offset + len(ref_tokens):
+                        cut_plain_index = raw_spans[scripture_offset + len(ref_tokens)].start()
                         cut_at = raw_offsets[cut_plain_index]
                         corrected["text"] = raw_app[:cut_at].rstrip()
                         note = decode_markup(raw_app[cut_at:])
@@ -146,6 +153,8 @@ def main():
                     else:
                         corrected["footnotes"] = []
                         totals["raw_matches_reference"] += 1
+                    if heading_prefix:
+                        totals["recognized_kjv_headings"] += 1
                 else:
                     unresolved.append(f"{book_name} {chapter}:{verse}")
                     totals["unresolved_raw_text"] += 1
