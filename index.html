@@ -4070,13 +4070,13 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
       // (the remainder of the current chapter plus up to nine following
       // chapters) before handing playback to Android. The foreground service
       // can then continue through that buffered material after the TWA closes.
+      let refillHasMore=true;
       if (context==="reader" && readerContinuousActive && !apiBibleTtsVersion) {
         const bookEl=document.getElementById("readBook");
         const chapEl=document.getElementById("readChap");
         let bookIndex=BOOKS.findIndex(book=>book[1]===bookEl?.value);
         let bookName=bookEl?.value || "";
         let chapter=Number(chapEl?.value || 1);
-        let refillHasMore=true;
         setTtsStatus(context,"Preparing background continuous reading…");
         for (let ahead=0; ahead<9 && bookIndex>=0; ahead++) {
           let nextIndex=bookIndex;
