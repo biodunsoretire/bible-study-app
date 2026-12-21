@@ -296,6 +296,9 @@ OYCB_BOOK_CODES = {book:book for book,_ in BOOKS}
 def clean_usfm_verse(value):
     value = re.sub(r"\\f\b.*?\\f\*", " ", value, flags=re.S)
     value = re.sub(r"\\x\b.*?\\x\*", " ", value, flags=re.S)
+    # USFM \w words may carry attributes after a pipe, e.g. |strong="G3752".
+    # Keep the Greek word itself but never publish source metadata as scripture.
+    value = re.sub(r'\|?(?:strong|lemma|x-morph|src|gloss)="[^"]*"', " ", value, flags=re.I)
     value = re.sub(r"\\[a-zA-Z0-9]+\*?", " ", value)
     value = value.replace("|", " ")
     return re.sub(r"\s+", " ", value).strip()
