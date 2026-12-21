@@ -65,15 +65,50 @@ def plain_with_offsets(raw):
         chars.append(raw[i]); offsets.append(i); i += 1
     return "".join(chars), offsets
 
+COMPOUND_PAIRS = {
+    ("foot", "stool"): "footstool",
+    ("shew", "bread"): "shewbread",
+    ("mid", "night"): "midnight",
+    ("who", "soever"): "whosoever",
+    ("whom", "soever"): "whomsoever",
+    ("can", "not"): "cannot",
+    ("where", "of"): "whereof",
+    ("where", "in"): "wherein",
+    ("there", "in"): "therein",
+    ("there", "by"): "thereby",
+    ("give", "n"): "given"
+}
+
+def canonicalize(tokens, spans=None):
+    result_tokens, result_spans = [], []
+    i = 0
+    while i < len(tokens):
+        pair = tuple(tokens[i:i+2])
+        if i + 1 < len(tokens) and pair in COMPOUND_PAIRS:
+            result_tokens.append(COMPOUND_PAIRS[pair])
+            if spans is not None:
+                result_spans.append((spans[i][0], spans[i+1][1]))
+            i += 2
+        else:
+            result_tokens.append(tokens[i])
+            if spans is not None:
+                result_spans.append(spans[i])
+            i += 1
+    return (result_tokens, result_spans) if spans is not None else result_tokens
+
 def words(value):
     value = unicodedata.normalize("NFKC", value).casefold().replace("’", "'").replace("‘", "'")
+    value = value.replace("æ", "ae").replace("œ", "oe")
     value = re.sub(r"[-‐‑‒–—]", "", value)
-    return [token.replace("'", "") for token in re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?", value)]
-
+    tokens = [token.replace("'", "") for token in re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?", value)]
+    return canonicalize(tokens)
 def token_spans(value):
     plain, offsets = plain_with_offsets(value)
-    spans = list(re.finditer(r"[A-Za-z0-9]+(?:[-‐‑‒–—][A-Za-z0-9]+)*(?:['’][A-Za-z0-9]+)?", plain))
-    tokens = [re.sub(r"[-‐‑‒–—]", "", match.group(0).casefold().replace("’", "'").replace("'", "")) for match in spans]
+    plain = plain.replace("æ", "ae").replace("œ", "oe")
+    matches = list(re.finditer(r"[A-Za-z0-9]+(?:[-‐‑‒–—][A-Za-z0-9]+)*(?:['’][A-Za-z0-9]+)?", plain))
+    tokens = [re.sub(r"[-‐‑‒–—]", "", m.group(0).casefold().replace("’", "'").replace("'", "")) for m in matches]
+    spans = [(m.start(), m.end()) for m in matches]
+    tokens, spans = canonicalize(tokens, spans)
     return tokens, spans, offsets
 def load_reference():
     request = urllib.request.Request(REFERENCE_URL, headers={"User-Agent":"DailyWord365-KJV-audit/1.0"})
@@ -161,9 +196,9 @@ def main():
                     totals["already_repaired_verses"] += 1
                 elif raw_tokens[scripture_offset:scripture_offset + len(ref_tokens)] == ref_tokens:
                     totals["repairable_prefix_matches"] += 1
-                    scripture_start = raw_offsets[raw_spans[scripture_offset].start()] if scripture_offset else 0
+                    scripture_start = raw_offsets[raw_spans[scripture_offset][0]] if scripture_offset else 0
                     if len(raw_tokens) > scripture_offset + len(ref_tokens):
-                        cut_plain_index = raw_spans[scripture_offset + len(ref_tokens)].start()
+                        cut_plain_index = raw_spans[scripture_offset + len(ref_tokens)][0]
                         cut_at = raw_offsets[cut_plain_index]
                         corrected["text"] = re.sub(r"<sup\b[^>]*>\s*$", "", raw_app[scripture_start:cut_at].strip(), flags=re.I)
                         note = decode_markup(raw_app[cut_at:])
