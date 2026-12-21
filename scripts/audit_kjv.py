@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the app's complete KJV corpus and KJV Lite cleaning path with eBible's 1769 KJV."""
 from __future__ import annotations
-import collections, difflib, gzip, html, json, pathlib, re, sys, unicodedata, urllib.request, zipfile, io
+import argparse, collections, difflib, gzip, html, json, pathlib, re, shutil, sys, unicodedata, urllib.request, zipfile, io
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -96,6 +96,9 @@ def load_reference():
     return reference
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--apply", action="store_true", help="copy reviewed repair-preview packs into the working tree")
+    args = parser.parse_args()
     OUT_DIR.mkdir(exist_ok=True)
     reference = load_reference()
     if len(reference) != 66:
@@ -155,12 +158,14 @@ def main():
                     else:
                         corrected["footnotes"] = []
                         totals["raw_matches_reference"] += 1
+                    corrected["footnotesReviewed"] = True
                     if heading_prefix:
                         totals["recognized_kjv_headings"] += 1
                 else:
                     unresolved.append(f"{book_name} {chapter}:{verse}")
                     totals["unresolved_raw_text"] += 1
                     corrected["footnotes"] = row.get("footnotes", [])
+                    corrected["footnotesReviewed"] = False
 
                 if current_tokens != ref_tokens:
                     totals["current_cleaner_mismatches"] += 1
@@ -237,6 +242,13 @@ def main():
     print("\n".join(lines[:25]))
     print(f"Full discrepancy report: {OUT_DIR / 'kjv-audit.md'}")
     print(f"Repair preview packs: {repair_root}")
+    if args.apply:
+        PACK_DIR.mkdir(parents=True, exist_ok=True)
+        copied = 0
+        for pack in repair_root.glob("*.json.gz"):
+            shutil.copy2(pack, PACK_DIR / pack.name)
+            copied += 1
+        print(f"Applied {copied} reviewed KJV book packs to {PACK_DIR}")
     return 0
 
 if __name__ == "__main__":
