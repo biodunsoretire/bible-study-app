@@ -147,6 +147,7 @@ def load_reference():
     return reference
 
 MANUAL_WORD_CORRECTIONS = {
+    ("GEN", "25", 4): [("Abida", "Abidah")],
     ("ACT", "3", 7): [("ancle", "ankle")],
     ("1CO", "4", 15): [("instructors", "instructers")],
     ("1PE", "3", 6): [("Sarah", "Sara")]
@@ -155,7 +156,6 @@ MANUAL_WORD_CORRECTIONS = {
 # spot verification; compare against the verified KJV spelling, not eBible's
 # alternate spellings.
 REFERENCE_TEXT_OVERRIDES = {
-    ("GEN", "25", 4): [("Abidah", "Abida")],
     ("ROM", "4", 19): [("Sara’s", "Sarah's")],
     ("ROM", "9", 9): [("Sara", "Sarah")]
 }
