@@ -1726,6 +1726,46 @@ button:hover, select:hover {
   button, select, input, textarea { transition:none !important; }
 }
 </style>
+
+<style id="dw365-reader-layout-corrections">
+/* Reader layout corrections — preserve all playback handlers and native audio bridge. */
+#versionSelect { width: min(46vw, 290px) !important; max-width: 290px !important; margin-left: 0 !important; }
+header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
+.reader-nav-layout { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.35fr); gap:8px; align-items:stretch; margin:6px 0 10px; }
+.reader-nav-layout .reader-sticky-hud { display:flex; align-items:center; margin:0; min-width:0; }
+.reader-nav-layout .reader-hud-controls { width:100%; min-width:0; }
+.reader-nav-layout #navigatorModeSelect { width:100%; max-width:none; min-width:0; }
+.reader-nav-layout #navMode-dropdown { min-width:0; }
+.reader-nav-layout .reader-nav-selects { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto; gap:5px; }
+.reader-nav-layout #readBook { grid-column:1 / -1; }
+.reader-nav-layout #readChap, .reader-nav-layout #readVerseFrom { min-width:0; width:100%; }
+.reader-search-row { align-items:stretch; gap:6px; }
+.reader-search-row #searchInput { flex:1 1 0; min-width:0; }
+.reader-search-row #searchScope { flex:0 1 108px; min-width:0 !important; max-width:108px !important; }
+.reader-search-row #compareToggleBtn { flex:0 0 auto; min-width:76px; }
+.reader-action-group #highlightSwatchesWrap { flex:1 1 auto; min-width:0; }
+.reader-action-group #highlightRangeEnd { min-width:100px; max-width:132px; }
+.tts-controls { flex:1 1 auto; justify-content:flex-end; }
+.tts-controls #ttsRate-reader { flex:0 1 82px; max-width:88px; min-width:70px; }
+.tts-controls #readerPlayMode { flex:0 1 116px; max-width:120px; min-width:98px; }
+.tts-controls > button { flex:0 0 auto; }
+.fs-mini-hud { display:flex; align-items:center; }
+.fs-mini-left { flex:1 1 auto; }
+.fs-mini-right { margin-left:auto; justify-content:flex-end; }
+.fs-mini-hud .fs-translation-mini { background:transparent !important; border-color:transparent !important; box-shadow:none !important; }
+@media(max-width:420px) {
+ .reader-nav-layout { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:6px; }
+ .reader-nav-layout #navigatorModeSelect { font-size:.68rem; padding-left:5px; padding-right:16px; }
+ .reader-search-row #searchScope { display:none; }
+ .reader-search-row #compareToggleBtn { min-width:66px; padding-left:7px; padding-right:7px; }
+ .reader-action-group #highlightRangeEnd { min-width:96px; }
+ .tts-controls { justify-content:space-between; }
+ .tts-controls #readerPlayMode { flex:1 1 104px; }
+}
+.card.is-fullscreen .fs-mini-hud { justify-content:space-between; }
+.card.is-fullscreen .fs-mini-right { margin-left:auto; }
+</style>
+
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -2018,28 +2058,22 @@ button:hover, select:hover {
       </div>
     </div>
 
-    <div class="reader-sticky-hud">
-      <span class="reader-active-chap" id="readerActiveChapterBadge">John 1</span>
-      <div class="reader-hud-controls">
-        <select id="navigatorModeSelect" class="hud-sel" onchange="onNavigatorModeChange(this.value)" title="Choose Navigator">
-          <option value="dropdown">Nav: Dropdown</option>
-          <option value="wheeler">Nav: Wheeler</option>
-          <option value="type">Nav: Type Text</option>
-          <option value="voice">Nav: Voice Typing</option>
-        </select>
-        <button class="sm secondary" onclick="stepReadChap(-1)" title="Previous Chapter">‹</button>
-        <button class="sm secondary" onclick="stepReadChap(1)" title="Next Chapter">›</button>
+    <div class="reader-nav-layout">
+      <div class="reader-sticky-hud">
+        <div class="reader-hud-controls">
+          <select id="navigatorModeSelect" class="hud-sel" onchange="onNavigatorModeChange(this.value)" title="Choose Navigator">
+            <option value="dropdown">Navigator: Dropdown</option>
+            <option value="wheeler">Navigator: Wheeler</option>
+            <option value="type">Navigator: Type Text</option>
+            <option value="voice">Navigator: Voice Typing</option>
+          </select>
+        </div>
       </div>
-    </div>
-
-    <div id="navMode-dropdown">
-      <div class="reader-nav-selects" style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,.82fr);gap:5px;margin-bottom:8px;">
-        <select id="readBook" class="reader-book-select" onchange="updateReadChapters(null,true)" aria-label="Book"></select>
-        <select id="readChap" class="reader-chapter-select" onchange="loadReadChapter(null,true)" aria-label="Chapter"></select>
-        <div class="reader-verse-stepper" style="display:grid;grid-template-columns:22px minmax(0,1fr) 22px;gap:2px;min-width:0;">
-          <button type="button" class="sm secondary" style="padding:3px 0;min-width:0;" onclick="stepReadVerse(-1)" aria-label="Previous verse">‹</button>
-          <select id="readVerseFrom" class="reader-verse-select" onchange="chooseReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse" style="min-width:0;width:100%;"></select>
-          <button type="button" class="sm secondary" style="padding:3px 0;min-width:0;" onclick="stepReadVerse(1)" aria-label="Next verse">›</button>
+      <div id="navMode-dropdown">
+        <div class="reader-nav-selects">
+          <select id="readBook" class="reader-book-select" onchange="updateReadChapters(null,true)" aria-label="Book"></select>
+          <select id="readChap" class="reader-chapter-select" onchange="loadReadChapter(null,true)" aria-label="Chapter"></select>
+          <select id="readVerseFrom" class="reader-verse-select" onchange="chooseReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
         </div>
       </div>
     </div>
@@ -2080,7 +2114,7 @@ button:hover, select:hover {
 
     <!-- BIBLE SEARCH BAR PLACED DIRECTLY BELOW NAVIGATOR -->
     <div class="reader-search-box fs-hide-in-fs">
-      <div class="row" style="flex-wrap:wrap;">
+      <div class="row reader-search-row" style="flex-wrap:nowrap;">
         <input type="text" id="searchInput" placeholder="Search Bible word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
         <select id="searchScope" aria-label="Search range" style="width:auto;min-width:112px;max-width:135px;padding:8px 9px;font-size:.78rem;">
           <option value="bible">Entire Bible</option>
