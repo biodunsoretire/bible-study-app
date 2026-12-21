@@ -2095,40 +2095,21 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
           <select id="readVerseFrom" class="reader-verse-select" onchange="chooseReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
         </div>
       </div>
-    </div>
-
-    <div id="navMode-wheeler" style="display:none;">
-      <div class="wheeler-grid">
-        <div class="wheel-box">
-          <div class="wheel-label">Book</div>
-          <div id="wheelBookScroll" class="wheel-scroll" onscroll="onWheelScroll('book')"></div>
-        </div>
-        <div class="wheel-box">
-          <div class="wheel-label">Chapter</div>
-          <div id="wheelChapScroll" class="wheel-scroll" onscroll="onWheelScroll('chap')"></div>
-        </div>
-        <div class="wheel-box">
-          <div class="wheel-label">Verse</div>
-          <div id="wheelVerseScroll" class="wheel-scroll" onscroll="onWheelScroll('verse')"></div>
-        </div>
-      </div>
-    </div>
-
       <div id="navMode-type" class="nav-mode-panel" style="display:none;">
-      <div class="nav-mode-mainline">
-        <input type="text" id="typePassageInput" placeholder="Type e.g. John 3:16 or Psalm 23" onkeydown="if(event.key==='Enter')goTypedPassage()">
-        <button class="sm" onclick="goTypedPassage()">Go</button>
-      </div>
-      <div class="nav-mode-help">Enter a Bible reference, e.g. John 3:16 or Psalm 23.</div>
+        <div class="nav-mode-mainline">
+          <input type="text" id="typePassageInput" placeholder="Type e.g. John 3:16 or Psalm 23" onkeydown="if(event.key==='Enter')goTypedPassage()">
+          <button class="sm" onclick="goTypedPassage()">Go</button>
+        </div>
+        <div class="nav-mode-help">Enter a Bible reference, e.g. John 3:16 or Psalm 23.</div>
       </div>
       <div id="navMode-voice" class="nav-mode-panel" style="display:none;">
-      <div class="nav-mode-mainline">
-        <button class="sm" onclick="startVoicePassageInput()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-          Speak Passage
-        </button>
+        <div class="nav-mode-mainline">
+          <button class="sm" onclick="startVoicePassageInput()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            Speak Passage
+          </button>
         </div>
-      <div id="voiceNavStatus" class="nav-mode-help">Say e.g. “John chapter 3” or “Romans 8”.</div>
+        <div id="voiceNavStatus" class="nav-mode-help">Say e.g. “John chapter 3” or “Romans 8”.</div>
       </div>
     </div>
 
