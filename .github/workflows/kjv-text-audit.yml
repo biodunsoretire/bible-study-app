@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   audit:
@@ -27,7 +27,16 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compare every KJV and KJV Lite verse
-        run: python scripts/audit_kjv.py
+        run: python scripts/audit_kjv.py --apply
+      - name: Commit final KJV text corrections
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offline-library/bible/KJV/
+          if ! git diff --cached --quiet; then
+            git commit -m "Correct remaining verified KJV spelling"
+            git push origin HEAD:fix/section-navigation-greek-kjv-audit
+          fi
       - name: Upload complete discrepancy report
         uses: actions/upload-artifact@v4
         with:
