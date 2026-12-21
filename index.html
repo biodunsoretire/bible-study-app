@@ -4059,7 +4059,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
         label: item.label || `Verse ${item.verse}`
       }));
       // Continuous Reader mode preloads up to twenty chapters in total
-      // (the remainder of the current chapter plus up to nine following
+      // (the remainder of the current chapter plus up to nineteen following
       // chapters) before handing playback to Android. The foreground service
       // can then continue through that buffered material after the TWA closes.
       if (context==="reader" && readerContinuousActive && !apiBibleTtsVersion) {
