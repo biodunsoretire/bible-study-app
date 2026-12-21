@@ -8319,3 +8319,49 @@ select.font-sel,select.ver {
 }
 
 </style>
+
+
+<style id="dw365-menu-label-consistency-and-reader-divider">
+/* Keep menu-control labels visually consistent across sections and screen sizes. */
+:root { --dw365-menu-label-size: .74rem; }
+:is(
+  .sec-head-actions button,
+  .study-nav-row > button,
+  .study-nav-row .study-commentary-trigger,
+  .reader-action-group > button,
+  .reader-action-group select,
+  .tts-controls > button,
+  .tts-controls select,
+  .action-strip button,
+  .action-strip select,
+  .memory-control-row button,
+  .reader-hud-controls button,
+  .reader-hud-controls select,
+  .tools-nav .tool-tab,
+  #view-tools .tool-tab,
+  #view-memory .mem-ex-tab,
+  #view-study1 .study-commentary-options button,
+  #view-plan5 #planPills .chap-pill,
+  #view-reader .reader-search-box button
+) {
+  font-size:var(--dw365-menu-label-size)!important;
+}
+
+/* A deliberate visual break between Highlight/Copy and Search/Compare. */
+#view-reader .action-strip.reader-actions {
+  margin-bottom:14px!important;
+  padding-bottom:10px!important;
+  border-bottom:1px solid var(--card-border-accent)!important;
+  border-radius:12px 12px 0 0!important;
+}
+#view-reader .reader-search-box {
+  margin-top:14px!important;
+  padding-top:10px!important;
+  border-top:1px solid var(--card-border-accent)!important;
+  border-radius:0 0 13px 13px!important;
+}
+@media(max-width:480px) {
+  #view-reader .action-strip.reader-actions { margin-bottom:12px!important; }
+  #view-reader .reader-search-box { margin-top:12px!important; }
+}
+</style>
