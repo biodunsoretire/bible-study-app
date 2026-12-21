@@ -2169,7 +2169,7 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
     <div class="reader-reading-window" id="readerReadingWindow">
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
-    <div class="reader-greek-library">
+    <div class="reader-greek-library" id="readerGreekLibrary" style="display:none;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <div><strong style="color:var(--gold-glow);">Expanded Septuagint Library</strong><div class="sub">Additional ancient Greek books and textual additions from the Swete edition.</div></div>
         
@@ -5527,12 +5527,13 @@ async function onVersionChange(nextVer = null) {
   // Proverbs has 29 chapters, so clamp a prior 30/31 selection safely.
   const readerBookSelect=document.getElementById("readBook");
   const activeReaderBooks=getActiveReaderBooks();
-  if(!activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
-    const previousReaderBook=readerBookSelect.value;
-    readerBookSelect.innerHTML=buildReaderBookOptions();
-    readerBookSelect.value=activeReaderBooks.some(row=>row[1]===previousReaderBook)?previousReaderBook:activeReaderBooks[0][1];
-    if(readerBookSelect.value!==previousReaderBook) selectedReaderVerse=1;
-  }
+  const previousReaderBook=readerBookSelect.value;
+  readerBookSelect.innerHTML=buildReaderBookOptions();
+  readerBookSelect.value=activeReaderBooks.some(row=>row[1]===previousReaderBook)?previousReaderBook:activeReaderBooks[0][1];
+  document.getElementById("readScripture").style.display="";
+  document.getElementById("readerGreekLibrary").style.display="none";
+  document.getElementById("lxxExtendedReader").style.display="none";
+  if(readerBookSelect.value!==previousReaderBook) selectedReaderVerse=1;
   const readerBook=readerBookSelect.value;
   const readerChapterCount=getBookMeta(readerBook)[2];
   const readerChapter=Math.max(1,Math.min(readerChapterCount,Number(document.getElementById("readChap").value)||1));
@@ -6035,6 +6036,7 @@ function onReaderBookSelectChange(value) {
   lastRegularReaderBook = value;
   document.getElementById("readScripture").style.display = "";
   document.getElementById("lxxExtendedReader").style.display = "none";
+  document.getElementById("readerGreekLibrary").style.display = "none";
   updateReadChapters(null,true);
 }
 function openLxxExtendedLibrary() {
@@ -6043,6 +6045,7 @@ function openLxxExtendedLibrary() {
   if (reader.value !== "__DW365_GREEK_LIBRARY__") lastRegularReaderBook = reader.value;
   reader.value = "__DW365_GREEK_LIBRARY__";
   document.getElementById("readScripture").style.display = "none";
+  document.getElementById("readerGreekLibrary").style.display = "block";
   const panel = document.getElementById("lxxExtendedReader");
   panel.style.display = "block";
   if (!document.getElementById("lxxExtScripture").dataset.loaded) loadLxxExtendedChapter();
