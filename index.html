@@ -3120,8 +3120,10 @@ function setupSectionSwipeNavigation() {
 function ensureFullscreenTranslationSelectors() {
   const main=document.getElementById("versionSelect");
   if(!main) return;
-  document.querySelectorAll(".fs-mini-hud .fs-mini-left").forEach(left=>{
-    let sel=left.querySelector("select[data-ver-abbr]");
+  document.querySelectorAll(".fs-mini-hud").forEach(hud=>{
+    const left=hud.querySelector(".fs-mini-left");
+    if(!left) return;
+    let sel=hud.querySelector("select[data-ver-abbr]");
     if(!sel){
       sel=document.createElement("select");
       sel.className="fs-mini-nav fs-translation-mini";
@@ -3129,8 +3131,10 @@ function ensureFullscreenTranslationSelectors() {
       sel.setAttribute("aria-label","Bible Translation");
       sel.title="Bible Translation";
       sel.addEventListener("change",()=>onVersionChange(sel.value));
-      left.appendChild(sel);
     }
+    // Keep translation outside the navigation row so every Full View has
+    // one compact control row and a separate floating translation chooser.
+    if(sel.parentElement!==hud) hud.appendChild(sel);
     const current=main.value;
     if(sel.innerHTML!==main.innerHTML) sel.innerHTML=main.innerHTML;
     sel.value=current;
@@ -8363,5 +8367,128 @@ select.font-sel,select.ver {
 @media(max-width:480px) {
   #view-reader .action-strip.reader-actions { margin-bottom:12px!important; }
   #view-reader .reader-search-box { margin-top:12px!important; }
+}
+</style>
+
+
+<style id="dw365-full-view-single-row-refinement">
+/* Full View: one uninterrupted top control row; translation floats just below it. */
+.card.is-fullscreen .fs-mini-hud {
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:34px!important;
+  align-items:center!important;
+  gap:0 7px!important;
+  min-height:36px!important;
+  height:36px!important;
+  margin:0 0 34px!important;
+  padding:2px 5px!important;
+  overflow:visible!important;
+  border-radius:0 0 10px 10px!important;
+}
+.card.is-fullscreen .fs-mini-left {
+  grid-column:1!important;
+  grid-row:1!important;
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:4px!important;
+  min-width:0!important;
+  width:100%!important;
+  overflow:hidden!important;
+}
+.card.is-fullscreen .fs-mini-left > select,
+.card.is-fullscreen .fs-mini-left > input,
+.card.is-fullscreen .fs-mini-left > button {
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:29px!important;
+  min-height:29px!important;
+  padding:3px 5px!important;
+  font-size:.67rem!important;
+}
+.card.is-fullscreen #fsReadBook {
+  flex:1 1 96px!important;
+  width:1px!important;
+  max-width:none!important;
+}
+.card.is-fullscreen #fsReadChap { flex:0 0 53px!important;width:53px!important; }
+.card.is-fullscreen #fsReadVerse { flex:0 0 49px!important;width:49px!important; }
+.card.is-fullscreen .fs-mini-right {
+  grid-column:2!important;
+  grid-row:1!important;
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:3px!important;
+  min-width:0!important;
+  margin:0!important;
+}
+.card.is-fullscreen .fs-mini-right > button {
+  flex:0 0 auto!important;
+  height:29px!important;
+  min-height:29px!important;
+  max-height:29px!important;
+  padding:3px 6px!important;
+  white-space:nowrap!important;
+}
+.card.is-fullscreen .fs-mini-right .fs-mini-ico-btn {
+  width:28px!important;
+  min-width:28px!important;
+  padding:3px!important;
+}
+.card.is-fullscreen .fs-mini-right .fs-exit-mini {
+  min-width:48px!important;
+  font-size:.65rem!important;
+}
+.card.is-fullscreen .fs-mini-hud > .fs-translation-mini {
+  position:absolute!important;
+  top:calc(100% + 1px)!important;
+  left:7px!important;
+  z-index:20!important;
+  display:block!important;
+  width:auto!important;
+  min-width:88px!important;
+  max-width:min(58vw,220px)!important;
+  height:25px!important;
+  min-height:25px!important;
+  padding:1px 17px 1px 4px!important;
+  border:0!important;
+  border-radius:0 0 8px 8px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--gold-glow)!important;
+  font-size:.66rem!important;
+  font-weight:750!important;
+}
+.card.is-fullscreen .fs-mini-hud > .fs-translation-mini:focus {
+  outline:1px solid var(--card-border-accent)!important;
+  background:var(--surface-bg)!important;
+}
+.card.is-fullscreen #fsPlanJumpSelect,
+.card.is-fullscreen #fsMemWeekSelect,
+.card.is-fullscreen #fsStudyDaySelect {
+  flex:1 1 auto!important;
+  width:1px!important;
+  max-width:none!important;
+}
+.card.is-fullscreen #fsToolSelect { flex:0 1 68px!important; }
+.card.is-fullscreen #fsToolBook { flex:1 1 78px!important; }
+.card.is-fullscreen #fsToolChap { flex:0 1 55px!important; }
+@media(max-width:420px) {
+  .card.is-fullscreen .fs-mini-hud { gap:0 4px!important;padding-left:3px!important;padding-right:3px!important; }
+  .card.is-fullscreen .fs-mini-left { gap:3px!important; }
+  .card.is-fullscreen #fsReadBook { flex-basis:76px!important; }
+  .card.is-fullscreen #fsReadChap { flex-basis:47px!important;width:47px!important; }
+  .card.is-fullscreen #fsReadVerse { flex-basis:43px!important;width:43px!important; }
+  .card.is-fullscreen .fs-mini-right { gap:2px!important; }
+  .card.is-fullscreen .fs-mini-right .fs-mini-ico-btn { width:25px!important;min-width:25px!important;height:27px!important; }
+  .card.is-fullscreen .fs-mini-right .fs-exit-mini { min-width:43px!important;padding:2px 4px!important;font-size:.61rem!important; }
+  .card.is-fullscreen #fsToolSelect { flex-basis:58px!important; }
+  .card.is-fullscreen #fsToolChap { flex-basis:48px!important; }
 }
 </style>
