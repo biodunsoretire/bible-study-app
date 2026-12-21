@@ -1766,6 +1766,24 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
 .card.is-fullscreen .fs-mini-right { margin-left:auto; }
 </style>
 
+
+<style id="dw365-reader-layout-corrections">
+.fs-mini-left { display:grid !important; grid-template-columns:minmax(0,1fr) 72px 66px; grid-template-rows:auto auto; align-items:center; gap:4px; }
+.fs-mini-left #fsReadBook { grid-column:1; grid-row:1; }
+.fs-mini-left #fsReadChap { grid-column:2; grid-row:1; }
+.fs-mini-left #fsReadVerse { grid-column:3; grid-row:1; }
+.fs-mini-left .fs-translation-mini { grid-column:1 / -1; grid-row:2; justify-self:start; width:min(52vw,230px) !important; max-width:230px !important; background:transparent !important; border-color:transparent !important; box-shadow:none !important; }
+.fs-mini-right { margin-left:auto; justify-content:flex-end; }
+.fs-mini-right .fs-mini-ico-btn { width:30px; height:30px; }
+.reader-nav-layout .reader-sticky-hud { justify-content:flex-start; }
+@media(max-width:420px) {
+ .fs-mini-left { grid-template-columns:minmax(0,1fr) 58px 52px; }
+ .fs-mini-left #fsReadChap { flex-basis:58px; width:58px; max-width:58px; }
+ .fs-mini-left #fsReadVerse { flex-basis:52px; width:52px; max-width:52px; }
+ .fs-mini-right { gap:3px; }
+ .fs-mini-right .fs-mini-ico-btn { width:27px; height:27px; }
+}
+</style>
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -2039,6 +2057,7 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
         <button class="fs-mini-ico-btn" onclick="playReaderFullChapterAudio()" title="Play Chapter Audio" aria-label="Play">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </button>
+        <button class="fs-mini-ico-btn secondary" onclick="pauseResumeTts()" title="Pause / Resume Audio" aria-label="Pause">Ⅱ</button>
         <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Audio" aria-label="Stop">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
