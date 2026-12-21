@@ -4599,7 +4599,7 @@ async function loadBundledBibleChapter(ver, usfm, chapNum) {
     return {
       verse:Number(v.verse), text,
       html:ver === "HEB" ? `<span dir="rtl" lang="he">${html}</span>` : html,
-      paragraphStart:!!v.paragraphStart, sectionHeading:String(v.sectionHeading || ""), headingSource:String(v.headingSource || ""),
+      paragraphStart:!!v.paragraphStart, sectionHeading:String(v.sectionHeading || "").replace(/\s+([,.;:!?])/g, "$1").replace(/\s+—\s+/g, " — ").trim(), headingSource:String(v.headingSource || ""),
       footnotes:Array.isArray(v.footnotes) ? v.footnotes : [], footnotesReviewed
     };
   });
