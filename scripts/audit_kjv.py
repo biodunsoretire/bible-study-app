@@ -146,7 +146,9 @@ def main():
                 totals["reference_verses"] += 1
 
                 corrected = dict(row)
-                if raw_tokens[scripture_offset:scripture_offset + len(ref_tokens)] == ref_tokens:
+                if row.get("footnotesReviewed") is True:
+                    totals["already_repaired_verses"] += 1
+                elif raw_tokens[scripture_offset:scripture_offset + len(ref_tokens)] == ref_tokens:
                     totals["repairable_prefix_matches"] += 1
                     if len(raw_tokens) > scripture_offset + len(ref_tokens):
                         cut_plain_index = raw_spans[scripture_offset + len(ref_tokens)].start()
