@@ -196,6 +196,12 @@ def main():
                     raw_app = re.sub(r"\b" + re.escape(old_word) + r"\b", new_word, raw_app, flags=re.I)
                     if raw_app != str(row.get("text", "")):
                         totals["manual_reference_corrections"] += 1
+                # Esther 10:4-13 and chapters 11-16 are Greek Esther additions,
+                # not part of the standard 66-book KJV. Exclude them from KJV/KJV Lite.
+                chapter_number = int(chapter)
+                if book_code == "EST" and (chapter_number > 10 or (chapter_number == 10 and verse >= 4)):
+                    totals["removed_esther_apocrypha_verses"] += 1
+                    continue
                 if ref_entry is None:
                     missing_reference.append(f"{book_code} {chapter}:{verse}")
                     repaired_rows.append(row)
@@ -304,7 +310,8 @@ def main():
                     })
                 repaired_rows.append(corrected)
 
-            repaired_pack[str(chapter)] = repaired_rows
+            if repaired_rows:
+                repaired_pack[str(chapter)] = repaired_rows
 
         with gzip.open(repair_root / f"{book_code}.json.gz", "wt", encoding="utf-8") as handle:
             json.dump(repaired_pack, handle, ensure_ascii=False, separators=(",", ":"))
@@ -363,9 +370,15 @@ def main():
         PACK_DIR.mkdir(parents=True, exist_ok=True)
         copied = 0
         for pack in repair_root.glob("*.json.gz"):
-            shutil.copy2(pack, PACK_DIR / pack.name)
-            copied += 1
-        print(f"Applied {copied} reviewed KJV book packs to {PACK_DIR}")
+            target = PACK_DIR / pack.name
+            preview_data = json.loads(gzip.decompress(pack.read_bytes()).decode("utf-8"))
+            current_data = None
+            if target.exists():
+                current_data = json.loads(gzip.decompress(target.read_bytes()).decode("utf-8"))
+            if current_data != preview_data:
+                shutil.copy2(pack, target)
+                copied += 1
+        print(f"Applied {copied} changed KJV book packs to {PACK_DIR}")
     return 0
 
 if __name__ == "__main__":
