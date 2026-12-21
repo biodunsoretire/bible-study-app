@@ -1,4 +1,5 @@
 name: KJV and KJV Lite full-text audit
+# Run the independent 1769 comparison whenever the audit script is refined.
 
 on:
   push:
