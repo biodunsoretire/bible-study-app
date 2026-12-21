@@ -139,7 +139,7 @@ def main():
                 raw_tokens, raw_spans, raw_offsets = token_spans(raw_app)
                 heading_prefix = heading_tokens if heading_tokens and raw_tokens[:len(heading_tokens)] == heading_tokens else []
                 scripture_offset = len(heading_prefix)
-                current_cleaned = app_footnote_cleaner(raw_app)
+                current_cleaned = decode_markup(raw_app) if row.get("footnotesReviewed") is True else app_footnote_cleaner(raw_app)
                 current_tokens = words(current_cleaned)
                 if heading_prefix and current_tokens[:len(heading_prefix)] == heading_prefix:
                     current_tokens = current_tokens[len(heading_prefix):]
