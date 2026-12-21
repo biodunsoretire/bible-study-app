@@ -5216,7 +5216,7 @@ async function isOfflineResourceComplete(id) {
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
   const scopedChapterTotals={WEY:260,LXX:927,IBO:1189,LSG:1189,OST:1189,BLI:1189,HAU:1189,HEB:929,GRK:260,LAT:1189};
-  if (scopedChapterTotals[id]) return countPrefix(`ch_v14_${id}_`) >= scopedChapterTotals[id];
+  if (scopedChapterTotals[id]) return countPrefix(`ch_v15_${id}_`) >= scopedChapterTotals[id];
   if (id === "LXXEXT") return countPrefix("ch_lxxext_") >= LXX_EXTENDED_TOTAL_CHAPTERS;
   if (id === "YOR") {
     const yorChapters = new Set(keys.map(key => {
