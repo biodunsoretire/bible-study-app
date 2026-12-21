@@ -4581,7 +4581,13 @@ function formatVerseHtml(rawHtml, bookId, ver, storedFootnotes=[], footnotesRevi
 }
 async function loadBundledGzipJson(path) {
   try {
-    const response = await fetch(`./offline-library/${path}.json.gz`);
+    const legacyUrl = `./offline-library/${path}.json.gz`;
+    const isKJVPack = path.startsWith("bible/KJV/");
+    // Use a new cache key for corrected KJV packs without clearing users' other offline downloads.
+    const url = isKJVPack ? legacyUrl + "?v=kjv-footnotes-2026-12-21" : legacyUrl;
+    let response = await fetch(url);
+    // If the user is offline before the updated KJV pack has been cached, fall back to the old cached copy.
+    if ((!response.ok) && isKJVPack) response = await fetch(legacyUrl);
     if (!response.ok || typeof DecompressionStream === "undefined") return null;
     return await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
   } catch (e) { return null; }
