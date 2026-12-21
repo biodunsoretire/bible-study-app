@@ -4041,7 +4041,9 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
       return;
     }
   }
+  const continuousReaderRequested = context === "reader" && readerContinuousActive;
   stopTts(true);
+  if (context === "reader") readerContinuousActive = continuousReaderRequested;
   if (apiBibleTtsVersion) { readerContinuousActive = false; repeat = false; }
   const session=++ttsSessionId;
   ttsActiveContext=context; ttsQueue=itemsList; ttsIndex=0; ttsIsPaused=false; ttsRepeatActive=!!repeat;
