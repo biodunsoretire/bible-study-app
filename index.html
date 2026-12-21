@@ -3769,6 +3769,11 @@ let dw365NativePort = null;
 let dw365NativeTtsReady = false;
 let dw365NativeTtsActive = false;
 let dw365NativeBridgeStatus = "Waiting for Android audio connection";
+let readerNativeRefillCursor = null;
+let readerNativeRefillVersion = "KJV";
+let readerNativeRefillBusy = false;
+let readerNativeRefillHasYorubaVoice = false;
+let readerNativeRefillSession = 0;
 window.addEventListener("message", function(event) {
   // Chrome's TWA postMessage contract delivers the native MessagePort in
   // event.ports[0]. The first event's data is not a reliable discriminator:
@@ -3801,6 +3806,7 @@ window.addEventListener("message", function(event) {
       return;
     }
     if (data && data.type === "DW365_TTS_STATE") {
+      if (data.needMore) replenishNativeReaderQueue();
       dw365NativeTtsActive = !!data.active;
       ttsIsPaused = !!data.paused;
       if (data.active && !ttsActiveContext) {
@@ -3830,7 +3836,54 @@ function sendDw365NativeTts(message) {
   }
 }
 
-function syncDw365WidgetData() {
+
+async function replenishNativeReaderQueue() {
+  if (readerNativeRefillBusy || !readerNativeRefillCursor ||
+      readerNativeRefillSession !== ttsSessionId || !readerContinuousActive ||
+      !dw365NativeTtsReady) return;
+  readerNativeRefillBusy = true;
+  const ver = readerNativeRefillVersion;
+  const appended = [];
+  const activeBooks = getActiveReaderBooks();
+  let bookIndex = readerNativeRefillCursor.bookIndex;
+  let bookName = readerNativeRefillCursor.bookName;
+  let chapter = readerNativeRefillCursor.chapter;
+  try {
+    for (let count = 0; count < 5; count++) {
+      chapter++;
+      if (chapter > activeBooks[bookIndex]?.[2]) {
+        bookIndex++;
+        if (bookIndex >= activeBooks.length) break;
+        bookName = activeBooks[bookIndex][1];
+        chapter = 1;
+      }
+      const verses = await fetchChapter(bookName, chapter, ver);
+      if (readerNativeRefillSession !== ttsSessionId || !readerContinuousActive) return;
+      if (!verses?.length) break;
+      verses.forEach(item => appended.push({
+        text: ((ver === "YOR" || ver === "OYCB") && !readerNativeRefillHasYorubaVoice)
+          ? normalizeYorubaForTts(item.text) : item.text,
+        label: `${bookName} ${chapter}:${item.verse}`
+      }));
+      readerNativeRefillCursor = { bookIndex, bookName, chapter };
+    }
+    if (appended.length) {
+      if (!sendDw365NativeTts({ type: "DW365_TTS_APPEND", queue: appended })) {
+        throw new Error("Android audio bridge is unavailable");
+      }
+      setTtsStatus("reader", "Next chapters added to background audio");
+    } else {
+      sendDw365NativeTts({ type: "DW365_TTS_REFILL_FAILED" });
+      setTtsStatus("reader", "Could not load more chapters; buffered audio will finish");
+    }
+  } catch (error) {
+    sendDw365NativeTts({ type: "DW365_TTS_REFILL_FAILED" });
+    setTtsStatus("reader", "Could not replenish audio; buffered chapters will finish");
+  } finally {
+    readerNativeRefillBusy = false;
+  }
+}
+\nfunction syncDw365WidgetData() {
   if (!dw365NativeTtsReady || !dw365NativePort) return false;
   const planRefs = getTodaysFiveChapters(planDay).map(item => `${item.name} ${item.c}`).join("  ·  ");
   const study = DEEP_STUDY_365[Math.max(0, Math.min(364, studyDay - 1))];
@@ -4012,6 +4065,13 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
         let bookIndex=BOOKS.findIndex(book=>book[1]===bookEl?.value);
         let bookName=bookEl?.value || "";
         let chapter=Number(chapEl?.value || 1);
+        readerNativeRefillVersion = ver;
+        readerNativeRefillSession = session;
+        readerNativeRefillBusy = false;
+        readerNativeRefillCursor = { bookIndex, bookName, chapter };
+        const selectedVoiceForRefill = pickBestAndroidVoice(ver);
+        readerNativeRefillHasYorubaVoice = !!(selectedVoiceForRefill && selectedVoiceForRefill.lang &&
+          selectedVoiceForRefill.lang.toLowerCase().startsWith("yo"));
         setTtsStatus(context,"Preparing background continuous reading…");
         for (let ahead=0; ahead<9 && bookIndex>=0; ahead++) {
           chapter++;
@@ -4029,6 +4089,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
               text: ((ver==="YOR" || ver==="OYCB") && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text,
               label: `${bookName} ${chapter}:${item.verse}`
             }));
+            readerNativeRefillCursor = { bookIndex, bookName, chapter };
           } catch (e) { break; }
         }
       }
