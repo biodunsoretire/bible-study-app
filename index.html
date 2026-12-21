@@ -2083,7 +2083,6 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
           <label class="navigator-mode-label" for="navigatorModeSelect">Navigator</label>
           <select id="navigatorModeSelect" class="hud-sel" onchange="onNavigatorModeChange(this.value)" title="Choose Navigator" aria-label="Navigator type">
             <option value="dropdown">Dropdown</option>
-            <option value="wheeler">Wheeler</option>
             <option value="type">Type Text</option>
             <option value="voice">Voice Typing</option>
           </select>
@@ -2115,20 +2114,21 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
       </div>
     </div>
 
-    <div id="navMode-type" style="display:none;">
-      <div class="row" style="margin-bottom:8px;">
+      <div id="navMode-type" class="nav-mode-panel" style="display:none;">
+      <div class="nav-mode-mainline">
         <input type="text" id="typePassageInput" placeholder="Type e.g. John 3:16 or Psalm 23" onkeydown="if(event.key==='Enter')goTypedPassage()">
         <button class="sm" onclick="goTypedPassage()">Go</button>
       </div>
-    </div>
-
-    <div id="navMode-voice" style="display:none;">
-      <div class="row" style="margin-bottom:8px;">
+      <div class="nav-mode-help">Enter a Bible reference, e.g. John 3:16 or Psalm 23.</div>
+      </div>
+      <div id="navMode-voice" class="nav-mode-panel" style="display:none;">
+      <div class="nav-mode-mainline">
         <button class="sm" onclick="startVoicePassageInput()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
           Speak Passage
         </button>
-        <span id="voiceNavStatus" style="font-size:0.75rem;color:var(--text-muted);flex:1;">Say e.g. "John chapter 3" or "Romans 8"</span>
+        </div>
+      <div id="voiceNavStatus" class="nav-mode-help">Say e.g. “John chapter 3” or “Romans 8”.</div>
       </div>
     </div>
 
@@ -8109,6 +8109,28 @@ select.font-sel,select.ver {
   #view-reader .reader-search-row { gap:5px; }
   #view-reader .reader-search-row button { min-width:57px; padding-left:7px !important; padding-right:7px !important; font-size:.68rem; }
   #view-reader .reader-search-row #compareToggleBtn { min-width:70px; }
+}
+</style>
+
+
+<style id="dw365-navigator-two-line-refinement">
+/* Dropdown remains the standard navigator. Type and voice controls occupy the matching right-hand column. */
+#view-reader .reader-nav-layout { grid-template-columns:minmax(0,.78fr) minmax(0,1.45fr); align-items:stretch; }
+#view-reader .reader-nav-layout > #navMode-dropdown,
+#view-reader .reader-nav-layout > .nav-mode-panel { grid-column:2; grid-row:1; min-width:0; align-self:stretch; }
+#view-reader .reader-nav-layout > .reader-sticky-hud { grid-column:1; grid-row:1; }
+#view-reader .nav-mode-panel { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:5px; }
+#view-reader .nav-mode-mainline { display:flex; align-items:stretch; gap:6px; width:100%; min-width:0; margin:0!important; }
+#view-reader #typePassageInput { flex:1 1 auto; width:1%; min-width:0; }
+#view-reader .nav-mode-mainline button { flex:0 0 auto; min-width:58px; white-space:nowrap; }
+#view-reader .nav-mode-help { display:block; width:100%; min-width:0; padding:0 2px; color:var(--text-muted); font-size:.68rem; line-height:1.25; }
+#view-reader #navMode-voice .nav-mode-mainline button { width:100%; min-height:35px; }
+#view-reader #navMode-voice .nav-mode-help { text-align:left; }
+@media(max-width:420px) {
+ #view-reader .reader-nav-layout { grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); gap:6px; }
+ #view-reader .nav-mode-mainline { gap:5px; }
+ #view-reader .nav-mode-mainline button { min-width:52px; padding-left:7px!important; padding-right:7px!important; }
+ #view-reader .nav-mode-help { font-size:.64rem; }
 }
 </style>
 
