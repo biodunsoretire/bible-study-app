@@ -2692,7 +2692,7 @@ body.reader-workspace-active { overflow:hidden!important; }
         <div class="offline-resource" data-resource-id="HAU"><div class="offline-resource-copy"><span class="offline-resource-name">HAU · Biblica Open Hausa Contemporary Bible</span><span class="offline-resource-note">Complete 66-book Hausa Bible (2020) · CC BY-SA 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('HAU',()=>downloadFullOpenBibleOffline('HAU'))">Download full Bible</button></div>
         <div class="offline-group-title">Original biblical-language texts</div>
         <div class="offline-resource" data-resource-id="LXX"><div class="offline-resource-copy"><span class="offline-resource-name">LXX · Swete Septuagint (Greek Old Testament)</span><span class="offline-resource-note">Ancient Greek Old Testament · 39 books · Swete CC BY-SA 4.0 with a Public Domain Ecclesiastes supplement.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LXX',()=>downloadFullOpenBibleOffline('LXX'))">Download Greek Old Testament</button></div>
-        <div class="offline-resource" data-resource-id="LXXEXT"><div class="offline-resource-copy"><span class="offline-resource-name">LXXEXT · Expanded Greek Septuagint books</span><span class="offline-resource-note">17 additional books and Greek additions · 217 chapters · Swete / First1KGreek transcription · CC BY-SA 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LXXEXT',downloadExtendedSeptuagintOffline)">Download expanded collection</button></div>
+        <div class="offline-resource" data-resource-id="LXXEXT"><div class="offline-resource-copy"><span class="offline-resource-name">LXXEXT · Expanded Greek Septuagint books</span><span class="offline-resource-note">18 additional Greek books, including Esther with Additions A–F · 227 chapters · Swete / First1KGreek transcription · CC BY-SA 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LXXEXT',downloadExtendedSeptuagintOffline)">Download expanded collection</button></div>
         <div class="offline-resource" data-resource-id="HEB"><div class="offline-resource-copy"><span class="offline-resource-name">HEB · Westminster Leningrad Codex</span><span class="offline-resource-note">Hebrew Old Testament · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('HEB',()=>downloadFullOpenBibleOffline('HEB'))">Download Old Testament</button></div>
         <div class="offline-resource" data-resource-id="GRK"><div class="offline-resource-copy"><span class="offline-resource-name">GRK · SBL Greek New Testament</span><span class="offline-resource-note">Ancient Greek New Testament · CC BY 4.0.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('GRK',()=>downloadFullOpenBibleOffline('GRK'))">Download New Testament</button></div>
         <div class="offline-resource" data-resource-id="LAT"><div class="offline-resource-copy"><span class="offline-resource-name">LAT · Clementine Vulgate (1598)</span><span class="offline-resource-note">Latin Bible, 66-book app canon · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('LAT',()=>downloadFullOpenBibleOffline('LAT'))">Download Latin Bible</button></div>
@@ -3219,7 +3219,7 @@ function ensureFullscreenTranslationSelectors() {
 function syncFsMiniHudControls() {
   ensureFullscreenTranslationSelectors();
   syncVersionSelects(getVersion());
-  const rBook = document.getElementById("readBook")?.value || "John";
+  const rBook = isLxxExtendedReaderOpen() ? (lastRegularReaderBook || "Genesis") : (document.getElementById("readBook")?.value || "John");
   const rChap = document.getElementById("readChap")?.value || "1";
   const rVerse = String(selectedReaderVerse || document.getElementById("readVerseFrom")?.value || "1");
   const fsRBook = document.getElementById("fsReadBook");
@@ -6168,7 +6168,8 @@ function buildReaderBookOptions() {
   const ot = active.filter(row => row[0] <= 39);
   const nt = active.filter(row => row[0] >= 40);
   const opts = rows => rows.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  return `<option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · unavailable for this translation"}</option><optgroup label="Old Testament">${opts(ot)}</optgroup><optgroup label="New Testament">${opts(nt)}</optgroup>`;
+  const libraryOption=`<option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · unavailable for this translation"}</option>`;
+  return libraryOption+(ot.length?`<optgroup label="Old Testament">${opts(ot)}</optgroup>`:"")+(nt.length?`<optgroup label="New Testament">${opts(nt)}</optgroup>`:"");
 }
 let lastRegularReaderBook = "Genesis";
 function isLxxExtendedReaderOpen() { return getVersion()==="LXX" && document.getElementById("lxxExtendedReader")?.style.display==="block"; }
