@@ -2080,11 +2080,12 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
     <div class="reader-nav-layout">
       <div class="reader-sticky-hud">
         <div class="reader-hud-controls">
-          <select id="navigatorModeSelect" class="hud-sel" onchange="onNavigatorModeChange(this.value)" title="Choose Navigator">
-            <option value="dropdown">Navigator: Dropdown</option>
-            <option value="wheeler">Navigator: Wheeler</option>
-            <option value="type">Navigator: Type Text</option>
-            <option value="voice">Navigator: Voice Typing</option>
+          <label class="navigator-mode-label" for="navigatorModeSelect">Navigator</label>
+          <select id="navigatorModeSelect" class="hud-sel" onchange="onNavigatorModeChange(this.value)" title="Choose Navigator" aria-label="Navigator type">
+            <option value="dropdown">Dropdown</option>
+            <option value="wheeler">Wheeler</option>
+            <option value="type">Type Text</option>
+            <option value="voice">Voice Typing</option>
           </select>
         </div>
       </div>
@@ -2134,16 +2135,12 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
     <!-- BIBLE SEARCH BAR PLACED DIRECTLY BELOW NAVIGATOR -->
     <div class="reader-search-box fs-hide-in-fs">
       <div class="row reader-search-row" style="flex-wrap:nowrap;">
-        <input type="text" id="searchInput" placeholder="Search Bible word or phrase (e.g. grace, faith, love)" onkeydown="if(event.key==='Enter')searchBible()">
-        <select id="searchScope" aria-label="Search range" style="width:auto;min-width:112px;max-width:135px;padding:8px 9px;font-size:.78rem;">
-          <option value="bible">Entire Bible</option>
-          <option value="book">This book</option>
-          <option value="chapter">This chapter</option>
-        </select>
+        <input type="text" id="searchInput" placeholder="Search Bible word or phrase" onkeydown="if(event.key==='Enter')searchBible()">
         <button onclick="searchBible()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           Search
         </button>
+        <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
       </div>
       <div id="searchResults"></div>
     </div>
@@ -8065,6 +8062,56 @@ select.font-sel,select.ver {
 </style>
 
 </body>
+
+<style id="dw365-reader-heading-navigation-correction">
+/* Correct the Bible & Search hierarchy: no reader toolbar above the section title. */
+#view-reader > .fs-mini-hud { display:none !important; }
+#view-reader.is-fullscreen > .fs-mini-hud { display:flex !important; }
+#view-reader .sec-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#view-reader .sec-head h2 { flex:1 1 auto; min-width:0; margin:0; }
+#view-reader .sec-head-actions { flex:0 0 auto; width:auto; margin-left:auto; justify-content:flex-end !important; }
+#view-reader .sec-head-actions .fs-btn { margin-left:auto; }
+#view-reader .reader-nav-layout { grid-template-columns:minmax(0,.78fr) minmax(0,1.45fr); align-items:stretch; }
+#view-reader .reader-nav-layout .reader-sticky-hud { align-items:stretch; }
+#view-reader .reader-nav-layout .reader-hud-controls {
+  display:grid; grid-template-rows:auto minmax(34px,1fr); align-content:center;
+  align-items:stretch; gap:4px; width:100%; min-width:0;
+}
+#view-reader .navigator-mode-label {
+  display:block; font-size:.7rem; line-height:1.15; font-weight:750;
+  color:var(--text-muted); padding:2px 2px 0;
+}
+#view-reader #navigatorModeSelect { width:100%; min-width:0; max-width:none; }
+#view-reader .reader-nav-layout .reader-nav-selects {
+  grid-template-columns:minmax(0,1fr) minmax(92px,.72fr);
+  grid-template-rows:auto auto; gap:6px;
+}
+#view-reader .reader-nav-layout #readBook { grid-column:1 / -1; }
+#view-reader .reader-nav-layout #readChap { min-width:0; width:100%; }
+#view-reader .reader-nav-layout #readVerseFrom {
+  min-width:92px !important; width:100%; padding-right:20px;
+}
+#view-reader .reader-search-row { display:flex; flex-wrap:nowrap !important; align-items:stretch; gap:7px; }
+#view-reader .reader-search-row #searchInput { flex:1 1 0; width:1%; min-width:0; }
+#view-reader .reader-search-row #searchScope { display:none !important; }
+#view-reader .reader-search-row button { flex:0 0 auto; min-width:62px; white-space:nowrap !important; }
+#view-reader .reader-search-row #compareToggleBtn { min-width:76px; margin-left:auto; }
+#view-reader .reader-action-group #compareToggleBtn { display:none !important; }
+#view-reader .fs-mini-hud { align-items:center; justify-content:space-between; }
+#view-reader .fs-mini-left { min-width:0; flex:1 1 auto; }
+#view-reader .fs-mini-right { flex:0 0 auto; margin-left:auto; justify-content:flex-end; }
+@media(max-width:420px) {
+  #view-reader .reader-nav-layout { grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); gap:6px; }
+  #view-reader .navigator-mode-label { font-size:.66rem; }
+  #view-reader #navigatorModeSelect { font-size:.66rem; padding-left:5px; padding-right:15px; }
+  #view-reader .reader-nav-layout .reader-nav-selects { grid-template-columns:minmax(0,1fr) minmax(88px,.78fr); gap:5px; }
+  #view-reader .reader-nav-layout #readVerseFrom { min-width:88px !important; }
+  #view-reader .reader-search-row { gap:5px; }
+  #view-reader .reader-search-row button { min-width:57px; padding-left:7px !important; padding-right:7px !important; font-size:.68rem; }
+  #view-reader .reader-search-row #compareToggleBtn { min-width:70px; }
+}
+</style>
+
 </html>
 
 <style id="dw365-reader-experience-phase8">
