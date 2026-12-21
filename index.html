@@ -4112,9 +4112,9 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
               books: getActiveReaderBooks().map(book => ({
                 id: book[0], name: book[1], chapters: book[2]
               })),
-              bookIndex: BOOKS.findIndex(book => book[1] === (document.getElementById("readBook")?.value || "")),
-              bookName: document.getElementById("readBook")?.value || "",
-              chapter: Number(document.getElementById("readChap")?.value || 1)
+              bookIndex: readerNativeRefillCursor.bookIndex,
+              bookName: readerNativeRefillCursor.bookName,
+              chapter: readerNativeRefillCursor.chapter
             }
           : null
       });
