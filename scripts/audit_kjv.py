@@ -27,8 +27,8 @@ def decode_markup(value):
         decoded = html.unescape(text)
         if decoded == text: break
         text = decoded
-    # Strip USFM added-word wrappers while retaining the enclosed word.
-    text = re.sub(r"\\\+?w\*?", " ", text, flags=re.I)
+    # Remove USFM character markers such as \+w and \+nd, preserving their words.
+    text = re.sub(r"\\\+?[A-Za-z0-9]+\*?", " ", text, flags=re.I)
     text = re.sub(r"<S\b[^>]*>[\s\S]*?</S>", " ", text, flags=re.I)
     text = re.sub(r"\[\[STRONG:[HG]\d+\]\]", " ", text, flags=re.I)
     text = re.sub(r"<[^>]*>", " ", text)
@@ -138,6 +138,8 @@ def main():
                 scripture_offset = len(heading_prefix)
                 current_cleaned = app_footnote_cleaner(raw_app)
                 current_tokens = words(current_cleaned)
+                if heading_prefix and current_tokens[:len(heading_prefix)] == heading_prefix:
+                    current_tokens = current_tokens[len(heading_prefix):]
                 totals["reference_verses"] += 1
 
                 corrected = dict(row)
@@ -146,7 +148,7 @@ def main():
                     if len(raw_tokens) > scripture_offset + len(ref_tokens):
                         cut_plain_index = raw_spans[scripture_offset + len(ref_tokens)].start()
                         cut_at = raw_offsets[cut_plain_index]
-                        corrected["text"] = raw_app[:cut_at].rstrip()
+                        corrected["text"] = re.sub(r"<sup\b[^>]*>\s*$", "", raw_app[:cut_at].rstrip(), flags=re.I)
                         note = decode_markup(raw_app[cut_at:])
                         corrected["footnotes"] = [note] if note else []
                         totals["trailing_footnote_suffixes"] += 1
