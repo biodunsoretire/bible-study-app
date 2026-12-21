@@ -76,7 +76,24 @@ COMPOUND_PAIRS = {
     ("where", "in"): "wherein",
     ("there", "in"): "therein",
     ("there", "by"): "thereby",
-    ("give", "n"): "given"
+    ("give", "n"): "given",
+    ("tear", "s"): "tears",
+    ("afrai", "d"): "afraid",
+    ("tha", "t"): "that",
+    ("day", "s"): "days",
+    ("agains", "t"): "against",
+    ("burden", "some"): "burdensome",
+    ("like", "minded"): "likeminded",
+    ("where", "to"): "whereto",
+    ("what", "soever"): "whatsoever",
+    ("god", "ward"): "godward",
+    ("in", "asmuch"): "inasmuch",
+    ("bold", "ly"): "boldly",
+    ("here", "of"): "hereof",
+    ("goat", "skins"): "goatskins",
+    ("where", "with"): "wherewith",
+    ("no", "thing"): "nothing",
+    ("where", "unto"): "whereunto"
 }
 
 def canonicalize(tokens, spans=None):
@@ -139,7 +156,7 @@ MANUAL_WORD_CORRECTIONS = {
 # alternate spellings.
 REFERENCE_TEXT_OVERRIDES = {
     ("GEN", "25", 4): [("Abidah", "Abida")],
-    ("ROM", "4", 19): [("Sara's", "Sarah's")],
+    ("ROM", "4", 19): [("Sara’s", "Sarah's")],
     ("ROM", "9", 9): [("Sara", "Sarah")]
 }
 
