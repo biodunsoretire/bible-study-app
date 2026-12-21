@@ -27,11 +27,13 @@ def decode_markup(value):
         decoded = html.unescape(text)
         if decoded == text: break
         text = decoded
+    # Strip USFM added-word wrappers while retaining the enclosed word.
+    text = re.sub(r"\\\+?w\*?", " ", text, flags=re.I)
     text = re.sub(r"<S\b[^>]*>[\s\S]*?</S>", " ", text, flags=re.I)
     text = re.sub(r"\[\[STRONG:[HG]\d+\]\]", " ", text, flags=re.I)
     text = re.sub(r"<[^>]*>", " ", text)
+    text = text.replace("¶", " ")
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
-
 def app_footnote_cleaner(value):
     source = str(value or "")
     source = re.sub(r"<(?:RF|FI|FR|FO)\b[^>]*>([\s\S]*?)</(?:RF|FI|FR|FO)>", " ", source, flags=re.I)
@@ -87,6 +89,8 @@ def main():
                 if re.search(r"<S\b|\[\[STRONG:", raw_app, flags=re.I):
                     leftover_strong.append(f"{book_code} {chapter}:{verse}")
                 cleaned = app_footnote_cleaner(raw_app)
+                if re.search(r"<S\\b|\\[\\[STRONG:", cleaned, flags=re.I):
+                    leftover_strong.append(f"{book_code} {chapter}:{verse}")
                 ref_tokens, app_tokens = words(ref_text), words(cleaned)
                 totals["reference_verses"] += 1
                 totals["app_verses"] += 1
