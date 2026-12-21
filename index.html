@@ -2113,34 +2113,6 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
       </div>
     </div>
 
-    <!-- BIBLE SEARCH BAR PLACED DIRECTLY BELOW NAVIGATOR -->
-    <div class="reader-search-box fs-hide-in-fs">
-      <div class="row reader-search-row" style="flex-wrap:nowrap;">
-        <input type="text" id="searchInput" placeholder="Search Bible word or phrase" onkeydown="if(event.key==='Enter')searchBible()">
-        <button onclick="searchBible()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          Search
-        </button>
-        <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
-      </div>
-      <div id="searchResults"></div>
-    </div>
-
-    <div class="action-strip reader-actions">
-      <div class="reader-action-group">
-        <span id="highlightSwatchesWrap" class="hl-swatches">
-          <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold"></div>
-          <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue"></div>
-          <div class="hl-dot hl-green" id="hlDot-green" onclick="selectHighlightColor('green')" title="Green"></div>
-          <div class="hl-dot hl-rose" id="hlDot-rose" onclick="selectHighlightColor('rose')" title="Rose"></div>
-          <div class="hl-dot hl-clear" id="hlDot-clear" onclick="selectHighlightColor('')" title="Clear">✕</div>
-          <select id="highlightRangeEnd" class="range-end-select" aria-label="Highlight through verse" onchange="runPassageAction('highlight')"><option value="">Highlight</option></select>
-        </span>
-        <select id="copyRangeEnd" class="range-end-select" aria-label="Copy through verse" onchange="runPassageAction('copy')"><option value="">Copy</option></select>
-        <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
-      </div>
-    </div>
-
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-reader">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -2160,6 +2132,34 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
       </div>
+    </div>
+
+    <div class="action-strip reader-actions">
+      <div class="reader-action-group">
+        <span id="highlightSwatchesWrap" class="hl-swatches">
+          <div class="hl-dot hl-gold active" id="hlDot-gold" onclick="selectHighlightColor('gold')" title="Gold"></div>
+          <div class="hl-dot hl-blue" id="hlDot-blue" onclick="selectHighlightColor('blue')" title="Blue"></div>
+          <div class="hl-dot hl-green" id="hlDot-green" onclick="selectHighlightColor('green')" title="Green"></div>
+          <div class="hl-dot hl-rose" id="hlDot-rose" onclick="selectHighlightColor('rose')" title="Rose"></div>
+          <div class="hl-dot hl-clear" id="hlDot-clear" onclick="selectHighlightColor('')" title="Clear">✕</div>
+          <select id="highlightRangeEnd" class="range-end-select" aria-label="Highlight through verse" onchange="runPassageAction('highlight')"><option value="">Highlight</option></select>
+        </span>
+        <select id="copyRangeEnd" class="range-end-select" aria-label="Copy through verse" onchange="runPassageAction('copy')"><option value="">Copy</option></select>
+        <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
+      </div>
+    </div>
+
+    <!-- BIBLE SEARCH BAR PLACED DIRECTLY BELOW NAVIGATOR -->
+    <div class="reader-search-box fs-hide-in-fs">
+      <div class="row reader-search-row" style="flex-wrap:nowrap;">
+        <input type="text" id="searchInput" placeholder="Search Bible word or phrase" onkeydown="if(event.key==='Enter')searchBible()">
+        <button onclick="searchBible()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Search
+        </button>
+        <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>
+      </div>
+      <div id="searchResults"></div>
     </div>
 
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
