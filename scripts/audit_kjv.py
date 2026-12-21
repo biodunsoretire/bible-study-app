@@ -134,6 +134,14 @@ MANUAL_WORD_CORRECTIONS = {
     ("1CO", "4", 15): [("instructors", "instructers")],
     ("1PE", "3", 6): [("Sarah", "Sara")]
 }
+# These three source spellings differ from the BibleGateway KJV text used for
+# spot verification; compare against the verified KJV spelling, not eBible's
+# alternate spellings.
+REFERENCE_TEXT_OVERRIDES = {
+    ("GEN", "25", 4): [("Abidah", "Abida")],
+    ("ROM", "4", 19): [("Sara's", "Sarah's")],
+    ("ROM", "9", 9): [("Sara", "Sarah")]
+}
 
 def main():
     parser = argparse.ArgumentParser()
@@ -167,12 +175,18 @@ def main():
                 verse = int(row["verse"])
                 ref_entry = ref_rows.get(verse)
                 raw_app = str(row.get("text", ""))
+                for old_word, new_word in MANUAL_WORD_CORRECTIONS.get((book_code, str(chapter), verse), []):
+                    raw_app = re.sub(r"\b" + re.escape(old_word) + r"\b", new_word, raw_app, flags=re.I)
+                    if raw_app != str(row.get("text", "")):
+                        totals["manual_reference_corrections"] += 1
                 if ref_entry is None:
                     missing_reference.append(f"{book_code} {chapter}:{verse}")
                     repaired_rows.append(row)
                     continue
 
                 ref_text = decode_markup(ref_entry["text"])
+                for old_word, new_word in REFERENCE_TEXT_OVERRIDES.get((book_code, str(chapter), verse), []):
+                    ref_text = re.sub(r"\b" + re.escape(old_word) + r"\b", new_word, ref_text, flags=re.I)
                 ref_tokens = words(ref_text)
                 heading_text = decode_markup(ref_entry.get("heading", ""))
                 heading_tokens = words(heading_text)
@@ -197,6 +211,7 @@ def main():
                 totals["reference_verses"] += 1
 
                 corrected = dict(row)
+                corrected["text"] = raw_app
                 if row.get("footnotesReviewed") is True:
                     totals["already_repaired_verses"] += 1
                 elif raw_tokens[scripture_offset:scripture_offset + len(ref_tokens)] == ref_tokens:
@@ -247,11 +262,14 @@ def main():
                         "current_cleaned_text":current_cleaned,
                         "word_differences":changes
                     })
-                for old_word, new_word in MANUAL_WORD_CORRECTIONS.get((book_code, str(chapter), verse), []):
-                    corrected["text"] = re.sub(r"\b" + re.escape(old_word) + r"\b", new_word, str(corrected.get("text", "")), flags=re.I)
-                    corrected["footnotes"] = corrected.get("footnotes", [])
+                sup_notes = re.findall(r"<sup\b[^>]*>([\s\S]*?)</sup>", str(corrected.get("text", "")), flags=re.I)
+                if sup_notes:
+                    corrected["text"] = re.sub(r"<sup\b[^>]*>[\s\S]*?</sup>", " ", str(corrected.get("text", "")), flags=re.I).strip()
+                    existing_notes = list(corrected.get("footnotes", []))
+                    existing_notes.extend(note for note in (decode_markup(item) for item in sup_notes) if note)
+                    corrected["footnotes"] = existing_notes
                     corrected["footnotesReviewed"] = True
-                    totals["manual_reference_corrections"] += 1
+                    totals["sup_tag_footnotes_separated"] += len(sup_notes)
                 repaired_rows.append(corrected)
 
             repaired_pack[str(chapter)] = repaired_rows
