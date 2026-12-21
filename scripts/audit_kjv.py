@@ -104,9 +104,8 @@ def words(value):
     return canonicalize(tokens)
 def token_spans(value):
     plain, offsets = plain_with_offsets(value)
-    plain = plain.replace("æ", "ae").replace("œ", "oe")
-    matches = list(re.finditer(r"[A-Za-z0-9]+(?:[-‐‑‒–—][A-Za-z0-9]+)*(?:['’][A-Za-z0-9]+)?", plain))
-    tokens = [re.sub(r"[-‐‑‒–—]", "", m.group(0).casefold().replace("’", "'").replace("'", "")) for m in matches]
+    matches = list(re.finditer(r"[A-Za-z0-9æœÆŒ]+(?:[-‐‑‒–—][A-Za-z0-9æœÆŒ]+)*(?:['’][A-Za-z0-9æœÆŒ]+)?", plain))
+    tokens = [re.sub(r"[-‐‑‒–—]", "", m.group(0).casefold().replace("æ", "ae").replace("œ", "oe").replace("’", "'").replace("'", "")) for m in matches]
     spans = [(m.start(), m.end()) for m in matches]
     tokens, spans = canonicalize(tokens, spans)
     return tokens, spans, offsets
