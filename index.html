@@ -3799,7 +3799,6 @@ window.addEventListener("message", function(event) {
     }
     if (data && data.type === "DW365_BRIDGE_ACK") {
       dw365NativeBridgeStatus = data.status || "Android bridge acknowledged";
-      if (data.status) showToast("Daily Word 365: " + data.status);
       return;
     }
     if (data && data.type === "DW365_TTS_NEED_MORE") {
