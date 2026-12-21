@@ -248,7 +248,7 @@ def main():
                         "word_differences":changes
                     })
                 for old_word, new_word in MANUAL_WORD_CORRECTIONS.get((book_code, str(chapter), verse), []):
-                    corrected["text"] = re.sub(r"\\b" + re.escape(old_word) + r"\\b", new_word, str(corrected.get("text", "")), flags=re.I)
+                    corrected["text"] = re.sub(r"\b" + re.escape(old_word) + r"\\b", new_word, str(corrected.get("text", "")), flags=re.I)
                     corrected["footnotes"] = corrected.get("footnotes", [])
                     corrected["footnotesReviewed"] = True
                     totals["manual_reference_corrections"] += 1
