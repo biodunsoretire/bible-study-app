@@ -139,6 +139,17 @@ def main():
                 raw_tokens, raw_spans, raw_offsets = token_spans(raw_app)
                 heading_prefix = heading_tokens if heading_tokens and raw_tokens[:len(heading_tokens)] == heading_tokens else []
                 scripture_offset = len(heading_prefix)
+                # Bolls stores many Psalm superscriptions and acrostic labels at the
+                # start of verse text. If the standard verse appears immediately after
+                # that prefix, move the prefix into the displayed section heading.
+                if book_code == "PSA" and raw_tokens[scripture_offset:scripture_offset + len(ref_tokens)] != ref_tokens:
+                    search_limit = min(100, len(raw_tokens))
+                    for candidate in range(max(1, scripture_offset + 1), search_limit):
+                        if raw_tokens[candidate:candidate + len(ref_tokens)] == ref_tokens:
+                            scripture_offset = candidate
+                            heading_prefix = raw_tokens[:candidate]
+                            totals["recognized_inline_psalm_headings"] += 1
+                            break
                 current_cleaned = decode_markup(raw_app) if row.get("footnotesReviewed") is True else app_footnote_cleaner(raw_app)
                 current_tokens = words(current_cleaned)
                 if heading_prefix and current_tokens[:len(heading_prefix)] == heading_prefix:
@@ -150,16 +161,24 @@ def main():
                     totals["already_repaired_verses"] += 1
                 elif raw_tokens[scripture_offset:scripture_offset + len(ref_tokens)] == ref_tokens:
                     totals["repairable_prefix_matches"] += 1
+                    scripture_start = raw_offsets[raw_spans[scripture_offset].start()] if scripture_offset else 0
                     if len(raw_tokens) > scripture_offset + len(ref_tokens):
                         cut_plain_index = raw_spans[scripture_offset + len(ref_tokens)].start()
                         cut_at = raw_offsets[cut_plain_index]
-                        corrected["text"] = re.sub(r"<sup\b[^>]*>\s*$", "", raw_app[:cut_at].rstrip(), flags=re.I)
+                        corrected["text"] = re.sub(r"<sup\b[^>]*>\s*$", "", raw_app[scripture_start:cut_at].strip(), flags=re.I)
                         note = decode_markup(raw_app[cut_at:])
                         corrected["footnotes"] = [note] if note else []
                         totals["trailing_footnote_suffixes"] += 1
                     else:
+                        corrected["text"] = raw_app[scripture_start:].strip()
                         corrected["footnotes"] = []
                         totals["raw_matches_reference"] += 1
+                    if scripture_offset:
+                        psalm_title = decode_markup(raw_app[:scripture_start]).strip().rstrip(".")
+                        existing_heading = str(corrected.get("sectionHeading", "")).strip()
+                        corrected["sectionHeading"] = (psalm_title + " — " + existing_heading).strip(" —") if existing_heading else psalm_title
+                        existing_source = str(corrected.get("headingSource", "")).strip()
+                        corrected["headingSource"] = ("KJV superscription; " + existing_source).strip("; ")
                     corrected["footnotesReviewed"] = True
                     if heading_prefix:
                         totals["recognized_kjv_headings"] += 1
