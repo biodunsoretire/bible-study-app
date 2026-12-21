@@ -72,8 +72,8 @@ def words(value):
 
 def token_spans(value):
     plain, offsets = plain_with_offsets(value)
-    spans = list(re.finditer(r"[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)?", plain))
-    tokens = [match.group(0).casefold().replace("’", "'").replace("'", "") for match in spans]
+    spans = list(re.finditer(r"[A-Za-z0-9]+(?:[-‐‑‒–—][A-Za-z0-9]+)*(?:['’][A-Za-z0-9]+)?", plain))
+    tokens = [re.sub(r"[-‐‑‒–—]", "", match.group(0).casefold().replace("’", "'").replace("'", "")) for match in spans]
     return tokens, spans, offsets
 def load_reference():
     request = urllib.request.Request(REFERENCE_URL, headers={"User-Agent":"DailyWord365-KJV-audit/1.0"})
