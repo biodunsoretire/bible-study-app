@@ -86,10 +86,8 @@ def main():
                 raw_app = app_by_verse.get(verse)
                 if raw_app is None:
                     missing_app.append(f"{book_code} {chapter}:{verse}"); continue
-                if re.search(r"<S\b|\[\[STRONG:", raw_app, flags=re.I):
-                    leftover_strong.append(f"{book_code} {chapter}:{verse}")
                 cleaned = app_footnote_cleaner(raw_app)
-                if re.search(r"<S\\b|\\[\\[STRONG:", cleaned, flags=re.I):
+                if re.search(r"<S\b|\[\[STRONG:", cleaned, flags=re.I):
                     leftover_strong.append(f"{book_code} {chapter}:{verse}")
                 ref_tokens, app_tokens = words(ref_text), words(cleaned)
                 totals["reference_verses"] += 1
