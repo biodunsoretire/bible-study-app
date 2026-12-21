@@ -1784,6 +1784,78 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
  .fs-mini-right .fs-mini-ico-btn { width:27px; height:27px; }
 }
 </style>
+
+<style id="dw365-fixed-reader-workspace">
+#view-reader.reader-workspace-fixed{
+  display:flex!important;flex-direction:column!important;min-height:0!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+#view-reader.reader-workspace-fixed>*{flex:0 0 auto!important;min-height:0;}
+#view-reader.reader-workspace-fixed>#readerReadingWindow{
+  display:block!important;flex:1 1 0!important;min-height:0!important;height:auto!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  padding:0 0 calc(32px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:40px;
+}
+#view-reader #readScripture{
+  min-height:0!important;max-height:none!important;overflow:visible!important;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+}
+#view-reader #lxxExtendedReader{max-width:100%;overflow:visible;}
+#view-reader #readBook optgroup{font-weight:750;color:var(--gold-glow)}
+#view-reader #readBook option:disabled{color:var(--text-muted)}
+</style>
+
+<style id="dw365-regular-reader-only-scroll">
+/* Regular Bible & Search: fixed controls, with one scroll viewport for Scripture. */
+body.reader-workspace-active { overflow:hidden!important; }
+#view-reader.reader-workspace-fixed {
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  overscroll-behavior:none;
+}
+#view-reader.reader-workspace-fixed > * {
+  flex:0 0 auto!important;
+  min-height:0!important;
+  position:relative!important;
+  top:auto!important;
+}
+#view-reader.reader-workspace-fixed > #readerReadingWindow {
+  display:block!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch;
+  box-sizing:border-box!important;
+  padding:0 0 calc(36px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:48px!important;
+}
+#view-reader #readScripture {
+  min-height:0!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+  padding-bottom:calc(3.5rem + env(safe-area-inset-bottom))!important;
+}
+#view-reader #readScripture::after {
+  content:"";
+  display:block;
+  height:2.5rem;
+  width:100%;
+}
+#view-reader #lxxExtStatus { display:none!important; }
+#view-reader #lxxExtendedReader { max-width:100%; overflow:visible; }
+#view-reader #readBook option:disabled { color:var(--text-muted); }
+</style>
+
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -2090,7 +2162,7 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
       </div>
       <div id="navMode-dropdown">
         <div class="reader-nav-selects">
-          <select id="readBook" class="reader-book-select" onchange="updateReadChapters(null,true)" aria-label="Book"></select>
+          <select id="readBook" class="reader-book-select" onchange="onReaderBookSelectChange(this.value)" aria-label="Book"></select>
           <select id="readChap" class="reader-chapter-select" onchange="loadReadChapter(null,true)" aria-label="Chapter"></select>
           <select id="readVerseFrom" class="reader-verse-select" onchange="chooseReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
         </div>
@@ -2162,14 +2234,10 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
       <div id="searchResults"></div>
     </div>
 
+    <div class="reader-reading-window" id="readerReadingWindow">
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
-    <div class="fs-hide-in-fs" style="margin-top:14px;padding:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--surface-bg);">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-        <div><strong style="color:var(--gold-glow);">Expanded Septuagint Library</strong><div class="sub">Additional ancient Greek books and textual additions from the Swete edition.</div></div>
-        <button class="sm secondary" onclick="toggleLxxExtendedReader()">Open Greek Library</button>
-      </div>
-      <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
+    <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
         <div class="row" style="gap:6px;flex-wrap:wrap;">
           <select id="lxxExtBook" aria-label="Septuagint book" onchange="onLxxExtendedBookChange(this.value)" style="flex:2;min-width:160px;"></select>
           <select id="lxxExtChapter" aria-label="Septuagint chapter" onchange="loadLxxExtendedChapter()" style="flex:1;min-width:90px;"></select>
@@ -2181,10 +2249,10 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
           <button class="sm secondary" onclick="stepLxxExtendedChapter(1)">Next ›</button>
         </div>
         <div id="lxxExtScripture" class="scripture" aria-live="polite">Choose a book and chapter to begin reading.</div>
-        <div id="lxxExtStatus" class="sub" style="margin-top:8px;">The Greek source text is included in the app's library. Use Offline Assets to save all 217 available chapters to device storage. Odes 4 and Wisdom 15 are absent from the pinned source transcription.</div>
       </div>
+
     </div>
-    <div class="sub" style="margin-top:7px;">Tap underlined gold Bible terms to open the corresponding 1915 ISBE article.</div>
+
   </div>
 
   <!-- SECTION 2: 5-CHAP PLAN -->
@@ -2389,7 +2457,8 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
 
   <!-- SECTION 4: DEEP STUDY -->
   <div id="view-study1" class="card" style="display:none;">
-    <div class="fs-mini-hud">
+      <div class="sub" style="margin-top:7px;">Tap underlined gold Bible terms to open the corresponding 1915 ISBE article.</div>
+  <div class="fs-mini-hud">
       <div class="fs-mini-left">
         <select id="fsStudyDaySelect" class="fs-mini-nav" style="max-width:142px;" onchange="onFsStudyDayChange(this.value)" aria-label="Deep Study Day"></select>
       </div>
@@ -3526,7 +3595,9 @@ function restoreScrollAnchorInstant(boxId, idPrefix, anchor, fallbackVerseNum) {
   const prevBehavior = box.style.scrollBehavior;
   box.style.scrollBehavior = "auto";
   const offset = (anchor && anchor.verseNum === targetV) ? (anchor.offsetWithinVerse || 0) : 0;
-  box.scrollTop = Math.max(0, el.offsetTop - box.offsetTop + offset);
+  const boxRect = box.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  box.scrollTop = Math.max(0, box.scrollTop + elRect.top - boxRect.top + offset);
   requestAnimationFrame(() => { box.style.scrollBehavior = prevBehavior || ""; });
 }
 
@@ -4148,7 +4219,20 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
     clearSpeakingHighlights();
     const domId=item.domId || `${idPrefix}${item.verse}`;
     const verseEl=document.getElementById(domId);
-    if(verseEl){verseEl.classList.add("speaking-verse");verseEl.scrollIntoView({behavior:"smooth",block:"center"});}
+    if(verseEl){
+      verseEl.classList.add("speaking-verse");
+      if(context==="reader"){
+        /* Keep audio-follow scrolling inside the Scripture viewport; never scroll the section or masthead. */
+        const viewport=document.getElementById("readerReadingWindow");
+        if(viewport){
+          const vr=viewport.getBoundingClientRect(), er=verseEl.getBoundingClientRect();
+          const target=viewport.scrollTop+(er.top-vr.top)-(viewport.clientHeight-er.height)/2;
+          viewport.scrollTo({top:Math.max(0,target),behavior:"smooth"});
+        }
+      } else {
+        verseEl.scrollIntoView({behavior:"smooth",block:"center"});
+      }
+    }
     const statusLabel=item.label || `Verse ${item.verse} of ${ttsQueue[ttsQueue.length-1].verse}`;
     setTtsStatus(context,`Reading ${statusLabel}`);
     const spokenText=((ver==="YOR" || ver==="OYCB") && !hasNativeYor)?normalizeYorubaForTts(item.text):item.text;
@@ -4535,7 +4619,7 @@ async function loadLxxExtendedChapter() {
   box.dataset.loaded="1";
   const verseSel=document.getElementById("lxxExtVerse");
   verseSel.innerHTML='<option value="">Verse</option>'+rows.map(row=>'<option value="'+Number(row.verse)+'">Verse '+Number(row.verse)+'</option>').join("");
-  document.getElementById("lxxExtStatus").textContent=book.name+" "+chapter+" · "+rows.length+" verses · Ancient Greek (Swete edition).";
+  // Greek library information is intentionally omitted from the reader workspace.
 }
 function selectLxxExtendedVerse(verse) {
   if(!verse) return;
@@ -5441,6 +5525,17 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function pinFirstThreeSectionRows(sectionId) {
   const card=document.getElementById(`view-${sectionId}`);
   if(!card) return;
+  if(sectionId==="reader") {
+    // The reader uses a fixed flex workspace; its rows are fixed by layout,
+    // not sticky positioning. Only the Bible text viewport may scroll.
+    Array.from(card.children).forEach(el=>{
+      el.classList.remove("section-pinned-row");
+      ["position","top","zIndex","background"].forEach(prop=>el.style.removeProperty(prop.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())));
+    });
+    card.classList.add("reader-workspace-fixed");
+    if(window.dw365SyncReaderWorkspace) window.dw365SyncReaderWorkspace();
+    return;
+  }
   card.classList.add("section-has-fixed-rows");
   const children=Array.from(card.children);
   const headingIndex=children.findIndex(el=>el.classList.contains("sec-head"));
@@ -5493,7 +5588,11 @@ function switchTab(tab) {
   if (tab === "reader") { onNavigatorModeChange(currentNavigatorMode); updateReaderHudLabel(); }
   if (tab === "tools") loadCurrentTool();
   if (tab === "download") refreshOfflineStatus();
-  requestAnimationFrame(() => pinFirstThreeSectionRows(tab));
+  requestAnimationFrame(() => {
+    pinFirstThreeSectionRows(tab);
+    if(tab==="reader" && window.dw365SyncReaderWorkspace) window.dw365SyncReaderWorkspace();
+  });
+  document.body.classList.toggle("reader-workspace-active",tab==="reader");
 }
 
 // A widget shortcut opens the requested section directly in the TWA.
@@ -5519,9 +5618,9 @@ async function onVersionChange(nextVer = null) {
   // Proverbs has 29 chapters, so clamp a prior 30/31 selection safely.
   const readerBookSelect=document.getElementById("readBook");
   const activeReaderBooks=getActiveReaderBooks();
-  if(readerBookSelect.options.length!==activeReaderBooks.length || !activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
+  if(!activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
     const previousReaderBook=readerBookSelect.value;
-    readerBookSelect.innerHTML=activeReaderBooks.map(([,name])=>'<option value="'+name+'">'+name+'</option>').join("");
+    readerBookSelect.innerHTML=buildReaderBookOptions();
     readerBookSelect.value=activeReaderBooks.some(row=>row[1]===previousReaderBook)?previousReaderBook:activeReaderBooks[0][1];
     if(readerBookSelect.value!==previousReaderBook) selectedReaderVerse=1;
   }
@@ -6013,10 +6112,40 @@ async function compareMemoryVersions() {
 }
 
 // --- TAB 4: BIBLE READER & TOGGLEABLE ENDLESS COMPARE ---
+function buildReaderBookOptions() {
+  const isLxx = getVersion() === "LXX";
+  const active = getActiveReaderBooks();
+  const ot = active.filter(row => row[0] <= 39);
+  const nt = active.filter(row => row[0] >= 40);
+  const opts = rows => rows.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
+  return `<option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · unavailable for this translation"}</option><optgroup label="Old Testament">${opts(ot)}</optgroup><optgroup label="New Testament">${opts(nt)}</optgroup>`;
+}
+let lastRegularReaderBook = "Genesis";
+function onReaderBookSelectChange(value) {
+  if (value === "__DW365_GREEK_LIBRARY__") { if (getVersion() === "LXX") openLxxExtendedLibrary(); return; }
+  lastRegularReaderBook = value;
+  document.getElementById("readScripture").style.display = "";
+  document.getElementById("lxxExtendedReader").style.display = "none";
+  updateReadChapters(null,true);
+}
+function openLxxExtendedLibrary() {
+  if (getVersion() !== "LXX") return;
+  const reader = document.getElementById("readBook");
+  if (reader.value !== "__DW365_GREEK_LIBRARY__") lastRegularReaderBook = reader.value;
+  reader.value = "__DW365_GREEK_LIBRARY__";
+  document.getElementById("readScripture").style.display = "none";
+  const panel = document.getElementById("lxxExtendedReader");
+  panel.style.display = "block";
+  if (!document.getElementById("lxxExtScripture").dataset.loaded) loadLxxExtendedChapter();
+}
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  const readerOpts = getActiveReaderBooks().map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  document.getElementById("readBook").innerHTML = readerOpts;
+  const reader = document.getElementById("readBook");
+  const prior = reader.value;
+  reader.innerHTML = buildReaderBookOptions();
+  if ([...reader.options].some(o => o.value === prior && !o.disabled)) reader.value = prior;
+  else reader.value = getActiveReaderBooks()[0][1];
+  lastRegularReaderBook = reader.value;
   document.getElementById("toolBook").innerHTML = opts;
   document.getElementById("offlineCommBook").innerHTML = opts;
 }
@@ -6220,7 +6349,7 @@ async function loadReadChapter(preserveOpts = null, openVersePicker = false, pic
   if (preserveOpts?.scrollTop) {
     box.scrollTop = 0;
   } else {
-    restoreScrollAnchorInstant("readScripture", "rv-", preserveOpts?.anchor, selectedReaderVerse);
+    restoreScrollAnchorInstant("readerReadingWindow", "rv-", preserveOpts?.anchor, selectedReaderVerse);
   }
 }
 function selectReaderVerse(vNum) {
@@ -6235,7 +6364,7 @@ function selectReaderVerse(vNum) {
   syncRangeEndOptions();
   if (currentNavigatorMode === "wheeler") renderWheelerControls(true);
   // Selecting a verse in the dropdown must navigate the reader to that verse.
-  restoreScrollAnchorInstant("readScripture", "rv-", null, verseNumber);
+  restoreScrollAnchorInstant("readerReadingWindow", "rv-", null, verseNumber);
   setTtsStatus("reader", `Selected Verse ${verseNumber}`);
   saveLastAppPosition();
 }
@@ -8122,6 +8251,10 @@ select.font-sel,select.ver {
 }
 </style>
 
+
+<script id="dw365-reader-workspace-sizing">
+(function(){function sync(){const r=document.getElementById("view-reader");if(!r)return;const active=r.style.display!=="none"&&!!r.offsetParent;document.body.classList.toggle("reader-workspace-active",active);if(!active)return;const d=document.querySelector(".dock");const top=Math.max(0,r.getBoundingClientRect().top);const dh=d?Math.max(0,innerHeight-d.getBoundingClientRect().top):12;const available=Math.max(140,innerHeight-top-dh-12);r.style.height=available+"px";r.style.maxHeight=available+"px";r.classList.add("reader-workspace-fixed")}window.addEventListener("resize",sync,{passive:true});window.addEventListener("orientationchange",()=>requestAnimationFrame(sync));if(window.visualViewport)window.visualViewport.addEventListener("resize",()=>requestAnimationFrame(sync));document.addEventListener("click",e=>{if(e.target.closest(".nav-item"))requestAnimationFrame(sync)});document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(sync));window.addEventListener("load",()=>requestAnimationFrame(sync));window.dw365SyncReaderWorkspace=sync})();
+</script>
 </body>
 
 <style id="dw365-reader-heading-navigation-correction">
@@ -8594,5 +8727,100 @@ select.font-sel,select.ver {
   .card.is-fullscreen .fs-mini-right .fs-exit-mini { min-width:43px!important;padding:2px 4px!important;font-size:.61rem!important; }
   .card.is-fullscreen #fsToolSelect { flex-basis:58px!important; }
   .card.is-fullscreen #fsToolChap { flex-basis:48px!important; }
+}
+</style>
+
+<style id="dw365-reader-final-workspace">
+/* Regular view: fixed reader controls, with Scripture as the only scroll area. */
+body.reader-workspace-active { overflow:hidden!important; }
+#view-reader.reader-workspace-fixed {
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  box-sizing:border-box!important;
+}
+#view-reader.reader-workspace-fixed > * {
+  flex:0 0 auto!important;
+  min-height:0!important;
+  position:relative!important;
+  top:auto!important;
+}
+#view-reader.reader-workspace-fixed > #readerReadingWindow {
+  display:block!important;
+  flex:1 1 0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  box-sizing:border-box!important;
+  padding:0 0 calc(20px + env(safe-area-inset-bottom))!important;
+  scroll-padding-top:12px!important;
+  scroll-padding-bottom:24px!important;
+}
+#view-reader #readScripture,
+#view-reader #lxxExtendedReader,
+#view-reader #lxxExtScripture {
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+#view-reader #readScripture {
+  padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;
+}
+#view-reader #readScripture::after {
+  content:"";
+  display:block;
+  height:12px;
+  width:100%;
+}
+#view-reader #lxxExtStatus { display:none!important; }
+#view-reader #readBook option:disabled { color:var(--text-muted)!important; }
+</style>
+
+<style id="dw365-lock-reader-section-during-audio">
+/* Audio-follow may move Scripture, never the masthead or Bible & Search section rows. */
+#view-reader.reader-workspace-fixed {
+  position:relative!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  touch-action:pan-y!important;
+}
+#view-reader.reader-workspace-fixed > .sec-head,
+#view-reader.reader-workspace-fixed > .reader-nav-layout,
+#view-reader.reader-workspace-fixed > .reader-sticky-hud,
+#view-reader.reader-workspace-fixed > .reader-search-box {
+  flex:0 0 auto!important;
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+}
+#view-reader.reader-workspace-fixed > #readerReadingWindow {
+  flex:1 1 0!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scroll-behavior:smooth;
+}
+</style>
+
+
+<style id="dw365-full-view-scripture-start-position">
+/* Full View: place the Scripture immediately beneath the translation label. */
+.card.is-fullscreen .fs-mini-hud {
+  margin-bottom:18px!important;
+}
+.card.is-fullscreen #readerReadingWindow {
+  margin-top:0!important;
+  padding-top:0!important;
+}
+.card.is-fullscreen #readerReadingWindow > #readScripture {
+  margin-top:0!important;
+  padding-top:2px!important;
 }
 </style>
