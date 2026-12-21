@@ -1,0 +1,33 @@
+name: KJV and KJV Lite full-text audit
+
+on:
+  push:
+    branches:
+      - fix/section-navigation-greek-kjv-audit
+    paths:
+      - "scripts/audit_kjv.py"
+      - ".github/workflows/kjv-text-audit.yml"
+      - "offline-library/bible/KJV/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Daily Word 365
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare every KJV and KJV Lite verse
+        run: python scripts/audit_kjv.py
+      - name: Upload complete discrepancy report
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-word-365-kjv-audit
+          path: audit-output/
+          if-no-files-found: error
