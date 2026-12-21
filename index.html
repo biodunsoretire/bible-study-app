@@ -4002,9 +4002,10 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
         text: ((ver==="YOR" || ver==="OYCB") && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text,
         label: item.label || `Verse ${item.verse}`
       }));
-      // Continuous Reader mode preloads four following chapters before handing
-      // playback to Android. The foreground service can then continue through
-      // that buffered material even after the TWA page is closed.
+      // Continuous Reader mode preloads up to ten chapters in total
+      // (the remainder of the current chapter plus up to nine following
+      // chapters) before handing playback to Android. The foreground service
+      // can then continue through that buffered material after the TWA closes.
       if (context==="reader" && readerContinuousActive && !apiBibleTtsVersion) {
         const bookEl=document.getElementById("readBook");
         const chapEl=document.getElementById("readChap");
@@ -4012,7 +4013,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
         let bookName=bookEl?.value || "";
         let chapter=Number(chapEl?.value || 1);
         setTtsStatus(context,"Preparing background continuous reading…");
-        for (let ahead=0; ahead<4 && bookIndex>=0; ahead++) {
+        for (let ahead=0; ahead<9 && bookIndex>=0; ahead++) {
           chapter++;
           if (chapter>BOOKS[bookIndex][2]) {
             bookIndex++;
