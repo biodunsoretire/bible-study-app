@@ -2172,7 +2172,7 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
     <div class="reader-greek-library">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <div><strong style="color:var(--gold-glow);">Expanded Septuagint Library</strong><div class="sub">Additional ancient Greek books and textual additions from the Swete edition.</div></div>
-        <button class="sm secondary" onclick="toggleLxxExtendedReader()">Open Greek Library</button>
+        
       </div>
       <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
         <div class="row" style="gap:6px;flex-wrap:wrap;">
@@ -2191,7 +2191,7 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
     </div>
 
     </div>
-    <div class="sub" style="margin-top:7px;">Tap underlined gold Bible terms to open the corresponding 1915 ISBE article.</div>
+
   </div>
 
   <!-- SECTION 2: 5-CHAP PLAN -->
@@ -2396,7 +2396,8 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
 
   <!-- SECTION 4: DEEP STUDY -->
   <div id="view-study1" class="card" style="display:none;">
-    <div class="fs-mini-hud">
+      <div class="sub" style="margin-top:7px;">Tap underlined gold Bible terms to open the corresponding 1915 ISBE article.</div>
+  <div class="fs-mini-hud">
       <div class="fs-mini-left">
         <select id="fsStudyDaySelect" class="fs-mini-nav" style="max-width:142px;" onchange="onFsStudyDayChange(this.value)" aria-label="Deep Study Day"></select>
       </div>
@@ -5526,7 +5527,7 @@ async function onVersionChange(nextVer = null) {
   // Proverbs has 29 chapters, so clamp a prior 30/31 selection safely.
   const readerBookSelect=document.getElementById("readBook");
   const activeReaderBooks=getActiveReaderBooks();
-  if(readerBookSelect.options.length!==activeReaderBooks.length || !activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
+  if(!activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
     const previousReaderBook=readerBookSelect.value;
     readerBookSelect.innerHTML=buildReaderBookOptions();
     readerBookSelect.value=activeReaderBooks.some(row=>row[1]===previousReaderBook)?previousReaderBook:activeReaderBooks[0][1];
@@ -6026,7 +6027,7 @@ function buildReaderBookOptions() {
   const nt = BOOKS.filter(row => row[0] >= 40);
   const ot = active.filter(row => row[0] <= 39);
   const opts = rows => rows.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  return `<optgroup label="New Testament">${opts(nt)}</optgroup><optgroup label="Greek Library"><option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · LXX only"}</option></optgroup><optgroup label="Old Testament">${opts(ot)}</optgroup>`;
+  return `<optgroup label="New Testament"${isLxx ? " disabled" : ""}>${opts(nt)}</optgroup><optgroup label="Greek Library"><option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · LXX only"}</option></optgroup><optgroup label="Old Testament">${opts(ot)}</optgroup>`;
 }
 let lastRegularReaderBook = "Genesis";
 function onReaderBookSelectChange(value) {
