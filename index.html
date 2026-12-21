@@ -1787,7 +1787,7 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
 
 <style id="dw365-fixed-reader-workspace">
 #view-reader.reader-workspace-fixed{
-  display:flex!important;flex-direction:column!important;min-height:0!important;
+  display:flex;flex-direction:column!important;min-height:0!important;
   overflow:hidden!important;box-sizing:border-box!important;
 }
 #view-reader.reader-workspace-fixed>*{flex:0 0 auto!important;min-height:0;}
@@ -1811,7 +1811,7 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
 /* Regular Bible & Search: fixed controls, with one scroll viewport for Scripture. */
 body.reader-workspace-active { overflow:hidden!important; }
 #view-reader.reader-workspace-fixed {
-  display:flex!important;
+  display:flex;
   flex-direction:column!important;
   min-height:0!important;
   overflow:hidden!important;
@@ -4506,6 +4506,21 @@ function getBookMeta(name) {
 }
 function getActiveReaderBooks() { return getVersion()==="LXX" ? BOOKS.slice(0,39) : BOOKS; }
 function stripTags(html) { const tmp = document.createElement("div"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; }
+function cleanBibleMarkupText(value) {
+  let source = String(value || "");
+  // Some bundled Greek sources contain escaped inline word markup.
+  // Decode entities before parsing so attributes never leak into visible text.
+  for (let i = 0; i < 3; i++) {
+    const decoder = document.createElement("textarea");
+    decoder.innerHTML = source;
+    const decoded = decoder.value;
+    if (decoded === source) break;
+    source = decoded;
+  }
+  // SBLGNT word metadata is not part of the Greek text.
+  source = source.replace(/\|?\s*(?:strong|lemma|x-morph|src|gloss)\s*=\s*(?:"[^"]*"|'[^']*')/gi, " ");
+  return stripTags(source).replace(/\s+/g, " ").trim();
+}
 function cleanKJVFootnoteText(value) {
   // KJV source sometimes double-escapes inline tags such as &lt;sup&gt;.
   // Decode entities, then parse the resulting markup so tags never appear to readers.
@@ -4560,7 +4575,7 @@ function formatVerseHtml(rawHtml, bookId, ver) {
     const notesHtml = footnotes.map(note => '<div class="bible-footnote" role="note" aria-label="Bible footnote" style="display:block;clear:both;margin:8px 0 12px 12px;padding:7px 10px;border-left:3px solid var(--gold-glow);border-radius:4px;background:var(--input-bg);color:var(--text-muted);font-size:.76em;font-style:italic;line-height:1.5;"><strong style="font-style:normal;color:var(--gold-glow);">† Footnote</strong><br>' + escapeHtml(note) + '</div>').join("");
     return scripture + notesHtml;
   }
-  return escapeHtml(stripTags(source).replace(/\s+/g, " ").trim());
+  return escapeHtml(cleanBibleMarkupText(source));
 }
 async function loadBundledGzipJson(path) {
   try {
@@ -4577,7 +4592,7 @@ async function loadBundledBibleChapter(ver, usfm, chapNum) {
   const bookId = BOOKS.find(b => b[3] === usfm)?.[0] || 0;
   return rows.map(v => ({
     verse:Number(v.verse),
-    text:ver === "KJV" ? cleanKJVVerseText(v.text || "") : stripTags(String(v.text || "").replace(/<S>.*?<\/S>/gi, "")).replace(/\s+/g, " ").trim(),
+    text:ver === "KJV" ? cleanKJVVerseText(v.text || "") : cleanBibleMarkupText(v.text || ""),
     html:ver === "HEB" ? `<span dir="rtl" lang="he">${formatVerseHtml(String(v.text || ""), bookId, ver)}</span>` : formatVerseHtml(String(v.text || ""), bookId, ver),
     paragraphStart:!!v.paragraphStart, sectionHeading:String(v.sectionHeading || ""), headingSource:String(v.headingSource || "")
   }));
@@ -5583,7 +5598,7 @@ function switchTab(tab) {
   ALL_SECTIONS.forEach(t => {
     const navEl = document.getElementById(`n-${t}`), viewEl = document.getElementById(`view-${t}`);
     if (navEl) navEl.classList.toggle("active", t === tab);
-    if (viewEl) viewEl.style.display = t === tab ? "block" : "none";
+    if (viewEl) viewEl.style.display = t === tab ? (t === "reader" ? "flex" : "block") : "none";
   });
   if (tab === "reader") { onNavigatorModeChange(currentNavigatorMode); updateReaderHudLabel(); }
   if (tab === "tools") loadCurrentTool();
