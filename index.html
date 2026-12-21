@@ -1784,6 +1784,10 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
  .fs-mini-right .fs-mini-ico-btn { width:27px; height:27px; }
 }
 </style>
+
+<style id="dw365-fixed-reader-workspace">
+#view-reader.reader-workspace-fixed{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important}#view-reader.reader-workspace-fixed>*{flex-shrink:0}#view-reader .reader-reading-window{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-bottom:12px}#view-reader .reader-greek-library{margin:0 0 10px;padding:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--surface-bg)}#view-reader #readBook optgroup{font-weight:750;color:var(--gold-glow)}#view-reader #readBook option:disabled{color:var(--text-muted)}
+</style>
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -2090,7 +2094,7 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
       </div>
       <div id="navMode-dropdown">
         <div class="reader-nav-selects">
-          <select id="readBook" class="reader-book-select" onchange="updateReadChapters(null,true)" aria-label="Book"></select>
+          <select id="readBook" class="reader-book-select" onchange="onReaderBookSelectChange(this.value)" aria-label="Book"></select>
           <select id="readChap" class="reader-chapter-select" onchange="loadReadChapter(null,true)" aria-label="Chapter"></select>
           <select id="readVerseFrom" class="reader-verse-select" onchange="chooseReaderVerse(Number(this.value));syncRangeEndOptions();" aria-label="Verse"></select>
         </div>
@@ -2162,9 +2166,10 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
       <div id="searchResults"></div>
     </div>
 
+    <div class="reader-reading-window" id="readerReadingWindow">
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
-    <div class="fs-hide-in-fs" style="margin-top:14px;padding:12px;border:1px solid var(--card-border);border-radius:12px;background:var(--surface-bg);">
+    <div class="reader-greek-library">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <div><strong style="color:var(--gold-glow);">Expanded Septuagint Library</strong><div class="sub">Additional ancient Greek books and textual additions from the Swete edition.</div></div>
         <button class="sm secondary" onclick="toggleLxxExtendedReader()">Open Greek Library</button>
@@ -2183,6 +2188,8 @@ header .theme-dots, header .theme-swatches { margin-right: 8px !important; }
         <div id="lxxExtScripture" class="scripture" aria-live="polite">Choose a book and chapter to begin reading.</div>
         <div id="lxxExtStatus" class="sub" style="margin-top:8px;">The Greek source text is included in the app's library. Use Offline Assets to save all 217 available chapters to device storage. Odes 4 and Wisdom 15 are absent from the pinned source transcription.</div>
       </div>
+    </div>
+
     </div>
     <div class="sub" style="margin-top:7px;">Tap underlined gold Bible terms to open the corresponding 1915 ISBE article.</div>
   </div>
@@ -5521,7 +5528,7 @@ async function onVersionChange(nextVer = null) {
   const activeReaderBooks=getActiveReaderBooks();
   if(readerBookSelect.options.length!==activeReaderBooks.length || !activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
     const previousReaderBook=readerBookSelect.value;
-    readerBookSelect.innerHTML=activeReaderBooks.map(([,name])=>'<option value="'+name+'">'+name+'</option>').join("");
+    readerBookSelect.innerHTML=buildReaderBookOptions();
     readerBookSelect.value=activeReaderBooks.some(row=>row[1]===previousReaderBook)?previousReaderBook:activeReaderBooks[0][1];
     if(readerBookSelect.value!==previousReaderBook) selectedReaderVerse=1;
   }
@@ -6013,10 +6020,40 @@ async function compareMemoryVersions() {
 }
 
 // --- TAB 4: BIBLE READER & TOGGLEABLE ENDLESS COMPARE ---
+function buildReaderBookOptions() {
+  const isLxx = getVersion() === "LXX";
+  const active = getActiveReaderBooks();
+  const nt = BOOKS.filter(row => row[0] >= 40);
+  const ot = active.filter(row => row[0] <= 39);
+  const opts = rows => rows.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
+  return `<optgroup label="New Testament">${opts(nt)}</optgroup><optgroup label="Greek Library"><option value="__DW365_GREEK_LIBRARY__"${isLxx ? "" : " disabled"}>Greek Library${isLxx ? " · Septuagint" : " · LXX only"}</option></optgroup><optgroup label="Old Testament">${opts(ot)}</optgroup>`;
+}
+let lastRegularReaderBook = "Genesis";
+function onReaderBookSelectChange(value) {
+  if (value === "__DW365_GREEK_LIBRARY__") { if (getVersion() === "LXX") openLxxExtendedLibrary(); return; }
+  lastRegularReaderBook = value;
+  document.getElementById("readScripture").style.display = "";
+  document.getElementById("lxxExtendedReader").style.display = "none";
+  updateReadChapters(null,true);
+}
+function openLxxExtendedLibrary() {
+  if (getVersion() !== "LXX") return;
+  const reader = document.getElementById("readBook");
+  if (reader.value !== "__DW365_GREEK_LIBRARY__") lastRegularReaderBook = reader.value;
+  reader.value = "__DW365_GREEK_LIBRARY__";
+  document.getElementById("readScripture").style.display = "none";
+  const panel = document.getElementById("lxxExtendedReader");
+  panel.style.display = "block";
+  if (!document.getElementById("lxxExtScripture").dataset.loaded) loadLxxExtendedChapter();
+}
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  const readerOpts = getActiveReaderBooks().map(([, name]) => `<option value="${name}">${name}</option>`).join("");
-  document.getElementById("readBook").innerHTML = readerOpts;
+  const reader = document.getElementById("readBook");
+  const prior = reader.value;
+  reader.innerHTML = buildReaderBookOptions();
+  if ([...reader.options].some(o => o.value === prior && !o.disabled)) reader.value = prior;
+  else reader.value = getActiveReaderBooks()[0][1];
+  lastRegularReaderBook = reader.value;
   document.getElementById("toolBook").innerHTML = opts;
   document.getElementById("offlineCommBook").innerHTML = opts;
 }
@@ -8122,6 +8159,10 @@ select.font-sel,select.ver {
 }
 </style>
 
+
+<script id="dw365-reader-workspace-sizing">
+(function(){function sync(){const r=document.getElementById("view-reader");if(!r||r.style.display==="none"||!r.offsetParent)return;const d=document.querySelector(".dock");const top=r.getBoundingClientRect().top;const dh=d?Math.max(0,innerHeight-d.getBoundingClientRect().top):12;r.style.height=Math.max(260,innerHeight-top-dh-12)+"px";r.classList.add("reader-workspace-fixed")}window.addEventListener("resize",sync,{passive:true});document.addEventListener("click",e=>{if(e.target.closest(".nav-item"))requestAnimationFrame(sync)});document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(sync));window.addEventListener("load",()=>requestAnimationFrame(sync));window.dw365SyncReaderWorkspace=sync})();
+</script>
 </body>
 
 <style id="dw365-reader-heading-navigation-correction">
