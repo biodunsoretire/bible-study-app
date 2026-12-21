@@ -169,7 +169,7 @@ def main():
     if len(reference) != 66:
         raise RuntimeError(f"Reference archive parsed {len(reference)} books; expected 66.")
 
-    mismatches, missing_app, missing_reference = [], [], []
+    mismatches, preview_mismatches, missing_app, missing_reference = [], [], [], []
     totals = collections.Counter()
     unresolved = []
     repair_root = OUT_DIR / "repair-preview" / "KJV"
@@ -287,6 +287,21 @@ def main():
                     corrected["footnotes"] = existing_notes
                     corrected["footnotesReviewed"] = True
                     totals["sup_tag_footnotes_separated"] += len(sup_notes)
+
+                preview_cleaned = decode_markup(str(corrected.get("text", ""))) if corrected.get("footnotesReviewed") is True else app_footnote_cleaner(str(corrected.get("text", "")))
+                preview_tokens = words(preview_cleaned)
+                if preview_tokens != ref_tokens:
+                    totals["preview_mismatches"] += 1
+                    preview_mismatches.append({
+                        "reference":f"{book_name} {chapter}:{verse}",
+                        "reference_text":ref_text,
+                        "preview_text":preview_cleaned,
+                        "word_differences":[
+                            {"kind":tag,"reference":" ".join(ref_tokens[i1:i2]),"app":" ".join(preview_tokens[j1:j2])}
+                            for tag,i1,i2,j1,j2 in difflib.SequenceMatcher(a=ref_tokens,b=preview_tokens).get_opcodes()
+                            if tag != "equal"
+                        ]
+                    })
                 repaired_rows.append(corrected)
 
             repaired_pack[str(chapter)] = repaired_rows
@@ -325,6 +340,7 @@ def main():
         f"- Current cleaner leaves footnote words in Scripture: {totals['current_cleaner_extra_note_text']}",
         f"- Other current-cleaner differences: {totals['current_cleaner_internal_differences']}",
         f"- Unresolved raw verse text requiring review: {totals['unresolved_raw_text']}",
+        f"- Remaining mismatches after the repair preview: {totals['preview_mismatches']}",
         f"- Missing app verses/chapters: {len(missing_app)}",
         f"- App-only verses: {len(missing_reference)}",
         "",
