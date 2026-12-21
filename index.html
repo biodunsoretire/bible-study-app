@@ -3883,7 +3883,8 @@ async function replenishNativeReaderQueue() {
     readerNativeRefillBusy = false;
   }
 }
-\nfunction syncDw365WidgetData() {
+
+function syncDw365WidgetData() {
   if (!dw365NativeTtsReady || !dw365NativePort) return false;
   const planRefs = getTodaysFiveChapters(planDay).map(item => `${item.name} ${item.c}`).join("  ·  ");
   const study = DEEP_STUDY_365[Math.max(0, Math.min(364, studyDay - 1))];
