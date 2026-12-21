@@ -4105,7 +4105,18 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
         language: (ver==="YOR" || ver==="OYCB") ? "yo-NG" : ((voice && voice.lang) || "en-US"),
         repeat: !!ttsRepeatActive && ["plan","study","memory"].includes(context),
         context,
-        title: context==="reader" ? "Daily Word 365 • Bible Reader" : "Daily Word 365 • " + context
+        title: context==="reader" ? "Daily Word 365 • Bible Reader" : "Daily Word 365 • " + context,
+        refill: context==="reader" && readerContinuousActive && ["KJV","KJVLITE"].includes(ver)
+          ? {
+              version: ver,
+              books: getActiveReaderBooks().map(book => ({
+                id: book[0], name: book[1], chapters: book[2]
+              })),
+              bookIndex: BOOKS.findIndex(book => book[1] === (document.getElementById("readBook")?.value || "")),
+              bookName: document.getElementById("readBook")?.value || "",
+              chapter: Number(document.getElementById("readChap")?.value || 1)
+            }
+          : null
       });
       if (sent) {
         dw365NativeTtsActive = true;
