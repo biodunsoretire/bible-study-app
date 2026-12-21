@@ -8132,17 +8132,16 @@ select.font-sel,select.ver {
   line-height:1.15!important;
 }
 
-/* Centre the explanatory line beneath the Type Text and Voice Typing controls. */
+/* Vertically centre the explanatory text within its own row; preserve left alignment. */
 #view-reader .nav-mode-panel {
-  justify-content:center!important;
   gap:4px!important;
 }
 #view-reader .nav-mode-help {
   display:flex!important;
   align-items:center!important;
-  justify-content:center!important;
-  text-align:center!important;
-  min-height:20px;
+  justify-content:flex-start!important;
+  text-align:left!important;
+  min-height:35px!important;
   line-height:1.2!important;
   padding:0 4px!important;
 }
