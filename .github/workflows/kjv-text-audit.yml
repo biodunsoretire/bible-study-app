@@ -1,6 +1,7 @@
 name: KJV and KJV Lite full-text audit
 # Run the independent 1769 comparison whenever the audit script is refined.
 # The repair preview remains isolated from production assets.
+# Reference parser normalization includes all USFM character markers.
 
 on:
   push:
