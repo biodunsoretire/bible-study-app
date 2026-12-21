@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   audit:
@@ -26,8 +26,19 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compare every KJV and KJV Lite verse
-        run: python scripts/audit_kjv.py
+      - name: Compare and apply the reviewed 66-book KJV text
+        run: python scripts/audit_kjv.py --apply
+      - name: Commit changed KJV pack(s)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offline-library/bible/KJV/*.json.gz
+          if ! git diff --cached --quiet; then
+            git commit -m "Remove non-canonical Esther additions from KJV"
+            git push
+          else
+            echo "KJV packs already match the reviewed audit output."
+          fi
       - name: Upload complete discrepancy report
         uses: actions/upload-artifact@v4
         with:
