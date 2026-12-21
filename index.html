@@ -1856,6 +1856,12 @@ body.reader-workspace-active { overflow:hidden!important; }
 #view-reader #readBook option:disabled { color:var(--text-muted); }
 </style>
 
+<style id="dw365-greek-library-disabled-navigator">
+#view-reader.greek-library-active #readChap:disabled,
+#view-reader.greek-library-active #readVerseFrom:disabled,
+#view-reader #fsReadChap:disabled,
+#view-reader #fsReadVerse:disabled { opacity:.42!important; color:var(--text-muted)!important; cursor:not-allowed!important; filter:grayscale(1); }
+</style>
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -3289,8 +3295,7 @@ function onFsReadBookChange(bookName) {
   if(bookName==="__DW365_GREEK_LIBRARY__"){onReaderBookSelectChange(bookName);return;}
   document.getElementById("readBook").value = bookName;
   // updateReadChapters synchronizes and opens the full-view chapter picker.
-  onReaderBookSelectChange(bookName);
-  updateReadChapters(null, true, "fsReadChap");
+  onReaderBookSelectChange(bookName,"fsReadChap");
 }
 function onFsReadChapChange(chapNum) {
   document.getElementById("readChap").value = chapNum;
@@ -6174,13 +6179,13 @@ function syncGreekLibraryNavigatorState() {
   const fsBook=document.getElementById("fsReadBook");
   if(fsBook) fsBook.value=active?"__DW365_GREEK_LIBRARY__":(document.getElementById("readBook")?.value||"");
 }
-function onReaderBookSelectChange(value) {
+function onReaderBookSelectChange(value, targetSelectId=null) {
   if (value === "__DW365_GREEK_LIBRARY__") { if (getVersion() === "LXX") openLxxExtendedLibrary(); return; }
   lastRegularReaderBook = value;
   document.getElementById("readScripture").style.display = "";
   document.getElementById("lxxExtendedReader").style.display = "none";
   syncGreekLibraryNavigatorState();
-  updateReadChapters(null,true);
+  updateReadChapters(null,true,targetSelectId);
 }
 function openLxxExtendedLibrary() {
   if (getVersion() !== "LXX") return;
