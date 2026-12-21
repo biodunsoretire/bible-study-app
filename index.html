@@ -3769,6 +3769,8 @@ let dw365NativePort = null;
 let dw365NativeTtsReady = false;
 let dw365NativeTtsActive = false;
 let dw365NativeBridgeStatus = "Waiting for Android audio connection";
+let dw365NativeReaderRefill = null;
+let dw365NativeReaderRefillBusy = false;
 window.addEventListener("message", function(event) {
   // Chrome's TWA postMessage contract delivers the native MessagePort in
   // event.ports[0]. The first event's data is not a reliable discriminator:
@@ -3797,7 +3799,10 @@ window.addEventListener("message", function(event) {
     }
     if (data && data.type === "DW365_BRIDGE_ACK") {
       dw365NativeBridgeStatus = data.status || "Android bridge acknowledged";
-      if (data.status) showToast("Daily Word 365: " + data.status);
+      return;
+    }
+    if (data && data.type === "DW365_TTS_NEED_MORE") {
+      replenishNativeReaderQueue();
       return;
     }
     if (data && data.type === "DW365_TTS_STATE") {
@@ -3827,6 +3832,63 @@ function sendDw365NativeTts(message) {
     dw365NativeTtsReady = false;
     dw365NativePort = null;
     return false;
+  }
+}
+
+async function replenishNativeReaderQueue() {
+  const refill = dw365NativeReaderRefill;
+  if (!refill || dw365NativeReaderRefillBusy ||
+      refill.session !== ttsSessionId || !readerContinuousActive) return;
+  dw365NativeReaderRefillBusy = true;
+  let bookIndex = refill.bookIndex;
+  let bookName = refill.bookName;
+  let chapter = refill.chapter;
+  const additions = [];
+  let reachedEnd = false;
+  try {
+    for (let count = 0; count < 5; count++) {
+      let nextIndex = bookIndex;
+      let nextName = bookName;
+      let nextChapter = chapter + 1;
+      if (nextChapter > BOOKS[nextIndex][2]) {
+        nextIndex++;
+        if (nextIndex >= BOOKS.length) {
+          reachedEnd = true;
+          break;
+        }
+        nextName = BOOKS[nextIndex][1];
+        nextChapter = 1;
+      }
+      const verses = await fetchChapter(nextName, nextChapter, refill.version);
+      if (refill.session !== ttsSessionId || !readerContinuousActive) return;
+      if (!verses?.length) break;
+      verses.forEach(item => additions.push({
+        text: refill.normalizeYoruba ? normalizeYorubaForTts(item.text) : item.text,
+        label: `${nextName} ${nextChapter}:${item.verse}`
+      }));
+      bookIndex = nextIndex;
+      bookName = nextName;
+      chapter = nextChapter;
+    }
+    if (refill.session !== ttsSessionId || !readerContinuousActive) return;
+    if (additions.length || reachedEnd) {
+      const sent = sendDw365NativeTts({
+        type: "DW365_TTS_APPEND",
+        queue: additions,
+        hasMore: !reachedEnd
+      });
+      if (sent) {
+        refill.bookIndex = bookIndex;
+        refill.bookName = bookName;
+        refill.chapter = chapter;
+        if (reachedEnd) dw365NativeReaderRefill = null;
+      }
+    }
+  } catch (e) {
+    // Leave the cursor unchanged. Android will request another refill while
+    // there is still buffered speech, or retry while waiting at the queue end.
+  } finally {
+    dw365NativeReaderRefillBusy = false;
   }
 }
 
@@ -3902,6 +3964,7 @@ function stopTts(suppressNativeStop=false) {
   if (dw365NativeTtsActive && !suppressNativeStop) sendDw365NativeTts({type:"DW365_TTS_STOP"});
   dw365NativeTtsActive = false;
   ttsSessionId++; ttsQueue=[]; ttsIndex=0; ttsIsPaused=false; readerContinuousActive=false; ttsRepeatActive=false;
+  dw365NativeReaderRefill=null; dw365NativeReaderRefillBusy=false;
   ttsCurrentText=""; ttsCurrentChar=0; ttsCurrentMeta=null; ttsResumeCurrent=null; ttsPauseCancel=false;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   const playSelect=document.getElementById("readerPlayMode"); if(playSelect) playSelect.value="";
@@ -4006,6 +4069,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
       // (the remainder of the current chapter plus up to nine following
       // chapters) before handing playback to Android. The foreground service
       // can then continue through that buffered material after the TWA closes.
+      let refillHasMore=true;
       if (context==="reader" && readerContinuousActive && !apiBibleTtsVersion) {
         const bookEl=document.getElementById("readBook");
         const chapEl=document.getElementById("readChap");
@@ -4014,23 +4078,32 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
         let chapter=Number(chapEl?.value || 1);
         setTtsStatus(context,"Preparing background continuous reading…");
         for (let ahead=0; ahead<9 && bookIndex>=0; ahead++) {
-          chapter++;
-          if (chapter>BOOKS[bookIndex][2]) {
-            bookIndex++;
-            if (bookIndex>=BOOKS.length) break;
-            bookName=BOOKS[bookIndex][1];
-            chapter=1;
+          let nextIndex=bookIndex;
+          let nextName=bookName;
+          let nextChapter=chapter+1;
+          if (nextChapter>BOOKS[bookIndex][2]) {
+            nextIndex++;
+            if (nextIndex>=BOOKS.length) { refillHasMore=false; break; }
+            nextName=BOOKS[nextIndex][1];
+            nextChapter=1;
           }
           try {
-            const verses=await fetchChapter(bookName,chapter,ver);
+            const verses=await fetchChapter(nextName,nextChapter,ver);
             if (session!==ttsSessionId || !readerContinuousActive) return;
             if (!verses?.length) break;
             verses.forEach(item=>nativeQueue.push({
               text: ((ver==="YOR" || ver==="OYCB") && !hasNativeYor) ? normalizeYorubaForTts(item.text) : item.text,
-              label: `${bookName} ${chapter}:${item.verse}`
+              label: `${nextName} ${nextChapter}:${item.verse}`
             }));
+            bookIndex=nextIndex;
+            bookName=nextName;
+            chapter=nextChapter;
           } catch (e) { break; }
         }
+        dw365NativeReaderRefill = {
+          session, bookIndex, bookName, chapter, version:ver,
+          normalizeYoruba:(ver==="YOR" || ver==="OYCB") && !hasNativeYor
+        };
       }
       if (session!==ttsSessionId) return;
       const sent = sendDw365NativeTts({
@@ -4040,6 +4113,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
         voice: (voice && voice.name) || (ttsPreferredVoice !== "AUTO" ? ttsPreferredVoice : ""),
         language: (ver==="YOR" || ver==="OYCB") ? "yo-NG" : ((voice && voice.lang) || "en-US"),
         repeat: !!ttsRepeatActive && ["plan","study","memory"].includes(context),
+        continuous: context==="reader" && readerContinuousActive && !apiBibleTtsVersion && refillHasMore,
         context,
         title: context==="reader" ? "Daily Word 365 • Bible Reader" : "Daily Word 365 • " + context
       });
