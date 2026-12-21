@@ -40,10 +40,41 @@ def app_footnote_cleaner(value):
     source = re.sub(r"([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$", lambda m:m.group(1), source, flags=re.I)
     return decode_markup(source)
 
-def words(value):
-    value = unicodedata.normalize("NFKC", value).casefold()
-    return re.findall(r"[a-z]+(?:['’][a-z]+)?|\d+", value)
+def plain_with_offsets(raw):
+    """Remove HTML/Strong tags while retaining offsets into the original string."""
+    chars, offsets = [], []
+    i = 0
+    while i < len(raw):
+        if raw.startswith("<S", i):
+            close = raw.find("</S>", i)
+            if close >= 0:
+                i = close + 4
+                continue
+        if raw[i] == "<":
+            close = raw.find(">", i)
+            if close >= 0:
+                i = close + 1
+                continue
+        entity = re.match(r"&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);", raw[i:], flags=re.I)
+        if entity:
+            decoded = html.unescape(entity.group(0))
+            for char in decoded:
+                chars.append(char); offsets.append(i)
+            i += len(entity.group(0))
+            continue
+        chars.append(raw[i]); offsets.append(i); i += 1
+    return "".join(chars), offsets
 
+def words(value):
+    value = unicodedata.normalize("NFKC", value).casefold().replace("’", "'").replace("‘", "'")
+    value = re.sub(r"[-‐‑‒–—]", "", value)
+    return [token.replace("'", "") for token in re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?", value)]
+
+def token_spans(value):
+    plain, offsets = plain_with_offsets(value)
+    spans = list(re.finditer(r"[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)?", plain))
+    tokens = [match.group(0).casefold().replace("’", "'").replace("'", "") for match in spans]
+    return tokens, spans, offsets
 def load_reference():
     request = urllib.request.Request(REFERENCE_URL, headers={"User-Agent":"DailyWord365-KJV-audit/1.0"})
     with urllib.request.urlopen(request, timeout=120) as response:
@@ -66,65 +97,135 @@ def main():
     reference = load_reference()
     if len(reference) != 66:
         raise RuntimeError(f"Reference archive parsed {len(reference)} books; expected 66.")
-    mismatches, missing_app, missing_reference, leftover_strong = [], [], [], []
+
+    mismatches, missing_app, missing_reference = [], [], []
     totals = collections.Counter()
+    unresolved = []
+    repair_root = OUT_DIR / "repair-preview" / "KJV"
+    repair_root.mkdir(parents=True, exist_ok=True)
+
     for index, (book_code, _) in enumerate(BOOKS):
         book_name = BOOK_NAMES[index]
         pack_path = PACK_DIR / f"{book_code}.json.gz"
         if not pack_path.exists():
-            missing_app.append(book_code); continue
+            missing_app.append(book_code)
+            continue
         with gzip.open(pack_path, "rt", encoding="utf-8") as handle:
             app_pack = json.load(handle)
-        ref_pack = reference.get(book_code, {})
-        for chapter, ref_rows in ref_pack.items():
-            app_rows = app_pack.get(str(chapter))
-            if not isinstance(app_rows, list):
-                missing_app.append(f"{book_code} {chapter}"); continue
-            app_by_verse = {int(row["verse"]):str(row.get("text", "")) for row in app_rows}
-            for verse, ref_text in ref_rows.items():
+        repaired_pack = {}
+
+        for chapter, rows in app_pack.items():
+            ref_rows = reference.get(book_code, {}).get(str(chapter), {})
+            repaired_rows = []
+            for row in rows:
+                verse = int(row["verse"])
+                ref_text = ref_rows.get(verse)
+                raw_app = str(row.get("text", ""))
+                if ref_text is None:
+                    missing_reference.append(f"{book_code} {chapter}:{verse}")
+                    repaired_rows.append(row)
+                    continue
+
                 ref_text = decode_markup(ref_text)
-                raw_app = app_by_verse.get(verse)
-                if raw_app is None:
-                    missing_app.append(f"{book_code} {chapter}:{verse}"); continue
-                cleaned = app_footnote_cleaner(raw_app)
-                if re.search(r"<S\b|\[\[STRONG:", cleaned, flags=re.I):
-                    leftover_strong.append(f"{book_code} {chapter}:{verse}")
-                ref_tokens, app_tokens = words(ref_text), words(cleaned)
+                ref_tokens = words(ref_text)
+                raw_tokens, raw_spans, raw_offsets = token_spans(raw_app)
+                current_cleaned = app_footnote_cleaner(raw_app)
+                current_tokens = words(current_cleaned)
                 totals["reference_verses"] += 1
-                totals["app_verses"] += 1
-                for label in ("KJV", "KJV Lite"):
-                    if app_tokens != ref_tokens:
-                        totals[label + "_mismatches"] += 1
-                        changes = []
-                        for tag,i1,i2,j1,j2 in difflib.SequenceMatcher(a=ref_tokens,b=app_tokens).get_opcodes():
-                            if tag != "equal":
-                                changes.append({"kind":tag,"reference":" ".join(ref_tokens[i1:i2]),"app":" ".join(app_tokens[j1:j2])})
-                        mismatches.append({"translation":label,"reference":f"{book_name} {chapter}:{verse}",
-                            "reference_text":ref_text,"app_text":cleaned,"word_differences":changes})
-            for verse in sorted(set(app_by_verse)-set(ref_rows)):
-                missing_reference.append(f"{book_code} {chapter}:{verse}")
-    report = {"reference":REFERENCE_URL,
-      "referenceEdition":"eBible.org King James (Authorized) Version, standardized 1769 text, public domain",
-      "books_parsed":len(reference),"totals":dict(totals),
-      "missing_app_verses_or_chapters":missing_app,"app_verses_without_reference":missing_reference,
-      "strong_markup_left_in_source_text":leftover_strong,"mismatches":mismatches}
-    (OUT_DIR/"kjv-audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    lines = ["# Daily Word 365 KJV / KJV Lite full-text audit","",f"Reference: {REFERENCE_URL}",
-      "Edition: eBible.org KJV, standardized 1769 text (public domain).","",
-      f"- Reference verses compared: {totals['reference_verses']}",
-      f"- KJV word-level mismatches: {totals['KJV_mismatches']}",
-      f"- KJV Lite word-level mismatches: {totals['KJV Lite_mismatches']}",
-      f"- Missing app verses/chapters: {len(missing_app)}",
-      f"- App-only verses: {len(missing_reference)}",
-      f"- Strong markup in source verse text: {len(leftover_strong)}","",
-      "No text is automatically changed by this audit. Every discrepancy is reported for review.","","## Discrepancies",""]
+
+                corrected = dict(row)
+                if raw_tokens[:len(ref_tokens)] == ref_tokens:
+                    totals["repairable_prefix_matches"] += 1
+                    if len(raw_tokens) > len(ref_tokens):
+                        cut_plain_index = raw_spans[len(ref_tokens)].start()
+                        cut_at = raw_offsets[cut_plain_index]
+                        corrected["text"] = raw_app[:cut_at].rstrip()
+                        note = decode_markup(raw_app[cut_at:])
+                        corrected["footnotes"] = [note] if note else []
+                        totals["trailing_footnote_suffixes"] += 1
+                    else:
+                        corrected["footnotes"] = []
+                        totals["raw_matches_reference"] += 1
+                else:
+                    unresolved.append(f"{book_name} {chapter}:{verse}")
+                    totals["unresolved_raw_text"] += 1
+                    corrected["footnotes"] = row.get("footnotes", [])
+
+                if current_tokens != ref_tokens:
+                    totals["current_cleaner_mismatches"] += 1
+                    if current_tokens == ref_tokens[:len(current_tokens)]:
+                        totals["current_cleaner_missing_scripture"] += 1
+                    elif ref_tokens == current_tokens[:len(ref_tokens)]:
+                        totals["current_cleaner_extra_note_text"] += 1
+                    else:
+                        totals["current_cleaner_internal_differences"] += 1
+                    changes = []
+                    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=ref_tokens, b=current_tokens).get_opcodes():
+                        if tag != "equal":
+                            changes.append({"kind":tag,"reference":" ".join(ref_tokens[i1:i2]),"app":" ".join(current_tokens[j1:j2])})
+                    mismatches.append({
+                        "reference":f"{book_name} {chapter}:{verse}",
+                        "reference_text":ref_text,
+                        "raw_app_text":raw_app,
+                        "current_cleaned_text":current_cleaned,
+                        "word_differences":changes
+                    })
+                repaired_rows.append(corrected)
+
+            repaired_pack[str(chapter)] = repaired_rows
+
+        with gzip.open(repair_root / f"{book_code}.json.gz", "wt", encoding="utf-8") as handle:
+            json.dump(repaired_pack, handle, ensure_ascii=False, separators=(",", ":"))
+
+        for chapter, ref_rows in reference.get(book_code, {}).items():
+            if str(chapter) not in app_pack:
+                missing_app.append(f"{book_code} {chapter}")
+            else:
+                app_numbers = {int(row["verse"]) for row in app_pack[str(chapter)]}
+                for verse in sorted(set(ref_rows) - app_numbers):
+                    missing_app.append(f"{book_code} {chapter}:{verse}")
+
+    report = {
+        "reference":REFERENCE_URL,
+        "referenceEdition":"eBible.org King James (Authorized) Version, standardized 1769 text, public domain",
+        "books_parsed":len(reference),
+        "totals":dict(totals),
+        "missing_app_verses_or_chapters":missing_app,
+        "app_verses_without_reference":missing_reference,
+        "unresolved_raw_text":unresolved,
+        "mismatches":mismatches
+    }
+    (OUT_DIR / "kjv-audit.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    lines = [
+        "# Daily Word 365 KJV / KJV Lite full-text audit","",
+        f"Reference: {REFERENCE_URL}",
+        "Edition: eBible.org KJV, standardized 1769 text (public domain).","",
+        f"- Reference verses compared: {totals['reference_verses']}",
+        f"- Verses whose raw app words match the standard verse prefix: {totals['repairable_prefix_matches']}",
+        f"- Trailing footnote suffixes separated in preview: {totals['trailing_footnote_suffixes']}",
+        f"- Current footnote-cleaner mismatches: {totals['current_cleaner_mismatches']}",
+        f"- Current cleaner removes Scripture words: {totals['current_cleaner_missing_scripture']}",
+        f"- Current cleaner leaves footnote words in Scripture: {totals['current_cleaner_extra_note_text']}",
+        f"- Other current-cleaner differences: {totals['current_cleaner_internal_differences']}",
+        f"- Unresolved raw verse text requiring review: {totals['unresolved_raw_text']}",
+        f"- Missing app verses/chapters: {len(missing_app)}",
+        f"- App-only verses: {len(missing_reference)}",
+        "",
+        "The repair-preview packs are generated for review only; production Bible files are unchanged.",
+        "KJV Lite uses the same cleaned verse wording without Strong's tags.","",
+        "## Discrepancies",""
+    ]
     for item in mismatches:
-        lines += [f"### {item['translation']} — {item['reference']}",
-          f"- Reference: {item['reference_text']}",f"- App: {item['app_text']}",
-          f"- Word differences: {json.dumps(item['word_differences'],ensure_ascii=False)}",""]
-    (OUT_DIR/"kjv-audit.md").write_text("\n".join(lines),encoding="utf-8")
-    print("\n".join(lines[:20]))
-    print(f"Full discrepancy report: {OUT_DIR/'kjv-audit.md'}")
+        lines += [
+            f"### {item['reference']}",
+            f"- Reference: {item['reference_text']}",
+            f"- Current app: {item['current_cleaned_text']}",
+            f"- Word differences: {json.dumps(item['word_differences'],ensure_ascii=False)}",""
+        ]
+    (OUT_DIR / "kjv-audit.md").write_text("\n".join(lines),encoding="utf-8")
+    print("\n".join(lines[:25]))
+    print(f"Full discrepancy report: {OUT_DIR / 'kjv-audit.md'}")
+    print(f"Repair preview packs: {repair_root}")
     return 0
 
 if __name__ == "__main__":
