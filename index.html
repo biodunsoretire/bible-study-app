@@ -2574,7 +2574,7 @@ body.reader-workspace-active { overflow:hidden!important; }
       <button class="secondary" onclick="pauseResumeTts()" title="Pause or resume from the current speaking position">Pause / Resume</button>
       <button class="secondary" onclick="stopTts()">Stop</button>
     </div>
-    <div class="memory-control-row memory-share-row">
+    <div class="memory-control-row memory-share-row fs-hide-in-fs">
       <button class="secondary" onclick="toggleHideVerse()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Hide/Show
       </button>
@@ -2586,7 +2586,7 @@ body.reader-workspace-active { overflow:hidden!important; }
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
       </button>
     </div>
-    <div id="memCompareBox" class="cmp-box" style="display:none;"></div>
+    <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
 
     <!-- THREE MEMORY VERSE EXERCISES -->
     <div class="mem-exercises-wrap">
@@ -6451,7 +6451,7 @@ function checkMemOrder() {
     ? "Well done! You assembled the entire memory verse in exact order."
     : "Not quite in order yet — tap any misplaced word above to remove it and try again.";
 }
-function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText")?.classList.toggle("blur", verseHidden); document.getElementById("memCompareBox")?.classList.toggle("blur", verseHidden); }
+function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText").classList.toggle("blur", verseHidden); }
 function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Wk ${memWeek} M Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
 const MEMORY_COMPARE_TRANSLATIONS = [
   ["KJV", "KJV (King James)", "var(--gold-glow)"],
@@ -6487,7 +6487,7 @@ function setMemCompareOpen(open) {
   memCompareOpen = open;
   const box = document.getElementById("memCompareBox");
   const btn = document.getElementById("memCompareToggleBtn");
-  if (box) { box.style.display = open ? "block" : "none"; box.classList.toggle("blur", verseHidden); }
+  if (box) box.style.display = open ? "block" : "none";
   if (btn) btn.classList.toggle("active-toggle", open);
   if (!open) memCompareSeq++;
 }
@@ -6504,7 +6504,7 @@ async function compareMemoryVersions() {
   box.innerHTML = `Loading all ${MEMORY_COMPARE_TRANSLATIONS.length} translations...`;
   const all = await fetchMemoryComparisonTranslations(target.book, target.chap);
   if (seq !== memCompareSeq || !memCompareOpen) return;
-  box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all, false);\n  box.classList.toggle("blur", verseHidden);
+  box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all, false);
 }
 
 // --- TAB 4: BIBLE READER & TOGGLEABLE ENDLESS COMPARE ---
