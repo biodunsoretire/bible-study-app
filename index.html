@@ -2438,7 +2438,7 @@ body.reader-workspace-active { overflow:hidden!important; }
         <div class="row" style="gap:6px;flex-wrap:wrap;">
           <select id="lxxExtBook" aria-label="Septuagint book" onchange="onLxxExtendedBookChange(this.value)" style="flex:2;min-width:160px;"></select>
           <select id="lxxExtChapter" aria-label="Septuagint chapter" onchange="onLxxExtendedChapterChange()" style="flex:1;min-width:90px;"></select>
-          <select id="lxxExtVerse" aria-label="Septuagint verse" onchange="selectLxxExtendedVerse(Number(this.value))" style="flex:1;min-width:90px;"><option value="">Verse</option></select>
+          <select id="lxxExtVerse" aria-label="Septuagint verse" onchange="selectLxxExtendedVerse(Number(this.value))" style="flex:1;min-width:90px;"><option value="">V.</option></select>
         </div>
         <div class="row" style="justify-content:space-between;margin:8px 0;">
           <button class="sm secondary" onclick="stepLxxExtendedChapter(-1)">‹ Previous</button>
@@ -4861,7 +4861,7 @@ function updateLxxExtendedChapters() {
   const book=LXX_EXTENDED_BOOKS.find(item=>item.id===document.getElementById("lxxExtBook")?.value)||LXX_EXTENDED_BOOKS[0];
   const sel=document.getElementById("lxxExtChapter");
   if(!sel||!book) return;
-  sel.innerHTML=book.chapters.map(chapter=>'<option value="'+chapter+'">Chapter '+chapter+'</option>').join("");
+  sel.innerHTML=book.chapters.map(chapter=>'<option value="'+chapter+'">Ch. '+chapter+'</option>').join("");
   sel.value=String(book.chapters[0]);
 }
 function toggleLxxExtendedReader() {
@@ -4870,21 +4870,16 @@ function toggleLxxExtendedReader() {
   const opening=panel.style.display==="none";
   panel.style.display=opening?"block":"none";
   syncGreekLibraryNavigatorState();
-  if(opening&&!document.getElementById("lxxExtScripture").dataset.loaded) loadLxxExtendedChapter();
+  if(opening&&document.getElementById("lxxExtScripture").dataset.loaded!==((document.getElementById("lxxExtBook")?.value||"")+":"+(document.getElementById("lxxExtChapter")?.value||"1"))) loadLxxExtendedChapter();
 }
 async function onLxxExtendedBookChange() {
   updateLxxExtendedChapters();
   await loadLxxExtendedChapter();
-  const chapterPicker = document.getElementById("lxxExtChapter");
-  if (chapterPicker) setTimeout(() => openAppSelectPicker(chapterPicker), 100);
 }
 async function onLxxExtendedChapterChange() {
   await loadLxxExtendedChapter();
-  const versePicker = document.getElementById("lxxExtVerse");
-  if (versePicker && versePicker.options.length > 1) {
-    setTimeout(() => openAppSelectPicker(versePicker), 100);
-  }
 }
+const LXX_EXTENDED_PACK_CACHE = new Map();
 async function loadLxxExtendedChapter() {
   const book=LXX_EXTENDED_BOOKS.find(item=>item.id===document.getElementById("lxxExtBook")?.value)||LXX_EXTENDED_BOOKS[0];
   const chapter=Number(document.getElementById("lxxExtChapter")?.value||1);
@@ -4892,13 +4887,19 @@ async function loadLxxExtendedChapter() {
   if(!book||!box) return;
   heading.textContent=book.name+" "+chapter;
   box.innerHTML='<p style="color:var(--text-muted);">Loading Greek text…</p>';
-  const pack=await loadBundledGzipJson("bible/LXXEXT/"+book.id);
+  let packPromise=LXX_EXTENDED_PACK_CACHE.get(book.id);
+  if(!packPromise) {
+    packPromise=loadBundledGzipJson("bible/LXXEXT/"+book.id);
+    LXX_EXTENDED_PACK_CACHE.set(book.id,packPromise);
+  }
+  const pack=await packPromise;
+  if(!pack) LXX_EXTENDED_PACK_CACHE.delete(book.id);
   const rows=pack?.[String(chapter)];
   if(!Array.isArray(rows)||!rows.length) { box.innerHTML='<p style="color:var(--text-muted);">This chapter is not available in the bundled Greek text.</p>'; return; }
   box.innerHTML=rows.map(row=>'<p class="verse-p" id="lxxext-v-'+Number(row.verse)+'" onclick="selectLxxExtendedVerse('+Number(row.verse)+')"><sup class="v-num">'+Number(row.verse)+'</sup> <span lang="grc">'+escapeHtml(String(row.text||""))+'</span></p>').join("");
-  box.dataset.loaded="1";
+  box.dataset.loaded=book.id+":"+chapter;
   const verseSel=document.getElementById("lxxExtVerse");
-  verseSel.innerHTML='<option value="">Verse</option>'+rows.map(row=>'<option value="'+Number(row.verse)+'">Verse '+Number(row.verse)+'</option>').join("");
+  verseSel.innerHTML='<option value="">V.</option>'+rows.map(row=>'<option value="'+Number(row.verse)+'">V. '+Number(row.verse)+'</option>').join("");
   // Greek library information is intentionally omitted from the reader workspace.
 }
 function selectLxxExtendedVerse(verse) {
@@ -5978,15 +5979,25 @@ async function onVersionChange(nextVer = null) {
   // Rebuild the chapter selector for the newly selected edition. Swete's
   // Proverbs has 29 chapters, so clamp a prior 30/31 selection safely.
   const readerBookSelect=document.getElementById("readBook");
+  const previousReaderBook=readerBookSelect.value;
   const activeReaderBooks=getActiveReaderBooks();
-  if(!activeReaderBooks.some(row=>row[1]===readerBookSelect.value)) {
-    const previousReaderBook=readerBookSelect.value;
-    readerBookSelect.innerHTML=buildReaderBookOptions();
-    readerBookSelect.value=activeReaderBooks.some(row=>row[1]===previousReaderBook)?previousReaderBook:activeReaderBooks[0][1];
-    if(readerBookSelect.value!==previousReaderBook) selectedReaderVerse=1;
-  }
-  const readerBook=readerBookSelect.value;
+  const keepGreekLibrary=getVersion()==="LXX"&&previousReaderBook==="__DW365_GREEK_LIBRARY__";
+  // Rebuild on every translation change so the Greek Library option is always
+  // enabled for LXX and disabled for every other translation.
+  readerBookSelect.innerHTML=buildReaderBookOptions();
+  if(keepGreekLibrary) readerBookSelect.value="__DW365_GREEK_LIBRARY__";
+  else readerBookSelect.value=activeReaderBooks.some(row=>row[1]===previousReaderBook)?previousReaderBook:activeReaderBooks[0][1];
+  if(readerBookSelect.value!==previousReaderBook) selectedReaderVerse=1;
+  const isGreekLibrary=readerBookSelect.value==="__DW365_GREEK_LIBRARY__";
+  const greekPanel=document.getElementById("lxxExtendedReader");
+  const regularScripture=document.getElementById("readScripture");
+  if(greekPanel) greekPanel.style.display=isGreekLibrary?"block":"none";
+  if(regularScripture) regularScripture.style.display=isGreekLibrary?"none":"";
+  const readerBook=isGreekLibrary
+    ? (activeReaderBooks.some(row=>row[1]===lastRegularReaderBook)?lastRegularReaderBook:activeReaderBooks[0][1])
+    : readerBookSelect.value;
   syncGreekLibraryNavigatorState();
+  if(isGreekLibrary&&greekPanel&&document.getElementById("lxxExtScripture")?.dataset.loaded!==((document.getElementById("lxxExtBook")?.value||"")+":"+(document.getElementById("lxxExtChapter")?.value||"1"))) loadLxxExtendedChapter();
   const readerChapterCount=getBookMeta(readerBook)[2];
   const readerChapter=Math.max(1,Math.min(readerChapterCount,Number(document.getElementById("readChap").value)||1));
   document.getElementById("readChap").innerHTML=Array.from({length:readerChapterCount},(_,i)=>'<option value="'+(i+1)+'">Ch. '+(i+1)+'</option>').join("");
@@ -5998,7 +6009,7 @@ async function onVersionChange(nextVer = null) {
     loadPlanDay({ targetVerse: preservedPlanVerse, anchor: planAnchor, silentLoad: true }),
     loadStudyDay({ targetVerse: preservedStudyVerse, anchor: studyAnchor, silentLoad: true }),
     loadMemoryWeek(),
-    loadReadChapter({ targetVerse: preservedReaderVerse || preservedFrom, anchor: readerAnchor, silentLoad: true })
+    isGreekLibrary ? Promise.resolve() : loadReadChapter({ targetVerse: preservedReaderVerse || preservedFrom, anchor: readerAnchor, silentLoad: true })
   ]);
 }
 
@@ -6571,7 +6582,7 @@ function openLxxExtendedLibrary() {
   const panel = document.getElementById("lxxExtendedReader");
   panel.style.display = "block";
   syncGreekLibraryNavigatorState();
-  if (!document.getElementById("lxxExtScripture").dataset.loaded) loadLxxExtendedChapter();
+  if (document.getElementById("lxxExtScripture").dataset.loaded!==((document.getElementById("lxxExtBook")?.value||"")+":"+(document.getElementById("lxxExtChapter")?.value||"1"))) loadLxxExtendedChapter();
 }
 function populateBooks() {
   const opts = BOOKS.map(([, name]) => `<option value="${name}">${name}</option>`).join("");
@@ -10391,4 +10402,55 @@ select[aria-label*="verse" i] option,
 #view-reader.is-fullscreen #lxxExtendedReader{display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-height:0!important;height:100%!important;max-height:none!important;overflow:hidden!important;}
 #view-reader.is-fullscreen #lxxExtendedReader>.row{flex:0 0 auto!important;}
 #view-reader.is-fullscreen #lxxExtendedReader>#lxxExtScripture{display:block!important;flex:1 1 0!important;min-height:0!important;height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;}
+</style>
+
+
+<style id="dw365-followup-greek-compare-tools-refinement">
+/* Greek Library: make the selected chapter pane persistent and independently scrollable. */
+#view-reader.is-fullscreen #readerReadingWindow>#lxxExtendedReader{
+  flex:1 1 0!important;min-height:0!important;height:0!important;max-height:none!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow>#lxxExtendedReader>#lxxExtScripture{
+  flex:1 1 0!important;min-height:0!important;height:0!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+}
+/* Compare: reserve a real bounded viewport, not just an auto-height flex item. */
+#view-reader.is-fullscreen #readerReadingWindow{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  min-height:0!important;height:0!important;max-height:none!important;overflow:hidden!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow>#compareBox{
+  display:block!important;flex:0 0 40vh!important;height:40vh!important;min-height:0!important;
+  max-height:40vh!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;contain:layout paint;
+}
+#view-reader.is-fullscreen #readerReadingWindow>#compareBox[style*="display:none"],
+#view-reader.is-fullscreen #readerReadingWindow>#compareBox[style*="display: none"]{
+  display:none!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow>#readerCompareResizeHandle{
+  flex:0 0 12px!important;min-height:12px!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow>#readScripture{
+  flex:1 1 0!important;min-height:0!important;height:0!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+}
+/* Ministry Study Tools: compact 25px tabs with breathing room inside the outline. */
+#view-tools:not(.is-fullscreen) .tools-nav{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,25px)!important;grid-auto-rows:25px!important;
+  align-items:center!important;justify-items:stretch!important;align-content:start!important;
+  gap:7px!important;min-height:0!important;height:auto!important;
+  padding:9px!important;margin:0 0 12px!important;box-sizing:border-box!important;
+}
+#view-tools:not(.is-fullscreen) .tools-nav>.tool-tab{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;width:100%!important;min-width:0!important;
+  height:25px!important;min-height:25px!important;max-height:25px!important;
+  margin:0!important;padding:1px 3px!important;line-height:1!important;
+  font-size:clamp(.54rem,2.25vw,.64rem)!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:clip!important;
+}
 </style>
