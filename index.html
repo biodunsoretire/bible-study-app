@@ -1883,42 +1883,7 @@ body.reader-workspace-active { overflow:hidden!important; }
   margin-block-end:10px!important;
 }
 </style>
-<style id="dw365-full-view-greek-scroll-and-adjustable-compare">
-/* Full View Greek Library: keep its controls visible while the Greek text itself scrolls. */
-#view-reader.is-fullscreen #readerReadingWindow:has(#lxxExtendedReader[style*="display: block"]) { overflow:hidden!important; }
-#view-reader.is-fullscreen #lxxExtendedReader {
-  display:flex!important; flex:1 1 0!important; flex-direction:column!important;
-  min-height:0!important; height:100%!important; overflow:hidden!important;
-}
-#view-reader.is-fullscreen #lxxExtendedReader > .row { flex:0 0 auto!important; }
-#view-reader.is-fullscreen #lxxExtScripture {
-  flex:1 1 0!important; min-height:0!important; height:0!important; max-height:none!important;
-  overflow-x:hidden!important; overflow-y:auto!important; -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior:contain!important; padding-bottom:24px!important;
-}
-/* Full View comparison: a draggable horizontal grip controls the upper pane height. */
-#view-reader.is-fullscreen #readerReadingWindow {
-  display:flex!important; flex-direction:column!important; min-height:0!important;
-  height:100%!important; overflow:hidden!important;
-}
-#view-reader.is-fullscreen #readerReadingWindow > #compareBox {
-  flex:0 0 var(--dw365-compare-pane-height, 38vh)!important; height:auto!important;
-  max-height:72vh!important; min-height:90px!important; overflow-x:hidden!important;
-  overflow-y:auto!important; margin:0!important; -webkit-overflow-scrolling:touch!important;
-}
-#view-reader.is-fullscreen #readerReadingWindow > #readerCompareResizeHandle {
-  display:flex; flex:0 0 14px; min-height:14px; align-items:center; justify-content:center;
-  margin:0 0 5px; cursor:ns-resize; touch-action:none; user-select:none;
-}
-#view-reader.is-fullscreen #readerCompareResizeHandle::before {
-  content:""; display:block; width:56px; height:4px; border-radius:999px;
-  background:var(--gold-glow); opacity:.8; box-shadow:0 0 0 1px var(--card-border-accent);
-}
-#view-reader.is-fullscreen #readerReadingWindow > #readScripture {
-  flex:1 1 0!important; min-height:0!important; max-height:none!important;
-  overflow-x:hidden!important; overflow-y:auto!important; margin:0!important;
-}
-</style>
+
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -8706,6 +8671,42 @@ select.font-sel,select.ver {
 }
 </style>
 
+<style id="dw365-full-view-greek-scroll-and-adjustable-compare">
+/* Full View Greek Library: keep its controls visible while the Greek text itself scrolls. */
+#view-reader.is-fullscreen #readerReadingWindow:has(#lxxExtendedReader[style*="display: block"]) { overflow:hidden!important; }
+#view-reader.is-fullscreen #lxxExtendedReader {
+  display:flex!important; flex:1 1 0!important; flex-direction:column!important;
+  min-height:0!important; height:100%!important; overflow:hidden!important;
+}
+#view-reader.is-fullscreen #lxxExtendedReader > .row { flex:0 0 auto!important; }
+#view-reader.is-fullscreen #lxxExtScripture {
+  flex:1 1 0!important; min-height:0!important; height:0!important; max-height:none!important;
+  overflow-x:hidden!important; overflow-y:auto!important; -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important; padding-bottom:24px!important;
+}
+/* Full View comparison: a draggable horizontal grip controls the upper pane height. */
+#view-reader.is-fullscreen #readerReadingWindow {
+  display:flex!important; flex-direction:column!important; min-height:0!important;
+  height:100%!important; overflow:hidden!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow > #compareBox {
+  flex:0 0 var(--dw365-compare-pane-height, 38vh)!important; height:auto!important;
+  max-height:72vh!important; min-height:90px!important; overflow-x:hidden!important;
+  overflow-y:auto!important; margin:0!important; -webkit-overflow-scrolling:touch!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow > #readerCompareResizeHandle {
+  display:flex; flex:0 0 14px; min-height:14px; align-items:center; justify-content:center;
+  margin:0 0 5px; cursor:ns-resize; touch-action:none; user-select:none;
+}
+#view-reader.is-fullscreen #readerCompareResizeHandle::before {
+  content:""; display:block; width:56px; height:4px; border-radius:999px;
+  background:var(--gold-glow); opacity:.8; box-shadow:0 0 0 1px var(--card-border-accent);
+}
+#view-reader.is-fullscreen #readerReadingWindow > #readScripture {
+  flex:1 1 0!important; min-height:0!important; max-height:none!important;
+  overflow-x:hidden!important; overflow-y:auto!important; margin:0!important;
+}
+</style>
 </body>
 
 <style id="dw365-reader-heading-navigation-correction">
