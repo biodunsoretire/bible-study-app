@@ -2282,7 +2282,7 @@ body.reader-workspace-active { overflow:hidden!important; }
     <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
         <div class="row" style="gap:6px;flex-wrap:wrap;">
           <select id="lxxExtBook" aria-label="Septuagint book" onchange="onLxxExtendedBookChange(this.value)" style="flex:2;min-width:160px;"></select>
-          <select id="lxxExtChapter" aria-label="Septuagint chapter" onchange="loadLxxExtendedChapter()" style="flex:1;min-width:90px;"></select>
+          <select id="lxxExtChapter" aria-label="Septuagint chapter" onchange="onLxxExtendedChapterChange()" style="flex:1;min-width:90px;"></select>
           <select id="lxxExtVerse" aria-label="Septuagint verse" onchange="selectLxxExtendedVerse(Number(this.value))" style="flex:1;min-width:90px;"><option value="">Verse</option></select>
         </div>
         <div class="row" style="justify-content:space-between;margin:8px 0;">
@@ -3362,8 +3362,22 @@ function onFsMemWeekChange(weekVal) {
   loadMemoryWeek();
 }
 function onFsToolSelectChange(toolVal) { switchTool(toolVal); syncFsMiniHudControls(); }
-function onFsToolBookChange(bookName) { document.getElementById("toolBook").value = bookName; updateToolChapters(true); syncFsMiniHudControls(); }
-function onFsToolChapChange(chapNum) { document.getElementById("toolChap").value = chapNum; loadCurrentTool(); syncFsMiniHudControls(); }
+function onFsToolBookChange(bookName) {
+  document.getElementById("toolBook").value = bookName;
+  updateToolChapters(true);
+  syncFsMiniHudControls();
+  const chapterPicker = document.getElementById("fsToolChap");
+  if (chapterPicker) setTimeout(() => openAppSelectPicker(chapterPicker), 100);
+}
+async function onFsToolChapChange(chapNum) {
+  document.getElementById("toolChap").value = chapNum;
+  await loadCurrentTool();
+  syncFsMiniHudControls();
+  const sectionPicker = document.getElementById("toolSectionSelect");
+  if (sectionPicker && sectionPicker.options.length > 1) {
+    setTimeout(() => openAppSelectPicker(sectionPicker), 100);
+  }
+}
 function runFsToolSearch() { document.getElementById("toolQuery").value = document.getElementById("fsToolQuery")?.value || ""; runToolSearch(); }
 
 // --- LINK FROM DEEP STUDY TO COMMENTARY ---
@@ -4707,7 +4721,19 @@ function toggleLxxExtendedReader() {
   syncGreekLibraryNavigatorState();
   if(opening&&!document.getElementById("lxxExtScripture").dataset.loaded) loadLxxExtendedChapter();
 }
-function onLxxExtendedBookChange() { updateLxxExtendedChapters(); loadLxxExtendedChapter(); }
+async function onLxxExtendedBookChange() {
+  updateLxxExtendedChapters();
+  await loadLxxExtendedChapter();
+  const chapterPicker = document.getElementById("lxxExtChapter");
+  if (chapterPicker) setTimeout(() => openAppSelectPicker(chapterPicker), 100);
+}
+async function onLxxExtendedChapterChange() {
+  await loadLxxExtendedChapter();
+  const versePicker = document.getElementById("lxxExtVerse");
+  if (versePicker && versePicker.options.length > 1) {
+    setTimeout(() => openAppSelectPicker(versePicker), 100);
+  }
+}
 async function loadLxxExtendedChapter() {
   const book=LXX_EXTENDED_BOOKS.find(item=>item.id===document.getElementById("lxxExtBook")?.value)||LXX_EXTENDED_BOOKS[0];
   const chapter=Number(document.getElementById("lxxExtChapter")?.value||1);
@@ -6351,7 +6377,7 @@ function onReaderBookSelectChange(value, targetSelectId=null) {
   document.getElementById("readScripture").style.display = "";
   document.getElementById("lxxExtendedReader").style.display = "none";
   syncGreekLibraryNavigatorState();
-  updateReadChapters(null,true,targetSelectId);
+  updateReadChapters(null,true,targetSelectId || "readChap");
 }
 function openLxxExtendedLibrary() {
   if (getVersion() !== "LXX") return;
@@ -6997,7 +7023,7 @@ async function onToolChapterPicked() {
 }
 function updateToolChapters(reload = true) {
   const b = document.getElementById("toolBook").value, count = getBookMeta(b)[2];
-  document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
   syncFsMiniHudControls();
   if (reload) loadCurrentTool();
 }
@@ -7138,8 +7164,8 @@ async function stepCommentaryContinuous(delta) {
   const bEl = document.getElementById("toolBook"), cEl = document.getElementById("toolChap");
   const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = BOOKS[bookIdx][2], nextChap = Number(cEl.value) + delta;
   if (nextChap >= 1 && nextChap <= maxChap) { cEl.value = nextChap; await loadCurrentTool(delta < 0); }
-  else if (nextChap < 1 && bookIdx > 0) { const prevBook = BOOKS[bookIdx - 1]; bEl.value = prevBook[1]; cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join(""); cEl.value = prevBook[2]; await loadCurrentTool(true); }
-  else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) { const nextBook = BOOKS[bookIdx + 1]; bEl.value = nextBook[1]; cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join(""); cEl.value = 1; await loadCurrentTool(false); }
+  else if (nextChap < 1 && bookIdx > 0) { const prevBook = BOOKS[bookIdx - 1]; bEl.value = prevBook[1]; cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join(""); cEl.value = prevBook[2]; await loadCurrentTool(true); }
+  else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) { const nextBook = BOOKS[bookIdx + 1]; bEl.value = nextBook[1]; cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join(""); cEl.value = 1; await loadCurrentTool(false); }
 }
 async function loadCurrentTool(jumpToEnd = false) {
   const header = document.getElementById("toolHeader"), box = document.getElementById("toolContent");
@@ -9677,5 +9703,63 @@ body.reader-workspace-active { overflow:hidden!important; }
     margin-bottom:16px!important;
     padding:8px 9px!important;
   }
+}
+</style>
+
+
+<style id="dw365-scripture-index-selector-font-consistency">
+/* Book, chapter and verse index selectors use the same type size as toolbar labels. */
+:root {
+  --dw365-scripture-index-label-size: var(--dw365-menu-label-size, .74rem);
+}
+select[aria-label*="book" i],
+select[aria-label*="chapter" i],
+select[aria-label*="verse" i],
+#readBook,
+#readChap,
+#readVerseFrom,
+#fsReadBook,
+#fsReadChap,
+#fsReadVerse,
+#lxxExtBook,
+#lxxExtChapter,
+#lxxExtVerse,
+#toolBook,
+#toolChap,
+#fsToolBook,
+#fsToolChap,
+#offlineCommBook {
+  font-size:var(--dw365-scripture-index-label-size)!important;
+}
+select[aria-label*="book" i] option,
+select[aria-label*="chapter" i] option,
+select[aria-label*="verse" i] option,
+#readBook option,
+#readChap option,
+#readVerseFrom option,
+#fsReadBook option,
+#fsReadChap option,
+#fsReadVerse option,
+#lxxExtBook option,
+#lxxExtChapter option,
+#lxxExtVerse option,
+#toolBook option,
+#toolChap option,
+#fsToolBook option,
+#fsToolChap option,
+#offlineCommBook option {
+  font-size:var(--dw365-scripture-index-label-size)!important;
+}
+</style>
+
+
+<style id="dw365-open-index-list-font-size">
+/* All book, chapter and verse/paragraph entries share one typeface and sit
+   two points above the toolbar-label size for comfortable reading. */
+#appSelectPicker .app-select-picker-options .app-select-picker-option,
+#readerVersePicker .reader-verse-picker-grid button {
+  font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif!important;
+  font-size:calc(var(--dw365-menu-label-size, .74rem) + 2pt)!important;
+  line-height:1.3!important;
 }
 </style>
