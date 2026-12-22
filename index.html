@@ -1884,6 +1884,72 @@ body.reader-workspace-active { overflow:hidden!important; }
 }
 </style>
 
+
+<style id="dw365-regular-fixed-workspaces-study-plan-tools">
+/* Regular View only: mirror Bible & Search's fixed-control / inner-reading-window layout. */
+#view-plan5.regular-reading-workspace,
+#view-study1.regular-reading-workspace,
+#view-tools.regular-reading-workspace {
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  overscroll-behavior:none!important;
+}
+#view-plan5.regular-reading-workspace > *,
+#view-study1.regular-reading-workspace > *,
+#view-tools.regular-reading-workspace > * {
+  flex:0 0 auto!important;
+  min-height:0!important;
+  position:relative!important;
+  top:auto!important;
+}
+#view-plan5.regular-reading-workspace > #planScripture,
+#view-study1.regular-reading-workspace > #studyScripture,
+#view-tools.regular-reading-workspace > #toolContent {
+  display:block!important;
+  flex:1 1 0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+  box-sizing:border-box!important;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:40px!important;
+}
+#view-plan5.regular-reading-workspace > #plan5FixedControls {
+  position:relative!important;
+  z-index:2!important;
+  background:var(--card-bg)!important;
+}
+#view-study1.regular-reading-workspace > .dw365-study-heading-row,
+#view-study1.regular-reading-workspace > .dw365-study-theme-row,
+#view-study1.regular-reading-workspace > .tts-bar,
+#view-tools.regular-reading-workspace > .sec-head,
+#view-tools.regular-reading-workspace > .tools-nav,
+#view-tools.regular-reading-workspace > #tool-commentary-controls,
+#view-tools.regular-reading-workspace > #tool-search-row,
+#view-tools.regular-reading-workspace > .tts-bar,
+#view-tools.regular-reading-workspace > #toolHeader {
+  flex:0 0 auto!important;
+}
+#view-study1.regular-reading-workspace > #studyScripture,
+#view-tools.regular-reading-workspace > #toolContent {
+  margin-top:0!important;
+}
+#view-plan5.is-fullscreen,
+#view-study1.is-fullscreen,
+#view-tools.is-fullscreen {
+  height:auto!important;
+  max-height:none!important;
+}
+</style>
+
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -8707,6 +8773,57 @@ select.font-sel,select.ver {
   overflow-x:hidden!important; overflow-y:auto!important; margin:0!important;
 }
 </style>
+
+<script id="dw365-regular-fixed-workspaces-sync">
+(function(){
+  const targets={
+    plan5:"planScripture",
+    study1:"studyScripture",
+    tools:"toolContent"
+  };
+  let frame=0;
+  function sync(){
+    const full=document.body.classList.contains("any-fullscreen");
+    Object.entries(targets).forEach(([sectionId,targetId])=>{
+      const card=document.getElementById("view-"+sectionId);
+      const target=document.getElementById(targetId);
+      if(!card||!target) return;
+      if(full){
+        card.classList.remove("regular-reading-workspace");
+        card.style.removeProperty("height");
+        card.style.removeProperty("max-height");
+        return;
+      }
+      const visible=card.style.display!=="none" && !!card.offsetParent;
+      if(!visible){
+        card.classList.remove("regular-reading-workspace");
+        card.style.removeProperty("height");
+        card.style.removeProperty("max-height");
+        return;
+      }
+      const dock=document.querySelector(".dock");
+      const top=Math.max(0,card.getBoundingClientRect().top);
+      const dockTop=dock?Math.max(0,dock.getBoundingClientRect().top):innerHeight-12;
+      const available=Math.max(180,innerHeight-top-(innerHeight-dockTop)-12);
+      card.style.height=available+"px";
+      card.style.maxHeight=available+"px";
+      card.classList.add("regular-reading-workspace");
+    });
+  }
+  function schedule(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=0;sync();});}
+  document.addEventListener("click",e=>{
+    if(e.target.closest(".nav-item")||e.target.closest(".fs-btn")||e.target.closest(".fs-exit-mini"))schedule();
+  });
+  window.addEventListener("resize",schedule,{passive:true});
+  window.addEventListener("orientationchange",schedule);
+  document.addEventListener("DOMContentLoaded",schedule);
+  window.addEventListener("load",schedule);
+  if(window.visualViewport)window.visualViewport.addEventListener("resize",schedule);
+  window.dw365SyncSectionReadingWorkspaces=schedule;
+  schedule();
+})();
+</script>
+
 </body>
 
 <style id="dw365-reader-heading-navigation-correction">
