@@ -9302,6 +9302,19 @@ body.reader-workspace-active { overflow:hidden!important; }
 }
 </style>
 
+<style id="dw365-uniform-section-to-dock-spacing">
+/* Keep a smaller, consistent breathing gap between every regular-view
+   section card and the fixed bottom navigation. Full View is unchanged. */
+#view-reader.card:not(.is-fullscreen),
+#view-plan5.card:not(.is-fullscreen),
+#view-memory.card:not(.is-fullscreen),
+#view-study1.card:not(.is-fullscreen),
+#view-tools.card:not(.is-fullscreen),
+#view-download.card:not(.is-fullscreen) {
+  margin-block-end:4px!important;
+}
+</style>
+
 
 <style id="dw365-reader-toolbar-breathing-space">
 /* Regular view only: override the app-wide zero-margin toolbar rule.
