@@ -10314,6 +10314,17 @@ select[aria-label*="verse" i] option,
 
 <style id="dw365-study-tap-guide-one-line">
 #view-study1 .dw365-study-tap-guide{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;margin-block:4px 8px!important;}
-#view-study1.regular-reading-workspace > #studyScripture{flex:1 1 auto!important;height:auto!important;min-height:45vh!important;max-height:none!important;}
-#view-study1.regular-reading-workspace > .fs-hide-in-fs:has(#studyNotes){margin-top:auto!important;padding-top:10px!important;}
+#view-study1.regular-reading-workspace > #studyScripture{
+  flex:1 1 0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:none!important;
+}
+#view-study1.regular-reading-workspace > .fs-hide-in-fs:has(#studyNotes){
+  display:block!important;
+  flex:0 0 auto!important;
+  min-height:0!important;
+  margin-top:8px!important;
+  padding-top:0!important;
+}
 </style>
