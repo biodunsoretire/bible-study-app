@@ -7023,7 +7023,7 @@ async function onToolChapterPicked() {
 }
 function updateToolChapters(reload = true) {
   const b = document.getElementById("toolBook").value, count = getBookMeta(b)[2];
-  document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join("");
+  document.getElementById("toolChap").innerHTML = Array.from({ length: count }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join("");
   syncFsMiniHudControls();
   if (reload) loadCurrentTool();
 }
@@ -7164,8 +7164,8 @@ async function stepCommentaryContinuous(delta) {
   const bEl = document.getElementById("toolBook"), cEl = document.getElementById("toolChap");
   const bookIdx = BOOKS.findIndex(item => item[1] === bEl.value), maxChap = BOOKS[bookIdx][2], nextChap = Number(cEl.value) + delta;
   if (nextChap >= 1 && nextChap <= maxChap) { cEl.value = nextChap; await loadCurrentTool(delta < 0); }
-  else if (nextChap < 1 && bookIdx > 0) { const prevBook = BOOKS[bookIdx - 1]; bEl.value = prevBook[1]; cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join(""); cEl.value = prevBook[2]; await loadCurrentTool(true); }
-  else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) { const nextBook = BOOKS[bookIdx + 1]; bEl.value = nextBook[1]; cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join(""); cEl.value = 1; await loadCurrentTool(false); }
+  else if (nextChap < 1 && bookIdx > 0) { const prevBook = BOOKS[bookIdx - 1]; bEl.value = prevBook[1]; cEl.innerHTML = Array.from({ length: prevBook[2] }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join(""); cEl.value = prevBook[2]; await loadCurrentTool(true); }
+  else if (nextChap > maxChap && bookIdx < BOOKS.length - 1) { const nextBook = BOOKS[bookIdx + 1]; bEl.value = nextBook[1]; cEl.innerHTML = Array.from({ length: nextBook[2] }, (_, i) => `<option value="${i+1}">Ch. ${i+1}</option>`).join(""); cEl.value = 1; await loadCurrentTool(false); }
 }
 async function loadCurrentTool(jumpToEnd = false) {
   const header = document.getElementById("toolHeader"), box = document.getElementById("toolContent");
