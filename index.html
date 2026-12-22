@@ -10209,14 +10209,33 @@ select[aria-label*="verse" i] option,
 </style>
 
 
-<style id="dw365-memory-exercises-full-view-bottom-alignment">
-/* Full View: push the Memorization Exercises block to the bottom of the
-   available card area, so its lower edge aligns with the Full View base. */
+<style id="dw365-memory-full-view-balanced-exercise-layout">
+/* Full View: give the verse a shorter reading window and allocate the
+   remaining screen space to the complete exercise workspace. */
+#view-memory.is-fullscreen > #memText {
+  flex:0 1 25vh!important;
+  height:25vh!important;
+  min-height:88px!important;
+  max-height:25vh!important;
+  overflow-y:auto!important;
+  box-sizing:border-box!important;
+  margin:4px 0 8px!important;
+  padding:12px 13px!important;
+  line-height:1.55!important;
+}
 #view-memory.is-fullscreen > .mem-exercises-wrap {
-  margin-top:auto!important;
-  margin-bottom:0!important;
-  flex:0 0 auto!important;
-  align-self:stretch!important;
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  max-height:none!important;
+  height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  margin:0!important;
+  padding:10px!important;
   box-sizing:border-box!important;
 }
 </style>
