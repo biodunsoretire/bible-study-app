@@ -2411,14 +2411,14 @@ body.reader-workspace-active { overflow:hidden!important; }
       <button class="secondary" onclick="toggleHideVerse()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Hide/Show
       </button>
+      <button id="memCompareToggleBtn" class="secondary" onclick="compareMemoryVersions()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
+        Compare translations
+      </button>
       <button onclick="shareMemoryVerse()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
       </button>
     </div>
-    <button id="memCompareToggleBtn" class="secondary full fs-hide-in-fs" onclick="compareMemoryVersions()">
-      <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
-      Compare All 8 Translations
-    </button>
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
 
     <!-- THREE MEMORY VERSE EXERCISES -->
@@ -5920,7 +5920,8 @@ function getMemoryTargetForWeek(weekNum) {
   return { book: entry.book, chap: entry.chap, verse: entry.anchorVerse, sundayDay };
 }
 async function loadMemoryWeek() {
-  const target = getMemoryTargetForWeek(memWeek), sundayDay = target.sundayDay || ((memWeek - 1) * 7 + 1);
+  const requestedWeek = memWeek;
+  const target = getMemoryTargetForWeek(requestedWeek), sundayDay = target.sundayDay || ((requestedWeek - 1) * 7 + 1);
   const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
   document.getElementById("memWeekTitle").innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span>Wk ${memWeek} M Verse</span>`;
   document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
@@ -5929,15 +5930,27 @@ async function loadMemoryWeek() {
   syncFsMiniHudControls();
   const box = document.getElementById("memText"), hdrTxt = document.getElementById("headerMemText");
   box.classList.toggle("blur", verseHidden); box.textContent = "Loading verse..."; hdrTxt.textContent = "Loading weekly memory verse...";
-  const verses = await fetchChapter(target.book, target.chap);
-  const found = verses && verses.find(v => v.verse === target.verse);
-  const displayTxt = found ? `"${found.text}"` : "Connect online once or download this translation in Download.";
+  let verses = null, found = null, memoryFetchTimer = null;
+  try {
+    verses = await Promise.race([
+      fetchChapter(target.book, target.chap),
+      new Promise((_, reject) => { memoryFetchTimer = setTimeout(() => reject(new Error("Memory verse loading timed out")), 15000); })
+    ]);
+    if (requestedWeek !== memWeek) return;
+    found = verses && verses.find(v => Number(v.verse) === Number(target.verse));
+  } catch (error) {
+    if (requestedWeek !== memWeek) return;
+    console.warn("Memory verse chapter could not be loaded", error);
+  } finally {
+    if (memoryFetchTimer) clearTimeout(memoryFetchTimer);
+  }
+  const displayTxt = found ? `"${found.text}"` : "This week's verse could not be loaded. Check your connection or download the selected translation.";
   const attribution = apiBibleAttributionMarkup(verses);
   box.innerHTML = `<div>${escapeHtml(displayTxt)}</div>${attribution}`;
   hdrTxt.innerHTML = `<span>${escapeHtml(displayTxt)}</span>${attribution}`;
   initMemoryExercises(found ? found.text : "");
   dw365WidgetMemoryText = found ? found.text : "";
-  dw365WidgetMemoryRef = `Week ${memWeek} • ${target.book} ${target.chap}:${target.verse}`;
+  dw365WidgetMemoryRef = `Week ${requestedWeek} • ${target.book} ${target.chap}:${target.verse}`;
   syncDw365WidgetData();
 }
 
@@ -6185,7 +6198,7 @@ const MEMORY_COMPARE_TRANSLATIONS = [
 ];
 function updateMemoryCompareLabel() {
   const btn = document.getElementById("memCompareToggleBtn");
-  if (btn) btn.innerHTML = `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>Compare All ${MEMORY_COMPARE_TRANSLATIONS.length} Translations`;
+  if (btn) btn.innerHTML = `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>Compare translations`;
 }
 updateMemoryCompareLabel();
 function buildAllTranslationsComparisonHtml(book, chap, vNum, resultsArr, showEndlessSwipeHeader = false) {
@@ -8993,5 +9006,87 @@ body.reader-workspace-active { overflow:hidden!important; }
 .card.is-fullscreen #readerReadingWindow > #readScripture {
   margin-top:0!important;
   padding-top:2px!important;
+}
+</style>
+
+
+<style id="dw365-regular-view-section-controls-fix">
+/* Regular view only: remove the extra Full View toolbar row above these section headings. */
+#view-memory:not(.is-fullscreen) > .fs-mini-hud,
+#view-study1:not(.is-fullscreen) > .fs-mini-hud,
+#view-tools:not(.is-fullscreen) > .fs-mini-hud {
+  display:none!important;
+}
+/* Keep Full View's own compact toolbars untouched. */
+#view-memory.is-fullscreen > .fs-mini-hud,
+#view-study1.is-fullscreen > .fs-mini-hud,
+#view-tools.is-fullscreen > .fs-mini-hud { display:flex!important; }
+
+/* Memory heading: week navigation sits beside the title, with Full at the far right. */
+#view-memory:not(.is-fullscreen) > .sec-head {
+  display:flex!important; align-items:center; justify-content:space-between!important; gap:7px;
+}
+#view-memory:not(.is-fullscreen) > .sec-head > h2 { min-width:0; flex:1 1 auto; }
+#view-memory:not(.is-fullscreen) > .sec-head > .sec-head-actions {
+  display:grid!important; grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center; gap:5px!important; width:58%; flex:0 0 58%; margin-left:auto!important;
+}
+#view-memory:not(.is-fullscreen) > .sec-head > .sec-head-actions > button:first-child { justify-self:end; }
+#view-memory:not(.is-fullscreen) > .sec-head > .sec-head-actions > #fsBtn-memory { justify-self:end; white-space:nowrap; }
+
+/* Deep Study Full control belongs on the right edge of its own heading row. */
+#view-study1:not(.is-fullscreen) > .sec-head {
+  display:flex!important; align-items:center; justify-content:space-between!important;
+}
+#view-study1:not(.is-fullscreen) > .sec-head > .sec-head-actions {
+  margin-left:auto!important; justify-content:flex-end!important; width:auto!important;
+}
+
+/* Ministry Study Tools: remove the Deep Study return bar from the regular heading row. */
+#view-tools:not(.is-fullscreen) .tools-return-study { display:none!important; }
+#view-tools:not(.is-fullscreen) > .sec-head > .sec-head-actions {
+  margin-left:auto!important; justify-content:flex-end!important; width:auto!important;
+}
+
+/* Henry and Gill remain dropdown choices under Commentary, not separate visible bars. */
+#view-study1:not(.is-fullscreen) .study-commentary-options {
+  display:none!important; position:absolute!important; top:calc(100% + 5px)!important;
+  left:0!important; z-index:10020!important; flex-direction:column!important;
+}
+#view-study1:not(.is-fullscreen) .study-commentary-options.open { display:flex!important; }
+
+/* Apply the masthead scripture-size setting to every section's reading surface. */
+#view-plan5 #planScripture,
+#view-memory #memText,
+#view-study1 #studyScripture,
+#view-tools #toolContent {
+  font-size:var(--scripture-size)!important;
+}
+#view-plan5 #planScripture .verse-p,
+#view-study1 #studyScripture .verse-p,
+#view-tools #toolContent .tool-entry,
+#view-memory #memText > div {
+  font-size:inherit!important;
+}
+
+/* Memory Verse spacing and one-row action controls. */
+#view-memory:not(.is-fullscreen) #addDw365WidgetBtn { margin-bottom:14px!important; }
+#view-memory:not(.is-fullscreen) .memory-audio-row { margin-top:0!important; margin-bottom:15px!important; }
+#view-memory:not(.is-fullscreen) .memory-share-row {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.72fr);
+  align-items:center; gap:7px!important; margin-top:0!important;
+}
+#view-memory:not(.is-fullscreen) .memory-share-row > button {
+  width:100%!important; min-width:0!important; padding-left:5px!important; padding-right:5px!important;
+  font-size:.68rem!important; white-space:nowrap!important;
+}
+#view-memory:not(.is-fullscreen) #memCompareToggleBtn { justify-self:center; }
+@media(max-width:380px) {
+  #view-memory:not(.is-fullscreen) > .sec-head { gap:4px; }
+  #view-memory:not(.is-fullscreen) > .sec-head > .sec-head-actions { width:62%; flex-basis:62%; gap:3px!important; }
+  #view-memory:not(.is-fullscreen) > .sec-head > .sec-head-actions button { padding-left:5px!important; padding-right:5px!important; font-size:.62rem!important; }
+  #view-memory:not(.is-fullscreen) .memory-share-row { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.65fr); gap:4px!important; }
+  #view-memory:not(.is-fullscreen) .memory-share-row > button { font-size:.62rem!important; }
 }
 </style>
