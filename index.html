@@ -6009,7 +6009,7 @@ async function onVersionChange(nextVer = null) {
     loadPlanDay({ targetVerse: preservedPlanVerse, anchor: planAnchor, silentLoad: true }),
     loadStudyDay({ targetVerse: preservedStudyVerse, anchor: studyAnchor, silentLoad: true }),
     loadMemoryWeek(),
-    loadReadChapter({ targetVerse: preservedReaderVerse || preservedFrom, anchor: readerAnchor, silentLoad: true })
+    isGreekLibrary ? Promise.resolve() : loadReadChapter({ targetVerse: preservedReaderVerse || preservedFrom, anchor: readerAnchor, silentLoad: true })
   ]);
 }
 
