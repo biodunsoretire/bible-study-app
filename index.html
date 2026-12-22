@@ -10454,3 +10454,20 @@ select[aria-label*="verse" i] option,
   overflow:hidden!important;text-overflow:clip!important;
 }
 </style>
+
+
+<style id="dw365-memory-fullview-compare-independent-scroll">
+/* Full View Memory Verse: keep the comparison translations in their own
+   touch-scrollable reading window so long translation lists remain reachable. */
+#view-memory.is-fullscreen #memCompareBox {
+  max-height:55vh!important;
+  max-height:55dvh!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+  scrollbar-width:thin;
+  scroll-padding-block:12px;
+}
+</style>
