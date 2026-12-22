@@ -2503,30 +2503,31 @@ body.reader-workspace-active { overflow:hidden!important; }
       </div>
     </div>
 
-    <div class="sec-head">
+    <div class="sec-head dw365-study-heading-row">
       <h2 id="studyDayTitle">
         <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span>Deep Study • Day 1</span>
+        <span>Study • Day 1</span>
       </h2>
+      <div class="dw365-study-day-controls fs-hide-in-fs">
+        <button class="sm secondary" onclick="changeStudyDay(-1)">‹ Prev</button>
+        <button class="sm" onclick="changeStudyDay(1)">Next ›</button>
+      </div>
       <div class="sec-head-actions">
         <button class="fs-btn" id="fsBtn-study1" onclick="toggleSectionFullscreen('study1')">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Full
         </button>
       </div>
     </div>
-    <div class="study-nav-row">
+    <div class="dw365-study-theme-row fs-hide-in-fs">
+      <div id="studyThemeBadge" class="pill-badge">Month 1: Foundations of Faith & Creation</div>
       <div class="study-commentary-menu">
-        <button type="button" class="comm-link-btn study-commentary-trigger" aria-haspopup="true" aria-expanded="false" onclick="toggleStudyCommentaryMenu(this)">Commentary ▾</button>
+        <button type="button" class="comm-link-btn study-commentary-trigger" aria-haspopup="true" aria-expanded="false" onclick="toggleStudyCommentaryMenu(this)">Comm. ▾</button>
         <div class="study-commentary-options" role="menu">
           <button type="button" role="menuitem" onclick="chooseStudyCommentary('matthew-henry')">Matthew Henry</button>
           <button type="button" role="menuitem" onclick="chooseStudyCommentary('john-gill')">John Gill</button>
         </div>
       </div>
-      <button class="sm secondary" onclick="changeStudyDay(-1)">‹ Prev</button>
-      <button class="sm" onclick="changeStudyDay(1)">Next ›</button>
     </div>
-
-    <div id="studyThemeBadge" class="pill-badge fs-hide-in-fs">Month 1: Foundations of Faith & Creation</div>
     <div class="tts-bar">
       <span class="tts-status" id="ttsStatus-study">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -5869,7 +5870,7 @@ async function openStudyVerseCommentary(verseNum, preferredSource = "jg") {
 async function loadStudyDay(preserveOpts = null) {
   const entry = DEEP_STUDY_365[studyDay - 1], weekNum = Math.ceil(studyDay / 7);
   syncDw365WidgetData();
-  document.getElementById("studyDayTitle").innerHTML = `${ICON_BOOK}<span>Deep Study • Day ${studyDay} (W${weekNum})</span>`;
+  document.getElementById("studyDayTitle").innerHTML = `${ICON_BOOK}<span>Study • Day ${studyDay} (W${weekNum})</span>`;
   document.getElementById("studyThemeBadge").textContent = entry.pillar;
   document.getElementById("studyNotes").value = localStorage.getItem(`dw_note_${studyDay}`) || "";
   syncFsMiniHudControls();
@@ -9229,3 +9230,78 @@ body.reader-workspace-active { overflow:hidden!important; }
 }
 </style>
 
+
+
+<style id="dw365-deep-study-two-row-control-layout">
+/* Regular view: one compact heading row for title, day navigation and Full;
+   one theme row with Commentary aligned to the far right. */
+#view-study1:not(.is-fullscreen) > .dw365-study-heading-row {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:7px!important;
+  flex-wrap:nowrap!important;
+  min-width:0!important;
+}
+#view-study1:not(.is-fullscreen) > .dw365-study-heading-row > h2 {
+  flex:1 1 auto!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+}
+#view-study1:not(.is-fullscreen) .dw365-study-day-controls {
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+}
+#view-study1:not(.is-fullscreen) .dw365-study-day-controls button {
+  min-width:0!important;
+  padding-inline:7px!important;
+  white-space:nowrap!important;
+}
+#view-study1:not(.is-fullscreen) > .dw365-study-heading-row > .sec-head-actions {
+  flex:0 0 auto!important;
+  width:auto!important;
+  margin-left:0!important;
+}
+#view-study1:not(.is-fullscreen) .dw365-study-theme-row {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0 0 10px!important;
+}
+#view-study1:not(.is-fullscreen) .dw365-study-theme-row #studyThemeBadge {
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:7px 10px!important;
+  text-align:left!important;
+}
+#view-study1:not(.is-fullscreen) .dw365-study-theme-row .study-commentary-menu {
+  flex:0 0 auto!important;
+  margin-left:auto!important;
+}
+#view-study1:not(.is-fullscreen) .dw365-study-theme-row .study-commentary-trigger {
+  min-width:64px!important;
+  max-width:none!important;
+  padding-inline:9px!important;
+  white-space:nowrap!important;
+}
+#view-study1.is-fullscreen .dw365-study-day-controls,
+#view-study1.is-fullscreen .dw365-study-theme-row {
+  display:none!important;
+}
+@media(max-width:380px) {
+  #view-study1:not(.is-fullscreen) > .dw365-study-heading-row { gap:4px!important; }
+  #view-study1:not(.is-fullscreen) > .dw365-study-heading-row > h2 { font-size:.76rem!important; }
+  #view-study1:not(.is-fullscreen) .dw365-study-day-controls { gap:3px!important; }
+  #view-study1:not(.is-fullscreen) .dw365-study-day-controls button { padding-inline:5px!important; font-size:.62rem!important; }
+  #view-study1:not(.is-fullscreen) .dw365-study-heading-row .fs-btn { padding-inline:6px!important; font-size:.62rem!important; }
+  #view-study1:not(.is-fullscreen) .dw365-study-theme-row { gap:5px!important; }
+  #view-study1:not(.is-fullscreen) .dw365-study-theme-row #studyThemeBadge { font-size:.68rem!important; }
+}
+</style>
