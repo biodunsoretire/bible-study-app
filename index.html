@@ -1875,6 +1875,13 @@ body.reader-workspace-active { overflow:hidden!important; }
 #view-reader.greek-library-active #readVerseFrom:disabled,
 #view-reader #fsReadChap:disabled,
 #view-reader #fsReadVerse:disabled { opacity:.42!important; color:var(--text-muted)!important; cursor:not-allowed!important; filter:grayscale(1); }
+
+/* Regular-view toolbar rhythm: add breathing room only where adjacent control
+   groups had no existing separation. Existing section spacing is preserved. */
+#view-tools:not(.is-fullscreen) #tool-commentary-controls,
+#view-tools:not(.is-fullscreen) #tool-search-row {
+  margin-block-end:10px!important;
+}
 </style>
 </head>
 <body>
