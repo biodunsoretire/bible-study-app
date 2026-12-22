@@ -1875,6 +1875,13 @@ body.reader-workspace-active { overflow:hidden!important; }
 #view-reader.greek-library-active #readVerseFrom:disabled,
 #view-reader #fsReadChap:disabled,
 #view-reader #fsReadVerse:disabled { opacity:.42!important; color:var(--text-muted)!important; cursor:not-allowed!important; filter:grayscale(1); }
+
+/* Regular-view toolbar rhythm: add breathing room only where adjacent control
+   groups had no existing separation. Existing section spacing is preserved. */
+#view-tools:not(.is-fullscreen) #tool-commentary-controls,
+#view-tools:not(.is-fullscreen) #tool-search-row {
+  margin-block-end:10px!important;
+}
 </style>
 </head>
 <body>
@@ -5923,60 +5930,103 @@ function getMemoryTargetForWeek(weekNum) {
 }
 async function loadMemoryWeek() {
   const requestedWeek = memWeek;
-  const target = getMemoryTargetForWeek(requestedWeek), sundayDay = target.sundayDay || ((requestedWeek - 1) * 7 + 1);
-  const label = getVersion() === "YOR" ? "Bíbélì Mímọ́" : getVersion();
-  document.getElementById("memWeekTitle").innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span>Wk ${memWeek} M Verse</span>`;
-  document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
-  document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
-  document.getElementById("headerMemRef").innerHTML = `${ICON_STAR}<span>Week ${memWeek} Memory • ${target.book} ${target.chap}:${target.verse}</span>`;
-  syncFsMiniHudControls();
-  const box = document.getElementById("memText"), hdrTxt = document.getElementById("headerMemText");
-  box.classList.toggle("blur", verseHidden); box.textContent = "Loading verse..."; hdrTxt.textContent = "Loading weekly memory verse...";
-  let verses = null, found = null, memoryFetchTimer = null;
+  const box = document.getElementById("memText");
+  const hdrTxt = document.getElementById("headerMemText");
+  if (!box || !hdrTxt) return;
+
+  // Set a visible loading state before doing any lookup. The outer catch below
+  // guarantees that no unexpected lookup/rendering error leaves this text stuck.
+  box.classList.toggle("blur", verseHidden);
+  box.textContent = "Loading verse...";
+  hdrTxt.textContent = "Loading weekly memory verse...";
+
   try {
-    // Keep the Memory Verse panel from depending indefinitely on the full
-    // chapter loader (which may be waiting on a missing/offline bundled pack).
-    verses = await Promise.race([
-      fetchChapter(target.book, target.chap),
-      new Promise((_, reject) => { memoryFetchTimer = setTimeout(() => reject(new Error("Memory verse chapter lookup timed out")), 9000); })
-    ]);
-  } catch (error) {
-    console.warn("Primary Memory Verse chapter lookup failed; trying direct text source.", error);
-  } finally {
-    if (memoryFetchTimer) clearTimeout(memoryFetchTimer);
-  }
-  if (requestedWeek !== memWeek) return;
-  if (!Array.isArray(verses) || !verses.length) {
-    box.textContent = "Retrieving the selected verse…";
-    try {
-      const [bookId, , , usfm] = getBookMeta(target.book);
-      const selectedVersion = getVersion();
-      if (selectedVersion === "KJV" || selectedVersion === "KJVLITE") {
-        const response = await fetchWithTimeout(`https://bolls.life/get-text/KJV/${bookId}/${Number(target.chap)}/`, 8000);
-        if (!response.ok) throw new Error(`KJV source returned HTTP ${response.status}`);
-        const rows = await response.json();
-        if (Array.isArray(rows) && rows.length) {
-          verses = rows.map(row => {
-            const raw = String(row.text || "");
-            const text = selectedVersion === "KJVLITE" ? cleanKJVLiteText(raw) : cleanKJVVerseText(raw);
-            return { verse:Number(row.verse), text, html:selectedVersion === "KJVLITE" ? escapeHtml(text) : formatVerseHtml(raw, bookId, "KJV") };
-          });
-        }
+    const target = getMemoryTargetForWeek(requestedWeek);
+    if (!target || !target.book || !target.chap || !target.verse) {
+      throw new Error("The selected week's memory verse reference is incomplete.");
+    }
+    const sundayDay = target.sundayDay || ((requestedWeek - 1) * 7 + 1);
+    const selectedVersion = getVersion();
+    const label = selectedVersion === "YOR" ? "Bíbélì Mímọ́" : selectedVersion;
+
+    document.getElementById("memWeekTitle").innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span>Wk ${requestedWeek} M Verse</span>`;
+    document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
+    document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
+    document.getElementById("headerMemRef").innerHTML = `${ICON_STAR}<span>Week ${requestedWeek} Memory • ${target.book} ${target.chap}:${target.verse}</span>`;
+    syncFsMiniHudControls();
+
+    let verses = null;
+    let found = null;
+
+    if (selectedVersion === "KJV" || selectedVersion === "KJVLITE") {
+      // Memory Verse uses a bounded direct KJV lookup, not the general
+      // chapter/cache loader, which can be delayed by unrelated offline assets.
+      const bookRow = BOOKS.find(row => row[1] === target.book);
+      if (!bookRow) throw new Error(`The Bible book "${target.book}" was not found.`);
+      const bookId = bookRow[0];
+      const response = await fetchWithTimeout(
+        `https://bolls.life/get-text/KJV/${bookId}/${Number(target.chap)}/`,
+        10000
+      );
+      if (!response.ok) throw new Error(`KJV source returned HTTP ${response.status}`);
+      const rows = await response.json();
+      const row = Array.isArray(rows)
+        ? rows.find(item => Number(item.verse) === Number(target.verse))
+        : null;
+      if (row) {
+        const raw = String(row.text || "");
+        const text = selectedVersion === "KJVLITE" ? cleanKJVLiteText(raw) : cleanKJVVerseText(raw);
+        found = {
+          verse: Number(row.verse),
+          text,
+          html: selectedVersion === "KJVLITE" ? escapeHtml(text) : formatVerseHtml(raw, bookId, "KJV")
+        };
+        verses = [found];
       }
-    } catch (fallbackError) {
-      console.warn("Direct Memory Verse text fallback failed.", fallbackError);
+    } else {
+      let timer = null;
+      try {
+        verses = await Promise.race([
+          fetchChapter(target.book, target.chap, selectedVersion),
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error("Memory Verse chapter lookup timed out")), 12000);
+          })
+        ]);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      found = Array.isArray(verses)
+        ? verses.find(v => Number(v.verse) === Number(target.verse))
+        : null;
+    }
+
+    if (requestedWeek !== memWeek) return;
+
+    const displayTxt = found
+      ? `"${found.text}"`
+      : "This week's verse could not be loaded. Check your connection or download the selected translation.";
+    const attribution = apiBibleAttributionMarkup(verses || []);
+    box.innerHTML = `<div>${escapeHtml(displayTxt)}</div>${attribution}`;
+    hdrTxt.innerHTML = `<span>${escapeHtml(displayTxt)}</span>${attribution}`;
+    initMemoryExercises(found ? found.text : "");
+    dw365WidgetMemoryText = found ? found.text : "";
+    dw365WidgetMemoryRef = `Week ${requestedWeek} • ${target.book} ${target.chap}:${target.verse}`;
+    syncDw365WidgetData();
+  } catch (error) {
+    if (requestedWeek !== memWeek) return;
+    console.warn("Memory Verse loading failed; showing a visible fallback.", error);
+    const message = "This week's verse could not be loaded. Check your connection or download the selected translation.";
+    box.textContent = message;
+    hdrTxt.textContent = message;
+    try { initMemoryExercises(""); } catch (exerciseError) {
+      console.warn("Memory Verse exercises could not be initialised.", exerciseError);
+    }
+    dw365WidgetMemoryText = "";
+    dw365WidgetMemoryRef = `Week ${requestedWeek}`;
+    try { syncDw365WidgetData(); } catch (widgetError) {
+      console.warn("Memory Verse widget data could not be synchronised.", widgetError);
     }
   }
-  if (requestedWeek !== memWeek) return;
-  found = verses && verses.find(v => Number(v.verse) === Number(target.verse));
-  const displayTxt = found ? `"${found.text}"` : "This week's verse could not be loaded. Check your connection or download the selected translation.";
-  const attribution = apiBibleAttributionMarkup(verses);
-  box.innerHTML = `<div>${escapeHtml(displayTxt)}</div>${attribution}`;
-  hdrTxt.innerHTML = `<span>${escapeHtml(displayTxt)}</span>${attribution}`;
-  initMemoryExercises(found ? found.text : "");
-  dw365WidgetMemoryText = found ? found.text : "";
-  dw365WidgetMemoryRef = `Week ${requestedWeek} • ${target.book} ${target.chap}:${target.verse}`;
-  syncDw365WidgetData();
 }
 
 // --- THREE MEMORY VERSE EXERCISES ---
@@ -9102,6 +9152,15 @@ body.reader-workspace-active { overflow:hidden!important; }
   grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.72fr);
   align-items:center; gap:7px!important; margin-top:0!important;
 }
+/* Two-ID specificity overrides the app-wide toolbar margin reset.
+   Keep a real gap between the audio controls and the action controls in regular view. */
+#view-memory#view-memory:not(.is-fullscreen) .memory-audio-row {
+  margin-block-end:0!important;
+}
+#view-memory#view-memory:not(.is-fullscreen) .memory-share-row {
+  margin-block-start:16px!important;
+  padding-block-start:0!important;
+}
 #view-memory:not(.is-fullscreen) .memory-share-row > button {
   width:100%!important; min-width:0!important; padding-left:5px!important; padding-right:5px!important;
   font-size:.68rem!important; white-space:nowrap!important;
@@ -9113,5 +9172,35 @@ body.reader-workspace-active { overflow:hidden!important; }
   #view-memory:not(.is-fullscreen) > .sec-head > .sec-head-actions button { padding-left:5px!important; padding-right:5px!important; font-size:.62rem!important; }
   #view-memory:not(.is-fullscreen) .memory-share-row { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.65fr); gap:4px!important; }
   #view-memory:not(.is-fullscreen) .memory-share-row > button { font-size:.62rem!important; }
+}
+</style>
+
+
+<style id="dw365-reader-toolbar-breathing-space">
+/* Regular view only: override the app-wide zero-margin toolbar rule.
+   Keep one clear gap between Highlight/Copy and Search/Compare; Full View is untouched. */
+#view-reader#view-reader:not(.is-fullscreen) .action-strip.reader-actions {
+  margin-block-end:14px!important;
+  padding-block-end:10px!important;
+}
+#view-reader#view-reader:not(.is-fullscreen) .reader-search-box {
+  margin-block-start:0!important;
+  padding-block-start:10px!important;
+}
+</style>
+
+
+<style id="dw365-deep-study-toolbar-breathing-space">
+/* Regular view only: bypass the app-wide zero-margin toolbar rule,
+   separating Commentary/Prev/Next from the Month/Theme/Focus label. */
+#view-study1#view-study1:not(.is-fullscreen) .study-nav-row {
+  margin-block-end:14px!important;
+  padding-block-end:10px!important;
+  border-bottom:1px solid var(--card-border-accent)!important;
+  border-radius:12px 12px 0 0!important;
+}
+#view-study1#view-study1:not(.is-fullscreen) #studyThemeBadge {
+  margin-block-start:0!important;
+  padding-block-start:10px!important;
 }
 </style>
