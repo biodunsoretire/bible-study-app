@@ -5843,6 +5843,42 @@ function pinFirstThreeSectionRows(sectionId) {
     });
     return;
   }
+  if(sectionId==="memory") {
+    const fullscreen=document.body.classList.contains("any-fullscreen");
+    const verseWindow=document.getElementById("memText");
+    let below=card.querySelector(":scope > .memory-below-scroll");
+    if(!below && verseWindow) {
+      below=document.createElement("div");
+      below.className="memory-below-scroll";
+      let next=verseWindow.nextElementSibling;
+      while(next) {
+        const following=next.nextElementSibling;
+        below.appendChild(next);
+        next=following;
+      }
+      verseWindow.insertAdjacentElement("afterend",below);
+    }
+    if(fullscreen) {
+      card.classList.remove("memory-workspace-fixed");
+      card.style.removeProperty("height");
+      card.style.removeProperty("max-height");
+      card.style.removeProperty("overflow");
+      if(below) below.style.cssText="";
+      return;
+    }
+    if(!verseWindow || !below) return;
+    card.classList.add("memory-workspace-fixed");
+    const masthead=document.querySelector(".app > header");
+    const dock=document.querySelector("nav.dock");
+    const mastheadHeight=masthead?Math.ceil(masthead.getBoundingClientRect().height):0;
+    const dockHeight=dock?Math.ceil(dock.getBoundingClientRect().height):0;
+    const available=Math.max(220,window.innerHeight-mastheadHeight-dockHeight-18);
+    card.style.height=available+"px";
+    card.style.maxHeight=available+"px";
+    card.style.overflow="hidden";
+    if(below) below.style.cssText="";
+    return;
+  }
   const children=Array.from(card.children);
   const headingIndex=children.findIndex(el=>el.classList.contains("sec-head"));
   if(headingIndex<0) return;
@@ -8898,6 +8934,85 @@ select.font-sel,select.ver {
   schedule();
 })();
 </script>
+
+
+
+<style id="dw365-reading-plan-single-row-chapter-bars">
+/* Regular View: four- and five-chapter days always stay on one compact row. */
+#view-plan5:not(.is-fullscreen) #planPills {
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  gap:5px!important;
+}
+#view-plan5:not(.is-fullscreen) #planPills > .chap-pill {
+  display:flex!important;
+  flex:1 1 0!important;
+  width:0!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:6px 2px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:clip!important;
+  font-size:clamp(.54rem,2.55vw,.68rem)!important;
+  line-height:1.15!important;
+}
+</style>
+
+<style id="dw365-memory-verse-fixed-reading-window">
+/* Regular View: the heading, verse source/reference and verse window remain
+   fixed below the masthead. Everything after the verse window scrolls as one area. */
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) {
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > * {
+  flex:0 0 auto!important;
+  min-height:0!important;
+  position:relative!important;
+  top:auto!important;
+}
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > .sec-head,
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > #memSourceBadge,
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > #memRef,
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > #memText {
+  z-index:2!important;
+  background:var(--card-bg)!important;
+}
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > #memText {
+  flex:0 0 auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  margin-block:8px 10px!important;
+}
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > .memory-below-scroll {
+  display:block!important;
+  flex:1 1 0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:32px!important;
+}
+#view-memory.is-fullscreen > .memory-below-scroll { display:contents!important; }
+</style>
 
 </body>
 
