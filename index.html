@@ -5628,14 +5628,35 @@ function pinFirstThreeSectionRows(sectionId) {
     if(!controls) return;
     const masthead=document.querySelector(".app > header");
     const fullscreen=document.body.classList.contains("any-fullscreen");
-    controls.style.position=fullscreen?"static":"sticky";
-    controls.style.top=fullscreen?"auto":`${masthead?Math.ceil(masthead.getBoundingClientRect().height):0}px`;
-    controls.style.zIndex=fullscreen?"auto":"95";
-    controls.style.background=fullscreen?"":"var(--card-bg)";
-    controls.style.boxShadow=fullscreen?"":"0 5px 8px -9px rgba(0,0,0,.55)";
-    controls.style.padding=fullscreen?"":"8px 0 0";
-    controls.style.borderBottom=fullscreen?"":"1px solid var(--card-border)";
-    controls.style.isolation=fullscreen?"":"isolate";
+    if(fullscreen) {
+      // Preserve the original Full View layout and independently pinned rows.
+      controls.style.cssText="";
+      controls.style.display="contents";
+      let top=0;
+      Array.from(controls.children).filter(el=>{
+        const st=window.getComputedStyle(el);
+        return st.display!=="none" && el.offsetHeight>0 &&
+          (el.classList.contains("plan-sec-head") || el.id==="planProgressText" ||
+           el.id==="planPills" || el.classList.contains("tts-bar"));
+      }).forEach((el,index)=>{
+        el.classList.add("section-pinned-row");
+        el.style.position="sticky";
+        el.style.top=`${top}px`;
+        el.style.zIndex=String(95-index);
+        el.style.background="var(--card-bg)";
+        top+=el.getBoundingClientRect().height;
+      });
+      return;
+    }
+    controls.style.display="";
+    controls.style.position="sticky";
+    controls.style.top=`${masthead?Math.ceil(masthead.getBoundingClientRect().height):0}px`;
+    controls.style.zIndex="95";
+    controls.style.background="var(--card-bg)";
+    controls.style.boxShadow="0 5px 8px -9px rgba(0,0,0,.55)";
+    controls.style.padding="8px 0 0";
+    controls.style.borderBottom="1px solid var(--card-border)";
+    controls.style.isolation="isolate";
     Array.from(controls.children).forEach(el=>{
       el.classList.remove("section-pinned-row");
       ["position","top","zIndex","background"].forEach(prop=>el.style.removeProperty(prop.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())));
@@ -8408,6 +8429,7 @@ select.font-sel,select.ver {
   margin-top:0;
 }
 #view-plan5.is-fullscreen > #plan5FixedControls {
+  display:contents!important;
   position:static!important; top:auto!important; z-index:auto!important;
   background:transparent!important; padding:0!important; border:0!important;
   box-shadow:none!important; isolation:auto!important;
