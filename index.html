@@ -2747,7 +2747,9 @@ body.reader-workspace-active { overflow:hidden!important; }
         <button class="fs-mini-ico-btn" onclick="playToolsAudio()" title="Play Tool Audio" aria-label="Play">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </button>
-        <button class="fs-mini-ico-btn secondary tools-full-ds" onclick="switchTab('study1');toggleSectionFullscreen('study1')" title="Return to Deep Study full view" aria-label="Deep Study">DS</button>
+        <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Tool Audio" aria-label="Stop audio">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+        </button>
         <button class="fs-exit-mini" onclick="toggleSectionFullscreen('tools')">✕ Exit</button>
       </div>
     </div>
