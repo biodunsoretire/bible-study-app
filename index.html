@@ -2623,7 +2623,6 @@ body.reader-workspace-active { overflow:hidden!important; }
       <div class="tool-tab" id="tab-webster" onclick="switchTool('webster')">Webster 1828</div>
       <div class="tool-tab" id="tab-isbe" onclick="switchTool('isbe')">Bible Encycl.</div>
       <div class="tool-tab" id="tab-smith" onclick="switchTool('smith')">Smith's Dict.</div>
-      <button type="button" class="tool-tab tools-more-btn" onclick="scrollToolsNavMore()" aria-label="More study tools">More ›</button>
     </div>
 
     <div id="tool-commentary-controls">
@@ -4562,10 +4561,6 @@ function setScriptureLayout(mode) {
   localStorage.setItem("dw_scriptureLayout", layout);
   const sel=document.getElementById("scriptureLayoutSelect"); if(sel) sel.value=layout;
   if (box && currentLoadedVerses?.length) renderVerses(currentLoadedVerses);
-}
-function scrollToolsNavMore() {
-  const nav=document.querySelector(".tools-nav");
-  if(nav) nav.scrollBy({left:Math.max(nav.clientWidth*.8,180),behavior:"smooth"});
 }
 function changeFontSize(delta) { currentFontSize = Math.min(1.55, Math.max(0.84, currentFontSize + delta)); localStorage.setItem("dw_fontSize", currentFontSize); applyDisplaySettings(); }
 function changeFontFamily(val) { currentFontType = val; localStorage.setItem("dw_fontType", val); applyDisplaySettings(); }
@@ -9482,5 +9477,38 @@ body.reader-workspace-active { overflow:hidden!important; }
 }
 #view-plan5:not(.is-fullscreen) #plan5FixedControls > .tts-bar {
   margin-block-start:0!important;
+}
+</style>
+
+
+<style id="dw365-ministry-tools-resource-centering">
+/* Regular Ministry Study Tools: keep the six resources in a balanced
+   three-column, two-row layout and centre the group vertically in its outline. */
+#view-tools:not(.is-fullscreen) .tools-nav {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  align-content:center!important;
+  justify-content:stretch!important;
+  gap:8px!important;
+  min-height:142px!important;
+  padding:10px!important;
+  overflow:visible!important;
+}
+#view-tools:not(.is-fullscreen) .tools-nav > .tool-tab {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:56px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:8px 5px!important;
+  text-align:center!important;
+  white-space:normal!important;
+  line-height:1.2!important;
+  box-sizing:border-box!important;
 }
 </style>
