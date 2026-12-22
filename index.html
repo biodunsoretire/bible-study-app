@@ -5930,14 +5930,19 @@ async function loadMemoryWeek() {
   syncFsMiniHudControls();
   const box = document.getElementById("memText"), hdrTxt = document.getElementById("headerMemText");
   box.classList.toggle("blur", verseHidden); box.textContent = "Loading verse..."; hdrTxt.textContent = "Loading weekly memory verse...";
-  let verses = null, found = null;
+  let verses = null, found = null, memoryFetchTimer = null;
   try {
-    verses = await fetchChapter(target.book, target.chap);
+    verses = await Promise.race([
+      fetchChapter(target.book, target.chap),
+      new Promise((_, reject) => { memoryFetchTimer = setTimeout(() => reject(new Error("Memory verse loading timed out")), 15000); })
+    ]);
     if (requestedWeek !== memWeek) return;
     found = verses && verses.find(v => Number(v.verse) === Number(target.verse));
   } catch (error) {
     if (requestedWeek !== memWeek) return;
     console.warn("Memory verse chapter could not be loaded", error);
+  } finally {
+    if (memoryFetchTimer) clearTimeout(memoryFetchTimer);
   }
   const displayTxt = found ? `"${found.text}"` : "This week's verse could not be loaded. Check your connection or download the selected translation.";
   const attribution = apiBibleAttributionMarkup(verses);
