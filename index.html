@@ -10383,8 +10383,10 @@ select[aria-label*="verse" i] option,
 /* Full View: independently scroll the comparison and Greek library panes. */
 #view-reader.is-fullscreen #readerReadingWindow{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important;}
 #view-reader.is-fullscreen #readerReadingWindow>#compareBox{display:block!important;flex:0 1 auto!important;min-height:0!important;height:auto!important;max-height:40vh!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;}
+#view-reader.is-fullscreen #readerReadingWindow>#compareBox[style*="display:none"],
 #view-reader.is-fullscreen #readerReadingWindow>#compareBox[style*="display: none"]{display:none!important;}
 #view-reader.is-fullscreen #readerReadingWindow>#readScripture{flex:1 1 0!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;}
+#view-reader.is-fullscreen #lxxExtendedReader[style*="display:none"],
 #view-reader.is-fullscreen #lxxExtendedReader[style*="display: none"]{display:none!important;}
 #view-reader.is-fullscreen #lxxExtendedReader{display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-height:0!important;height:100%!important;max-height:none!important;overflow:hidden!important;}
 #view-reader.is-fullscreen #lxxExtendedReader>.row{flex:0 0 auto!important;}
