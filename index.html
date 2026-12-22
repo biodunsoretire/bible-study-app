@@ -1950,6 +1950,88 @@ body.reader-workspace-active { overflow:hidden!important; }
 }
 </style>
 
+
+<style id="dw365-reading-plan-fixed-bottom-controls">
+/* Regular View: keep only the two requested control rows beneath the
+   independently scrolling plan Scripture window. */
+#view-plan5:not(.is-fullscreen) #plan5BottomControls {
+  flex:0 0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:5px!important;
+  width:100%!important;
+  margin:7px 0 0!important;
+  padding:6px 0 2px!important;
+  border-top:1px solid var(--card-border)!important;
+  background:var(--card-bg)!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-bottom-row {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-completion-row > button {
+  flex:1 1 0!important;
+  min-width:0!important;
+  min-height:34px!important;
+  margin:0!important;
+  padding:5px 4px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  white-space:nowrap!important;
+  font-size:.66rem!important;
+  line-height:1.1!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-completion-row #completeDayBtn {
+  flex:.82 1 0!important;
+  max-width:34%!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-reminder-row {
+  justify-content:flex-start!important;
+  min-height:32px!important;
+  padding:0 4px!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-reminder-row #reminderTimeInput {
+  flex:0 0 104px!important;
+  width:104px!important;
+  min-width:0!important;
+  height:30px!important;
+  margin:0!important;
+  padding:3px 6px!important;
+  font-size:.72rem!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-reminder-row strong {
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  min-width:0!important;
+  font-size:.76rem!important;
+  line-height:1.15!important;
+  color:var(--blue-accent)!important;
+  white-space:nowrap!important;
+}
+@media(max-width:380px) {
+  #view-plan5:not(.is-fullscreen) .plan5-completion-row { gap:4px!important; }
+  #view-plan5:not(.is-fullscreen) .plan5-completion-row > button {
+    padding-inline:3px!important;
+    font-size:.60rem!important;
+  }
+  #view-plan5:not(.is-fullscreen) .plan5-completion-row #completeDayBtn {
+    flex:.78 1 0!important;
+  }
+  #view-plan5:not(.is-fullscreen) .plan5-reminder-row #reminderTimeInput {
+    flex-basis:96px!important;
+    width:96px!important;
+  }
+  #view-plan5:not(.is-fullscreen) .plan5-reminder-row strong { font-size:.70rem!important; }
+}
+</style>
+
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -2424,31 +2506,24 @@ body.reader-workspace-active { overflow:hidden!important; }
     </div>
     </div>
     <div id="planScripture" class="scripture">Loading chapters...</div>
-    <button id="completeDayBtn" class="success fs-hide-in-fs" onclick="toggleDayComplete()" style="margin-top: 14px;">
-      <svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-      <span>Mark Day Complete</span>
-    </button>
-    <div class="notif-box fs-hide-in-fs">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-        <strong style="font-size:0.84rem;color:var(--blue-accent);display:inline-flex;align-items:center;gap:6px;">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Daily Study Reminders
-        </strong>
-        <span id="notifPermBadge" style="font-size:0.72rem;color:var(--gold-glow);font-weight:700;">Checking...</span>
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <input type="time" id="reminderTimeInput" value="06:30" onchange="saveReminderTime(this.value)">
-        <button class="sm" onclick="enableNativeNotifications()">Enable Alerts</button>
-      </div>
-      <div class="grid-2" style="margin-bottom:0;">
-        <button class="sm secondary" onclick="sendTestNotification()">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Test Alert
+    <div id="plan5BottomControls" class="fs-hide-in-fs">
+      <div class="plan5-bottom-row plan5-completion-row">
+        <button id="completeDayBtn" class="success" onclick="toggleDayComplete()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>Day Complete</span>
         </button>
+        <button class="sm" onclick="enableNativeNotifications()">Enable Alerts</button>
         <button class="sm secondary" onclick="addCalendarReminder()">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar Sync
         </button>
       </div>
-      <div id="notifHelpText" style="font-size:0.72rem;color:var(--text-muted);margin-top:8px;line-height:1.45;"></div>
+      <div class="plan5-bottom-row plan5-reminder-row">
+        <input type="time" id="reminderTimeInput" value="06:30" onchange="saveReminderTime(this.value)" aria-label="Daily study reminder time">
+        <strong>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Daily Study Reminders
+        </strong>
+      </div>
     </div>
   </div>
 
@@ -5894,7 +5969,7 @@ async function loadPlanDay(preserveOpts = null) {
   document.getElementById("planPills").innerHTML = todays.map((item, idx) => `<span class="chap-pill ${item.tag === "NT" ? "nt" : ""} ${idx === activePlanIndex ? "active" : ""}" onclick="selectPlanChapter(${idx})">${(BOOKS.find(b => b[1] === item.name)?.[3] || item.name.slice(0,3))} ${item.c}</span>`).join("");
   syncFsMiniHudControls();
   const done = completedDays.includes(planDay), btn = document.getElementById("completeDayBtn");
-  btn.innerHTML = done ? `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Day Completed (Tap to Undo)</span>` : `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Mark Day Complete</span>`;
+  btn.innerHTML = done ? `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Day Completed ✓</span>` : `<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>Day Complete</span>`;
   btn.style.background = done ? "var(--btn-sec-bg)" : "linear-gradient(135deg, #10b981, #059669)";
   btn.style.color = done ? "var(--text-light)" : "#ffffff";
   const target = todays[activePlanIndex], box = document.getElementById("planScripture");
