@@ -1169,10 +1169,15 @@
     .mem-blank-input {
       display: inline-block;
       width: auto;
+      height: 20px;
+      min-height: 20px;
+      max-height: 20px;
       min-width: 72px;
       max-width: 130px;
-      padding: 2px 7px;
+      padding: 0 6px;
       margin: 0 3px;
+      line-height: 1;
+      vertical-align: baseline;
       border-radius: 7px;
       border: 1px dashed var(--gold-primary);
       background: var(--input-bg);
@@ -2574,7 +2579,7 @@ body.reader-workspace-active { overflow:hidden!important; }
       <button class="secondary" onclick="pauseResumeTts()" title="Pause or resume from the current speaking position">Pause / Resume</button>
       <button class="secondary" onclick="stopTts()">Stop</button>
     </div>
-    <div class="memory-control-row memory-share-row fs-hide-in-fs">
+    <div class="memory-control-row memory-share-row">
       <button class="secondary" onclick="toggleHideVerse()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Hide/Show
       </button>
@@ -2586,10 +2591,10 @@ body.reader-workspace-active { overflow:hidden!important; }
         <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
       </button>
     </div>
-    <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
+    <div id="memCompareBox" class="cmp-box" style="display:none;"></div>
 
     <!-- THREE MEMORY VERSE EXERCISES -->
-    <div class="mem-exercises-wrap fs-hide-in-fs">
+    <div class="mem-exercises-wrap">
       <div class="mem-ex-header">
         <span class="mem-ex-title">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -2619,7 +2624,7 @@ body.reader-workspace-active { overflow:hidden!important; }
         <div class="mem-ex-desc">Use the first-letter cues to recite or <strong>type the verse from memory</strong> below.</div>
         <div id="memFirstLetterBox" class="mem-firstletter-box">Loading cue...</div>
         <textarea id="memFirstLetterInput" class="mem-fl-type-box" placeholder="Type the full verse from memory using the first-letter clues above..."></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div class="mem-firstletter-actions">
           <button class="sm" onclick="checkMemFirstLetterTyped()">Check Verse</button>
           <button class="sm secondary" onclick="toggleFirstLetterPeek()" id="memPeekBtn">Peek Full Verse</button>
           <button class="sm secondary" onclick="playMemoryAudio()">Listen &amp; Verify</button>
@@ -2706,14 +2711,14 @@ body.reader-workspace-active { overflow:hidden!important; }
         </button>
       </div>
     </div>
-    <div class="sub fs-hide-in-fs">Tap any word to open its Webster entry. Tap underlined gold Bible terms to open the 1915 ISBE article. Tap the Gill or Henry tab at the end of a verse to open that commentary entry.</div>
+    <div class="sub fs-hide-in-fs dw365-study-tap-guide">Tap: Gold—ISBE · Words—Webster · Gill/Henry—Comm.</div>
     <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
     <div class="fs-hide-in-fs">
       <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; margin:14px 0 7px; color:var(--gold-glow);">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         My Observation, Doctrine & Prayer Notes
       </label>
-      <textarea id="studyNotes" placeholder="1. What does this chapter reveal about God & Ministry?&#10;2. Personal application / Observation:&#10;3. Prayer points & Action steps:" oninput="saveNotes()"></textarea>
+      <textarea id="studyNotes" placeholder="1. Revelation about God and ministry&#10;2. Personal application / Observation:&#10;3. Prayer points & Action steps:" oninput="saveNotes()"></textarea>
       <button class="success" onclick="shareStudy()" style="margin-top: 12px;">
         <svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         Share Study Note to WhatsApp
@@ -2742,7 +2747,9 @@ body.reader-workspace-active { overflow:hidden!important; }
         <button class="fs-mini-ico-btn" onclick="playToolsAudio()" title="Play Tool Audio" aria-label="Play">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </button>
-        <button class="fs-mini-ico-btn secondary tools-full-ds" onclick="switchTab('study1');toggleSectionFullscreen('study1')" title="Return to Deep Study full view" aria-label="Deep Study">DS</button>
+        <button class="fs-mini-ico-btn secondary" onclick="stopTts()" title="Stop Tool Audio" aria-label="Stop audio">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+        </button>
         <button class="fs-exit-mini" onclick="toggleSectionFullscreen('tools')">✕ Exit</button>
       </div>
     </div>
@@ -5843,6 +5850,42 @@ function pinFirstThreeSectionRows(sectionId) {
     });
     return;
   }
+  if(sectionId==="memory") {
+    const fullscreen=document.body.classList.contains("any-fullscreen");
+    const verseWindow=document.getElementById("memText");
+    let below=card.querySelector(":scope > .memory-below-scroll");
+    if(!below && verseWindow) {
+      below=document.createElement("div");
+      below.className="memory-below-scroll";
+      let next=verseWindow.nextElementSibling;
+      while(next) {
+        const following=next.nextElementSibling;
+        below.appendChild(next);
+        next=following;
+      }
+      verseWindow.insertAdjacentElement("afterend",below);
+    }
+    if(fullscreen) {
+      card.classList.remove("memory-workspace-fixed");
+      card.style.removeProperty("height");
+      card.style.removeProperty("max-height");
+      card.style.removeProperty("overflow");
+      if(below) below.style.cssText="";
+      return;
+    }
+    if(!verseWindow || !below) return;
+    card.classList.add("memory-workspace-fixed");
+    const masthead=document.querySelector(".app > header");
+    const dock=document.querySelector("nav.dock");
+    const mastheadHeight=masthead?Math.ceil(masthead.getBoundingClientRect().height):0;
+    const dockHeight=dock?Math.ceil(dock.getBoundingClientRect().height):0;
+    const available=Math.max(220,window.innerHeight-mastheadHeight-dockHeight-18);
+    card.style.height=available+"px";
+    card.style.maxHeight=available+"px";
+    card.style.overflow="hidden";
+    if(below) below.style.cssText="";
+    return;
+  }
   const children=Array.from(card.children);
   const headingIndex=children.findIndex(el=>el.classList.contains("sec-head"));
   if(headingIndex<0) return;
@@ -5882,6 +5925,19 @@ function switchTab(tab) {
   // The native Android foreground service continues independently of the
   // visible section; browser speech is also allowed to continue within this page.
   exitAllFullscreenModes();
+  // The Memory Verse workspace uses display:flex!important while active.
+  // Remove that active-workspace class before hiding the card, otherwise its
+  // important display rule overrides switchTab's inline display:none and
+  // leaves Memory Verse covering the destination section.
+  if (tab !== "memory") {
+    const memoryCard = document.getElementById("view-memory");
+    if (memoryCard) {
+      memoryCard.classList.remove("memory-workspace-fixed");
+      memoryCard.style.removeProperty("height");
+      memoryCard.style.removeProperty("max-height");
+      memoryCard.style.removeProperty("overflow");
+    }
+  }
   activeSectionTab = tab;
   saveLastAppPosition();
   ALL_SECTIONS.forEach(t => {
@@ -6415,7 +6471,11 @@ function checkMemOrder() {
     ? "Well done! You assembled the entire memory verse in exact order."
     : "Not quite in order yet — tap any misplaced word above to remove it and try again.";
 }
-function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById("memText").classList.toggle("blur", verseHidden); }
+function toggleHideVerse() {
+  verseHidden = !verseHidden;
+  document.getElementById("memText")?.classList.toggle("blur", verseHidden);
+  document.getElementById("memCompareBox")?.classList.toggle("blur", verseHidden);
+}
 function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Wk ${memWeek} M Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
 const MEMORY_COMPARE_TRANSLATIONS = [
   ["KJV", "KJV (King James)", "var(--gold-glow)"],
@@ -6451,7 +6511,10 @@ function setMemCompareOpen(open) {
   memCompareOpen = open;
   const box = document.getElementById("memCompareBox");
   const btn = document.getElementById("memCompareToggleBtn");
-  if (box) box.style.display = open ? "block" : "none";
+  if (box) {
+    box.style.display = open ? "block" : "none";
+    box.classList.toggle("blur", verseHidden);
+  }
   if (btn) btn.classList.toggle("active-toggle", open);
   if (!open) memCompareSeq++;
 }
@@ -6469,6 +6532,7 @@ async function compareMemoryVersions() {
   const all = await fetchMemoryComparisonTranslations(target.book, target.chap);
   if (seq !== memCompareSeq || !memCompareOpen) return;
   box.innerHTML = buildAllTranslationsComparisonHtml(target.book, target.chap, target.verse, all, false);
+  box.classList.toggle("blur", verseHidden);
 }
 
 // --- TAB 4: BIBLE READER & TOGGLEABLE ENDLESS COMPARE ---
@@ -8899,6 +8963,85 @@ select.font-sel,select.ver {
 })();
 </script>
 
+
+
+<style id="dw365-reading-plan-single-row-chapter-bars">
+/* Regular View: four- and five-chapter days always stay on one compact row. */
+#view-plan5:not(.is-fullscreen) #planPills {
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  gap:5px!important;
+}
+#view-plan5:not(.is-fullscreen) #planPills > .chap-pill {
+  display:flex!important;
+  flex:1 1 0!important;
+  width:0!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:6px 2px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:clip!important;
+  font-size:clamp(.54rem,2.55vw,.68rem)!important;
+  line-height:1.15!important;
+}
+</style>
+
+<style id="dw365-memory-verse-fixed-reading-window">
+/* Regular View: the heading, verse source/reference and verse window remain
+   fixed below the masthead. Everything after the verse window scrolls as one area. */
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) {
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > * {
+  flex:0 0 auto!important;
+  min-height:0!important;
+  position:relative!important;
+  top:auto!important;
+}
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > .sec-head,
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > #memSourceBadge,
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > #memRef,
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > #memText {
+  z-index:2!important;
+  background:var(--card-bg)!important;
+}
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > #memText {
+  flex:0 0 auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  margin-block:8px 10px!important;
+}
+#view-memory.memory-workspace-fixed:not(.is-fullscreen) > .memory-below-scroll {
+  display:block!important;
+  flex:1 1 0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:32px!important;
+}
+#view-memory.is-fullscreen > .memory-below-scroll { display:contents!important; }
+</style>
+
 </body>
 
 <style id="dw365-reader-heading-navigation-correction">
@@ -10090,5 +10233,114 @@ select[aria-label*="verse" i] option,
     flex-basis:34%!important;
     width:34%!important;
   }
+}
+</style>
+
+
+<style id="dw365-memory-full-view-balanced-exercise-layout">
+/* Full View: give the verse a shorter reading window and allocate the
+   remaining screen space to the complete exercise workspace. */
+#view-memory.is-fullscreen > #memText {
+  flex:0 1 25vh!important;
+  height:25vh!important;
+  min-height:88px!important;
+  max-height:25vh!important;
+  overflow-y:auto!important;
+  box-sizing:border-box!important;
+  margin:4px 0 8px!important;
+  padding:12px 13px!important;
+  line-height:1.55!important;
+}
+#view-memory.is-fullscreen > .mem-exercises-wrap {
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  max-height:none!important;
+  height:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  margin:0!important;
+  padding:10px!important;
+  box-sizing:border-box!important;
+}
+</style>
+
+ 
+<style id="dw365-memory-first-letter-actions-single-row">
+/* Keep all three memory exercise actions on one row in Regular and Full View. */
+#view-memory #memExPanel-firstletter .mem-firstletter-actions {
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#view-memory #memExPanel-firstletter .mem-firstletter-actions > button {
+  display:flex!important;
+  flex:1 1 0!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:6px 3px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:clip!important;
+  font-size:.76rem!important;
+  line-height:1.2!important;
+}
+</style>
+
+
+<style id="dw365-memory-exercise-toolbar-standard-height">
+/* Match every exercise action toolbar to the app-wide 36px toolbar standard. */
+#view-memory .mem-ex-panel :is(.mem-firstletter-actions, .mem-ex-actions, .mem-action-row, .action-strip) > button,
+#view-memory .mem-ex-panel .mem-firstletter-actions > button,
+#view-memory .mem-ex-tabs > .mem-ex-tab {
+  box-sizing:border-box!important;
+  height:36px!important;
+  min-height:36px!important;
+  max-height:36px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  line-height:1.15!important;
+}
+</style>
+
+<style id="dw365-study-tap-guide-one-line">
+#view-study1 .dw365-study-tap-guide{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;margin-block:4px 8px!important;}
+#view-study1.regular-reading-workspace > #studyScripture{
+  flex:1 1 0!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:none!important;
+}
+#view-study1.regular-reading-workspace > .fs-hide-in-fs:has(#studyNotes){
+  display:block!important;
+  flex:0 0 auto!important;
+  min-height:0!important;
+  margin-top:8px!important;
+  padding-top:0!important;
+}
+</style>
+
+
+<style id="dw365-ministry-tools-resource-button-height-match">
+/* Match the six Commentary/Dictionary resource buttons to the height of
+   the Book/Chapter and Section/Filter controls directly below them. */
+#view-tools:not(.is-fullscreen) .tools-nav > .tool-tab {
+  box-sizing:border-box!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  padding:3px 5px!important;
+  line-height:1.1!important;
 }
 </style>
