@@ -10028,4 +10028,56 @@ select[aria-label*="verse" i] option,
   font-size:calc(var(--dw365-menu-label-size, .74rem) + 2pt)!important;
   line-height:1.3!important;
 }
+
+/* Match Reading Plan footer controls to the app's standard compact buttons. */
+#view-plan5:not(.is-fullscreen) .plan5-completion-row > button {
+  height:40px!important;
+  min-height:40px!important;
+  padding:6px 5px!important;
+  font-size:.72rem!important;
+  line-height:1.15!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-completion-row #completeDayBtn {
+  flex:0 0 38%!important;
+  width:38%!important;
+  max-width:38%!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-completion-row > button:not(#completeDayBtn) {
+  flex:0 0 28%!important;
+  width:28%!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-completion-row > button:last-child {
+  flex-basis:34%!important;
+  width:34%!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-reminder-row #reminderTimeInput {
+  height:34px!important;
+  font-size:.72rem!important;
+}
+#view-plan5:not(.is-fullscreen) .plan5-reminder-row strong {
+  font-size:.72rem!important;
+}
+@media(max-width:380px) {
+  #view-plan5:not(.is-fullscreen) .plan5-completion-row > button {
+    height:40px!important;
+    min-height:40px!important;
+    padding-inline:3px!important;
+    font-size:.68rem!important;
+  }
+  #view-plan5:not(.is-fullscreen) .plan5-completion-row #completeDayBtn {
+    flex-basis:39%!important;
+    width:39%!important;
+    max-width:39%!important;
+  }
+  #view-plan5:not(.is-fullscreen) .plan5-completion-row > button:not(#completeDayBtn) {
+    flex-basis:27%!important;
+    width:27%!important;
+  }
+  #view-plan5:not(.is-fullscreen) .plan5-completion-row > button:last-child {
+    flex-basis:34%!important;
+    width:34%!important;
+  }
+}
 </style>
