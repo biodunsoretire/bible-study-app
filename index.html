@@ -10344,3 +10344,23 @@ select[aria-label*="verse" i] option,
   line-height:1.1!important;
 }
 </style>
+
+
+<style id="dw365-study-reading-window-observation-bottom-spacing">
+/* Regular View: preserve both the Observation notes and WhatsApp share
+   control while giving Scripture more room and keeping the notes group
+   close to the bottom navigation area. */
+#view-study1.regular-reading-workspace > #studyScripture{
+  flex:1 1 auto!important;
+  height:auto!important;
+  min-height:45vh!important;
+  max-height:none!important;
+}
+#view-study1.regular-reading-workspace > .fs-hide-in-fs:has(#studyNotes){
+  display:block!important;
+  flex:0 0 auto!important;
+  min-height:0!important;
+  margin-top:auto!important;
+  padding-top:10px!important;
+}
+</style>
