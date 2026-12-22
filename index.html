@@ -2485,7 +2485,6 @@ body.reader-workspace-active { overflow:hidden!important; }
 
   <!-- SECTION 4: DEEP STUDY -->
   <div id="view-study1" class="card" style="display:none;">
-      <div class="sub" style="margin-top:7px;">Tap underlined gold Bible terms to open the corresponding 1915 ISBE article.</div>
   <div class="fs-mini-hud">
       <div class="fs-mini-left">
         <select id="fsStudyDaySelect" class="fs-mini-nav" style="max-width:142px;" onchange="onFsStudyDayChange(this.value)" aria-label="Deep Study Day"></select>
@@ -2548,7 +2547,7 @@ body.reader-workspace-active { overflow:hidden!important; }
         </button>
       </div>
     </div>
-    <div class="sub fs-hide-in-fs">Tap a verse to pin it as this week's Memory Verse. Tap underlined gold Bible terms to open their ISBE article.</div>
+    <div class="sub fs-hide-in-fs">Tap any word to open its Webster entry. Tap underlined gold Bible terms to open the 1915 ISBE article. Tap the Gill or Henry tab at the end of a verse to open that commentary entry.</div>
     <div id="studyScripture" class="scripture" style="max-height:35vh;">Loading study chapter...</div>
     <div class="fs-hide-in-fs">
       <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; margin:14px 0 7px; color:var(--gold-glow);">
@@ -9204,3 +9203,29 @@ body.reader-workspace-active { overflow:hidden!important; }
   padding-block-start:10px!important;
 }
 </style>
+
+<style id="dw365-deep-study-nav-row-alignment">
+/* Regular view: center the Commentary / Prev / Next controls neatly inside
+   their outlined row, including when the controls wrap on narrow screens. */
+#view-study1#view-study1:not(.is-fullscreen) .study-nav-row {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:8px 10px!important;
+  border:1px solid var(--card-border-accent)!important;
+  border-radius:12px!important;
+}
+/* Full View: remove the complete Commentary / Prev / Next toolbar row.
+   Its nested Henry and Gill commentary choices disappear with the row. */
+#view-study1.is-fullscreen .study-nav-row {
+  display:none!important;
+}
+#view-study1.is-fullscreen .study-nav-row .study-commentary-options {
+  display:none!important;
+}
+</style>
+
