@@ -9174,3 +9174,17 @@ body.reader-workspace-active { overflow:hidden!important; }
   #view-memory:not(.is-fullscreen) .memory-share-row > button { font-size:.62rem!important; }
 }
 </style>
+
+
+<style id="dw365-reader-toolbar-breathing-space">
+/* Regular view only: override the app-wide zero-margin toolbar rule.
+   Keep one clear gap between Highlight/Copy and Search/Compare; Full View is untouched. */
+#view-reader#view-reader:not(.is-fullscreen) .action-strip.reader-actions {
+  margin-block-end:14px!important;
+  padding-block-end:10px!important;
+}
+#view-reader#view-reader:not(.is-fullscreen) .reader-search-box {
+  margin-block-start:0!important;
+  padding-block-start:10px!important;
+}
+</style>
