@@ -2277,7 +2277,7 @@ body.reader-workspace-active { overflow:hidden!important; }
     </div>
 
     <div class="reader-reading-window" id="readerReadingWindow">
-    <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
+    <div id="compareBox" class="cmp-box" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
     <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
         <div class="row" style="gap:6px;flex-wrap:wrap;">
@@ -6510,6 +6510,10 @@ function setCompareBoxVisible(visible) {
   if (btn) btn.classList.toggle("active-toggle", visible);
   if (!visible) compareTarget = null;
 }
+function closeReaderCompareWindow() {
+  compareRequestSeq++;
+  setCompareBoxVisible(false);
+}
 async function loadReadChapter(preserveOpts = null, openVersePicker = false, pickerId = "readVerseFrom") {
   stopTts();
   updateReaderHudLabel();
@@ -6743,12 +6747,12 @@ function updateReaderCompareSelection() {
 async function renderCompareTarget(bookName, chapNum, verseNum) {
   const seq = ++compareRequestSeq;
   const selected = getSelectedReaderCompareTranslations();
-  if (!selected.length) { showToast("Select at least one translation to compare."); toggleReaderCompareMenu(true); return; }
+  if (!selected.length) { toggleReaderCompareMenu(false); return; }
   compareTarget = { book: bookName, chap: chapNum, verse: verseNum };
   setCompareBoxVisible(true);
   toggleReaderCompareMenu(false);
   const box = document.getElementById("compareBox");
-  box.innerHTML = `<div class="cmp-head"><span class="cmp-title">${escapeHtml(bookName)} ${chapNum}:${verseNum}</span><span class="cmp-swipe-hint">Loading ${selected.length} selected translations…</span></div>`;
+  box.innerHTML = `<div class="cmp-head"><span class="cmp-title">${escapeHtml(bookName)} ${chapNum}:${verseNum}</span><span class="cmp-swipe-hint">Loading ${selected.length} selected translations…</span><button class="sm secondary cmp-close-btn" type="button" onclick="closeReaderCompareWindow()" aria-label="Close comparison reading window" title="Close comparison">✕</button></div>`;
   const results = await Promise.all(selected.map(([version]) => fetchChapter(bookName, chapNum, version)));
   if (seq !== compareRequestSeq) return;
   const primaryList = results.find(a => Array.isArray(a) && a.length) || [];
@@ -6757,7 +6761,7 @@ async function renderCompareTarget(bookName, chapNum, verseNum) {
     resolvedVerse = Number(primaryList[0].verse);
     compareTarget.verse = resolvedVerse;
   }
-  const header = `<div class="cmp-head"><span class="cmp-title">${escapeHtml(bookName)} ${chapNum}:${resolvedVerse}</span><span class="cmp-swipe-hint">Swipe ← Prev • Next →</span></div>`;
+  const header = `<div class="cmp-head"><span class="cmp-title">${escapeHtml(bookName)} ${chapNum}:${resolvedVerse}</span><span class="cmp-swipe-hint">Swipe ← Prev • Next →</span><button class="sm secondary cmp-close-btn" type="button" onclick="closeReaderCompareWindow()" aria-label="Close comparison reading window" title="Close comparison">✕</button></div>`;
   box.innerHTML = header + selected.map(([, title, color], idx) => {
     const arr = results[idx];
     const verse = arr?.find(v => Number(v.verse) === Number(resolvedVerse));
@@ -9561,5 +9565,44 @@ body.reader-workspace-active { overflow:hidden!important; }
 #view-tools#view-tools:not(.is-fullscreen) .tools-nav > .tool-tab {
   min-height:48px!important;
   padding:7px 5px!important;
+}
+</style>
+
+<style id="dw365-reader-compare-full-view-and-close">
+/* The comparison pane remains available in Full View, above the main Scripture. */
+#view-reader.is-fullscreen #readerReadingWindow {
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow > #compareBox {
+  display:block;
+  flex:0 0 auto!important;
+  max-height:38vh!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  margin:0 0 8px!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow > #compareBox[style*="display: none"] {
+  display:none!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow > #readScripture {
+  flex:1 1 0!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  margin:0!important;
+}
+#view-reader .cmp-head .cmp-close-btn {
+  flex:0 0 auto!important;
+  min-width:30px!important;
+  min-height:28px!important;
+  padding:4px 8px!important;
+  margin-left:auto!important;
+  line-height:1!important;
 }
 </style>
