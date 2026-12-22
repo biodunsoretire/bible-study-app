@@ -760,7 +760,7 @@
 \n    /* Keep each section's heading and its first navigation/control row visible */
     #view-reader > .sec-head,
     #view-plan5 > #plan5FixedControls,
-    #view-memory > .sec-head,
+    #view-memory > .memory-fixed-content,
     #view-study1 > .sec-head,
     #view-tools > .sec-head,
     #view-download > .sec-head {
@@ -769,6 +769,19 @@
       border-bottom: 1px solid var(--card-border);
     }
     #view-reader > .reader-sticky-hud { position: sticky; top: 50px; z-index: 75; }
+    /* Memory Verse: keep the section heading, source, reference and verse visible;
+       the action/audio toolbars and memorisation exercises scroll below them. */
+    #view-memory:not(.is-fullscreen) > .memory-fixed-content {
+      position:sticky; top:0; z-index:80; background:var(--card-bg);
+      padding:0 0 8px; border-bottom:1px solid var(--card-border);
+    }
+    #view-memory:not(.is-fullscreen) > .memory-fixed-content > .sec-head {
+      position:relative; top:auto; z-index:auto; background:transparent;
+      padding:8px 0 6px; border-bottom:0;
+    }
+    #view-memory:not(.is-fullscreen) > .memory-fixed-content > #memSourceBadge { margin-bottom:5px; }
+    #view-memory:not(.is-fullscreen) > .memory-fixed-content > #memRef { margin:0 0 5px; }
+    #view-memory:not(.is-fullscreen) > .memory-fixed-content > #memText { margin-bottom:0; }
 
     .card.section-has-fixed-rows { overflow: visible; }
     .section-pinned-row { box-shadow: 0 5px 8px -9px rgba(0,0,0,.55); }
@@ -2544,6 +2557,7 @@ body.reader-workspace-active { overflow:hidden!important; }
       </div>
     </div>
 
+    <div class="memory-fixed-content section-pinned-row">
     <div class="sec-head">
       <h2 id="memWeekTitle">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
@@ -2564,6 +2578,7 @@ body.reader-workspace-active { overflow:hidden!important; }
     <div class="pill-badge fs-hide-in-fs" id="memSourceBadge">From Sunday Deep Study (Day 1)</div>
     <div class="sub" id="memRef" style="color:var(--gold-glow); font-weight:700; font-size:0.9rem;">Genesis 1:1</div>
     <div id="memText" class="mem-box">Loading verse...</div>
+    </div>
     <button class="secondary full fs-hide-in-fs" id="addDw365WidgetBtn" onclick="requestDailyWordWidget()" style="margin-top:10px;">
       Add to Home Screen Widget
     </button>
