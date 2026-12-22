@@ -2404,7 +2404,7 @@ body.reader-workspace-active { overflow:hidden!important; }
     <div class="sec-head">
       <h2 id="memWeekTitle">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
-        <span>Wk 1 M Verse</span>
+        <span>Wk 1 M. Verse</span>
       </h2>
       <div class="sec-head-actions">
         <button class="sm secondary" onclick="changeMemWeek(-1)">
@@ -5985,7 +5985,7 @@ async function loadMemoryWeek() {
     const selectedVersion = getVersion();
     const label = selectedVersion === "YOR" ? "Bíbélì Mímọ́" : selectedVersion;
 
-    document.getElementById("memWeekTitle").innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span>Wk ${requestedWeek} M Verse</span>`;
+    document.getElementById("memWeekTitle").innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span>Wk ${requestedWeek} M. Verse</span>`;
     document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
     document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
     const headerMemRef = document.getElementById("headerMemRef");
