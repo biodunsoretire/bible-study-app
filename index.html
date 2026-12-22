@@ -702,17 +702,17 @@
     .sec-head-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
     .sec-head-actions button { padding: 5px 7px; font-size: 0.68rem; white-space: nowrap; }
     #view-plan5:not(.is-fullscreen) > .fs-mini-hud { display:none !important; }
-    #view-plan5:not(.is-fullscreen) > .plan-sec-head {
+    #view-plan5:not(.is-fullscreen) > #plan5FixedControls > .plan-sec-head {
       display:grid; grid-template-columns:minmax(0,1fr) auto auto;
       align-items:center; gap:6px; flex-wrap:nowrap;
     }
-    #view-plan5:not(.is-fullscreen) > .plan-sec-head > h2 { min-width:0; white-space:nowrap; }
-    #view-plan5:not(.is-fullscreen) > .plan-sec-head > .plan-nav-actions {
+    #view-plan5:not(.is-fullscreen) > #plan5FixedControls > .plan-sec-head > h2 { min-width:0; white-space:nowrap; }
+    #view-plan5:not(.is-fullscreen) > #plan5FixedControls > .plan-sec-head > .plan-nav-actions {
       display:flex; align-items:center; justify-content:center;
       flex-wrap:nowrap; gap:5px; min-width:0;
     }
-    #view-plan5:not(.is-fullscreen) > .plan-sec-head > .plan-nav-actions button { flex:0 0 auto; }
-    #view-plan5:not(.is-fullscreen) > .plan-sec-head > #fsBtn-plan5 { justify-self:end; white-space:nowrap; }
+    #view-plan5:not(.is-fullscreen) > #plan5FixedControls > .plan-sec-head > .plan-nav-actions button { flex:0 0 auto; }
+    #view-plan5:not(.is-fullscreen) > #plan5FixedControls > .plan-sec-head > #fsBtn-plan5 { justify-self:end; white-space:nowrap; }
     #planPills { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; }
     #planPills .chap-pill { display:flex; justify-content:center; min-width:0; padding:6px 2px; margin:0; font-size:0.67rem; white-space:nowrap; }
     .wheeler-grid { grid-template-columns: 1.15fr 0.65fr 1fr; }
@@ -759,7 +759,7 @@
     body.any-fullscreen .dock { display:none !important; }
 \n    /* Keep each section's heading and its first navigation/control row visible */
     #view-reader > .sec-head,
-    #view-plan5 > .sec-head,
+    #view-plan5 > #plan5FixedControls,
     #view-memory > .sec-head,
     #view-study1 > .sec-head,
     #view-tools > .sec-head,
@@ -2289,6 +2289,7 @@ body.reader-workspace-active { overflow:hidden!important; }
         <button class="fs-exit-mini" onclick="toggleSectionFullscreen('plan5')">✕ Exit</button>
       </div>
     </div>
+    <div id="plan5FixedControls">
     <div class="sec-head plan-sec-head">
       <h2 id="planDayTitle">
         <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -2328,6 +2329,7 @@ body.reader-workspace-active { overflow:hidden!important; }
           <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
         </button>
       </div>
+    </div>
     </div>
     <div id="planScripture" class="scripture">Loading chapters...</div>
     <button id="completeDayBtn" class="success fs-hide-in-fs" onclick="toggleDayComplete()" style="margin-top: 14px;">
@@ -5619,20 +5621,34 @@ function pinFirstThreeSectionRows(sectionId) {
     return;
   }
   card.classList.add("section-has-fixed-rows");
+  if(sectionId==="plan5") {
+    // Pin the entire control stack as one unit so its rows cannot overlap
+    // when scrolling chains from the inner Bible window to the outer section.
+    const controls=document.getElementById("plan5FixedControls");
+    if(!controls) return;
+    const masthead=document.querySelector(".app > header");
+    const fullscreen=document.body.classList.contains("any-fullscreen");
+    controls.style.position=fullscreen?"static":"sticky";
+    controls.style.top=fullscreen?"auto":`${masthead?Math.ceil(masthead.getBoundingClientRect().height):0}px`;
+    controls.style.zIndex=fullscreen?"auto":"95";
+    controls.style.background=fullscreen?"":"var(--card-bg)";
+    controls.style.boxShadow=fullscreen?"":"0 5px 8px -9px rgba(0,0,0,.55)";
+    controls.style.padding=fullscreen?"":"8px 0 0";
+    controls.style.borderBottom=fullscreen?"":"1px solid var(--card-border)";
+    controls.style.isolation=fullscreen?"":"isolate";
+    Array.from(controls.children).forEach(el=>{
+      el.classList.remove("section-pinned-row");
+      ["position","top","zIndex","background"].forEach(prop=>el.style.removeProperty(prop.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())));
+    });
+    return;
+  }
   const children=Array.from(card.children);
   const headingIndex=children.findIndex(el=>el.classList.contains("sec-head"));
   if(headingIndex<0) return;
-  const rows=sectionId==="plan5"
-    ? children.slice(headingIndex).filter(el=>{
-        const st=window.getComputedStyle(el);
-        return st.display!=="none" && el.offsetHeight>0;
-      }).filter(el=>el.classList.contains("sec-head") || el.id==="planProgressText" || el.id==="planPills" || el.classList.contains("tts-bar"))
-    : children.slice(headingIndex).filter(el=>{
-        const st=window.getComputedStyle(el);
-        return st.display!=="none" && el.offsetHeight>0;
-      }).slice(0,3);
-  // In normal view the pinned section rows begin below the fixed masthead.
-  // In Full View the masthead is hidden, so the rows begin at the top of the card.
+  const rows=children.slice(headingIndex).filter(el=>{
+    const st=window.getComputedStyle(el);
+    return st.display!=="none" && el.offsetHeight>0;
+  }).slice(0,3);
   const masthead=document.querySelector(".app > header");
   let top=document.body.classList.contains("any-fullscreen")?0:(masthead?Math.ceil(masthead.getBoundingClientRect().height):0);
   rows.forEach((el,index)=>{
@@ -8372,6 +8388,31 @@ select.font-sel,select.ver {
 #view-plan5.is-fullscreen > #planScripture { max-height:none!important; overflow:visible!important; }
 </style>
 
+
+<style id="dw365-reading-plan-control-stack-fix">
+/* Keep all Reading Plan controls in one fixed, non-overlapping sticky block. */
+#view-plan5:not(.is-fullscreen) > #plan5FixedControls {
+  position:sticky;
+  top:var(--dw365-masthead-height, 0px);
+  z-index:95;
+  display:flow-root;
+  background:var(--card-bg);
+  isolation:isolate;
+  padding-top:8px;
+  border-bottom:1px solid var(--card-border);
+  box-shadow:0 5px 8px -9px rgba(0,0,0,.55);
+}
+#view-plan5:not(.is-fullscreen) > #planScripture {
+  position:relative;
+  z-index:1;
+  margin-top:0;
+}
+#view-plan5.is-fullscreen > #plan5FixedControls {
+  position:static!important; top:auto!important; z-index:auto!important;
+  background:transparent!important; padding:0!important; border:0!important;
+  box-shadow:none!important; isolation:auto!important;
+}
+</style>
 </body>
 
 <style id="dw365-reader-heading-navigation-correction">
