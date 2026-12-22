@@ -2619,7 +2619,7 @@ body.reader-workspace-active { overflow:hidden!important; }
         <div class="mem-ex-desc">Use the first-letter cues to recite or <strong>type the verse from memory</strong> below.</div>
         <div id="memFirstLetterBox" class="mem-firstletter-box">Loading cue...</div>
         <textarea id="memFirstLetterInput" class="mem-fl-type-box" placeholder="Type the full verse from memory using the first-letter clues above..."></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div class="mem-firstletter-actions">
           <button class="sm" onclick="checkMemFirstLetterTyped()">Check Verse</button>
           <button class="sm secondary" onclick="toggleFirstLetterPeek()" id="memPeekBtn">Peek Full Verse</button>
           <button class="sm secondary" onclick="playMemoryAudio()">Listen &amp; Verify</button>
@@ -10237,5 +10237,33 @@ select[aria-label*="verse" i] option,
   margin:0!important;
   padding:10px!important;
   box-sizing:border-box!important;
+}
+</style>
+
+ 
+<style id="dw365-memory-first-letter-actions-single-row">
+/* Keep all three memory exercise actions on one row in Regular and Full View. */
+#view-memory #memExPanel-firstletter .mem-firstletter-actions {
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#view-memory #memExPanel-firstletter .mem-firstletter-actions > button {
+  display:flex!important;
+  flex:1 1 0!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:8px 3px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:clip!important;
+  font-size:clamp(.58rem,2.35vw,.72rem)!important;
+  line-height:1.15!important;
 }
 </style>
