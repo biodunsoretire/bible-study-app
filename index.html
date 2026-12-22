@@ -891,6 +891,8 @@
     .memory-audio-row { grid-template-columns:repeat(3,minmax(0,1fr)); }
     .memory-share-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .memory-control-row button { min-width:0; white-space:nowrap; padding:8px 5px; font-size:0.76rem; }
+    /* Regular Memory Verse view: separate the audio controls from the action row. */
+    #view-memory:not(.is-fullscreen) .memory-share-row { margin-top:16px!important; }
     .tools-full-ds { min-width:36px; font-size:0.72rem; font-weight:800; }
     @media (max-width:380px) {
       .guide-header { padding:10px 9px 9px; gap:5px; }
@@ -5932,18 +5934,41 @@ async function loadMemoryWeek() {
   box.classList.toggle("blur", verseHidden); box.textContent = "Loading verse..."; hdrTxt.textContent = "Loading weekly memory verse...";
   let verses = null, found = null, memoryFetchTimer = null;
   try {
+    // Keep the Memory Verse panel from depending indefinitely on the full
+    // chapter loader (which may be waiting on a missing/offline bundled pack).
     verses = await Promise.race([
       fetchChapter(target.book, target.chap),
-      new Promise((_, reject) => { memoryFetchTimer = setTimeout(() => reject(new Error("Memory verse loading timed out")), 15000); })
+      new Promise((_, reject) => { memoryFetchTimer = setTimeout(() => reject(new Error("Memory verse chapter lookup timed out")), 9000); })
     ]);
-    if (requestedWeek !== memWeek) return;
-    found = verses && verses.find(v => Number(v.verse) === Number(target.verse));
   } catch (error) {
-    if (requestedWeek !== memWeek) return;
-    console.warn("Memory verse chapter could not be loaded", error);
+    console.warn("Primary Memory Verse chapter lookup failed; trying direct text source.", error);
   } finally {
     if (memoryFetchTimer) clearTimeout(memoryFetchTimer);
   }
+  if (requestedWeek !== memWeek) return;
+  if (!Array.isArray(verses) || !verses.length) {
+    box.textContent = "Retrieving the selected verse…";
+    try {
+      const [bookId, , , usfm] = getBookMeta(target.book);
+      const selectedVersion = getVersion();
+      if (selectedVersion === "KJV" || selectedVersion === "KJVLITE") {
+        const response = await fetchWithTimeout(`https://bolls.life/get-text/KJV/${bookId}/${Number(target.chap)}/`, 8000);
+        if (!response.ok) throw new Error(`KJV source returned HTTP ${response.status}`);
+        const rows = await response.json();
+        if (Array.isArray(rows) && rows.length) {
+          verses = rows.map(row => {
+            const raw = String(row.text || "");
+            const text = selectedVersion === "KJVLITE" ? cleanKJVLiteText(raw) : cleanKJVVerseText(raw);
+            return { verse:Number(row.verse), text, html:selectedVersion === "KJVLITE" ? escapeHtml(text) : formatVerseHtml(raw, bookId, "KJV") };
+          });
+        }
+      }
+    } catch (fallbackError) {
+      console.warn("Direct Memory Verse text fallback failed.", fallbackError);
+    }
+  }
+  if (requestedWeek !== memWeek) return;
+  found = verses && verses.find(v => Number(v.verse) === Number(target.verse));
   const displayTxt = found ? `"${found.text}"` : "This week's verse could not be loaded. Check your connection or download the selected translation.";
   const attribution = apiBibleAttributionMarkup(verses);
   box.innerHTML = `<div>${escapeHtml(displayTxt)}</div>${attribution}`;
