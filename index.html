@@ -5968,13 +5968,13 @@ async function loadMemoryWeek() {
   const requestedWeek = memWeek;
   const box = document.getElementById("memText");
   const hdrTxt = document.getElementById("headerMemText");
-  if (!box || !hdrTxt) return;
+  if (!box) return;
 
   // Set a visible loading state before doing any lookup. The outer catch below
   // guarantees that no unexpected lookup/rendering error leaves this text stuck.
   box.classList.toggle("blur", verseHidden);
   box.textContent = "Loading verse...";
-  hdrTxt.textContent = "Loading weekly memory verse...";
+  if (hdrTxt) hdrTxt.textContent = "Loading weekly memory verse...";
 
   try {
     const target = getMemoryTargetForWeek(requestedWeek);
@@ -5988,7 +5988,8 @@ async function loadMemoryWeek() {
     document.getElementById("memWeekTitle").innerHTML = `<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg><span>Wk ${requestedWeek} M Verse</span>`;
     document.getElementById("memSourceBadge").textContent = `From Sunday Deep Study (Day ${sundayDay})`;
     document.getElementById("memRef").textContent = `${target.book} ${target.chap}:${target.verse} (${label})`;
-    document.getElementById("headerMemRef").innerHTML = `${ICON_STAR}<span>Week ${requestedWeek} Memory • ${target.book} ${target.chap}:${target.verse}</span>`;
+    const headerMemRef = document.getElementById("headerMemRef");
+    if (headerMemRef) headerMemRef.innerHTML = `${ICON_STAR}<span>Week ${requestedWeek} Memory • ${target.book} ${target.chap}:${target.verse}</span>`;
     syncFsMiniHudControls();
 
     let verses = null;
@@ -6017,7 +6018,7 @@ async function loadMemoryWeek() {
       : "This week's verse could not be loaded. Check your connection or download the selected translation.";
     const attribution = apiBibleAttributionMarkup(verses || []);
     box.innerHTML = `<div>${escapeHtml(displayTxt)}</div>${attribution}`;
-    hdrTxt.innerHTML = `<span>${escapeHtml(displayTxt)}</span>${attribution}`;
+    if (hdrTxt) hdrTxt.innerHTML = `<span>${escapeHtml(displayTxt)}</span>${attribution}`;
     initMemoryExercises(found ? found.text : "");
     dw365WidgetMemoryText = found ? found.text : "";
     dw365WidgetMemoryRef = `Week ${requestedWeek} • ${target.book} ${target.chap}:${target.verse}`;
@@ -6027,7 +6028,7 @@ async function loadMemoryWeek() {
     console.warn("Memory Verse loading failed; showing a visible fallback.", error);
     const message = "This week's verse could not be loaded. Check your connection or download the selected translation.";
     box.textContent = message;
-    hdrTxt.textContent = message;
+    if (hdrTxt) hdrTxt.textContent = message;
     try { initMemoryExercises(""); } catch (exerciseError) {
       console.warn("Memory Verse exercises could not be initialised.", exerciseError);
     }
