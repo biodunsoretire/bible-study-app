@@ -5923,6 +5923,19 @@ function switchTab(tab) {
   // The native Android foreground service continues independently of the
   // visible section; browser speech is also allowed to continue within this page.
   exitAllFullscreenModes();
+  // The Memory Verse workspace uses display:flex!important while active.
+  // Remove that active-workspace class before hiding the card, otherwise its
+  // important display rule overrides switchTab's inline display:none and
+  // leaves Memory Verse covering the destination section.
+  if (tab !== "memory") {
+    const memoryCard = document.getElementById("view-memory");
+    if (memoryCard) {
+      memoryCard.classList.remove("memory-workspace-fixed");
+      memoryCard.style.removeProperty("height");
+      memoryCard.style.removeProperty("max-height");
+      memoryCard.style.removeProperty("overflow");
+    }
+  }
   activeSectionTab = tab;
   saveLastAppPosition();
   ALL_SECTIONS.forEach(t => {
