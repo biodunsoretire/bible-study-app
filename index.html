@@ -8573,10 +8573,16 @@ select.font-sel,select.ver {
 #view-reader .reader-search-row .reader-compare-picker { align-self:center!important; }
 #view-reader .reader-compare-picker { flex:0 0 auto; min-width:0; }
 #view-reader .reader-compare-picker > #compareToggleBtn { min-width:72px; white-space:nowrap; }
+#view-reader .reader-compare-picker { position:relative!important; z-index:30!important; }
+#view-reader .reader-search-box,
+#view-reader .reader-search-row { overflow:visible!important; }
 #view-reader .reader-compare-menu {
-  display:none; width:100%; box-sizing:border-box; margin-top:9px; padding:10px;
+  display:none; position:absolute!important; top:calc(100% + 7px)!important; right:0!important;
+  left:auto!important; width:min(224px,calc(100vw - 32px))!important;
+  max-width:calc(100vw - 32px)!important; box-sizing:border-box; margin:0!important; padding:9px;
   border:1px solid var(--card-border-accent); border-radius:12px;
   background:var(--surface-bg,var(--card-bg)); box-shadow:var(--shadow-card);
+  z-index:10030!important;
 }
 #view-reader .reader-compare-menu.open { display:block; }
 #view-reader .reader-compare-menu .compare-menu-title {
