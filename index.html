@@ -5629,22 +5629,13 @@ function pinFirstThreeSectionRows(sectionId) {
     const masthead=document.querySelector(".app > header");
     const fullscreen=document.body.classList.contains("any-fullscreen");
     if(fullscreen) {
-      // Preserve the original Full View layout and independently pinned rows.
+      // Full View: leave the control stack in normal document flow so the
+      // original Full View scrolling behaviour remains available.
       controls.style.cssText="";
       controls.style.display="contents";
-      let top=0;
-      Array.from(controls.children).filter(el=>{
-        const st=window.getComputedStyle(el);
-        return st.display!=="none" && el.offsetHeight>0 &&
-          (el.classList.contains("plan-sec-head") || el.id==="planProgressText" ||
-           el.id==="planPills" || el.classList.contains("tts-bar"));
-      }).forEach((el,index)=>{
-        el.classList.add("section-pinned-row");
-        el.style.position="sticky";
-        el.style.top=`${top}px`;
-        el.style.zIndex=String(95-index);
-        el.style.background="var(--card-bg)";
-        top+=el.getBoundingClientRect().height;
+      Array.from(controls.children).forEach(el=>{
+        el.classList.remove("section-pinned-row");
+        ["position","top","zIndex","background"].forEach(prop=>el.style.removeProperty(prop.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())));
       });
       return;
     }
