@@ -2265,11 +2265,11 @@ body.reader-workspace-active { overflow:hidden!important; }
               <label><input type="checkbox" value="AMP" checked onchange="updateReaderCompareSelection()"> AMP</label>
               <label><input type="checkbox" value="NLT" onchange="updateReaderCompareSelection()"> NLT</label>
               <label><input type="checkbox" value="MSG" onchange="updateReaderCompareSelection()"> MSG</label>
-              <label><input type="checkbox" value="YOR" onchange="updateReaderCompareSelection()"> Bíbélì Mimọ</label>
+              <label><input type="checkbox" value="YOR" onchange="updateReaderCompareSelection()"> Yoruba</label>
+              <button class="sm compare-run-btn compare-choice-display" type="button" onclick="compareVerseOne()">Display</button>
             </div>
             <div class="compare-menu-footer">
               <span class="compare-selection-count" id="readerCompareSelectionCount">2 selected</span>
-              <button class="sm compare-run-btn" type="button" onclick="compareVerseOne()">Display</button>
             </div>
           </div>
         </div>
@@ -6278,7 +6278,7 @@ function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById
 function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Wk ${memWeek} M Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
 const MEMORY_COMPARE_TRANSLATIONS = [
   ["KJV", "KJV (King James)", "var(--gold-glow)"],
-  ["YOR", "Bíbélì Mimọ", "var(--blue-accent)"],
+  ["YOR", "Yoruba", "var(--blue-accent)"],
   ["OYCB", "Biblica® Open Yoruba Contemporary Bible™", "var(--blue-accent)"],
   ["NLT", "NLT (New Living)", "#38bdf8"],
   ["AMP", "AMP (Amplified)", "#c084fc"],
@@ -8585,6 +8585,12 @@ select.font-sel,select.ver {
 }
 #view-reader .reader-compare-menu .compare-choice-grid {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px;
+}
+#view-reader .reader-compare-menu .compare-choice-display {
+  display:flex!important; align-items:center!important; justify-content:center!important;
+  width:100%!important; height:32px!important; min-height:32px!important;
+  box-sizing:border-box!important; margin:0!important; padding:5px 9px!important;
+  border-radius:9px!important; white-space:nowrap!important;
 }
 #view-reader .reader-compare-menu label {
   display:flex; align-items:center; gap:8px; min-width:0;
