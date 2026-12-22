@@ -2265,11 +2265,11 @@ body.reader-workspace-active { overflow:hidden!important; }
               <label><input type="checkbox" value="AMP" checked onchange="updateReaderCompareSelection()"> AMP</label>
               <label><input type="checkbox" value="NLT" onchange="updateReaderCompareSelection()"> NLT</label>
               <label><input type="checkbox" value="MSG" onchange="updateReaderCompareSelection()"> MSG</label>
-              <label><input type="checkbox" value="YOR" onchange="updateReaderCompareSelection()"> Yoruba</label>
+              <label><input type="checkbox" value="YOR" onchange="updateReaderCompareSelection()"> Bíbélì Mimọ</label>
             </div>
             <div class="compare-menu-footer">
               <span class="compare-selection-count" id="readerCompareSelectionCount">2 selected</span>
-              <button class="sm compare-run-btn" type="button" onclick="compareVerseOne()">Compare</button>
+              <button class="sm compare-run-btn" type="button" onclick="compareVerseOne()">Display</button>
             </div>
           </div>
         </div>
@@ -6278,7 +6278,7 @@ function toggleHideVerse() { verseHidden = !verseHidden; document.getElementById
 function shareMemoryVerse() { window.open(`https://wa.me/?text=${encodeURIComponent(`*Wk ${memWeek} M Verse*\n${document.getElementById("memRef").textContent}\n${document.getElementById("memText").textContent}`)}`, "_blank"); }
 const MEMORY_COMPARE_TRANSLATIONS = [
   ["KJV", "KJV (King James)", "var(--gold-glow)"],
-  ["YOR", "Bíbélì Mímọ́ (Yoruba)", "var(--blue-accent)"],
+  ["YOR", "Bíbélì Mimọ", "var(--blue-accent)"],
   ["OYCB", "Biblica® Open Yoruba Contemporary Bible™", "var(--blue-accent)"],
   ["NLT", "NLT (New Living)", "#38bdf8"],
   ["AMP", "AMP (Amplified)", "#c084fc"],
