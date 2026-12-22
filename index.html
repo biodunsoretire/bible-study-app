@@ -2256,17 +2256,26 @@ body.reader-workspace-active { overflow:hidden!important; }
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           Search
         </button>
-        <button class="sm" id="compareToggleBtn" onclick="compareVerseOne()">Compare</button>        <div class="reader-compare-picker" id="readerComparePicker">
+        <div class="reader-compare-picker" id="readerComparePicker">
           <button class="sm" id="compareToggleBtn" type="button" aria-expanded="false" aria-controls="readerCompareMenu" onclick="toggleReaderCompareMenu()">Compare ▾</button>
           <div class="reader-compare-menu" id="readerCompareMenu" role="group" aria-label="Choose Bible translations to compare">
-            <label><input type="checkbox" value="KJVLITE" checked onchange="updateReaderCompareSelection()"> KJV Lite</label>
-            <label><input type="checkbox" value="AMP" checked onchange="updateReaderCompareSelection()"> AMP</label>
-            <label><input type="checkbox" value="NLT" onchange="updateReaderCompareSelection()"> NLT</label>
-            <label><input type="checkbox" value="MSG" onchange="updateReaderCompareSelection()"> MSG</label>
-            <label><input type="checkbox" value="YOR" onchange="updateReaderCompareSelection()"> Yoruba</label>
-            <button class="sm" type="button" onclick="compareVerseOne()">Compare selected</button>
+            <div class="compare-menu-title">Select translations</div>
+            <div class="compare-choice-grid">
+              <label><input type="checkbox" value="KJVLITE" checked onchange="updateReaderCompareSelection()"> KJV Lite</label>
+              <label><input type="checkbox" value="AMP" checked onchange="updateReaderCompareSelection()"> AMP</label>
+              <label><input type="checkbox" value="NLT" onchange="updateReaderCompareSelection()"> NLT</label>
+              <label><input type="checkbox" value="MSG" onchange="updateReaderCompareSelection()"> MSG</label>
+              <label><input type="checkbox" value="YOR" onchange="updateReaderCompareSelection()"> Yoruba</label>
+            </div>
+            <div class="compare-menu-footer">
+              <span class="compare-selection-count" id="readerCompareSelectionCount">2 selected</span>
+              <button class="sm compare-run-btn" type="button" onclick="compareVerseOne()">Compare</button>
+            </div>
           </div>
-        </div>-window" id="readerReadingWindow">
+        </div>
+    </div>
+
+    <div class="reader-reading-window" id="readerReadingWindow">
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
     <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
@@ -6731,7 +6740,9 @@ function toggleReaderCompareMenu(force) {
 function updateReaderCompareSelection() {
   const selected = getSelectedReaderCompareTranslations();
   const btn = document.getElementById("compareToggleBtn");
+  const count = document.getElementById("readerCompareSelectionCount");
   if (btn) btn.textContent = selected.length ? `Compare · ${selected.length} ▾` : "Compare ▾";
+  if (count) count.textContent = `${selected.length} selected`;
 }
 async function renderCompareTarget(bookName, chapNum, verseNum) {
   const seq = ++compareRequestSeq;
@@ -8554,34 +8565,48 @@ select.font-sel,select.ver {
 
 <style id="dw365-reader-compare-checklist-and-row-alignment">
 #view-reader .reader-actions,
-#view-reader .reader-search-box .reader-search-row {
-  align-items:center!important;
-}
-#view-reader .reader-actions .reader-action-group {
-  align-items:center!important;
-  min-height:36px;
-}
+#view-reader .reader-search-box .reader-search-row { align-items:center!important; }
+#view-reader .reader-actions .reader-action-group { align-items:center!important; min-height:36px; }
 #view-reader .reader-action-group > *,
-#view-reader .reader-action-group #highlightSwatchesWrap {
-  align-self:center!important;
-}
+#view-reader .reader-action-group #highlightSwatchesWrap { align-self:center!important; }
 #view-reader .reader-search-row > button,
-#view-reader .reader-search-row .reader-compare-picker {
-  align-self:center!important;
-}
-#view-reader .reader-compare-picker { position:relative; flex:0 0 auto; }
+#view-reader .reader-search-row .reader-compare-picker { align-self:center!important; }
+#view-reader .reader-compare-picker { flex:0 0 auto; min-width:0; }
+#view-reader .reader-compare-picker > #compareToggleBtn { min-width:72px; white-space:nowrap; }
 #view-reader .reader-compare-menu {
-  display:none; position:absolute; z-index:10030; right:0; top:calc(100% + 7px);
-  min-width:166px; padding:8px; border:1px solid var(--card-border-accent);
-  border-radius:11px; background:var(--surface-bg); box-shadow:var(--shadow-card);
+  display:none; width:100%; box-sizing:border-box; margin-top:9px; padding:10px;
+  border:1px solid var(--card-border-accent); border-radius:12px;
+  background:var(--surface-bg,var(--card-bg)); box-shadow:var(--shadow-card);
 }
-#view-reader .reader-compare-menu.open { display:flex; flex-direction:column; gap:7px; }
+#view-reader .reader-compare-menu.open { display:block; }
+#view-reader .reader-compare-menu .compare-menu-title {
+  margin:0 0 8px; color:var(--text-light); font-size:.72rem; font-weight:750;
+  letter-spacing:.045em; text-transform:uppercase;
+}
+#view-reader .reader-compare-menu .compare-choice-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px;
+}
 #view-reader .reader-compare-menu label {
-  display:flex; align-items:center; gap:8px; min-height:28px;
-  color:var(--text-light); font-size:.76rem; font-weight:650; white-space:nowrap;
+  display:flex; align-items:center; gap:8px; min-width:0; min-height:36px;
+  box-sizing:border-box; padding:6px 9px; border:1px solid var(--card-border);
+  border-radius:9px; background:var(--input-bg); color:var(--text-light);
+  font-size:.76rem; font-weight:650; white-space:nowrap;
 }
-#view-reader .reader-compare-menu input[type=checkbox] { width:16px; height:16px; accent-color:var(--gold-primary); }
-#view-reader .reader-compare-menu > button { margin-top:3px; width:100%; }
+#view-reader .reader-compare-menu input[type=checkbox] {
+  width:16px; height:16px; flex:0 0 16px; margin:0; accent-color:var(--gold-primary);
+}
+#view-reader .reader-compare-menu .compare-menu-footer {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px;
+}
+#view-reader .reader-compare-menu .compare-selection-count {
+  color:var(--text-muted); font-size:.68rem; line-height:1.3;
+}
+#view-reader .reader-compare-menu .compare-run-btn { flex:0 0 auto; min-width:112px; }
+@media(max-width:380px) {
+  #view-reader .reader-compare-menu { padding:8px; }
+  #view-reader .reader-compare-menu label { padding:5px 7px; font-size:.7rem; }
+  #view-reader .reader-compare-menu .compare-run-btn { min-width:100px; }
+}
 </style>
 
 </body>
