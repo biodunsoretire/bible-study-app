@@ -6000,7 +6000,7 @@ async function loadMemoryWeek() {
       verses = await Promise.race([
         fetchChapter(target.book, target.chap, selectedVersion, { deferStructure:true }),
         new Promise((_, reject) => {
-          timer = setTimeout(() => reject(new Error("Memory Verse chapter lookup timed out")), 12000);
+          timer = setTimeout(() => reject(new Error("Memory Verse chapter lookup timed out")), 45000);
         })
       ]);
     } finally {
