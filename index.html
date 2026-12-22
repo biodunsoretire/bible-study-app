@@ -9203,3 +9203,29 @@ body.reader-workspace-active { overflow:hidden!important; }
   padding-block-start:10px!important;
 }
 </style>
+
+<style id="dw365-deep-study-nav-row-alignment">
+/* Regular view: center the Commentary / Prev / Next controls neatly inside
+   their outlined row, including when the controls wrap on narrow screens. */
+#view-study1#view-study1:not(.is-fullscreen) .study-nav-row {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:8px 10px!important;
+  border:1px solid var(--card-border-accent)!important;
+  border-radius:12px!important;
+}
+/* Full View: remove the complete Commentary / Prev / Next toolbar row.
+   Its nested Henry and Gill commentary choices disappear with the row. */
+#view-study1.is-fullscreen .study-nav-row {
+  display:none!important;
+}
+#view-study1.is-fullscreen .study-nav-row .study-commentary-options {
+  display:none!important;
+}
+</style>
+
