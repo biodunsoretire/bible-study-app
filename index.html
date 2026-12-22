@@ -1883,6 +1883,7 @@ body.reader-workspace-active { overflow:hidden!important; }
   margin-block-end:10px!important;
 }
 </style>
+
 </head>
 <body>
 <div id="guideModal" class="guide-modal" onclick="if(event.target===this)closeAppGuide()">
@@ -2278,6 +2279,7 @@ body.reader-workspace-active { overflow:hidden!important; }
 
     <div class="reader-reading-window" id="readerReadingWindow">
     <div id="compareBox" class="cmp-box" style="display:none;"></div>
+    <div id="readerCompareResizeHandle" class="reader-compare-resize-handle" role="separator" aria-label="Resize translation comparison height" aria-orientation="horizontal" title="Drag up or down to resize comparison" onpointerdown="startReaderCompareResize(event)" style="display:none;"></div>
     <div id="readScripture" class="scripture">Loading...</div>
     <div id="lxxExtendedReader" style="display:none;margin-top:12px;">
         <div class="row" style="gap:6px;flex-wrap:wrap;">
@@ -3685,6 +3687,7 @@ function toggleSectionFullscreen(sectionId) {
   document.body.classList.add("any-fullscreen");
   syncFsMiniHudControls();
   card.classList.add("is-fullscreen");
+  if (sectionId === "reader") { const compareBox=document.getElementById("compareBox"), handle=document.getElementById("readerCompareResizeHandle"); if(handle) handle.style.display=compareBox && compareBox.style.display!=="none" ? "flex" : "none"; }
   if (btn) btn.innerHTML = `${ICON_EXIT}Exit`;
   card.scrollTop = 0;
   requestAnimationFrame(() => pinFirstThreeSectionRows(sectionId));
@@ -6507,9 +6510,36 @@ function updateReadChapters(preserveOpts = null, openChapterPicker = false, pick
 function setCompareBoxVisible(visible) {
   const box = document.getElementById("compareBox");
   const btn = document.getElementById("compareToggleBtn");
+  const handle = document.getElementById("readerCompareResizeHandle");
   if (box) box.style.display = visible ? "block" : "none";
+  if (handle) handle.style.display = visible && document.getElementById("view-reader")?.classList.contains("is-fullscreen") ? "flex" : "none";
   if (btn) btn.classList.toggle("active-toggle", visible);
   if (!visible) compareTarget = null;
+}
+let readerCompareResizeState = null;
+function startReaderCompareResize(event) {
+  if (!document.getElementById("view-reader")?.classList.contains("is-fullscreen")) return;
+  const box=document.getElementById("compareBox"), handle=event.currentTarget;
+  if(!box || box.style.display==="none") return;
+  event.preventDefault();
+  readerCompareResizeState={startY:event.clientY,startHeight:box.getBoundingClientRect().height};
+  handle.setPointerCapture?.(event.pointerId);
+  const move=e=>{
+    if(!readerCompareResizeState) return;
+    const delta=e.clientY-readerCompareResizeState.startY;
+    const max=Math.max(140,window.innerHeight*.72);
+    const height=Math.max(90,Math.min(max,readerCompareResizeState.startHeight+delta));
+    document.getElementById("view-reader")?.style.setProperty("--dw365-compare-pane-height",height+"px");
+  };
+  const end=()=>{
+    readerCompareResizeState=null;
+    window.removeEventListener("pointermove",move);
+    window.removeEventListener("pointerup",end);
+    window.removeEventListener("pointercancel",end);
+  };
+  window.addEventListener("pointermove",move,{passive:false});
+  window.addEventListener("pointerup",end);
+  window.addEventListener("pointercancel",end);
 }
 function closeReaderCompareWindow() {
   compareRequestSeq++;
@@ -8641,6 +8671,42 @@ select.font-sel,select.ver {
 }
 </style>
 
+<style id="dw365-full-view-greek-scroll-and-adjustable-compare">
+/* Full View Greek Library: keep its controls visible while the Greek text itself scrolls. */
+#view-reader.is-fullscreen #readerReadingWindow:has(#lxxExtendedReader[style*="display: block"]) { overflow:hidden!important; }
+#view-reader.is-fullscreen #lxxExtendedReader {
+  display:flex!important; flex:1 1 0!important; flex-direction:column!important;
+  min-height:0!important; height:100%!important; overflow:hidden!important;
+}
+#view-reader.is-fullscreen #lxxExtendedReader > .row { flex:0 0 auto!important; }
+#view-reader.is-fullscreen #lxxExtScripture {
+  flex:1 1 0!important; min-height:0!important; height:0!important; max-height:none!important;
+  overflow-x:hidden!important; overflow-y:auto!important; -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important; padding-bottom:24px!important;
+}
+/* Full View comparison: a draggable horizontal grip controls the upper pane height. */
+#view-reader.is-fullscreen #readerReadingWindow {
+  display:flex!important; flex-direction:column!important; min-height:0!important;
+  height:100%!important; overflow:hidden!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow > #compareBox {
+  flex:0 0 var(--dw365-compare-pane-height, 38vh)!important; height:auto!important;
+  max-height:72vh!important; min-height:90px!important; overflow-x:hidden!important;
+  overflow-y:auto!important; margin:0!important; -webkit-overflow-scrolling:touch!important;
+}
+#view-reader.is-fullscreen #readerReadingWindow > #readerCompareResizeHandle {
+  display:flex; flex:0 0 14px; min-height:14px; align-items:center; justify-content:center;
+  margin:0 0 5px; cursor:ns-resize; touch-action:none; user-select:none;
+}
+#view-reader.is-fullscreen #readerCompareResizeHandle::before {
+  content:""; display:block; width:56px; height:4px; border-radius:999px;
+  background:var(--gold-glow); opacity:.8; box-shadow:0 0 0 1px var(--card-border-accent);
+}
+#view-reader.is-fullscreen #readerReadingWindow > #readScripture {
+  flex:1 1 0!important; min-height:0!important; max-height:none!important;
+  overflow-x:hidden!important; overflow-y:auto!important; margin:0!important;
+}
+</style>
 </body>
 
 <style id="dw365-reader-heading-navigation-correction">
@@ -9210,6 +9276,8 @@ body.reader-workspace-active { overflow:hidden!important; }
   padding-top:2px!important;
 }
 </style>
+
+
 
 
 <style id="dw365-regular-view-section-controls-fix">
