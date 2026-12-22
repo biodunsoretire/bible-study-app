@@ -9622,3 +9622,60 @@ body.reader-workspace-active { overflow:hidden!important; }
   font-size:1em!important;
 }
 </style>
+
+
+<style id="dw365-reader-toolbar-outline-refinement">
+/* Regular View: give each reader control set its own complete, rounded outline. */
+#view-reader#view-reader:not(.is-fullscreen) .action-strip.reader-actions {
+  display:flex!important;
+  align-items:center!important;
+  min-height:54px!important;
+  box-sizing:border-box!important;
+  margin:8px 0 14px!important;
+  padding:9px 11px!important;
+  border:1px solid var(--card-border)!important;
+  border-radius:13px!important;
+  background:var(--surface-bg)!important;
+}
+#view-reader#view-reader:not(.is-fullscreen) .reader-actions .reader-action-group {
+  display:flex!important;
+  align-items:center!important;
+  align-content:center!important;
+  min-height:34px!important;
+  gap:7px!important;
+}
+#view-reader#view-reader:not(.is-fullscreen) .reader-actions .reader-action-group > *,
+#view-reader#view-reader:not(.is-fullscreen) .reader-actions #highlightSwatchesWrap {
+  align-self:center!important;
+}
+#view-reader#view-reader:not(.is-fullscreen) .reader-search-box {
+  box-sizing:border-box!important;
+  margin:0 0 18px!important;
+  padding:9px 11px!important;
+  border:1px solid var(--card-border)!important;
+  border-radius:13px!important;
+  background:var(--surface-bg)!important;
+}
+#view-reader#view-reader:not(.is-fullscreen) .reader-search-box .reader-search-row {
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:36px!important;
+}
+#view-reader#view-reader:not(.is-fullscreen) .reader-search-box .reader-search-row > * {
+  align-self:center!important;
+}
+#view-reader#view-reader:not(.is-fullscreen) #readerReadingWindow {
+  margin-top:0!important;
+}
+@media(max-width:480px) {
+  #view-reader#view-reader:not(.is-fullscreen) .action-strip.reader-actions {
+    margin-bottom:13px!important;
+    padding:8px 9px!important;
+  }
+  #view-reader#view-reader:not(.is-fullscreen) .reader-search-box {
+    margin-bottom:16px!important;
+    padding:8px 9px!important;
+  }
+}
+</style>
