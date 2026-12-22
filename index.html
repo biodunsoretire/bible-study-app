@@ -2411,12 +2411,12 @@ body.reader-workspace-active { overflow:hidden!important; }
       <button class="secondary" onclick="toggleHideVerse()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Hide/Show
       </button>
-      <button onclick="shareMemoryVerse()">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
-      </button>
       <button id="memCompareToggleBtn" class="secondary" onclick="compareMemoryVersions()">
         <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
         Compare translations
+      </button>
+      <button onclick="shareMemoryVerse()">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share
       </button>
     </div>
     <div id="memCompareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
@@ -9069,7 +9069,7 @@ body.reader-workspace-active { overflow:hidden!important; }
 #view-memory:not(.is-fullscreen) .memory-audio-row { margin-top:0!important; margin-bottom:15px!important; }
 #view-memory:not(.is-fullscreen) .memory-share-row {
   display:grid!important;
-  grid-template-columns:minmax(0,1fr) minmax(0,.72fr) minmax(0,1.25fr);
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.72fr);
   align-items:center; gap:7px!important; margin-top:0!important;
 }
 #view-memory:not(.is-fullscreen) .memory-share-row > button {
@@ -9081,7 +9081,7 @@ body.reader-workspace-active { overflow:hidden!important; }
   #view-memory:not(.is-fullscreen) > .sec-head { gap:4px; }
   #view-memory:not(.is-fullscreen) > .sec-head > .sec-head-actions { width:62%; flex-basis:62%; gap:3px!important; }
   #view-memory:not(.is-fullscreen) > .sec-head > .sec-head-actions button { padding-left:5px!important; padding-right:5px!important; font-size:.62rem!important; }
-  #view-memory:not(.is-fullscreen) .memory-share-row { grid-template-columns:minmax(0,1fr) minmax(0,.65fr) minmax(0,1.2fr); gap:4px!important; }
+  #view-memory:not(.is-fullscreen) .memory-share-row { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.65fr); gap:4px!important; }
   #view-memory:not(.is-fullscreen) .memory-share-row > button { font-size:.62rem!important; }
 }
 </style>
