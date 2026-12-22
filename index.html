@@ -10364,3 +10364,31 @@ select[aria-label*="verse" i] option,
   padding-top:10px!important;
 }
 </style>
+
+
+<style id="dw365-requested-workspace-layout-corrections">
+/* Deep Study Regular View: preserve the Observation notes and WhatsApp action
+   at the foot of the workspace, leaving the remaining height to Scripture. */
+#view-study1.regular-reading-workspace{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;}
+#view-study1.regular-reading-workspace>#studyScripture{display:block!important;flex:1 1 0!important;height:0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;}
+#view-study1.regular-reading-workspace>.fs-hide-in-fs:has(#studyNotes){display:block!important;flex:0 0 auto!important;min-height:0!important;margin:auto 0 0!important;padding:8px 0 4px!important;}
+#view-study1.regular-reading-workspace>.fs-hide-in-fs:has(#studyNotes)>label{margin:4px 0 5px!important;}
+#view-study1.regular-reading-workspace>.fs-hide-in-fs:has(#studyNotes)>#studyNotes{display:block!important;min-height:64px!important;max-height:76px!important;margin:0!important;}
+#view-study1.regular-reading-workspace>.fs-hide-in-fs:has(#studyNotes)>button[onclick="shareStudy()"]{display:flex!important;width:100%!important;min-height:36px!important;margin:6px 0 0!important;}
+
+/* Ministry Study Tools: 60% of the former 48px resource buttons (29px). */
+#view-tools:not(.is-fullscreen) .tools-nav{min-height:0!important;height:auto!important;grid-auto-rows:29px!important;grid-template-rows:repeat(2,29px)!important;gap:5px!important;padding:6px!important;margin-block:0 10px!important;align-content:start!important;}
+#view-tools:not(.is-fullscreen) .tools-nav>.tool-tab{box-sizing:border-box!important;height:29px!important;min-height:29px!important;max-height:29px!important;padding:2px 4px!important;line-height:1!important;font-size:clamp(.58rem,2.5vw,.68rem)!important;white-space:nowrap!important;overflow:hidden!important;}
+
+/* Full View: independently scroll the comparison and Greek library panes. */
+#view-reader.is-fullscreen #readerReadingWindow{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important;}
+#view-reader.is-fullscreen #readerReadingWindow>#compareBox{display:block!important;flex:0 1 auto!important;min-height:0!important;height:auto!important;max-height:40vh!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;}
+#view-reader.is-fullscreen #readerReadingWindow>#compareBox[style*="display:none"],
+#view-reader.is-fullscreen #readerReadingWindow>#compareBox[style*="display: none"]{display:none!important;}
+#view-reader.is-fullscreen #readerReadingWindow>#readScripture{flex:1 1 0!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;}
+#view-reader.is-fullscreen #lxxExtendedReader[style*="display:none"],
+#view-reader.is-fullscreen #lxxExtendedReader[style*="display: none"]{display:none!important;}
+#view-reader.is-fullscreen #lxxExtendedReader{display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-height:0!important;height:100%!important;max-height:none!important;overflow:hidden!important;}
+#view-reader.is-fullscreen #lxxExtendedReader>.row{flex:0 0 auto!important;}
+#view-reader.is-fullscreen #lxxExtendedReader>#lxxExtScripture{display:block!important;flex:1 1 0!important;min-height:0!important;height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;}
+</style>
