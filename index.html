@@ -5969,6 +5969,27 @@ async function loadMemoryWeek() {
   }
   if (requestedWeek !== memWeek) return;
   found = verses && verses.find(v => Number(v.verse) === Number(target.verse));
+  // A cached chapter can exist but omit/mislabel the requested verse. In that
+  // case, retry the selected KJV verse source instead of treating the chapter
+  // array as a successful load.
+  if (!found && (getVersion() === "KJV" || getVersion() === "KJVLITE")) {
+    try {
+      const [bookId] = BOOKS.find(row => row[1] === target.book) || BOOKS[0];
+      const response = await fetchWithTimeout(`https://bolls.life/get-text/KJV/${bookId}/${Number(target.chap)}/`, 8000);
+      if (!response.ok) throw new Error(`KJV source returned HTTP ${response.status}`);
+      const rows = await response.json();
+      const row = Array.isArray(rows) ? rows.find(item => Number(item.verse) === Number(target.verse)) : null;
+      if (row) {
+        const raw = String(row.text || "");
+        const text = getVersion() === "KJVLITE" ? cleanKJVLiteText(raw) : cleanKJVVerseText(raw);
+        found = { verse:Number(row.verse), text, html:getVersion() === "KJVLITE" ? escapeHtml(text) : formatVerseHtml(raw, bookId, "KJV") };
+        verses = [found];
+      }
+    } catch (retryError) {
+      console.warn("Direct requested Memory Verse retry failed.", retryError);
+    }
+  }
+  if (requestedWeek !== memWeek) return;
   const displayTxt = found ? `"${found.text}"` : "This week's verse could not be loaded. Check your connection or download the selected translation.";
   const attribution = apiBibleAttributionMarkup(verses);
   box.innerHTML = `<div>${escapeHtml(displayTxt)}</div>${attribution}`;
@@ -9101,6 +9122,12 @@ body.reader-workspace-active { overflow:hidden!important; }
   display:grid!important;
   grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.72fr);
   align-items:center; gap:7px!important; margin-top:0!important;
+}
+/* Force a visible separation after the audio controls in regular view. */
+#view-memory:not(.is-fullscreen) .memory-audio-row { margin-bottom:0!important; }
+#view-memory:not(.is-fullscreen) .memory-share-row {
+  margin-top:20px!important;
+  padding-top:16px!important;
 }
 #view-memory:not(.is-fullscreen) .memory-share-row > button {
   width:100%!important; min-width:0!important; padding-left:5px!important; padding-right:5px!important;
