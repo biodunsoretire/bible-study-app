@@ -5622,10 +5622,15 @@ function pinFirstThreeSectionRows(sectionId) {
   const children=Array.from(card.children);
   const headingIndex=children.findIndex(el=>el.classList.contains("sec-head"));
   if(headingIndex<0) return;
-  const rows=children.slice(headingIndex).filter(el=>{
-    const st=window.getComputedStyle(el);
-    return st.display!=="none" && el.offsetHeight>0;
-  }).slice(0,3);
+  const rows=sectionId==="plan5"
+    ? children.slice(headingIndex).filter(el=>{
+        const st=window.getComputedStyle(el);
+        return st.display!=="none" && el.offsetHeight>0;
+      }).filter(el=>el.classList.contains("sec-head") || el.id==="planProgressText" || el.id==="planPills" || el.classList.contains("tts-bar"))
+    : children.slice(headingIndex).filter(el=>{
+        const st=window.getComputedStyle(el);
+        return st.display!=="none" && el.offsetHeight>0;
+      }).slice(0,3);
   // In normal view the pinned section rows begin below the fixed masthead.
   // In Full View the masthead is hidden, so the rows begin at the top of the card.
   const masthead=document.querySelector(".app > header");
@@ -8351,44 +8356,20 @@ select.font-sel,select.ver {
 (function(){function sync(){const r=document.getElementById("view-reader");if(!r)return;const active=r.style.display!=="none"&&!!r.offsetParent;document.body.classList.toggle("reader-workspace-active",active);if(!active)return;const d=document.querySelector(".dock");const top=Math.max(0,r.getBoundingClientRect().top);const dh=d?Math.max(0,innerHeight-d.getBoundingClientRect().top):12;const available=Math.max(140,innerHeight-top-dh-12);r.style.height=available+"px";r.style.maxHeight=available+"px";r.classList.add("reader-workspace-fixed")}window.addEventListener("resize",sync,{passive:true});window.addEventListener("orientationchange",()=>requestAnimationFrame(sync));if(window.visualViewport)window.visualViewport.addEventListener("resize",()=>requestAnimationFrame(sync));document.addEventListener("click",e=>{if(e.target.closest(".nav-item"))requestAnimationFrame(sync)});document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(sync));window.addEventListener("load",()=>requestAnimationFrame(sync));window.dw365SyncReaderWorkspace=sync})();
 </script>
 
-<style id="dw365-reading-plan-regular-fixed-workspace">
-/* Regular Reading Plan: keep the plan controls pinned while the chapter is read. */
-@media (min-width: 0px) {
-  body.plan-workspace-active { overflow:hidden!important; }
-  #view-plan5.plan-workspace-fixed {
-    display:flex!important; flex-direction:column!important;
-    min-height:0!important; height:calc(100dvh - var(--masthead-height, 0px))!important;
-    overflow-y:auto!important; overflow-x:hidden!important;
-    overscroll-behavior-y:contain!important; box-sizing:border-box!important;
-  }
-  #view-plan5.plan-workspace-fixed > .fs-mini-hud,
-  #view-plan5.plan-workspace-fixed > .plan-sec-head,
-  #view-plan5.plan-workspace-fixed > #planProgressText,
-  #view-plan5.plan-workspace-fixed > #planPills,
-  #view-plan5.plan-workspace-fixed > .tts-bar {
-    flex:0 0 auto!important; position:sticky!important; z-index:8;
-    background:var(--card-bg, var(--bg));
-  }
-  #view-plan5.plan-workspace-fixed > .fs-mini-hud { top:0; }
-  #view-plan5.plan-workspace-fixed > .plan-sec-head { top:0; }
-  #view-plan5.plan-workspace-fixed > #planProgressText,
-  #view-plan5.plan-workspace-fixed > #planPills,
-  #view-plan5.plan-workspace-fixed > .tts-bar { top:0; }
-  #view-plan5.plan-workspace-fixed > #planScripture {
-    flex:1 0 auto!important; min-height:45vh!important;
-    max-height:58vh!important; overflow-y:auto!important;
-    overscroll-behavior-y:auto!important; -webkit-overflow-scrolling:touch;
-  }
-  #view-plan5.plan-workspace-fixed > #completeDayBtn,
-  #view-plan5.plan-workspace-fixed > .notif-box { flex:0 0 auto!important; }
+
+
+
+<style id="dw365-reading-plan-regular-inner-scroll">
+/* Reading Plan regular view: pin every control row; scroll chapter first, then the section to expose completion and alerts. */
+#view-plan5:not(.is-fullscreen) { overscroll-behavior-y:contain; }
+#view-plan5:not(.is-fullscreen) > #planScripture {
+  max-height:56vh!important; overflow-y:auto!important; overflow-x:hidden!important;
+  overscroll-behavior-y:auto!important; -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin; padding-bottom:calc(20px + env(safe-area-inset-bottom))!important;
 }
-#view-plan5.is-fullscreen { height:auto!important; overflow:visible!important; }
-#view-plan5.is-fullscreen > .fs-mini-hud,
-#view-plan5.is-fullscreen > .plan-sec-head,
-#view-plan5.is-fullscreen > #planProgressText,
-#view-plan5.is-fullscreen > #planPills,
-#view-plan5.is-fullscreen > .tts-bar,
-#view-plan5.is-fullscreen > #planScripture { position:static!important; max-height:none!important; overflow:visible!important; }
+#view-plan5:not(.is-fullscreen) > #completeDayBtn,
+#view-plan5:not(.is-fullscreen) > .notif-box { position:relative; z-index:1; }
+#view-plan5.is-fullscreen > #planScripture { max-height:none!important; overflow:visible!important; }
 </style>
 
 </body>
