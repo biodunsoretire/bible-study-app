@@ -6377,7 +6377,7 @@ function onReaderBookSelectChange(value, targetSelectId=null) {
   document.getElementById("readScripture").style.display = "";
   document.getElementById("lxxExtendedReader").style.display = "none";
   syncGreekLibraryNavigatorState();
-  updateReadChapters(null,true,targetSelectId);
+  updateReadChapters(null,true,targetSelectId || "readChap");
 }
 function openLxxExtendedLibrary() {
   if (getVersion() !== "LXX") return;
