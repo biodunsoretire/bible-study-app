@@ -3362,8 +3362,22 @@ function onFsMemWeekChange(weekVal) {
   loadMemoryWeek();
 }
 function onFsToolSelectChange(toolVal) { switchTool(toolVal); syncFsMiniHudControls(); }
-function onFsToolBookChange(bookName) { document.getElementById("toolBook").value = bookName; updateToolChapters(true); syncFsMiniHudControls(); }
-function onFsToolChapChange(chapNum) { document.getElementById("toolChap").value = chapNum; loadCurrentTool(); syncFsMiniHudControls(); }
+function onFsToolBookChange(bookName) {
+  document.getElementById("toolBook").value = bookName;
+  updateToolChapters(true);
+  syncFsMiniHudControls();
+  const chapterPicker = document.getElementById("fsToolChap");
+  if (chapterPicker) setTimeout(() => openAppSelectPicker(chapterPicker), 100);
+}
+async function onFsToolChapChange(chapNum) {
+  document.getElementById("toolChap").value = chapNum;
+  await loadCurrentTool();
+  syncFsMiniHudControls();
+  const sectionPicker = document.getElementById("toolSectionSelect");
+  if (sectionPicker && sectionPicker.options.length > 1) {
+    setTimeout(() => openAppSelectPicker(sectionPicker), 100);
+  }
+}
 function runFsToolSearch() { document.getElementById("toolQuery").value = document.getElementById("fsToolQuery")?.value || ""; runToolSearch(); }
 
 // --- LINK FROM DEEP STUDY TO COMMENTARY ---
@@ -9728,11 +9742,12 @@ select[aria-label*="verse" i] option,
 
 
 <style id="dw365-open-index-list-font-size">
-/* Size the actual entries in the custom dropdown panels, not only the closed selector bars. */
+/* All book, chapter and verse/paragraph entries share one typeface and sit
+   two points above the toolbar-label size for comfortable reading. */
 #appSelectPicker .app-select-picker-options .app-select-picker-option,
-#appSelectPicker .app-select-picker-options.is-book-list .app-select-picker-option,
 #readerVersePicker .reader-verse-picker-grid button {
-  font-size:var(--dw365-menu-label-size, .74rem)!important;
-  line-height:1.25!important;
+  font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif!important;
+  font-size:calc(var(--dw365-menu-label-size, .74rem) + 2pt)!important;
+  line-height:1.3!important;
 }
 </style>
