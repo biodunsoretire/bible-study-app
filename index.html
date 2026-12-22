@@ -9679,3 +9679,49 @@ body.reader-workspace-active { overflow:hidden!important; }
   }
 }
 </style>
+
+
+<style id="dw365-scripture-index-selector-font-consistency">
+/* Book, chapter and verse index selectors use the same type size as toolbar labels. */
+:root {
+  --dw365-scripture-index-label-size: var(--dw365-menu-label-size, .74rem);
+}
+select[aria-label*="book" i],
+select[aria-label*="chapter" i],
+select[aria-label*="verse" i],
+#readBook,
+#readChap,
+#readVerseFrom,
+#fsReadBook,
+#fsReadChap,
+#fsReadVerse,
+#lxxExtBook,
+#lxxExtChapter,
+#lxxExtVerse,
+#toolBook,
+#toolChap,
+#fsToolBook,
+#fsToolChap,
+#offlineCommBook {
+  font-size:var(--dw365-scripture-index-label-size)!important;
+}
+select[aria-label*="book" i] option,
+select[aria-label*="chapter" i] option,
+select[aria-label*="verse" i] option,
+#readBook option,
+#readChap option,
+#readVerseFrom option,
+#fsReadBook option,
+#fsReadChap option,
+#fsReadVerse option,
+#lxxExtBook option,
+#lxxExtChapter option,
+#lxxExtVerse option,
+#toolBook option,
+#toolChap option,
+#fsToolBook option,
+#fsToolChap option,
+#offlineCommBook option {
+  font-size:var(--dw365-scripture-index-label-size)!important;
+}
+</style>
