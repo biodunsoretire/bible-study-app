@@ -2274,6 +2274,7 @@ body.reader-workspace-active { overflow:hidden!important; }
           </div>
         </div>
     </div>
+    </div>
 
     <div class="reader-reading-window" id="readerReadingWindow">
     <div id="compareBox" class="cmp-box fs-hide-in-fs" style="display:none;"></div>
@@ -2293,8 +2294,6 @@ body.reader-workspace-active { overflow:hidden!important; }
       </div>
 
     </div>
-
-  </div>
 
   </div>
 
@@ -9512,5 +9511,55 @@ body.reader-workspace-active { overflow:hidden!important; }
   white-space:normal!important;
   line-height:1.2!important;
   box-sizing:border-box!important;
+}
+</style>
+
+
+<style id="dw365-reader-window-direct-scroll-fix">
+/* Keep the Bible reading viewport a direct flex child of the reader card.
+   The search controls above it must close before the viewport begins. */
+#view-reader.reader-workspace-fixed > #readerReadingWindow {
+  display:block!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  height:0!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+}
+#view-reader.reader-workspace-fixed > .reader-search-box {
+  flex:0 0 auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+#view-reader #readerReadingWindow #readScripture,
+#view-reader #readerReadingWindow #compareBox,
+#view-reader #readerReadingWindow #lxxExtendedReader,
+#view-reader #readerReadingWindow #lxxExtScripture {
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+</style>
+
+<style id="dw365-ministry-tools-outline-tight-fit">
+/* Six resources now occupy two rows; let the outline fit those rows without
+   retaining the unused vertical room formerly occupied by the More control. */
+#view-tools#view-tools:not(.is-fullscreen) .tools-nav {
+  min-height:0!important;
+  height:auto!important;
+  grid-auto-rows:minmax(48px,auto)!important;
+  gap:7px!important;
+  padding:8px!important;
+  margin-block:0 12px!important;
+  align-content:center!important;
+  box-sizing:border-box!important;
+}
+#view-tools#view-tools:not(.is-fullscreen) .tools-nav > .tool-tab {
+  min-height:48px!important;
+  padding:7px 5px!important;
 }
 </style>
