@@ -10471,3 +10471,41 @@ select[aria-label*="verse" i] option,
   scroll-padding-block:12px;
 }
 </style>
+
+
+<style id="dw365-ministry-tools-compact-spaced-resource-tabs">
+/* Regular View only: compact the six resource choices and create a clear
+   breathing gap between the two rows, overriding earlier shared toolbar heights. */
+#view-tools#view-tools:not(.is-fullscreen) .tools-nav {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,32px)!important;
+  grid-auto-rows:32px!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  align-content:start!important;
+  gap:12px 8px!important;
+  min-height:0!important;
+  height:auto!important;
+  padding:8px!important;
+  margin-block:0 10px!important;
+}
+#view-tools#view-tools:not(.is-fullscreen) .tools-nav>.tool-tab {
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:32px!important;
+  min-height:32px!important;
+  max-height:32px!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:2px 4px!important;
+  font-size:clamp(.62rem,2.65vw,.7rem)!important;
+  line-height:1.05!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:clip!important;
+}
+</style>
