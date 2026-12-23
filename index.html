@@ -1997,6 +1997,23 @@ body.reader-workspace-active { overflow:hidden!important; }
   flex:.82 1 0!important;
   max-width:34%!important;
 }
+.plan5-reminder-status {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  padding:2px 6px 4px;
+  font-size:.76rem;
+  line-height:1.25;
+  color:var(--text-secondary);
+}
+.plan5-reminder-status #notifPermBadge {
+  color:var(--blue-accent);
+  font-weight:700;
+}
+.plan5-reminder-status #notifHelpText {
+  font-size:.70rem;
+  opacity:.82;
+}
 #view-plan5:not(.is-fullscreen) .plan5-reminder-row {
   justify-content:flex-start!important;
   min-height:32px!important;
@@ -2529,6 +2546,10 @@ body.reader-workspace-active { overflow:hidden!important; }
           <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           Daily Study Reminders
         </strong>
+      </div>
+      <div class="plan5-reminder-status" role="status" aria-live="polite">
+        <span id="notifPermBadge">Checking reminder status…</span>
+        <small id="notifHelpText">Reminder permission and scheduling status will appear here.</small>
       </div>
     </div>
   </div>
@@ -3971,17 +3992,22 @@ function updateNotifBadge() {
   const help = document.getElementById("notifHelpText");
   const input = document.getElementById("reminderTimeInput");
   if (input) input.value = reminderTime;
-  if (!("Notification" in window)) { if (badge) badge.textContent = "Not supported"; return; }
+  if (!badge || !help) return;
+  if (!("Notification" in window)) {
+    badge.textContent = remindersEnabled ? `Reminder enabled (${reminderTime})` : "Reminder status unavailable";
+    help.textContent = "Android controls notification permission and scheduled reminders in the installed app.";
+    return;
+  }
   const perm = Notification.permission;
   if (perm === "granted" && remindersEnabled) {
-    badge.textContent = `Active (${reminderTime})`;
-    help.textContent = `Daily Reading Plan and Memory Verse alerts enabled. Reminder check runs when the app is opened; use Calendar Sync for a system-scheduled alarm.`;
+    badge.textContent = `Enabled (${reminderTime})`;
+    help.textContent = "Reminder preference is on. Android scheduling is handled by the installed app.";
   } else if (perm === "denied") {
-    badge.textContent = "Blocked in Settings";
+    badge.textContent = "Notifications blocked";
     help.textContent = "Open Android Settings → Apps → Daily Word 365 → Notifications and enable Allow notifications.";
   } else {
-    badge.textContent = "Off";
-    help.textContent = "Enable Alerts for Reading Plan and Memory Verse notifications, or use Calendar Sync for recurring system alarms.";
+    badge.textContent = remindersEnabled ? "Reminder requested" : "Off";
+    help.textContent = "Use Enable Alerts to request Reading Plan and Memory Verse reminders.";
   }
 }
 function saveReminderTime(val) {
