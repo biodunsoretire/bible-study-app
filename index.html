@@ -4161,6 +4161,32 @@ window.addEventListener("message", function(event) {
       showToast(data.status || "Check your Home screen to finish adding the Daily Word 365 widget.");
       return;
     }
+    if (data && data.type === "DW365_REMINDER_SCHEDULE_RESULT") {
+      const badge = document.getElementById("notifPermBadge");
+      const status = data.status || "SCHEDULE_RESULT_UNKNOWN";
+      const requested = data.requestedTime || reminderTime || "07:00";
+      if (badge) {
+        if (status === "SCHEDULED_EXACT" || status === "SCHEDULED_INEXACT"
+            || status === "SCHEDULED_INEXACT_AFTER_EXACT_DENIED") {
+          const when = data.nextTriggerAtMillis
+            ? new Date(data.nextTriggerAtMillis).toLocaleString([], {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})
+            : requested;
+          badge.textContent = (status === "SCHEDULED_EXACT"
+            ? "Reminder scheduled (exact)"
+            : "Reminder scheduled (may be delayed)") + " — " + when;
+        } else if (status === "EXACT_ACCESS_REQUIRED") {
+          badge.textContent = "Allow alarms & reminders in Android settings, then tap Enable Alerts again";
+        } else if (status === "ALARM_MANAGER_UNAVAILABLE") {
+          badge.textContent = "Android alarm service unavailable — reminder not scheduled";
+        } else {
+          badge.textContent = "Reminder scheduling failed (" + status.replace("SCHEDULE_FAILED:", "") + ")";
+        }
+      }
+      showToast("Daily Word 365: " + (status.startsWith("SCHEDULED_")
+        ? "Android accepted the Memory Verse reminder schedule."
+        : "Memory Verse reminder was not confirmed: " + status));
+      return;
+    }
     if (data && data.type === "DW365_BRIDGE_ACK") {
       dw365NativeBridgeStatus = data.status || "Android bridge acknowledged";
       if (data.status) showToast("Daily Word 365: " + data.status);
