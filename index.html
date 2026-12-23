@@ -4185,6 +4185,12 @@ window.addEventListener("message", function(event) {
       showToast("Daily Word 365: " + (status.startsWith("SCHEDULED_")
         ? "Android accepted the Memory Verse reminder schedule."
         : "Memory Verse reminder was not confirmed: " + status));
+      // Acknowledge receipt so Android can stop retrying this scheduling result.
+      sendDw365NativeTts({
+        type: "DW365_REMINDER_SCHEDULE_RESULT_ACK",
+        status,
+        requestedTime: requested
+      });
       return;
     }
     if (data && data.type === "DW365_BRIDGE_ACK") {
