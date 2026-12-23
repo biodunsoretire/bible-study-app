@@ -4001,11 +4001,23 @@ async function showNativeNotification(title, body) {
   }
 }
 async function enableNativeNotifications() {
-  // Give immediate feedback so a stalled/rejected Android permission request
-  // never makes the Enable Alerts control appear unresponsive.
-  showToast("Enable Alerts tapped — checking notification permission…", 4000);
+  // Installed Android TWA uses Android's native notification permission.
+  // Do not wait for the browser Notification API inside the TWA.
+  showToast("Enable Alerts tapped — checking Android connection…", 4000);
+  if (dw365NativeTtsReady && dw365NativePort) {
+    remindersEnabled = true;
+    localStorage.setItem("dw_remindersEnabled", "true");
+    updateNotifBadge();
+    const bridgeSent = syncDw365NativeReminder();
+    showToast(bridgeSent
+      ? `Sending your ${reminderTime || "07:00"} Memory Verse reminder request to Android…`
+      : "Could not send the reminder request. Close and reopen Daily Word 365, then try again.", 6000);
+    return;
+  }
+
+  // Ordinary browser/PWA sessions retain the browser notification flow.
   if (!("Notification" in window)) {
-    showToast("This app environment does not expose browser notifications. Check Android app notification settings.", 5000);
+    showToast("Browser notifications are unavailable here. Open the installed Daily Word 365 app and try again.", 5000);
     return;
   }
   try {
@@ -4020,7 +4032,7 @@ async function enableNativeNotifications() {
       } catch (e) {}
       updateNotifBadge();
       const bridgeSent = syncDw365NativeReminder();
-      showToast(bridgeSent ? `Permission granted; sending ${reminderTime} reminder to Android…` : "Notification permission granted. Android reminder bridge is not ready yet.", 5000);
+      showToast(bridgeSent ? `Permission granted; sending ${reminderTime} reminder to Android…` : "Notification permission granted.", 5000);
       const memoryTarget = getMemoryTargetForWeek(memWeek);
       await showNativeNotification("Daily Word 365 Alerts Enabled", `Reading Plan reminder: ${reminderTime}. Memory Verse: ${memoryTarget?.book || "Weekly verse"} ${memoryTarget?.chap || ""}:${memoryTarget?.verse || ""}.`);
     } else {
@@ -4028,7 +4040,7 @@ async function enableNativeNotifications() {
       localStorage.setItem("dw_remindersEnabled", "false");
       updateNotifBadge();
       syncDw365NativeReminder();
-      showToast(perm === "denied" ? "Notifications are blocked. Allow them in Android App Settings, then try again." : "Notification permission was not granted. Try Enable Alerts again.", 5000);
+      showToast(perm === "denied" ? "Notifications are blocked. Allow them in browser site settings, then try again." : "Notification permission was not granted. Try Enable Alerts again.", 5000);
     }
   } catch (error) {
     remindersEnabled = false;
@@ -4148,7 +4160,9 @@ function sendDw365NativeTts(message) {
 
 function syncDw365NativeReminder() {
   if (!dw365NativeTtsReady || !dw365NativePort) return false;
-  if (!remindersEnabled || !("Notification" in window) || Notification.permission !== "granted") {
+  // Android owns notification permission for the installed TWA. Browser
+  // Notification.permission must not cancel a valid native reminder.
+  if (!remindersEnabled) {
     return sendDw365NativeTts({ type: "DW365_REMINDER_CANCEL" });
   }
   const target = getMemoryTargetForWeek(memWeek);
