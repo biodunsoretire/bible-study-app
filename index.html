@@ -4043,9 +4043,12 @@ async function enableNativeNotifications() {
     remindersEnabled = true;
     localStorage.setItem("dw_remindersEnabled", "true");
     updateNotifBadge();
+    const badge = document.getElementById("notifPermBadge");
+    if (badge) badge.textContent = "Request sent — waiting for Android bridge confirmation";
+    const probeSent = sendDw365NativeTts({ type: "DW365_BRIDGE_PING" });
     const bridgeSent = syncDw365NativeReminder();
-    showToast(bridgeSent
-      ? `Sending your ${reminderTime || "07:00"} Memory Verse reminder request to Android…`
+    showToast(probeSent && bridgeSent
+      ? `Sending your ${reminderTime || "07:00"} reminder request; checking Android bridge…`
       : "Could not send the reminder request. Close and reopen Daily Word 365, then try again.", 6000);
     return;
   }
@@ -4159,6 +4162,12 @@ window.addEventListener("message", function(event) {
     try { if (typeof data === "string") data = JSON.parse(data); } catch (e) { return; }
     if (data && data.type === "DW365_WIDGET_PIN_RESULT") {
       showToast(data.status || "Check your Home screen to finish adding the Daily Word 365 widget.");
+      return;
+    }
+    if (data && data.type === "DW365_BRIDGE_PONG") {
+      const badge = document.getElementById("notifPermBadge");
+      if (badge) badge.textContent = "Android bridge confirmed — waiting for reminder scheduling result";
+      showToast("Daily Word 365: Android received the reminder bridge test.");
       return;
     }
     if (data && data.type === "DW365_REMINDER_SCHEDULE_RESULT") {
