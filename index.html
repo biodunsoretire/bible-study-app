@@ -6275,6 +6275,7 @@ async function loadMemoryWeek() {
     dw365WidgetMemoryText = found ? found.text : "";
     dw365WidgetMemoryRef = `Week ${requestedWeek} • ${target.book} ${target.chap}:${target.verse}`;
     syncDw365WidgetData();
+    syncDw365NativeReminder();
   } catch (error) {
     if (requestedWeek !== memWeek) return;
     console.warn("Memory Verse loading failed; showing a visible fallback.", error);
