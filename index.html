@@ -4002,8 +4002,26 @@ async function showNativeNotification(title, body) {
 }
 async function enableNativeNotifications() {
   // Installed Android TWA uses Android's native notification permission.
-  // Do not wait for the browser Notification API inside the TWA.
-  showToast("Enable Alerts tapped — checking Android connection…", 4000);
+  // Never fall through to Notification.requestPermission() in the TWA: Chrome
+  // may leave that promise pending indefinitely inside the installed app.
+  const isAndroidTwa = document.referrer.startsWith("android-app://io.github.biodunsoretire.twa");
+  if (isAndroidTwa && !(dw365NativeTtsReady && dw365NativePort)) {
+    showToast("Connecting to Android…", 3000);
+    const connected = await new Promise(resolve => {
+      const startedAt = Date.now();
+      const checkConnection = () => {
+        if (dw365NativeTtsReady && dw365NativePort) return resolve(true);
+        if (Date.now() - startedAt >= 8000) return resolve(false);
+        setTimeout(checkConnection, 150);
+      };
+      checkConnection();
+    });
+    if (!connected) {
+      showToast("Android connection is not ready. Please close Daily Word 365 completely, reopen it, and try Enable Alerts again.", 6500);
+      return;
+    }
+  }
+
   if (dw365NativeTtsReady && dw365NativePort) {
     remindersEnabled = true;
     localStorage.setItem("dw_remindersEnabled", "true");
@@ -4012,6 +4030,11 @@ async function enableNativeNotifications() {
     showToast(bridgeSent
       ? `Sending your ${reminderTime || "07:00"} Memory Verse reminder request to Android…`
       : "Could not send the reminder request. Close and reopen Daily Word 365, then try again.", 6000);
+    return;
+  }
+
+  if (isAndroidTwa) {
+    showToast("Android connection is unavailable. Reopen Daily Word 365 and try again.", 6000);
     return;
   }
 
