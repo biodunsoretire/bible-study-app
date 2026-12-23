@@ -4034,7 +4034,9 @@ function checkDueDailyReminder() {
     localStorage.setItem("dw_lastNotifDate", todayStr);
     const todays = getTodaysFiveChapters(planDay);
     const readingList = todays.map(c => `${c.name} ${c.c}`).join(", ");
-    showNativeNotification(`Daily Word 365 • Day ${planDay}`, `Time for today's study: ${readingList}`);
+    const memoryTarget = getMemoryTargetForWeek(memWeek);
+    const memoryRef = memoryTarget ? `${memoryTarget.book} ${memoryTarget.chap}:${memoryTarget.verse}` : "this week's verse";
+    showNativeNotification(`Daily Word 365 • Day ${planDay}`, `Time for today's study: ${readingList}. Also review your weekly Memory Verse: ${memoryRef}.`);
   }
 }
 
