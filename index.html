@@ -4045,11 +4045,10 @@ async function enableNativeNotifications() {
     updateNotifBadge();
     const badge = document.getElementById("notifPermBadge");
     if (badge) badge.textContent = "Request sent — waiting for Android bridge confirmation";
-    const probeSent = sendDw365NativeTts({ type: "DW365_BRIDGE_PING" });
     const bridgeSent = syncDw365NativeReminder();
-    showToast(probeSent && bridgeSent
-      ? `Sending your ${reminderTime || "07:00"} reminder request; checking Android bridge…`
-      : "Could not send the reminder request. Close and reopen Daily Word 365, then try again.", 6000);
+    showToast(bridgeSent
+      ? `Checking Android before sending your ${reminderTime || "07:00"} reminder request…`
+      : "Could not contact Android. Close and reopen Daily Word 365, then try again.", 6000);
     return;
   }
 
@@ -4166,8 +4165,22 @@ window.addEventListener("message", function(event) {
     }
     if (data && data.type === "DW365_BRIDGE_PONG") {
       const badge = document.getElementById("notifPermBadge");
-      if (badge) badge.textContent = "Android bridge confirmed — waiting for reminder scheduling result";
-      showToast("Daily Word 365: Android received the reminder bridge test.");
+      if (dw365ReminderHandshakeTimer) clearTimeout(dw365ReminderHandshakeTimer);
+      dw365ReminderHandshakeTimer = null;
+      const shouldSchedule = dw365ReminderAwaitingPong;
+      dw365ReminderAwaitingPong = false;
+      if (shouldSchedule) {
+        const sent = postDw365NativeReminderSchedule();
+        if (badge) badge.textContent = sent
+          ? "Android bridge confirmed — reminder request sent; waiting for scheduling result"
+          : "Android bridge confirmed, but reminder request could not be sent";
+        showToast(sent
+          ? "Android confirmed. Sending the Memory Verse reminder request…"
+          : "Android confirmed, but the reminder request could not be sent.");
+      } else {
+        if (badge) badge.textContent = "Android bridge confirmed";
+        showToast("Daily Word 365: Android received the reminder bridge test.");
+      }
       return;
     }
     if (data && data.type === "DW365_REMINDER_SCHEDULE_RESULT") {
@@ -4239,13 +4252,38 @@ function sendDw365NativeTts(message) {
   }
 }
 
+let dw365ReminderAwaitingPong = false;
+let dw365ReminderHandshakeTimer = null;
+
 function syncDw365NativeReminder() {
   if (!dw365NativeTtsReady || !dw365NativePort) return false;
   // Android owns notification permission for the installed TWA. Browser
   // Notification.permission must not cancel a valid native reminder.
   if (!remindersEnabled) {
+    if (dw365ReminderHandshakeTimer) clearTimeout(dw365ReminderHandshakeTimer);
+    dw365ReminderHandshakeTimer = null;
+    dw365ReminderAwaitingPong = false;
     return sendDw365NativeTts({ type: "DW365_REMINDER_CANCEL" });
   }
+  // Never send the schedule alongside the ping. Wait for Android's pong first.
+  if (dw365ReminderAwaitingPong) return true;
+  dw365ReminderAwaitingPong = true;
+  const sent = sendDw365NativeTts({ type: "DW365_BRIDGE_PING" });
+  if (!sent) {
+    dw365ReminderAwaitingPong = false;
+    return false;
+  }
+  dw365ReminderHandshakeTimer = setTimeout(() => {
+    dw365ReminderAwaitingPong = false;
+    dw365ReminderHandshakeTimer = null;
+    const badge = document.getElementById("notifPermBadge");
+    if (badge) badge.textContent = "Android bridge did not confirm — tap Enable Alerts to retry";
+  }, 8000);
+  return true;
+}
+
+function postDw365NativeReminderSchedule() {
+  if (!dw365NativeTtsReady || !dw365NativePort || !remindersEnabled) return false;
   const target = getMemoryTargetForWeek(memWeek);
   const memoryRef = target ? `${target.book} ${target.chap}:${target.verse}` : "this week's verse";
   return sendDw365NativeTts({
