@@ -1044,6 +1044,7 @@
     .scripture.paragraph-mode .verse-p.speaking-verse { border-radius:4px; }
     .scripture.paragraph-mode .verse-p.selected-verse { background:var(--blue-soft); }
     .scripture.paragraph-mode .verse-p.speaking-verse { background:rgba(217,168,78,.28)!important; }
+    #memText.speaking-verse { outline:2px solid var(--gold-glow)!important; background:var(--gold-soft)!important; box-shadow:0 0 0 3px rgba(217,168,78,.12)!important; transition:background .2s ease, outline-color .2s ease; }
     .verse-p.selected-verse { background: var(--blue-soft); border-left-color: var(--blue-accent); }
     .verse-p.hl-gold { background: rgba(234, 179, 8, 0.22); color: #fef9c3; }
     .verse-p.hl-blue { background: rgba(56, 189, 248, 0.22); color: #e0f2fe; }
@@ -3970,13 +3971,13 @@ function updateNotifBadge() {
   const perm = Notification.permission;
   if (perm === "granted" && remindersEnabled) {
     badge.textContent = `Active (${reminderTime})`;
-    help.textContent = `Daily reminder active for ${reminderTime} when opening the app. Use Calendar Sync for system-level alarms.`;
+    help.textContent = `Daily Reading Plan and Memory Verse alerts enabled. Reminder check runs when the app is opened; use Calendar Sync for a system-scheduled alarm.`;
   } else if (perm === "denied") {
     badge.textContent = "Blocked in Settings";
     help.textContent = "Open Android Settings → Apps → Daily Word 365 → Notifications and enable Allow notifications.";
   } else {
     badge.textContent = "Off";
-    help.textContent = "Enable Alerts for study reminders, or tap Calendar Sync for recurring daily alarms.";
+    help.textContent = "Enable Alerts for Reading Plan and Memory Verse notifications, or use Calendar Sync for recurring system alarms.";
   }
 }
 function saveReminderTime(val) {
@@ -4006,7 +4007,8 @@ async function enableNativeNotifications() {
     } catch (e) {}
     updateNotifBadge();
     showToast(`Daily alerts enabled for ${reminderTime}`);
-    await showNativeNotification("Daily Word 365 Reminders Enabled", `You will be reminded daily at ${reminderTime} for your 5-Chapter & Deep Study.`);
+    const memoryTarget = getMemoryTargetForWeek(memWeek);
+    await showNativeNotification("Daily Word 365 Alerts Enabled", `Reading Plan reminder: ${reminderTime}. Memory Verse: ${memoryTarget?.book || "Weekly verse"} ${memoryTarget?.chap || ""}:${memoryTarget?.verse || ""}.`);
   } else {
     remindersEnabled = false;
     localStorage.setItem("dw_remindersEnabled", "false");
@@ -4457,6 +4459,7 @@ function startTtsSequence(context, itemsList, containerId, idPrefix, forceEnglis
       if(fullVerse && [...fullVerse.options].some(o=>o.value===String(selectedReaderVerse))) fullVerse.value=String(selectedReaderVerse);
       document.querySelectorAll("#readScripture .verse-p").forEach(el=>el.classList.toggle("selected-verse",el.id===`rv-${selectedReaderVerse}`));
     }
+    if(context==="memory") document.getElementById("memText")?.classList.add("speaking-verse");
     const domId=item.domId || `${idPrefix}${item.verse}`;
     const verseEl=document.getElementById(domId);
     if(verseEl){
