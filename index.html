@@ -3960,7 +3960,11 @@ function toggleHeaderMemExpand() {
   btnEl.textContent = headerMemExpanded ? "Compact" : "Expand";
 }
 
-let reminderTime = localStorage.getItem("dw_reminderTime") || "06:30";
+let reminderTime = localStorage.getItem("dw_reminderTime") || "07:00";
+if (reminderTime === "06:30") {
+  reminderTime = "07:00";
+  localStorage.setItem("dw_reminderTime", reminderTime);
+}
 let remindersEnabled = localStorage.getItem("dw_remindersEnabled") === "true";
 function updateNotifBadge() {
   const badge = document.getElementById("notifPermBadge");
@@ -3981,9 +3985,10 @@ function updateNotifBadge() {
   }
 }
 function saveReminderTime(val) {
-  reminderTime = val || "06:30";
+  reminderTime = val || "07:00";
   localStorage.setItem("dw_reminderTime", reminderTime);
   updateNotifBadge();
+  syncDw365NativeReminder();
 }
 async function showNativeNotification(title, body) {
   if (!("Notification" in window) || Notification.permission !== "granted") return false;
@@ -4006,6 +4011,7 @@ async function enableNativeNotifications() {
       if ("periodicSync" in reg) await reg.periodicSync.register("daily-word-reminder", { minInterval: 24 * 60 * 60 * 1000 });
     } catch (e) {}
     updateNotifBadge();
+    syncDw365NativeReminder();
     showToast(`Daily alerts enabled for ${reminderTime}`);
     const memoryTarget = getMemoryTargetForWeek(memWeek);
     await showNativeNotification("Daily Word 365 Alerts Enabled", `Reading Plan reminder: ${reminderTime}. Memory Verse: ${memoryTarget?.book || "Weekly verse"} ${memoryTarget?.chap || ""}:${memoryTarget?.verse || ""}.`);
@@ -4013,6 +4019,7 @@ async function enableNativeNotifications() {
     remindersEnabled = false;
     localStorage.setItem("dw_remindersEnabled", "false");
     updateNotifBadge();
+    syncDw365NativeReminder();
     showToast("Allow notifications in Android App Settings first.", 4000);
   }
 }
@@ -4109,6 +4116,7 @@ window.addEventListener("message", function(event) {
   if (typeof port.start === "function") port.start();
   // Sync cached scripture and selected references as soon as Android is connected.
   syncDw365WidgetData();
+  syncDw365NativeReminder();
 });
 function sendDw365NativeTts(message) {
   if (!dw365NativeTtsReady || !dw365NativePort) return false;
@@ -4120,6 +4128,20 @@ function sendDw365NativeTts(message) {
     dw365NativePort = null;
     return false;
   }
+}
+
+function syncDw365NativeReminder() {
+  if (!dw365NativeTtsReady || !dw365NativePort) return false;
+  if (!remindersEnabled || !("Notification" in window) || Notification.permission !== "granted") {
+    return sendDw365NativeTts({ type: "DW365_REMINDER_CANCEL" });
+  }
+  const target = getMemoryTargetForWeek(memWeek);
+  const memoryRef = target ? `${target.book} ${target.chap}:${target.verse}` : "this week's verse";
+  return sendDw365NativeTts({
+    type: "DW365_REMINDER_SCHEDULE",
+    time: reminderTime || "07:00",
+    memoryRef
+  });
 }
 
 
