@@ -4872,12 +4872,26 @@ function toggleLxxExtendedReader() {
   syncGreekLibraryNavigatorState();
   if(opening&&document.getElementById("lxxExtScripture").dataset.loaded!==((document.getElementById("lxxExtBook")?.value||"")+":"+(document.getElementById("lxxExtChapter")?.value||"1"))) loadLxxExtendedChapter();
 }
+function openLxxNextPicker(id) {
+  const next=document.getElementById(id);
+  if(!next) return;
+  // Keep the cascade scoped to an explicit user selection in the Greek Library.
+  // showPicker() is supported by current Chromium browsers, including Android Chrome.
+  try {
+    if(typeof next.showPicker==="function") next.showPicker();
+    else { next.focus(); next.click(); }
+  } catch(error) {
+    try { next.focus(); next.click(); } catch(_) {}
+  }
+}
 async function onLxxExtendedBookChange() {
   updateLxxExtendedChapters();
   await loadLxxExtendedChapter();
+  openLxxNextPicker("lxxExtChapter");
 }
 async function onLxxExtendedChapterChange() {
   await loadLxxExtendedChapter();
+  openLxxNextPicker("lxxExtVerse");
 }
 const LXX_EXTENDED_PACK_CACHE = new Map();
 async function loadLxxExtendedChapter() {
