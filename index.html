@@ -1998,21 +1998,23 @@ body.reader-workspace-active { overflow:hidden!important; }
   max-width:34%!important;
 }
 .plan5-reminder-status {
-  display:flex;
-  flex-direction:column;
-  gap:3px;
-  padding:2px 6px 4px;
-  font-size:.76rem;
-  line-height:1.25;
+  display:block;
+  padding:2px 6px 3px;
+  min-height:18px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  font-size:.70rem;
+  line-height:1.2;
   color:var(--text-secondary);
 }
 .plan5-reminder-status #notifPermBadge {
+  display:block;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
   color:var(--blue-accent);
   font-weight:700;
-}
-.plan5-reminder-status #notifHelpText {
-  font-size:.70rem;
-  opacity:.82;
 }
 #view-plan5:not(.is-fullscreen) .plan5-reminder-row {
   justify-content:flex-start!important;
@@ -2540,16 +2542,8 @@ body.reader-workspace-active { overflow:hidden!important; }
           <span>Calendar Sync</span>
         </button>
       </div>
-      <div class="plan5-bottom-row plan5-reminder-row">
-        <input type="time" id="reminderTimeInput" value="06:30" onchange="saveReminderTime(this.value)" aria-label="Daily study reminder time">
-        <strong>
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Daily Study Reminders
-        </strong>
-      </div>
       <div class="plan5-reminder-status" role="status" aria-live="polite">
-        <span id="notifPermBadge">Checking reminder status…</span>
-        <small id="notifHelpText">Reminder permission and scheduling status will appear here.</small>
+        <span id="notifPermBadge">Reminder status unavailable</span>
       </div>
     </div>
   </div>
@@ -3989,25 +3983,22 @@ if (reminderTime === "06:30") {
 let remindersEnabled = localStorage.getItem("dw_remindersEnabled") === "true";
 function updateNotifBadge() {
   const badge = document.getElementById("notifPermBadge");
-  const help = document.getElementById("notifHelpText");
   const input = document.getElementById("reminderTimeInput");
   if (input) input.value = reminderTime;
-  if (!badge || !help) return;
+  if (!badge) return;
   if (!("Notification" in window)) {
-    badge.textContent = remindersEnabled ? `Reminder enabled (${reminderTime})` : "Reminder status unavailable";
-    help.textContent = "Android controls notification permission and scheduled reminders in the installed app.";
+    badge.textContent = remindersEnabled
+      ? `Reminder requested (${reminderTime}) — Android scheduling not confirmed`
+      : "Reminder status unavailable";
     return;
   }
   const perm = Notification.permission;
-  if (perm === "granted" && remindersEnabled) {
-    badge.textContent = `Enabled (${reminderTime})`;
-    help.textContent = "Reminder preference is on. Android scheduling is handled by the installed app.";
-  } else if (perm === "denied") {
-    badge.textContent = "Notifications blocked";
-    help.textContent = "Open Android Settings → Apps → Daily Word 365 → Notifications and enable Allow notifications.";
+  if (perm === "denied") {
+    badge.textContent = "Notifications blocked — enable them in Android settings";
+  } else if (remindersEnabled) {
+    badge.textContent = `Reminder requested (${reminderTime}) — scheduling not confirmed`;
   } else {
-    badge.textContent = remindersEnabled ? "Reminder requested" : "Off";
-    help.textContent = "Use Enable Alerts to request Reading Plan and Memory Verse reminders.";
+    badge.textContent = "Reminders off — tap Enable Alerts to request them";
   }
 }
 function saveReminderTime(val) {
