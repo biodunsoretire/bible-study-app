@@ -4001,26 +4001,42 @@ async function showNativeNotification(title, body) {
   }
 }
 async function enableNativeNotifications() {
-  if (!("Notification" in window)) { showToast("Notifications are not supported on this device."); return; }
-  const perm = await Notification.requestPermission();
-  if (perm === "granted") {
-    remindersEnabled = true;
-    localStorage.setItem("dw_remindersEnabled", "true");
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      if ("periodicSync" in reg) await reg.periodicSync.register("daily-word-reminder", { minInterval: 24 * 60 * 60 * 1000 });
-    } catch (e) {}
-    updateNotifBadge();
-    syncDw365NativeReminder();
-    showToast(`Daily alerts enabled for ${reminderTime}`);
-    const memoryTarget = getMemoryTargetForWeek(memWeek);
-    await showNativeNotification("Daily Word 365 Alerts Enabled", `Reading Plan reminder: ${reminderTime}. Memory Verse: ${memoryTarget?.book || "Weekly verse"} ${memoryTarget?.chap || ""}:${memoryTarget?.verse || ""}.`);
-  } else {
+  // Give immediate feedback so a stalled/rejected Android permission request
+  // never makes the Enable Alerts control appear unresponsive.
+  showToast("Enable Alerts tapped — checking notification permission…", 4000);
+  if (!("Notification" in window)) {
+    showToast("This app environment does not expose browser notifications. Check Android app notification settings.", 5000);
+    return;
+  }
+  try {
+    let perm = Notification.permission;
+    if (perm === "default") perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      remindersEnabled = true;
+      localStorage.setItem("dw_remindersEnabled", "true");
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        if ("periodicSync" in reg) await reg.periodicSync.register("daily-word-reminder", { minInterval: 24 * 60 * 60 * 1000 });
+      } catch (e) {}
+      updateNotifBadge();
+      const bridgeSent = syncDw365NativeReminder();
+      showToast(bridgeSent ? `Permission granted; sending ${reminderTime} reminder to Android…` : "Notification permission granted. Android reminder bridge is not ready yet.", 5000);
+      const memoryTarget = getMemoryTargetForWeek(memWeek);
+      await showNativeNotification("Daily Word 365 Alerts Enabled", `Reading Plan reminder: ${reminderTime}. Memory Verse: ${memoryTarget?.book || "Weekly verse"} ${memoryTarget?.chap || ""}:${memoryTarget?.verse || ""}.`);
+    } else {
+      remindersEnabled = false;
+      localStorage.setItem("dw_remindersEnabled", "false");
+      updateNotifBadge();
+      syncDw365NativeReminder();
+      showToast(perm === "denied" ? "Notifications are blocked. Allow them in Android App Settings, then try again." : "Notification permission was not granted. Try Enable Alerts again.", 5000);
+    }
+  } catch (error) {
     remindersEnabled = false;
     localStorage.setItem("dw_remindersEnabled", "false");
     updateNotifBadge();
-    syncDw365NativeReminder();
-    showToast("Allow notifications in Android App Settings first.", 4000);
+    const detail = error && error.message ? error.message : String(error || "Unknown error");
+    showToast(`Enable Alerts failed: ${detail}`, 6000);
+    console.error("Daily Word 365 Enable Alerts failed:", error);
   }
 }
 async function sendTestNotification() {
