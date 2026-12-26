@@ -1,6 +1,6 @@
 {
-  "name": "Daily Word — 365 Bible Study",
-  "short_name": "Daily Word",
+  "name": "Daily Word 365 - PWA",
+  "short_name": "Daily Word 365 - PWA",
   "description": "365-Day 5-Chapter Bible Reading Plan, Weekly Memory Verse, 1-Chapter Deep Study, and Offline Ministry Tools.",
   "start_url": "./index.html",
   "scope": "./",
