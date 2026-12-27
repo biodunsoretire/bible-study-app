@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#091426">
-  <meta name="description" content="Choose the Daily Word 365 Android App, PWA Edition or Browser Edition. One Bible study companion, three ways to use it.">
-  <title>Get Daily Word 365</title>
+  <meta name="description" content="Download or install the lightweight Daily Word 365 PWA, or open it directly in your browser.">
+  <title>Daily Word 365 – PWA Download Centre</title>
   <style>
     :root{color-scheme:dark;--bg:#081326;--panel:#101f36;--panel2:#132640;--gold:#e5bd70;--gold2:#f5d99c;--text:#f5f4ef;--muted:#b5c0d0;--line:rgba(229,189,112,.24);--blue:#8fc7f5}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#1d3556 0,#0a172b 48%,#060d19 100%);color:var(--text);font:16px/1.6 Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
@@ -13,7 +13,7 @@
     .brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 24px}.mark{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#f4d99e,#b77d2d);color:#102039;box-shadow:0 8px 24px #0005}.mark svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     .brand-name{font:700 1.25rem/1.15 Georgia,serif;letter-spacing:.01em}.brand-sub{color:var(--muted);font-size:.67rem;letter-spacing:.17em;text-transform:uppercase;margin-top:4px}
     .intro{text-align:center;max-width:760px;margin:0 auto 30px}.eyebrow{color:var(--gold);font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.intro h1{font:700 clamp(2rem,5vw,3.25rem)/1.12 Georgia,serif;letter-spacing:-.025em;margin:10px 0 12px;background:linear-gradient(110deg,#f7dfad,#fff 54%,#a9d5f5);background-clip:text;-webkit-background-clip:text;color:transparent}.intro p{color:var(--muted);font-size:1rem;margin:0 auto;max-width:650px}
-    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}.card{position:relative;display:flex;flex-direction:column;min-width:0;padding:24px 21px 21px;border:1px solid rgba(169,190,216,.18);border-radius:22px;background:linear-gradient(160deg,rgba(22,40,65,.96),rgba(12,25,44,.98));box-shadow:0 18px 45px #0003}.card.featured{border:1.5px solid rgba(229,189,112,.72);background:linear-gradient(160deg,rgba(42,53,69,.98),rgba(17,30,49,.99));box-shadow:0 20px 52px #0005,0 0 0 1px rgba(229,189,112,.08) inset}.ribbon{position:absolute;top:15px;right:15px;padding:4px 9px;border-radius:99px;background:rgba(229,189,112,.14);border:1px solid var(--line);color:var(--gold2);font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}.card{position:relative;display:flex;flex-direction:column;min-width:0;padding:24px 21px 21px;border:1px solid rgba(169,190,216,.18);border-radius:22px;background:linear-gradient(160deg,rgba(22,40,65,.96),rgba(12,25,44,.98));box-shadow:0 18px 45px #0003}.card.featured{border:1.5px solid rgba(229,189,112,.72);background:linear-gradient(160deg,rgba(42,53,69,.98),rgba(17,30,49,.99));box-shadow:0 20px 52px #0005,0 0 0 1px rgba(229,189,112,.08) inset}.ribbon{position:absolute;top:15px;right:15px;padding:4px 9px;border-radius:99px;background:rgba(229,189,112,.14);border:1px solid var(--line);color:var(--gold2);font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
     .card-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(143,199,245,.1);border:1px solid rgba(143,199,245,.2);color:var(--blue);margin-bottom:17px}.featured .card-icon{background:rgba(229,189,112,.13);border-color:var(--line);color:var(--gold2)}.card-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .card h2{font:700 1.22rem/1.25 Georgia,serif;margin:0 0 6px}.tagline{font-size:.78rem;color:var(--gold2);font-weight:700;margin:0 0 12px}.card p{font-size:.86rem;color:var(--muted);margin:0 0 14px}.features{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px}.features li{position:relative;padding-left:21px;color:#e1e7ef;font-size:.79rem;line-height:1.45}.features li:before{content:"✓";position:absolute;left:0;top:0;color:var(--gold);font-weight:900}
     .cta{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;min-height:46px;padding:11px 14px;border-radius:12px;text-decoration:none;text-align:center;font-size:.82rem;font-weight:800;background:linear-gradient(135deg,#f1d49a,#c18b3c);color:#172338;box-shadow:0 7px 18px #0003;transition:transform .18s ease,filter .18s ease}.cta:hover{transform:translateY(-2px);filter:brightness(1.06)}.cta.secondary{background:rgba(143,199,245,.1);border:1px solid rgba(143,199,245,.32);color:#d9edff;box-shadow:none}.cta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -36,9 +36,9 @@
       <div><div class="brand-name">Daily Word 365</div><div class="brand-sub">Bible Study &amp; Ministry Companion</div></div>
     </div>
     <header class="intro">
-      <div class="eyebrow">One Bible · Three ways to study</div>
-      <h1>Choose Your Daily Word Experience</h1>
-      <p>Read Scripture, grow through daily study and keep God's Word close. Choose the version that best fits the way you use your device.</p>
+      <div class="eyebrow">Lightweight · Installable · Browser-ready</div>
+      <h1>Choose Your PWA Experience</h1>
+      <p>Download the lightweight PWA for Android, install it from a compatible browser, or open Daily Word 365 directly online.</p>
     </header>
     <section class="campaign-banner" aria-label="2027 spiritual growth campaign">
       <div class="campaign-label">2027 spiritual growth campaign</div>
@@ -47,20 +47,6 @@
       <a href="https://biodunsoretire.github.io/daily-word-365-website/2027-campaign.html">Explore the campaign &amp; share the invitation →</a>
     </section>
     <section class="cards" aria-label="Daily Word 365 editions">
-      <article class="card featured">
-        <span class="ribbon">Main App · Recommended</span>
-        <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 5h6M10 18h4"/></svg></div>
-        <h2>Daily Word 365 – Android App</h2>
-        <div class="tagline">The complete offline Android experience</div>
-        <p>Our main edition, built for Android. Download and install the app, then save the Bible and study resources you need for dependable offline use.</p>
-        <ul class="features">
-          <li>Native Android app experience</li>
-          <li>Read offline with built-in and downloaded resources</li>
-          <li>Full-featured Bible reading and study tools</li>
-          <li>Larger download because more resources are included</li>
-        </ul>
-        <a class="cta" href="https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/releases/latest/download/Daily-Word-365-Hybrid.apk" target="_blank" rel="noopener noreferrer">Get Android APK <svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-      </article>
       <article class="card">
         <div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4M8 8h8M8 12h5"/></svg></div>
         <h2>Daily Word 365 – PWA Edition</h2>
@@ -90,8 +76,8 @@
         <a class="cta secondary" href="./index.html">Open in Browser <svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
       </article>
     </section>
-    <p class="recommend">For the fullest experience, we recommend the <strong>Daily Word 365 Android App</strong>.</p>
-    <div class="note"><strong>About offline use:</strong> The Android App is designed for the most complete offline experience. The PWA and Browser editions are accessed through the website; internet access may be needed for online translations, streaming and resources that have not been saved to your device.</div>
+    <p class="recommend">Choose the PWA APK for an Android installation, or open the PWA directly in your browser.</p>
+    <div class="note"><strong>About offline use:</strong> The PWA is lightweight and supports saved resources for offline use. Internet access may still be needed for online translations, streaming and resources that have not been saved to your device.</div>
     <footer>© 2026 Abiodun Soretire · Daily Word 365 · <a href="https://biodunsoretire.github.io/daily-word-365-website/">Official website</a> · <a href="./index.html">Open PWA</a></footer>
   </main>
 </body>
