@@ -305,7 +305,7 @@ def clean_usfm_verse(value):
     value = value.replace("|", " ")
     value = re.sub(r"\s+", " ", value).strip()
     # USFM markers may separate punctuation from the preceding word.
-    return re.sub(r"\s+([,.;:!?])", r"\\1", value)
+    return re.sub(r"\s+([,.;:!?])", r"\1", value)
 
 def parse_oycb_usfm(source, heading_source="Original translation section heading"):
     """Parse standard USFM while retaining original section headings and paragraph markers."""
