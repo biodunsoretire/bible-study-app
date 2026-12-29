@@ -28,6 +28,7 @@ class OycbUsfmPoetryContinuationTests(unittest.TestCase):
         self.assertIn("ìwọ ti gba ẹ̀bùn fún ènìyàn", verse18)
         self.assertIn("kí Olúwa Ọlọ́run lè máa bá wọn gbé", verse18)
         self.assertTrue(verse19.startswith("Olùbùkún ni Olúwa"))
+        self.assertNotIn(" ,", verse19)
 
 
 if __name__ == "__main__":
