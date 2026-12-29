@@ -303,7 +303,9 @@ def clean_usfm_verse(value):
     value = re.sub(r'\|?(?:strong|lemma|x-morph|src|gloss)="[^"]*"', " ", value, flags=re.I)
     value = re.sub(r"\\[a-zA-Z0-9]+\*?", " ", value)
     value = value.replace("|", " ")
-    return re.sub(r"\s+", " ", value).strip()
+    value = re.sub(r"\s+", " ", value).strip()
+    # USFM markers may separate punctuation from the preceding word.
+    return re.sub(r"\s+([,.;:!?])", r"\1", value)
 
 def parse_oycb_usfm(source, heading_source="Original translation section heading"):
     """Parse standard USFM while retaining original section headings and paragraph markers."""
@@ -376,8 +378,15 @@ def parse_oycb_usfm(source, heading_source="Original translation section heading
                 pending_heading = heading
                 heading_count += 1
         elif name in paragraph_markers:
-            flush_verse()
-            paragraph_pending = True
+            # Poetry line markers (\\q1–\\q4) can occur inside a numbered
+            # verse. Their following text continues that verse; flushing here
+            # silently discarded every continuation line. Preserve the active
+            # verse and only mark a paragraph boundary before the next verse.
+            if current_verse is not None:
+                if content:
+                    current_text.append(content)
+            else:
+                paragraph_pending = True
         elif name in {"f","x"}:
             # Their full spans were removed above; marker content is ignored.
             continue
