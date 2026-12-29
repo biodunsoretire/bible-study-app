@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - name: Run OYCB poetry regression test
         run: python -m unittest tests/test_oycb_usfm_parser.py
+      - name: Confirm punctuation normalization in parser
+        run: python -c "import runpy; m=runpy.run_path('scripts/build_offline_library.py'); assert m['clean_usfm_verse']('word , next') == 'word, next'"
       - name: Rebuild OYCB from official USFM source
         run: |
           python - <<'PY'
