@@ -1,0 +1,35 @@
+name: Rebuild OYCB offline pack
+on:
+  push:
+    branches:
+      - fix/oycb-usfm-poetry-verse-continuation
+    paths:
+      - scripts/build_offline_library.py
+      - tests/test_oycb_usfm_parser.py
+      - .github/workflows/oycb-rebuild.yml
+permissions:
+  contents: read
+jobs:
+  rebuild-oycb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run OYCB poetry regression test
+        run: python -m unittest tests/test_oycb_usfm_parser.py
+      - name: Rebuild OYCB from official USFM source
+        run: |
+          python - <<'PY'
+          import runpy
+          builder = runpy.run_path("scripts/build_offline_library.py")
+          builder["build_usfm_translation"]("OYCB")
+          PY
+      - name: Upload rebuilt OYCB book packs
+        uses: actions/upload-artifact@v4
+        with:
+          name: oycb-rebuilt-offline-pack
+          path: offline-library/bible/OYCB/*.json.gz
+          if-no-files-found: error
+          retention-days: 14
