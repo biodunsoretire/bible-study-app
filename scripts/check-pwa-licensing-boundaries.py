@@ -101,6 +101,11 @@ def main():
     for resource_id in manifest.get("commentaries", []):
         require(resource_id in notices,
                 f"offline resource notice is missing commentary {resource_id}")
+    if "OYCB" in manifest.get("bibles", []):
+        require("© 2009, 2017 Biblica, Inc." in notices,
+                "OYCB Biblica copyright attribution is missing")
+        require("CC BY-SA 4.0" in notices and "Biblica does not endorse Daily Word 365" in notices,
+                "OYCB ShareAlike or non-endorsement notice is missing")
     assets = manifest.get("assets", [])
     require(not any("/YOR/" in asset or asset.startswith("YOR/") for asset in assets),
             "restricted YOR remains in the generated offline manifest")
