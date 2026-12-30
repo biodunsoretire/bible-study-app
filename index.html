@@ -4802,12 +4802,23 @@ function openOfflineDB() {
     let settled = false;
     const guard = setTimeout(() => { if (!settled) { settled = true; reject(new Error("IndexedDB open timeout")); } }, 2000);
     try {
-      const req = indexedDB.open("DailyWordOfflineDB", 2);
+      const req = indexedDB.open("DailyWordOfflineDB", 3);
       req.onupgradeneeded = (e) => {
         const db = e.target.result;
         if (!db.objectStoreNames.contains("chapters")) db.createObjectStore("chapters");
         if (!db.objectStoreNames.contains("commentaries")) db.createObjectStore("commentaries");
         if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
+        // Remove any previously cached restricted YOR chapters during the
+        // one-time database upgrade. OYCB is a separate, licensed edition.
+        if (e.oldVersion < 3 && db.objectStoreNames.contains("chapters")) {
+          const cursorRequest = e.target.transaction.objectStore("chapters").openCursor();
+          cursorRequest.onsuccess = () => {
+            const cursor = cursorRequest.result;
+            if (!cursor) return;
+            if (/^ch_(?:v\\d+_)?YOR_/.test(String(cursor.key))) cursor.delete();
+            cursor.continue();
+          };
+        }
       };
       req.onsuccess = () => { if (!settled) { settled = true; clearTimeout(guard); cachedDbInstance = req.result; cachedDbInstance.onclose = () => { cachedDbInstance = null; }; resolve(cachedDbInstance); } };
       req.onerror = () => { if (!settled) { settled = true; clearTimeout(guard); reject(req.error); } };
