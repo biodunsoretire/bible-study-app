@@ -171,31 +171,72 @@ def fetch_commentary_chapter(args):
     return slug, book, chapter, get_json(f"{BASE}/c/{slug}/{book}/{chapter}.json")
 
 def validate_commentary_rights():
-    """Fail closed if the API's current resource metadata no longer identifies these texts as public domain."""
+    """Validate source rights and either rebuild or preserve a pinned, previously verified pack."""
     data = get_json(f"{BASE}/available_commentaries.json")
     rows = data.get("commentaries", []) if isinstance(data, dict) else []
     by_id = {str(row.get("id")): row for row in rows if isinstance(row, dict)}
-    required = "https://creativecommons.org/publicdomain/mark/1.0/"
-    expected_hashes = {
-        "john-gill": "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c",
-        "matthew-henry": "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967",
-    }
-    for slug, expected_hash in expected_hashes.items():
+    lock_path = ROOT / "commentary-source-lock.json"
+    if not lock_path.exists():
+        raise RuntimeError("Pinned commentary source lock is missing; do not package commentary resources.")
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    if lock.get("schemaVersion") != 1:
+        raise RuntimeError("Unsupported commentary source lock schema.")
+    required = lock.get("requiredLicenseUrl")
+    if required != "https://creativecommons.org/publicdomain/mark/1.0/":
+        raise RuntimeError("Commentary source lock does not require Public Domain Mark 1.0.")
+    entries = lock.get("commentaries", {})
+    if set(entries) != {"john-gill", "matthew-henry"}:
+        raise RuntimeError("Commentary source lock must identify exactly John Gill and Matthew Henry.")
+
+    skip_rebuild = set()
+    for slug, entry in entries.items():
         row = by_id.get(slug)
         if not row:
             raise RuntimeError(f"Commentary metadata is missing for {slug}")
-        if row.get("licenseUrl") != required:
+        if row.get("licenseUrl") != required or entry.get("verifiedLicenseUrl") != required:
             raise RuntimeError(
                 f"{slug} no longer has the expected Public Domain Mark metadata; "
                 "do not package it until its individual rights are reviewed."
             )
+        expected_hash = entry.get("expectedApiSha256")
+        if not expected_hash:
+            raise RuntimeError(f"Pinned API hash is missing for {slug}.")
         if row.get("sha256") != expected_hash:
-            raise RuntimeError(
-                f"{slug} commentary content hash changed (API={row.get('sha256')}, expected={expected_hash}); "
-                f"catalogue row={json.dumps(row, ensure_ascii=False, sort_keys=True)}. "
-                "Review the exact source revision and rights metadata before packaging it."
+            # Preserve only the exact previously verified pack tree. This prevents a
+            # changed upstream resource from being silently imported into a release.
+            expected_tree = entry.get("packagedDirectoryTreeSha")
+            actual_tree = subprocess.check_output(
+                ["git", "rev-parse", f"HEAD:{ROOT.as_posix()}/commentaries/{slug}"],
+                text=True
+            ).strip()
+            if not expected_tree or actual_tree != expected_tree:
+                raise RuntimeError(
+                    f"{slug} API hash changed (API={row.get('sha256')}, expected={expected_hash}) "
+                    f"and the existing packaged tree changed (tree={actual_tree}, expected={expected_tree}); "
+                    "review the source before packaging it."
+                )
+            print(
+                f"HOLD: {slug} API hash changed (API={row.get('sha256')}, expected={expected_hash}); "
+                f"preserving the exact previously verified pack tree {actual_tree} without importing new content.",
+                flush=True
             )
-    print("John Gill and Matthew Henry metadata validated as Public Domain Mark 1.0.", flush=True)
+            if row.get("language") == "eng" and row.get("textDirection") not in ("ltr", None):
+                print(
+                    f"HOLD: {slug} catalogue textDirection is anomalous for English: {row.get('textDirection')!r}.",
+                    flush=True
+                )
+            skip_rebuild.add(slug)
+            continue
+        if row.get("language") == "eng" and row.get("textDirection") not in ("ltr", None):
+            raise RuntimeError(
+                f"{slug} catalogue textDirection is anomalous for English: {row.get('textDirection')!r}; "
+                "do not rebuild this resource until the metadata is corrected."
+            )
+    print(
+        "Commentary source rights validated; pinned packs will be retained where upstream content identity changed.",
+        flush=True
+    )
+    return skip_rebuild
 
 
 def build_commentary(slug):
@@ -630,9 +671,10 @@ def main():
     build_swete_lxx()
     build_extended_swete_lxx()
     build_usfm_translation("LXXSUP")
-    validate_commentary_rights()
-    build_commentary("john-gill")
-    build_commentary("matthew-henry")
+    skip_commentaries = validate_commentary_rights()
+    for slug in ("john-gill", "matthew-henry"):
+        if slug not in skip_commentaries:
+            build_commentary(slug)
     for translation in ("OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"):
         build_usfm_translation(translation)
     manifest = {
@@ -662,6 +704,14 @@ def main():
             "Commentary API source: https://bible.helloao.org/ ; API terms: https://bible.helloao.org/docs/terms.html"
         ]
     }
+    for slug in sorted(skip_commentaries):
+        entry = json.loads((ROOT / "commentary-source-lock.json").read_text(encoding="utf-8"))["commentaries"][slug]
+        notes = manifest["notes"]
+        notes.append(
+            f"{slug}: upstream catalogue content hash changed; the build retained the exact previously verified "
+            f"pack tree {entry['packagedDirectoryTreeSha']} from pinned API hash {entry['expectedApiSha256']}. "
+            "No changed upstream content was imported; see docs/THIRD-PARTY-LICENSING-AUDIT.md."
+        )
     ROOT.mkdir(parents=True, exist_ok=True)
     (ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print("Offline library build completed.", flush=True)
