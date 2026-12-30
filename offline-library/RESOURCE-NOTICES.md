@@ -1,0 +1,50 @@
+# Daily Word 365 PWA — offline resource notices (provisional audit register)
+
+**Status: incomplete; this file is not a rights clearance certificate.** The source repository's licensing branch currently contains 875 offline-library assets. Each exact edition and packaged file must be matched to its source copyright notice and checksum before redistribution. The software licence does not override third-party resource licences.
+
+## Translation packs identified in `offline-library/manifest.json`
+
+| Pack ID | Edition / source identified by current audit | Current rights status and handling |
+|---|---|---|
+| KJV | King James Version | The underlying historic text is generally treated as public domain. Confirm the exact source edition and that no protected editorial apparatus is included. |
+| BSB | Berean Standard Bible | The current catalogue records a public-domain dedication for the text. Preserve any source attribution/edition information and verify the exact pack against the source. |
+| WEY | Weymouth New Testament in Modern Speech (1903) | Public-domain status is identified for the United States in the source research. Territorial treatment, including Nigeria, and the exact text source require counsel/source verification before redistribution. New Testament only. |
+| LXX | Greek Septuagint collection based on Swete with eBible supplement | The Swete digital text/annotations are recorded as CC BY-SA 4.0; the Ecclesiastes supplement is identified as public domain. Preserve attribution, identify adaptations, and apply ShareAlike to adapted Swete material. |
+| LXXEXT | Expanded Swete collection | CC BY-SA 4.0 for the digital text/annotations. Preserve attribution, identify changes, and distribute adapted material under the same licence. |
+| OYCB | Biblica Open Yoruba Contemporary Bible | CC BY-SA 4.0. Preserve Biblica attribution and trademark notices, identify changes, and comply with ShareAlike. This is distinct from YOR. |
+| IBO | Biblica Open Igbo Contemporary Bible | CC BY-SA 4.0. Preserve the source copyright, attribution and Biblica trademark notices; identify changes and comply with ShareAlike. |
+| HAU | Biblica Open Hausa Contemporary Bible (2020) | CC BY-SA 4.0. Preserve source copyright, attribution and Biblica trademark notices; identify changes and comply with ShareAlike. |
+| LSG | Louis Segond 1910 | Identified as public domain by the source catalogue. Verify the precise source edition and pack. |
+| OST | Ostervald / La Sainte Bible | Identified as public domain by the source catalogue. Verify the precise source edition and pack. |
+| HEB | Westminster Leningrad Codex, eBible edition | Identified as public domain. Use only the eBible edition; do not substitute separately licensed morphology/syntax datasets. Old Testament scope only. |
+| GRK | SBL Greek New Testament | CC BY 4.0. Preserve copyright/source attribution and indicate conversion or other changes. New Testament scope only. |
+| LAT | Clementine Vulgate 1598 / Glossa Ordinaria Migne 1880 source edition | Identified as public domain by the source catalogue. Verify the exact source edition and packaged text; current app scope is limited to its 66-book navigator. |
+| BLI | Exact edition and authoritative source notice not established in the current PWA audit record | **HOLD.** Do not treat the pack as cleared until its full title, source, copyright holder, licence, territory and checksum are documented. |
+
+The table summarises the research register, not a substitute for the original per-edition notices. Obtain and retain the copyright/permission file distributed with each exact source archive. The eBible catalogue is not a blanket licence: each translation has its own notice.
+
+## Commentary packs
+
+- **John Gill:** the offline builder validates the Free Use Bible API catalogue's Public Domain Mark 1.0 metadata and pinned SHA-256 before packaging.
+- **Matthew Henry:** same fail-closed catalogue and hash validation. The CCEL-derived Song of Solomon pack has been removed and is not rebuilt. Do not substitute CCEL's separate digital edition without written permission.
+- The catalogue metadata and hashes are checked at build time; retain the exact API catalogue snapshot and generated hashes with each release's evidence.
+
+## Excluded / held resources
+
+- **YOR:** not cleared. Removed from the licensing-branch UI, download and fetch paths; prior cached YOR chapters are deleted by the IndexedDB migration. No YOR text may be redistributed pending exact-edition written permission.
+- **ISBE:** held pending proof of the exact 1915 edition, source archive, transcription provenance and territorial status. Its data files and cached copies are removed/disabled on this branch.
+- NLT, AMP and MSG remain subject to API.Bible and publisher agreements. API access does not grant blanket offline-pack redistribution rights.
+- No third-party image, audio, font or artwork rights are granted by the Scripture-text licences. Any such bundled assets require a separate asset register and source evidence.
+
+## Separate dictionary notices
+
+The repository's dictionary register identifies:
+- Smith's Bible Dictionary parsed dataset: CC BY 4.0; retain attribution to the dataset source project.
+- Webster 1828 parsed data: CC BY-SA 4.0; retain attribution and ShareAlike for adaptations.
+- Strong's Hebrew/Greek lexicon text: public-domain underlying text, digitised by Open Scriptures; preserve source/digitisation attribution.
+
+These dictionary resources are not licensed by this offline Bible-pack notice. See `dictionaries/README.md` and verify the exact bundled files.
+
+## Required before release
+
+For every pack and asset, record the precise edition, author/publisher, source URL and immutable revision, original copyright notice, licence/version, territorial basis, permitted transformations, attribution, modifications, packaged paths, SHA-256 checksums and review outcome. Confirm that the generated manifest and the notice file describe the same files. Obtain Nigerian IP counsel's review of territorial and derivative-work questions.
