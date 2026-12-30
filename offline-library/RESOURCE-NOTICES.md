@@ -25,8 +25,8 @@ The table summarises the research register, not a substitute for the original pe
 
 ## Commentary packs
 
-- **John Gill:** the offline builder validates the Free Use Bible API catalogue's Public Domain Mark 1.0 metadata and pinned SHA-256 before packaging.
-- **Matthew Henry:** same fail-closed catalogue and hash validation. The CCEL-derived Song of Solomon pack has been removed and is not rebuilt. Do not substitute CCEL's separate digital edition without written permission.
+- **john-gill — John Gill:** the offline builder validates the Free Use Bible API catalogue's Public Domain Mark 1.0 metadata and pinned SHA-256 before packaging.
+- **matthew-henry — Matthew Henry:** same fail-closed catalogue and hash validation. The CCEL-derived Song of Solomon pack has been removed and is not rebuilt. Do not substitute CCEL's separate digital edition without written permission.
 - The catalogue metadata and hashes are checked at build time; retain the exact API catalogue snapshot and generated hashes with each release's evidence.
 
 ## Excluded / held resources
