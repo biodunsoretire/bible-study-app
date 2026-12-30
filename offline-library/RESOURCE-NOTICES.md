@@ -19,13 +19,13 @@
 | HEB | Westminster Leningrad Codex, eBible edition | Identified as public domain. Use only the eBible edition; do not substitute separately licensed morphology/syntax datasets. Old Testament scope only. |
 | GRK | SBL Greek New Testament | CC BY 4.0. Preserve copyright/source attribution and indicate conversion or other changes. New Testament scope only. |
 | LAT | Clementine Vulgate 1598 / Glossa Ordinaria Migne 1880 source edition | Identified as public domain by the source catalogue. Verify the exact source edition and packaged text; current app scope is limited to its 66-book navigator. |
-| BLI | Exact edition and authoritative source notice not established in the current PWA audit record | **HOLD.** Do not treat the pack as cleared until its full title, source, copyright holder, licence, territory and checksum are documented. |
+| BLI | Bíblia Livre (2018), Brazilian Portuguese, eBible.org `porbr2018` source archive; copyright © 2018 Diego Santos, Mario Sérgio and Marco Teles | CC BY 3.0 Brazil. Preserve the authors' attribution and copyright notice, retain a link to the exact source copyright page, identify the conversion/adaptation, and include the licence notice with the pack. Territorial treatment still requires counsel review before public redistribution. |
 
 The table summarises the research register, not a substitute for the original per-edition notices. Obtain and retain the copyright/permission file distributed with each exact source archive. The eBible catalogue is not a blanket licence: each translation has its own notice.
 
 ## Commentary packs
 
-- **john-gill — John Gill:** the offline builder validates the Free Use Bible API catalogue's Public Domain Mark 1.0 metadata and pinned SHA-256 before packaging.
+- **john-gill — John Gill:** the offline builder validates the Free Use Bible API catalogue's Public Domain Mark 1.0 metadata and pinned SHA-256. The 30 December 2026 catalogue returned anomalous `textDirection=rtl` for English while the pinned content SHA-256 remained unchanged; the builder therefore preserves only the exact previously verified packaged tree and does not rebuild this commentary until the upstream metadata is corrected.
 - **matthew-henry — Matthew Henry:** Public Domain Mark 1.0 metadata and API SHA-256 `dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967` were verified in workflow run 52819950239. The API later reported a different hash (`e381a8dd7d2c9a2bd8d1c3b444a9cde2a8dd11b11c73b0e8c149c4c477c3ad28`) and anomalous `textDirection=rtl` for English. The build therefore preserves only the exact previously verified packaged tree pinned in `offline-library/commentary-source-lock.json`; it imports no changed content until reviewed. The CCEL-derived Song of Solomon pack has been removed and is not rebuilt. Do not substitute CCEL's separate digital edition without written permission.
 - The catalogue metadata and hashes are checked at build time; retain the exact API catalogue snapshot and generated hashes with each release's evidence.
 
