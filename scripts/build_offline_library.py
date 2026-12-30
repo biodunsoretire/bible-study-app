@@ -191,8 +191,9 @@ def validate_commentary_rights():
             )
         if row.get("sha256") != expected_hash:
             raise RuntimeError(
-                f"{slug} commentary content hash changed (API={row.get('sha256')}, expected={expected_hash}); review the new source "
-                "and rights metadata before packaging it."
+                f"{slug} commentary content hash changed (API={row.get('sha256')}, expected={expected_hash}); "
+                f"catalogue row={json.dumps(row, ensure_ascii=False, sort_keys=True)}. "
+                "Review the exact source revision and rights metadata before packaging it."
             )
     print("John Gill and Matthew Henry metadata validated as Public Domain Mark 1.0.", flush=True)
 
