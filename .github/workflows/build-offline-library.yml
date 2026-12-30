@@ -9,12 +9,18 @@ on:
     paths:
       - .github/workflows/build-offline-library.yml
       - scripts/build_offline_library.py
+      - offline-library/RESOURCE-NOTICES.md
+      - docs/COUNSEL-REVIEW-BRIEF.md
+      - docs/THIRD-PARTY-LICENSING-AUDIT.md
   pull_request:
     branches:
       - main
     paths:
       - .github/workflows/build-offline-library.yml
       - scripts/build_offline_library.py
+      - offline-library/RESOURCE-NOTICES.md
+      - docs/COUNSEL-REVIEW-BRIEF.md
+      - docs/THIRD-PARTY-LICENSING-AUDIT.md
   workflow_dispatch:
 
 permissions:
