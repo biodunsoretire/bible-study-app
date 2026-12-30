@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static checks for the PWA's third-party Bible-text distribution boundaries."""
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -87,6 +88,26 @@ def main():
         require(notice_path in sw, "service worker does not cache " + notice_path)
     require(not Path("isbe.json.gz").exists() and not Path("isbe-headings.json").exists(),
             "unverified ISBE source assets remain in the branch")
+
+    # The committed resource notice must cover every pack listed by the
+    # generated offline manifest and explicitly retain the two commentary IDs.
+    manifest = json.loads(Path("offline-library/manifest.json").read_text(encoding="utf-8"))
+    notice_path = Path("offline-library/RESOURCE-NOTICES.md")
+    require(notice_path.exists(), "offline resource notices are missing")
+    notices = notice_path.read_text(encoding="utf-8")
+    for resource_id in manifest.get("bibles", []):
+        require(f"| {resource_id} |" in notices,
+                f"offline resource notice is missing manifest translation {resource_id}")
+    for resource_id in manifest.get("commentaries", []):
+        require(resource_id in notices,
+                f"offline resource notice is missing commentary {resource_id}")
+    assets = manifest.get("assets", [])
+    require(not any("/YOR/" in asset or asset.startswith("YOR/") for asset in assets),
+            "restricted YOR remains in the generated offline manifest")
+    require(not any("isbe" in asset.lower() for asset in assets),
+            "unverified ISBE remains in the generated offline manifest")
+    require("commentaries/matthew-henry/SNG.json.gz" not in assets,
+            "CCEL-derived Matthew Henry Song of Solomon pack remains in the manifest")
 
     parser = InlineScripts()
     parser.feed(html)
