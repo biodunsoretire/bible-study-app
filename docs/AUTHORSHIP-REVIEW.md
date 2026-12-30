@@ -23,3 +23,14 @@ Record the relevant file/path, author, date, source, agreement and licence for e
 ## Decision
 
 The project may proceed with a personal copyright notice for material actually authored by Abiodun Soretire, but a blanket assertion that every file is solely his work is not supported by Git history alone. Contributor and source-provenance confirmation remains a merge gate. This is an engineering record, not a legal opinion.
+
+
+## Outstanding owner confirmation
+
+The commit history and repository documentation are not, by themselves, proof of sole authorship or copyright ownership. Before the owner can make a complete declaration, confirm:
+- whether any person other than Abiodun Soretire contributed source code, prose, translations, documentation, UI design, artwork or other original material;
+- whether any contributor was paid, employed, contracted, commissioned or granted rights under a separate agreement;
+- whether any repository files were copied or adapted from tutorials, templates, code generators, AI outputs or other projects, beyond the third-party components and resources already inventoried;
+- whether the PWA identity files `icon.svg`, `icon-192.png` and `icon-512.png` were created by the owner or supplied by another creator, and whether source artwork/permission records exist.
+
+Do not state that the owner is the sole author of all repository contents until these points are answered and documented. Third-party resources remain separately licensed regardless of software ownership.
