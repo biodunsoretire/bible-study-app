@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sourceCatalogue": "https://bible.helloao.org/api/available_commentaries.json",
+  "requiredLicenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "verifiedByWorkflowRun": 52819950239,
+  "commentaries": {
+    "john-gill": {
+      "expectedApiSha256": "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c",
+      "packagedDirectoryTreeSha": "f0b083eb77d1024bbe39f88849012385d4712f1c",
+      "verifiedLicenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    },
+    "matthew-henry": {
+      "expectedApiSha256": "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967",
+      "packagedDirectoryTreeSha": "413350fd04ce1c70f87c0d0f9779070f86603ddd",
+      "verifiedLicenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "changedUpstreamApiSha256": "e381a8dd7d2c9a2bd8d1c3b444a9cde2a8dd11b11c73b0e8c149c4c477c3ad28",
+      "changedUpstreamObservedAt": "2026-12-30T22:00:54Z",
+      "changedUpstreamTextDirection": "rtl",
+      "holdReason": "English commentary metadata changed unexpectedly; preserve previously verified pack until upstream revision is reviewed."
+    }
+  }
+}
