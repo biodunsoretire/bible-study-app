@@ -63,6 +63,10 @@ jobs:
             for attempt in 1 2 3 4 5; do
               git fetch origin "${TARGET_BRANCH}"
               git rebase -X theirs "origin/${TARGET_BRANCH}"
+              if ! git diff --quiet "origin/${TARGET_BRANCH}" HEAD -- offline-library/RESOURCE-NOTICES.md offline-library/commentary-source-lock.json; then
+                echo "Concurrent rights-notice or commentary source-lock changes detected; refusing to overwrite them."
+                exit 1
+              fi
               if git push origin HEAD:"${TARGET_BRANCH}"; then
                 pushed=true
                 break
