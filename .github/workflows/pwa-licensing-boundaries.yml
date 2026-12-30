@@ -15,6 +15,7 @@ on:
       - dictionaries/README.md
       - offline-library/manifest.json
       - offline-library/RESOURCE-NOTICES.md
+      - offline-library/commentary-source-lock.json
   pull_request:
     branches:
       - main
@@ -29,6 +30,7 @@ on:
       - dictionaries/README.md
       - offline-library/manifest.json
       - offline-library/RESOURCE-NOTICES.md
+      - offline-library/commentary-source-lock.json
 
 permissions:
   contents: read
