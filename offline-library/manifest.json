@@ -1181,6 +1181,8 @@
     "HEB: Westminster Leningrad Codex Hebrew Old Testament, Westminster Hebrew Institute, Philadelphia; Public Domain. Chapter alignment: Malachi 3:19-24 is presented as Malachi 4:1-6 to match the app navigator. Source: https://ebible.org/hebwlc/ .",
     "GRK: The SBL Greek New Testament, Copyright \u00a9 2010 Society of Biblical Literature and Logos Bible Software; CC BY 4.0. Changes: USFM converted to compressed chapter JSON and structural markers retained. Source: https://ebible.org/grcsbl/ .",
     "LAT: Clementine Vulgate of 1598 with Glossa Ordinaria Migne edition 1880; Public Domain. Packaged for the app's existing 66-book navigator; additional deuterocanonical books are not included in this build. Source: https://ebible.org/latVUC/ .",
-    "Commentary API source: https://bible.helloao.org/ ; API terms: https://bible.helloao.org/docs/terms.html"
+    "Commentary API source: https://bible.helloao.org/ ; API terms: https://bible.helloao.org/docs/terms.html",
+    "john-gill: upstream catalogue content hash changed; the build retained the exact previously verified pack tree f0b083eb77d1024bbe39f88849012385d4712f1c from pinned API hash 0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c. No changed upstream content was imported; see docs/THIRD-PARTY-LICENSING-AUDIT.md.",
+    "matthew-henry: upstream catalogue content hash changed; the build retained the exact previously verified pack tree 413350fd04ce1c70f87c0d0f9779070f86603ddd from pinned API hash dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967. No changed upstream content was imported; see docs/THIRD-PARTY-LICENSING-AUDIT.md."
   ]
 }
