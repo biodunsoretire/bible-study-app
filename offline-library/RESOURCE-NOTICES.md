@@ -63,3 +63,6 @@ The current repository tree contains `icon.svg`, `icon-192.png` and `icon-512.pn
 - **Wikisource / Easton's Bible Dictionary:** the core-reference downloader retrieves Easton's Bible Dictionary extracts through the Wikisource API. The original 1897 work is historic/public-domain material, but the exact transcription and source page should be retained with each cached extract; cite the source title and Wikisource page. No bulk text is bundled in the repository.
 - **Google Calendar and WhatsApp:** the app constructs external share links only; it does not bundle their code or content.
 
+
+
+**API.Bible terms note:** Current Terms (last updated 15 December 2026) prohibit content modification and redistribution without written approval, require per-version copyright/citation and direct third-party IP licensing where applicable, require FUMS on cached and fresh views, and require cache refresh within 30 days. Their express temporary TTS permission lists NLT and The Message (subject to current licence) but not AMP; the permitted audio is limited to one chapter at a time with no stored/downloaded audio. API.Bible also specifies DRM/copy and territorial restrictions. These matters remain a written-permission/legal-review gate.
