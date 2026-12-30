@@ -59,5 +59,7 @@ jobs:
             echo "No generated library changes."
           else
             git commit -m "Add bundled KJV, BSB, Gill and Matthew Henry offline library"
-            git push origin HEAD:${TARGET_BRANCH}
+            git fetch origin "${TARGET_BRANCH}"
+            git rebase "origin/${TARGET_BRANCH}"
+            git push origin HEAD:"${TARGET_BRANCH}"
           fi
