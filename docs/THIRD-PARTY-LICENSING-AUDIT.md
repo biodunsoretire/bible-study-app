@@ -81,3 +81,8 @@ Do not mark this audit complete until:
 ## Commentary hash-change hold (30 December 2026)
 
 A later rebuild attempt, [workflow run 52847594027](https://github.com/biodunsoretire/bible-study-app/actions/runs/52847594027), stopped at the fail-closed Matthew Henry metadata check. The runner received catalogue hash `e381a8dd7d2c9a2bd8d1c3b444a9cde2a8dd11b11c73b0e8c149c4c477c3ad28`, while the previously reviewed/pinned hash is `dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967`. The API metadata still identified the resource with the Public Domain Mark URL at the point the check ran, but the content identity changed. No new commentary pack was committed by that failed run. Do not update the expected hash or package the changed content until the upstream source revision and content difference have been reviewed. The John Gill hash remained unchanged. A fresh build is being attempted after recording this hold; if the mismatch persists, keep the commentary build blocked.
+
+
+## BLI source identification correction (30 December 2026)
+
+The PWA builder's BLI source is now identified as eBible.org's `porbr2018` archive. The exact copyright page identifies the work as the Brazilian Portuguese Bible updated from João Ferreira de Almeida's 1819 Textus Receptus edition, copyright © 2018 Diego Santos, Mario Sérgio and Marco Teles, under CC BY 3.0 Brazil, with reproduction permitted when source and authors are mentioned. Source: https://ebible.org/porbr2018/copyright.htm. This corrects the earlier provisional hold in the resource notice. Preserve all three author names and the source URL, and have counsel confirm the Brazilian licence's application to Nigerian distribution and the converted pack.
