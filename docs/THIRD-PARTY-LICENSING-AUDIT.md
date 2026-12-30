@@ -86,3 +86,12 @@ A later rebuild attempt, [workflow run 52847594027](https://github.com/biodunsor
 ## BLI source identification correction (30 December 2026)
 
 The PWA builder's BLI source is now identified as eBible.org's `porbr2018` archive. The exact copyright page identifies the work as the Brazilian Portuguese Bible updated from João Ferreira de Almeida's 1819 Textus Receptus edition, copyright © 2018 Diego Santos, Mario Sérgio and Marco Teles, under CC BY 3.0 Brazil, with reproduction permitted when source and authors are mentioned. Source: https://ebible.org/porbr2018/copyright.htm. This corrects the earlier provisional hold in the resource notice. Preserve all three author names and the source URL, and have counsel confirm the Brazilian licence's application to Nigerian distribution and the converted pack.
+
+
+## External service and reference-content audit (30 December 2026)
+
+The PWA's external integrations were inspected in `index.html`. API.Bible's FUMS v3 script is loaded externally and the code reports the returned `fumsToken` using `trackView`; the Scripture parser also receives the API copyright field. API.Bible's current terms require FUMS for web-based and embedded hybrid Scripture interfaces, prohibit sublicensing API content, and require per-version copyright/rights review. This is not a blanket grant for NLT, AMP, MSG or any other translation. The product's ad-free, subscription-free model must remain consistent with the non-commercial agreement. Sources: https://www.api.bible/terms-and-conditions and https://care.api.bible/article/417-understanding-fums.
+
+GoatCounter's `count.js` is externally loaded; its integration script is ISC-licensed, while the hosted analytics service is governed separately. Source licence: https://github.com/arp242/goatcounter/blob/main/LICENSE.
+
+The optional core-reference cache uses Wikisource Easton's Bible Dictionary extracts and dictionaryapi.dev entries. The latter's server code being GPL-3.0 does not license the API's returned data; per-entry attribution/licence metadata can be supplied with the response but is not currently retained in the cached record. This is an outstanding attribution/cache compliance item. Do not add the returned definitions to any bundled release. Retain source-page attribution for Easton's extracts.
