@@ -2,7 +2,6 @@
 """Static checks for the PWA's third-party Bible-text distribution boundaries."""
 from html.parser import HTMLParser
 from pathlib import Path
-import re
 import subprocess
 import sys
 
@@ -45,18 +44,28 @@ def main():
     path = Path(sys.argv[1] if len(sys.argv) > 1 else "index.html")
     html = path.read_text(encoding="utf-8")
 
-    # The restricted YOR edition must not be selectable, compared, or offered
-    # through an offline download action. OYCB is a separate licensed edition.
-    require(not re.search(r'\bvalue=["\\']YOR["\\']', html), "YOR remains in a translation selector")
-    require('data-resource-id="YOR"' not in html, "YOR remains in the offline resource panel")
-    require("downloadFullYorubaOffline" not in html, "YOR full-Bible download function remains")
-    require(not re.search(r'^\\s*\\["YOR",', html, re.M), "YOR remains in a comparison/translation list")
-    require('["OYCB", "Open Yoruba Bible"]' in html, "the licensed OYCB edition was unexpectedly removed")
-    require('data-resource-id="OYCB"' in html, "OYCB is missing from offline resources")
-    require('if (ver === "YOR")' in html, "the direct-fetch guard for YOR is missing")
-    require('indexedDB.open("DailyWordOfflineDB", 3)' in html, "the cache cleanup database migration is missing")
-    require(re.search(r'cursor\\.delete\\(\\)', html) is not None, "restricted cached chapter deletion is missing")
-    require(re.search(r'ch_\\(\\?:v\\\\d\\+_\\)\\?YOR_', html) is not None, "restricted cache key matcher is missing")
+    # Restricted YOR must not be selectable, compared, or offered for offline
+    # download. OYCB is a separate licensed Yoruba edition.
+    require('value="YOR"' not in html and "value='YOR'" not in html,
+            "YOR remains in a translation selector")
+    require('data-resource-id="YOR"' not in html,
+            "YOR remains in the offline resource panel")
+    require("downloadFullYorubaOffline" not in html,
+            "YOR full-Bible download function remains")
+    require('["YOR",' not in html,
+            "YOR remains in a comparison/translation list")
+    require('["OYCB", "Open Yoruba Bible"]' in html,
+            "the licensed OYCB edition was unexpectedly removed")
+    require('data-resource-id="OYCB"' in html,
+            "OYCB is missing from offline resources")
+    require('if (ver === "YOR")' in html,
+            "the direct-fetch guard for YOR is missing")
+    require('indexedDB.open("DailyWordOfflineDB", 3)' in html,
+            "the cache cleanup database migration is missing")
+    require("cursor.delete()" in html,
+            "restricted cached chapter deletion is missing")
+    require(r"/^ch_(?:v\d+_)?YOR_/" in html,
+            "restricted cache key matcher is missing")
 
     parser = InlineScripts()
     parser.feed(html)
@@ -70,11 +79,15 @@ def main():
             stderr=subprocess.PIPE,
         )
         if result.returncode:
-            sys.stderr.write(f"Inline script {index} failed Node syntax validation:\\n")
+            sys.stderr.write(
+                f"Inline script {index} failed Node syntax validation:\n"
+            )
             sys.stderr.write(result.stderr)
             raise SystemExit(result.returncode)
 
-    print(f"PASS: licensing boundaries and {len(parser.scripts)} inline JavaScript blocks validated.")
+    print(
+        f"PASS: licensing boundaries and {len(parser.scripts)} inline JavaScript blocks validated."
+    )
 
 
 if __name__ == "__main__":
