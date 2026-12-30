@@ -58,6 +58,10 @@ Workflow action revisions and upstream MIT licence evidence are recorded in [WOR
 
 These workflow actions are third-party build dependencies. Their upstream licences and pinned commit identities must still be recorded and periodically reviewed. The repository has no root package manifest or npm lockfile; review Python scripts for imported third-party modules and verify whether the workflow runner's standard-library-only environment is sufficient. Review the 877 offline-library files by resource directory, including commentary data and generated pack provenance, not just the Bible translation catalogue.
 
+## Authorship review
+
+The commit-history review is recorded in [AUTHORSHIP-REVIEW.md](AUTHORSHIP-REVIEW.md). Git history identifies the repository account authors but does not prove sole authorship, assignments or rights in copied material. Owner confirmation and any necessary contributor grants remain required.
+
 ## Required release evidence
 
 For every distributed resource, record: exact title/edition, author/publisher, source URL and pinned revision, copyright notice, licence identifier and version, territory/term basis where relevant, permitted use, modifications, attribution text, packaged path, checksum and approval status.
