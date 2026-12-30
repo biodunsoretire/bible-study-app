@@ -11,7 +11,7 @@ Policy: Include only Public Domain, CC0, CC BY, or CC BY-SA Scripture texts that
 - NLT, AMP, The Message (API.Bible; chapter caching only under current permissions)
 - Berean Standard Bible (BSB)
 
-The three API.Bible texts must remain subject to their API.Bible/publisher agreements. Do not turn their chapter caches into bundled full-text downloads without written permission. **YOR is a release blocker:** direct inspection of the current `main/index.html` shows YOR remains selectable in the reader, appears in the offline-resource download panel, and is included in translation metadata/TTS paths. This conflicts with the earlier decision to remove the restricted YOR edition. Do not ship or redistribute YOR text, caches, or packs unless the exact edition and written permissions are verified. OYCB is a separate translation and must not be confused with YOR.
+The three API.Bible texts must remain subject to their API.Bible/publisher agreements. Do not turn their chapter caches into bundled full-text downloads without written permission. **YOR is not cleared and remains a release blocker.** The `main` baseline still exposed YOR, but the draft `licensing/gpl-3.0-or-later` branch now removes it from reader and comparison selectors and the offline-resource panel, blocks direct chapter retrieval, and migrates the IndexedDB cache to delete previously cached YOR chapter records. These changes require successful CI, merge approval and deployment verification before the public PWA is considered corrected. Do not ship or redistribute YOR text, caches, or packs unless the exact edition and written permissions are verified. OYCB is a separate translation and must not be confused with YOR.
 
 ## Nigerian languages
 
