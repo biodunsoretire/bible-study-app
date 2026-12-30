@@ -29,6 +29,10 @@ Sources: [CCEL Copyright Policy](https://www.ccel.org/about/copyright.html); [Fr
 
 This correction is limited to the licensing branch. It requires the offline-library workflow and the resulting generated manifest to complete successfully before merge consideration.
 
+## Latest offline-library rebuild validation (30 December 2026)
+
+Build run [52849835861](https://github.com/biodunsoretire/bible-study-app/actions/runs/52849835861) completed the resource-generation stage successfully. It validated the KJV, BSB, OYCB, IBO, LSG, OST, BLI, HAU, HEB, GRK and LAT packs; retained the previously verified John Gill and Matthew Henry trees under the metadata/hash holds above; and completed the offline-library build. Its final commit/push step was rejected because the licensing branch advanced concurrently during the run. Therefore the generated 745-file library update from that run was not pushed. Rebuild from the latest branch head and confirm the generated commit is present before merge consideration.
+
 ## Commentary coverage and source hashes
 
 The API commentary catalogue currently identifies John Gill with 66 books and 1,189 chapters, and Matthew Henry with 65 books and 1,167 chapters. The successful offline build packaged 1,189 Gill chapters and 1,166 Henry chapters; one Henry chapter in the catalogue coverage did not return a chapter payload and is therefore not included as a text pack. The UI labels Henry as 65 books / 1,167 catalogue chapters and makes clear that not all books/chapters are available. The builder fails closed if either resource's Public Domain Mark URL or pinned catalogue SHA-256 changes.
