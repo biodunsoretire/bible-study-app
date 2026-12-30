@@ -10,7 +10,9 @@
       "verifiedLicenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
       "observedTextDirection": "rtl",
       "metadataObservedAt": "2026-12-30T22:06:01Z",
-      "metadataHoldReason": "The API catalogue reports RTL for an English commentary although its pinned content SHA-256 is unchanged; preserve only the previously verified packaged tree until upstream metadata is corrected."
+      "metadataHoldReason": "The API catalogue reports RTL for an English commentary although its pinned content SHA-256 is unchanged; preserve only the previously verified packaged tree until upstream metadata is corrected.",
+      "observedAt": "2026-12-30",
+      "holdReason": "English commentary catalogue metadata reports textDirection=rtl; preserve the exact previously verified pack until the metadata is corrected."
     },
     "matthew-henry": {
       "expectedApiSha256": "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967",
