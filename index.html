@@ -5691,6 +5691,7 @@ async function isOfflineResourceComplete(id) {
   const scopedChapterTotals={WEY:260,LXX:927,IBO:1189,LSG:1189,OST:1189,BLI:1189,HAU:1189,HEB:929,GRK:260,LAT:1189};
   if (scopedChapterTotals[id]) return countPrefix(`ch_v15_${id}_`) >= scopedChapterTotals[id];
   if (id === "LXXEXT") return countPrefix("ch_lxxext_") >= LXX_EXTENDED_TOTAL_CHAPTERS;
+  if (id === "OYCB") return countPrefix("ch_v10_OYCB_") >= 1189;
   if (id === "MH" || id === "JG") return countPrefix(`comm_v2_${id === "MH" ? "matthew-henry" : "john-gill"}_`) >= 1189;
   if (id === "STRONGS") { const data = await idbGet("meta","strongs_dict"); return !!data && Object.keys(data).length > 1000; }
   if (id === "ISBE") { const data = await idbGet("meta","isbe_articles_1915"); return Array.isArray(data) && data.length > 9000; }
