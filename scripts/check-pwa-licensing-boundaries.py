@@ -64,7 +64,7 @@ def main():
             "OYCB offline search key support is missing")
     require('if (ver === "YOR")' in html,
             "the direct-fetch guard for YOR is missing")
-    require('indexedDB.open("DailyWordOfflineDB", 3)' in html,
+    require('indexedDB.open("DailyWordOfflineDB", 4)' in html,
             "the cache cleanup database migration is missing")
     require("cursor.delete()" in html,
             "restricted cached chapter deletion is missing")
