@@ -48,3 +48,8 @@ These dictionary resources are not licensed by this offline Bible-pack notice. S
 ## Required before release
 
 For every pack and asset, record the precise edition, author/publisher, source URL and immutable revision, original copyright notice, licence/version, territorial basis, permitted transformations, attribution, modifications, packaged paths, SHA-256 checksums and review outcome. Confirm that the generated manifest and the notice file describe the same files. Obtain Nigerian IP counsel's review of territorial and derivative-work questions.
+
+
+## App identity icon provenance hold
+
+The current repository tree contains `icon.svg`, `icon-192.png` and `icon-512.png`. Their original creation records, source files and any third-party elements have not yet been independently verified in the repository. Treat these as a separate branding/artwork provenance item: confirm they were created for Daily Word 365 by the project owner or record the actual creator and licence before making a blanket originality or ownership statement.
