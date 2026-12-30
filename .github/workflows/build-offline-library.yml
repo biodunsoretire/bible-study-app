@@ -59,7 +59,19 @@ jobs:
             echo "No generated library changes."
           else
             git commit -m "Add bundled KJV, BSB, Gill and Matthew Henry offline library"
-            git fetch origin "${TARGET_BRANCH}"
-            git rebase "origin/${TARGET_BRANCH}"
-            git push origin HEAD:"${TARGET_BRANCH}"
+            pushed=false
+            for attempt in 1 2 3 4 5; do
+              git fetch origin "${TARGET_BRANCH}"
+              git rebase "origin/${TARGET_BRANCH}"
+              if git push origin HEAD:"${TARGET_BRANCH}"; then
+                pushed=true
+                break
+              fi
+              echo "Remote branch advanced during push attempt ${attempt}; retrying with the latest branch tip."
+              sleep $((attempt * 2))
+            done
+            if [ "${pushed}" != "true" ]; then
+              echo "Could not push generated library after five safe rebase attempts; no force push was attempted."
+              exit 1
+            fi
           fi
