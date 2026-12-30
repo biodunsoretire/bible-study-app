@@ -6,12 +6,12 @@ Policy: Include only Public Domain, CC0, CC BY, or CC BY-SA Scripture texts that
 ## Existing app inventory (from `index.html`)
 
 - KJV and KJV Lite
-- Bíbélì Mímọ́ (YOR)
+- Bíbélì Mímọ́ (YOR) — **still exposed in the current `main/index.html`** reader selector and offline-download UI; rights are not cleared and the edition must be removed from the distributable app/build until written redistribution permission is verified.
 - Biblica Open Yoruba Contemporary Bible (OYCB)
 - NLT, AMP, The Message (API.Bible; chapter caching only under current permissions)
 - Berean Standard Bible (BSB)
 
-The three API.Bible texts must remain subject to their API.Bible/publisher agreements. Do not turn their chapter caches into bundled full-text downloads without written permission. Confirm the rights and source of the existing YOR Bíbélì Mímọ́ edition separately; do not infer its licence from OYCB.
+The three API.Bible texts must remain subject to their API.Bible/publisher agreements. Do not turn their chapter caches into bundled full-text downloads without written permission. **YOR is not cleared and remains a release blocker.** The `main` baseline still exposed YOR, but the draft `licensing/gpl-3.0-or-later` branch now removes it from reader and comparison selectors and the offline-resource panel, blocks direct chapter retrieval, and migrates the IndexedDB cache to delete previously cached YOR chapter records. These changes require successful CI, merge approval and deployment verification before the public PWA is considered corrected. Do not ship or redistribute YOR text, caches, or packs unless the exact edition and written permissions are verified. OYCB is a separate translation and must not be confused with YOR.
 
 ## Nigerian languages
 

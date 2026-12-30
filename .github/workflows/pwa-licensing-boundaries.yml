@@ -1,0 +1,45 @@
+name: PWA licensing boundary checks
+
+on:
+  push:
+    branches:
+      - licensing/gpl-3.0-or-later
+    paths:
+      - index.html
+      - scripts/check-pwa-licensing-boundaries.py
+      - .github/workflows/pwa-licensing-boundaries.yml
+      - BIBLE_TRANSLATION_CATALOG.md
+      - docs/THIRD-PARTY-LICENSING-AUDIT.md
+      - docs/AUTHORSHIP-REVIEW.md
+      - docs/COUNSEL-REVIEW-BRIEF.md
+      - dictionaries/README.md
+      - offline-library/manifest.json
+      - offline-library/RESOURCE-NOTICES.md
+      - offline-library/commentary-source-lock.json
+  pull_request:
+    branches:
+      - main
+    paths:
+      - index.html
+      - scripts/check-pwa-licensing-boundaries.py
+      - .github/workflows/pwa-licensing-boundaries.yml
+      - BIBLE_TRANSLATION_CATALOG.md
+      - docs/THIRD-PARTY-LICENSING-AUDIT.md
+      - docs/AUTHORSHIP-REVIEW.md
+      - docs/COUNSEL-REVIEW-BRIEF.md
+      - dictionaries/README.md
+      - offline-library/manifest.json
+      - offline-library/RESOURCE-NOTICES.md
+      - offline-library/commentary-source-lock.json
+
+permissions:
+  contents: read
+
+jobs:
+  validate-pwa-boundaries:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate licence boundaries and inline JavaScript syntax
+        run: python3 scripts/check-pwa-licensing-boundaries.py index.html
