@@ -21,6 +21,12 @@ on:
       - index.html
       - scripts/check-pwa-licensing-boundaries.py
       - .github/workflows/pwa-licensing-boundaries.yml
+      - BIBLE_TRANSLATION_CATALOG.md
+      - docs/THIRD-PARTY-LICENSING-AUDIT.md
+      - docs/AUTHORSHIP-REVIEW.md
+      - dictionaries/README.md
+      - offline-library/manifest.json
+      - offline-library/RESOURCE-NOTICES.md
 
 permissions:
   contents: read
