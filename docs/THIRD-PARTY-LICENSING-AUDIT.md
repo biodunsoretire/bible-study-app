@@ -51,7 +51,7 @@ No root npm dependency manifest or lockfile was found in the inspected tree. Thi
 
 A recursive Git tree inspection of `main` found 937 tracked files, including 877 files under `offline-library/`. The offline-library tree contains these resource directories: BLI, BSB, GRK, HAU, HEB, IBO, KJV, LAT, LSG, LXX, LXXEXT, OST, OYCB, WEY, john-gill and matthew-henry. There is no tracked `offline-library/bible/YOR/` directory in this tree. However, `index.html` still exposes YOR in the reader selector and an action that fetches all 1,189 chapters through the live chapter-fetch path for offline caching. This is not cleared merely because a prebuilt YOR directory is absent.
 
-The three tracked GitHub Actions workflows are now pinned to immutable commit SHAs for `actions/checkout`, `actions/setup-python` and `actions/upload-artifact` on this licensing branch. The three workflows are:
+Workflow action revisions and upstream MIT licence evidence are recorded in [WORKFLOW-DEPENDENCIES.md](WORKFLOW-DEPENDENCIES.md). The three tracked workflows use those pinned commits:
 - `.github/workflows/build-offline-library.yml`: Python 3.12 build; uses `actions/checkout@v4` and `actions/setup-python@v5`; writes generated offline-library changes back to the selected branch.
 - `.github/workflows/kjv-text-audit.yml`: Python 3.12 KJV audit; uses the same floating action version tags and can commit audit changes.
 - `.github/workflows/oycb-rebuild.yml`: Python 3.12 OYCB rebuild; uses the same floating action version tags and uploads rebuilt packs.
