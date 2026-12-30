@@ -213,6 +213,11 @@ import re
 import io
 import zipfile
 
+def fetch_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
+    with urllib.request.urlopen(req, timeout=45) as response:
+        return response.read().decode("utf-8", errors="replace")
+
 OYCB_USFM_URL = "https://ebible.org/Scriptures/yor_usfm.zip"
 OYCB_BOOK_CODES = {book:book for book,_ in BOOKS}
 
