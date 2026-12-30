@@ -71,6 +71,20 @@ def main():
     require(r"/^ch_(?:v\d+_)?YOR_/" in html,
             "restricted cache key matcher is missing")
 
+    require('ISBE is temporarily unavailable pending verification' in html,
+            "unverified ISBE retrieval is not blocked")
+    require('indexedDB.open("DailyWordOfflineDB", 4)' in html,
+            "ISBE cache invalidation migration is missing")
+    require('delete("isbe_articles_1915")' in html,
+            "previously cached ISBE article data is not removed")
+    sw = Path("sw.js").read_text(encoding="utf-8")
+    require('./isbe.json.gz' not in sw and './isbe-headings.json' not in sw,
+            "unverified ISBE files remain in the service-worker precache")
+    require('daily-word-365-v73' in sw,
+            "service-worker cache version was not incremented")
+    require(not Path("isbe.json.gz").exists() and not Path("isbe-headings.json").exists(),
+            "unverified ISBE source assets remain in the branch")
+
     parser = InlineScripts()
     parser.feed(html)
     require(parser.scripts, "no inline JavaScript blocks were found")
