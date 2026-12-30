@@ -10,6 +10,7 @@ on:
       - main
       - feature/bundled-offline-library
       - fix/offline-sectional-headings
+      - licensing/gpl-3.0-or-later
     paths:
       - .github/workflows/build-offline-library.yml
       - scripts/build_offline_library.py
