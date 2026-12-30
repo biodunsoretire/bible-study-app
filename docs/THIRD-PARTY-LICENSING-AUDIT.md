@@ -19,6 +19,17 @@ The detailed source register is [BIBLE_TRANSLATION_CATALOG.md](../BIBLE_TRANSLAT
 
 No root npm dependency manifest or lockfile was found in the inspected tree. This does not prove that all source files are free of third-party code. Review HTML script/style references, service worker imports, workflow actions, copied snippets, web fonts, icons, images, audio and generated assets; record each component's exact licence and distribution conditions.
 
+## PWA repository and workflow inventory (30 December 2026)
+
+A recursive Git tree inspection of `main` found 937 tracked files, including 877 files under `offline-library/`. The offline-library tree contains these resource directories: BLI, BSB, GRK, HAU, HEB, IBO, KJV, LAT, LSG, LXX, LXXEXT, OST, OYCB, WEY, john-gill and matthew-henry. There is no tracked `offline-library/bible/YOR/` directory in this tree. However, `index.html` still exposes YOR in the reader selector and an action that fetches all 1,189 chapters through the live chapter-fetch path for offline caching. This is not cleared merely because a prebuilt YOR directory is absent.
+
+The three tracked GitHub Actions workflows are:
+- `.github/workflows/build-offline-library.yml`: Python 3.12 build; uses `actions/checkout@v4` and `actions/setup-python@v5`; writes generated offline-library changes back to the selected branch.
+- `.github/workflows/kjv-text-audit.yml`: Python 3.12 KJV audit; uses the same floating action version tags and can commit audit changes.
+- `.github/workflows/oycb-rebuild.yml`: Python 3.12 OYCB rebuild; uses the same floating action version tags and uploads rebuilt packs.
+
+These workflow actions are third-party build dependencies. Their upstream licences, exact resolved commit SHAs and permitted use must be recorded. Version tags such as `@v4` and `@v5` are not immutable pins. The repository has no root package manifest or npm lockfile; review Python scripts for imported third-party modules and verify whether the workflow runner's standard-library-only environment is sufficient. Review the 877 offline-library files by resource directory, including commentary data and generated pack provenance, not just the Bible translation catalogue.
+
 ## Required release evidence
 
 For every distributed resource, record: exact title/edition, author/publisher, source URL and pinned revision, copyright notice, licence identifier and version, territory/term basis where relevant, permitted use, modifications, attribution text, packaged path, checksum and approval status.
