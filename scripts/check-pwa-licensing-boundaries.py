@@ -92,6 +92,17 @@ def main():
     # The committed resource notice must cover every pack listed by the
     # generated offline manifest and explicitly retain the two commentary IDs.
     manifest = json.loads(Path("offline-library/manifest.json").read_text(encoding="utf-8"))
+    commentary_lock = json.loads(Path("offline-library/commentary-source-lock.json").read_text(encoding="utf-8"))
+    require(commentary_lock.get("schemaVersion") == 1, "commentary source lock schema is missing or unsupported")
+    require(commentary_lock.get("requiredLicenseUrl") == "https://creativecommons.org/publicdomain/mark/1.0/",
+            "commentary source lock must require Public Domain Mark 1.0")
+    require(set(commentary_lock.get("commentaries", {})) == {"john-gill", "matthew-henry"},
+            "commentary source lock must pin John Gill and Matthew Henry only")
+    for slug, item in commentary_lock["commentaries"].items():
+        require(bool(item.get("expectedApiSha256")) and bool(item.get("packagedDirectoryTreeSha")),
+                f"commentary source lock is missing a pinned hash for {slug}")
+        require(item.get("verifiedLicenseUrl") == commentary_lock["requiredLicenseUrl"],
+                f"commentary source lock licence mismatch for {slug}")
     notice_path = Path("offline-library/RESOURCE-NOTICES.md")
     require(notice_path.exists(), "offline resource notices are missing")
     notices = notice_path.read_text(encoding="utf-8")
