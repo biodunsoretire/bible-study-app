@@ -4815,7 +4815,7 @@ function openOfflineDB() {
           cursorRequest.onsuccess = () => {
             const cursor = cursorRequest.result;
             if (!cursor) return;
-            if (/^ch_(?:v\\d+_)?YOR_/.test(String(cursor.key))) cursor.delete();
+            if (/^ch_(?:v\d+_)?YOR_/.test(String(cursor.key))) cursor.delete();
             cursor.continue();
           };
         }
