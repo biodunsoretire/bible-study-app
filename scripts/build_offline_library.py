@@ -228,9 +228,26 @@ def validate_commentary_rights():
             skip_rebuild.add(slug)
             continue
         if row.get("language") == "eng" and row.get("textDirection") not in ("ltr", None):
+            # A metadata-only anomaly must not force re-import of a previously
+            # verified English pack. Preserve it only when its exact Git tree
+            # matches the independently pinned source-lock entry.
+            expected_tree = entry.get("packagedDirectoryTreeSha")
+            actual_tree = subprocess.check_output(
+                ["git", "rev-parse", f"HEAD:{ROOT.as_posix()}/commentaries/{slug}"],
+                text=True
+            ).strip()
+            if expected_tree and actual_tree == expected_tree:
+                print(
+                    f"HOLD: {slug} catalogue textDirection is anomalous for English "
+                    f"({row.get('textDirection')!r}); preserving the exact previously verified pack tree {actual_tree}.",
+                    flush=True
+                )
+                skip_rebuild.add(slug)
+                continue
             raise RuntimeError(
-                f"{slug} catalogue textDirection is anomalous for English: {row.get('textDirection')!r}; "
-                "do not rebuild this resource until the metadata is corrected."
+                f"{slug} catalogue textDirection is anomalous for English: {row.get('textDirection')!r}, "
+                f"and the existing packaged tree is not the pinned verified tree "
+                f"(tree={actual_tree}, expected={expected_tree}); do not rebuild this resource."
             )
     print(
         "Commentary source rights validated; pinned packs will be retained where upstream content identity changed.",
