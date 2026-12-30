@@ -15,6 +15,20 @@ The detailed source register is [BIBLE_TRANSLATION_CATALOG.md](../BIBLE_TRANSLAT
 - NLT, AMP and MSG remain API.Bible/publisher governed. API access and chapter caching do not grant a blanket right to bundle full text or redistribute offline packs.
 - Other CC BY and CC BY-SA editions retain their own attribution, modification notices and ShareAlike obligations.
 
+## Commentary source correction (30 December 2026)
+
+The offline builder previously replaced Matthew Henry's Song of Solomon chapter pack with text parsed from CCEL-hosted HTML. CCEL's published copyright policy says its digital editions may be used for personal, educational or non-profit purposes and asks users to obtain permission to republish CCEL works or use them commercially. The project's proposed GPL allows commercial redistribution, so the CCEL-derived pack was incompatible with the intended distribution model without separate written permission.
+
+Remediation on this licensing branch:
+- Removed the CCEL HTML parser and the CCEL Song of Solomon rebuild call from `scripts/build_offline_library.py`.
+- Removed the existing CCEL-derived `offline-library/commentaries/matthew-henry/SNG.json.gz` pack.
+- Added a fail-closed metadata check before packaging John Gill and Matthew Henry from the Free Use Bible API. The builder now requires each commentary's current catalogue record to point to the Creative Commons Public Domain Mark 1.0.
+- The API's terms permit caching, modification and redistribution subject to each individual resource's own notice. The current commentary catalogue identifies John Gill and Matthew Henry with the Public Domain Mark 1.0. This is the source basis for the API-delivered text, not a claim over CCEL's separate digital edition.
+
+Sources: [CCEL Copyright Policy](https://www.ccel.org/about/copyright.html); [Free Use Bible API Terms](https://bible.helloao.org/docs/terms.html); [API commentary catalogue](https://bible.helloao.org/api/available_commentaries.json).
+
+This correction is limited to the licensing branch. It requires the offline-library workflow and the resulting generated manifest to complete successfully before merge consideration.
+
 ## Software dependency and asset audit
 
 No root npm dependency manifest or lockfile was found in the inspected tree. This does not prove that all source files are free of third-party code. Review HTML script/style references, service worker imports, workflow actions, copied snippets, web fonts, icons, images, audio and generated assets; record each component's exact licence and distribution conditions.
