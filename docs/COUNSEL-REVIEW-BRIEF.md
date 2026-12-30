@@ -39,3 +39,8 @@
 Please provide (a) a written risk assessment, (b) a file/resource-by-resource clearance or hold list, (c) required changes to GPL/branding/attribution notices, (d) contributor assignment or permission documents required, and (e) a clear list of conditions that must be satisfied before either PR can be merged or any new licensing claim can be published.
 
 **No representation of complete legal clearance is made by this brief.**
+
+
+## API.Bible terms requiring specific review
+
+Review the current 15 December 2026 API.Bible Terms and Conditions, especially sections 4, 5, 7, 9.1, 9.10, 11 and 12. They prohibit altering or redistributing API content without written approval; require direct IP Holder licences for some third-party texts; require translation-specific attribution; require cached content to be refreshed at least every 30 days; require FUMS reporting for every displayed view, including cached content; and impose DRM/copy, territory and device restrictions. The express TTS permission list includes NLT and The Message (only while the app has a current valid translation licence), but does not include AMP. The TTS permission is ephemeral, one chapter at a time, with no recording/storage or external download. Counsel should advise whether DW365's verse parser, IndexedDB cache, copy-range feature and shared TTS controls satisfy or require written waivers under those terms. The project's no-ad/no-subscription/no-paid-feature model matches the published non-commercial agreement but does not resolve these other conditions.
