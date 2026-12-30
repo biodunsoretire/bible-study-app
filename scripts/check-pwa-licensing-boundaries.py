@@ -60,7 +60,7 @@ def main():
             "OYCB is missing from offline resources")
     require('if (id === "OYCB") return countPrefix("ch_v10_OYCB_") >= 1189;' in html,
             "OYCB offline completeness check is missing")
-    require('if (packId === "OYCB" && /^ch_v\d+_OYCB_/.test(key))' in html,
+    require(r'if (packId === "OYCB" && /^ch_v\d+_OYCB_/.test(key))' in html,
             "OYCB offline search key support is missing")
     require('if (ver === "YOR")' in html,
             "the direct-fetch guard for YOR is missing")
