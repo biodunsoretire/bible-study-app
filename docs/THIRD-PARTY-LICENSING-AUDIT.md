@@ -9,7 +9,7 @@ The detailed source register is [BIBLE_TRANSLATION_CATALOG.md](../BIBLE_TRANSLAT
 - The inspected PWA is a static web application with no root package manifest, npm lockfile or vendored node_modules directory in the main-branch tree. Its workflows and generated offline resources still need review for copied source code and build-time dependencies.
 - The PWA contains large offline Scripture packs and study-resource datasets. These are not covered by the DW365 software GPL notice merely because they are stored in the same repository.
 - dictionaries/README.md identifies Smith's Bible Dictionary parsed data as CC BY 4.0; Webster 1828 as CC BY-SA 4.0; and Strong's Hebrew/Greek lexicon text as public domain, digitised by Open Scriptures. Preserve the stated attribution and ShareAlike terms, and verify that the actual bundled files match these sources.
-- ISBE resources are identified by the project owner as the **public-domain edition preceding Karr's revised work**. Do not attribute the app's text to Karr's revision. Record this edition distinction in resource notices; retain a provenance check that the actual compressed text and headings correspond to that pre-Karr public-domain edition rather than a later revised transcription.
+- **ISBE (1915) is not cleared.** The project owner's description of the intended pre-Karr public-domain edition is not yet supported by an identified source archive, edition statement, digitisation provenance or matching checksums. The licensing branch now disables ISBE lookup/download, removes the article/headword files, deletes previously cached article records on database upgrade, and excludes both files from service-worker precache. Do not restore or distribute the data until the exact edition and source are documented and the text is verified against that edition.
 - **YOR is not cleared and remains a release blocker.** The `main` baseline exposed it in the reader comparison selector and offline download panel. The draft licensing branch now removes its selector, comparison and offline-download integration; blocks direct chapter retrieval; and upgrades IndexedDB to remove previously cached YOR chapter records. The PWA licensing-boundary CI check passed on final audited branch commit `172e842ead632ce6458ec3975f761c4e307ea27b` (workflow run `52814009394`). It validated the YOR restrictions, retained OYCB cache/search support, and parsed all inline JavaScript blocks with Node syntax checks. Cloudflare Pages also completed successfully for that commit. Do not treat the public PWA as corrected until the PR is approved, merged and the production deployment is verified. OYCB remains a separate CC BY-SA 4.0 edition.
 - OYCB is identified as CC BY-SA 4.0; retain Biblica attribution and trademark notices, identify adaptations and comply with ShareAlike.
 - NLT, AMP and MSG remain API.Bible/publisher governed. API access and chapter caching do not grant a blanket right to bundle full text or redistribute offline packs.
@@ -29,6 +29,20 @@ Sources: [CCEL Copyright Policy](https://www.ccel.org/about/copyright.html); [Fr
 
 This correction is limited to the licensing branch. It requires the offline-library workflow and the resulting generated manifest to complete successfully before merge consideration.
 
+## ISBE source and distribution hold (30 December 2026)
+
+The repository previously contained `isbe.json.gz` and `isbe-headings.json`, served them to the PWA, and allowed users to download/cache the article corpus. The files' source URL, original edition scan, transcription history, copyright notice and checksum-to-source verification were not established by the inspected repository records. The owner's intended pre-Karr 1915 edition identification is a useful lead, not enough evidence to certify that the current compressed data is that edition.
+
+Remediation on this licensing branch:
+- The PWA now refuses ISBE article retrieval and headword indexing.
+- The IndexedDB schema upgrade deletes the old `isbe_articles_1915` cache.
+- The offline-resource card is disabled and clearly states that verification is pending.
+- The service worker no longer precaches either ISBE file and increments its cache version.
+- Both unverified source files were removed from this licensing branch.
+- The Hybrid branch likewise disables ISBE retrieval and removes its Prepare action.
+
+This is a temporary rights hold, not a finding that the 1915 literary work itself is protected. To restore the feature, identify the precise edition and digitised source, verify the actual article text and headings against that source, document territorial copyright status and any digital-transcription rights, and add checksums and attribution.
+
 ## Software dependency and asset audit
 
 No root npm dependency manifest or lockfile was found in the inspected tree. This does not prove that all source files are free of third-party code. Review HTML script/style references, service worker imports, workflow actions, copied snippets, web fonts, icons, images, audio and generated assets; record each component's exact licence and distribution conditions.
@@ -37,12 +51,12 @@ No root npm dependency manifest or lockfile was found in the inspected tree. Thi
 
 A recursive Git tree inspection of `main` found 937 tracked files, including 877 files under `offline-library/`. The offline-library tree contains these resource directories: BLI, BSB, GRK, HAU, HEB, IBO, KJV, LAT, LSG, LXX, LXXEXT, OST, OYCB, WEY, john-gill and matthew-henry. There is no tracked `offline-library/bible/YOR/` directory in this tree. However, `index.html` still exposes YOR in the reader selector and an action that fetches all 1,189 chapters through the live chapter-fetch path for offline caching. This is not cleared merely because a prebuilt YOR directory is absent.
 
-The three tracked GitHub Actions workflows are:
+The three tracked GitHub Actions workflows are now pinned to immutable commit SHAs for `actions/checkout`, `actions/setup-python` and `actions/upload-artifact` on this licensing branch. The three workflows are:
 - `.github/workflows/build-offline-library.yml`: Python 3.12 build; uses `actions/checkout@v4` and `actions/setup-python@v5`; writes generated offline-library changes back to the selected branch.
 - `.github/workflows/kjv-text-audit.yml`: Python 3.12 KJV audit; uses the same floating action version tags and can commit audit changes.
 - `.github/workflows/oycb-rebuild.yml`: Python 3.12 OYCB rebuild; uses the same floating action version tags and uploads rebuilt packs.
 
-These workflow actions are third-party build dependencies. Their upstream licences, exact resolved commit SHAs and permitted use must be recorded. Version tags such as `@v4` and `@v5` are not immutable pins. The repository has no root package manifest or npm lockfile; review Python scripts for imported third-party modules and verify whether the workflow runner's standard-library-only environment is sufficient. Review the 877 offline-library files by resource directory, including commentary data and generated pack provenance, not just the Bible translation catalogue.
+These workflow actions are third-party build dependencies. Their upstream licences and pinned commit identities must still be recorded and periodically reviewed. The repository has no root package manifest or npm lockfile; review Python scripts for imported third-party modules and verify whether the workflow runner's standard-library-only environment is sufficient. Review the 877 offline-library files by resource directory, including commentary data and generated pack provenance, not just the Bible translation catalogue.
 
 ## Required release evidence
 
