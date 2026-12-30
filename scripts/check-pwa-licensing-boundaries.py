@@ -80,8 +80,11 @@ def main():
     sw = Path("sw.js").read_text(encoding="utf-8")
     require('./isbe.json.gz' not in sw and './isbe-headings.json' not in sw,
             "unverified ISBE files remain in the service-worker precache")
-    require('daily-word-365-v73' in sw,
+    require('daily-word-365-v74' in sw,
             "service-worker cache version was not incremented")
+    for notice_path in ("./LICENSE", "./COPYRIGHT.md", "./TRADEMARKS.md",
+                        "./dictionaries/README.md", "./dictionaries/WEBSTER-1828-LICENSE.txt"):
+        require(notice_path in sw, "service worker does not cache " + notice_path)
     require(not Path("isbe.json.gz").exists() and not Path("isbe-headings.json").exists(),
             "unverified ISBE source assets remain in the branch")
 
