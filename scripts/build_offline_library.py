@@ -170,6 +170,24 @@ def fetch_commentary_chapter(args):
     slug, book, chapter = args
     return slug, book, chapter, get_json(f"{BASE}/c/{slug}/{book}/{chapter}.json")
 
+def validate_commentary_rights():
+    """Fail closed if the API's current resource metadata no longer identifies these texts as public domain."""
+    data = get_json(f"{BASE}/available_commentaries.json")
+    rows = data.get("commentaries", []) if isinstance(data, dict) else []
+    by_id = {str(row.get("id")): row for row in rows if isinstance(row, dict)}
+    required = "https://creativecommons.org/publicdomain/mark/1.0/"
+    for slug in ("john-gill", "matthew-henry"):
+        row = by_id.get(slug)
+        if not row:
+            raise RuntimeError(f"Commentary metadata is missing for {slug}")
+        if row.get("licenseUrl") != required:
+            raise RuntimeError(
+                f"{slug} no longer has the expected Public Domain Mark metadata; "
+                "do not package it until its individual rights are reviewed."
+            )
+    print("John Gill and Matthew Henry metadata validated as Public Domain Mark 1.0.", flush=True)
+
+
 def build_commentary(slug):
     jobs = [(slug, book, chapter) for book, count in BOOKS for chapter in range(1, count + 1)]
     packed = {book: {} for book, _ in BOOKS}
@@ -194,103 +212,6 @@ def build_commentary(slug):
 import re
 import io
 import zipfile
-
-class CCELBlockParser(__import__("html.parser", fromlist=["HTMLParser"]).HTMLParser):
-    """Extract CCEL headings and paragraph blocks without losing nested text."""
-    BLOCK_TAGS = {"h1","h2","h3","h4","h5","h6","p","blockquote"}
-    SKIP_TAGS = {"script","style","nav","header","footer"}
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.blocks = []
-        self.tag = None
-        self.parts = []
-        self.skip_depth = 0
-
-    def handle_starttag(self, tag, attrs):
-        if tag in self.SKIP_TAGS:
-            self.skip_depth += 1
-        if not self.skip_depth and tag in self.BLOCK_TAGS:
-            if self.tag:
-                self._finish()
-            self.tag = tag
-            self.parts = []
-
-    def handle_endtag(self, tag):
-        if self.tag == tag:
-            self._finish()
-        if tag in self.SKIP_TAGS and self.skip_depth:
-            self.skip_depth -= 1
-
-    def handle_data(self, data):
-        if self.tag and not self.skip_depth:
-            value = " ".join(data.split())
-            if value:
-                self.parts.append(value)
-
-    def _finish(self):
-        value = " ".join(self.parts).strip()
-        if value:
-            self.blocks.append((self.tag, value))
-        self.tag = None
-        self.parts = []
-
-def fetch_text(url):
-    req = urllib.request.Request(url, headers={"User-Agent":"DailyWord365-offline-library-builder/1.0"})
-    with urllib.request.urlopen(req, timeout=45) as response:
-        return response.read().decode("utf-8", errors="replace")
-
-def build_ccel_song_of_solomon():
-    """Restore all eight unabridged Matthew Henry Song of Solomon chapters."""
-    chapter_pages = ["ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"]
-    packed = {}
-    for chapter, suffix in enumerate(chapter_pages, 1):
-        url = f"https://ccel.org/ccel/henry/mhc3/mhc3.Song.{suffix}.html"
-        parser = CCELBlockParser()
-        parser.feed(fetch_text(url))
-        entries, introduction = [], []
-        section_heading, section_parts, section_verse = "", [], None
-
-        def finish_section():
-            nonlocal section_heading, section_parts, section_verse
-            if section_verse is not None and section_parts:
-                body = " ".join(section_parts).strip()
-                if section_heading:
-                    body = section_heading + "\n" + body
-                entries.append({"type":"verse","number":section_verse,"content":body})
-            section_heading, section_parts, section_verse = "", [], None
-
-        for tag, value in parser.blocks:
-            if tag in ("h4","h5","h6"):
-                finish_section()
-                section_heading = value
-            elif tag in ("h1","h2","h3"):
-                if section_verse is None and not entries:
-                    introduction.append(value)
-                else:
-                    section_parts.append(value)
-            elif tag == "p":
-                match = re.match(r"^(\d{1,2})\s+(.+)$", value)
-                if section_verse is None and match:
-                    section_verse = int(match.group(1))
-                    section_parts.append(value)
-                elif section_verse is None:
-                    introduction.append(value)
-                else:
-                    section_parts.append(value)
-            elif tag == "blockquote":
-                if section_verse is not None:
-                    section_parts.append(value)
-        finish_section()
-        if len(entries) < 2:
-            raise RuntimeError(f"CCEL Song of Solomon chapter {chapter}: found only {len(entries)} commentary sections")
-        packed[str(chapter)] = {
-            "chapter":{"introduction":" ".join(introduction).strip(),"content":entries},
-            "source":"CCEL, Matthew Henry's Commentary on the Whole Bible, Volume III (unabridged)",
-            "sourceUrl":url
-        }
-        print(f"Matthew Henry Song of Solomon {chapter}: {len(entries)} commentary sections.", flush=True)
-    write_pack(ROOT / "commentaries" / "matthew-henry" / "SNG.json.gz", packed)
-    print("Matthew Henry: restored all 8 Song of Solomon chapters from CCEL.", flush=True)
 
 OYCB_USFM_URL = "https://ebible.org/Scriptures/yor_usfm.zip"
 OYCB_BOOK_CODES = {book:book for book,_ in BOOKS}
@@ -694,14 +615,14 @@ def main():
     build_swete_lxx()
     build_extended_swete_lxx()
     build_usfm_translation("LXXSUP")
+    validate_commentary_rights()
     build_commentary("john-gill")
     build_commentary("matthew-henry")
-    build_ccel_song_of_solomon()
     for translation in ("OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"):
         build_usfm_translation(translation)
     manifest = {
         "schemaVersion": 1,
-        "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, CCEL, eBible.org and Open Greek and Latin / First1KGreek",
+        "generatedFrom": "Free Use Bible API (HelloAO), Bolls Life, eBible.org and Open Greek and Latin / First1KGreek",
         "bibles": ["KJV", "BSB", "WEY", "LXX", "LXXEXT", "OYCB", "IBO", "LSG", "OST", "BLI", "HAU", "HEB", "GRK", "LAT"],
         "commentaries": ["john-gill", "matthew-henry"],
         "books": [{"id": b, "chapters": c} for b, c in BOOKS],
@@ -713,7 +634,7 @@ def main():
             "LXX: 39-book Old Testament coverage. 38 books use Swete, The Old Testament in Greek according to the Septuagint; digital transcription by Open Greek and Latin / First1KGreek and Nathan D. Smith, CC BY-SA 4.0. Proverbs retains Swete's 29-chapter Greek arrangement rather than forcing the 31-chapter Hebrew/English numbering. Ecclesiastes is supplemented from eBible.org GRCLXX, identified by that source as Public Domain. Each source and licence is separately attributed; source files are converted to chapter JSON. Swete source: https://github.com/nathans/lxx-swete ; pinned revision: 26bad3eb42bba98471d154c954e36a6f30a0279d ; CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/ ; Ecclesiastes supplement: https://ebible.org/details.php?id=grclxx .",
             "LXXEXT: Additional Greek Septuagint books from Henry Barclay Swete's edition, transcribed by Open Greek and Latin / First1KGreek and redistributed via nathans/lxx-swete at pinned revision 26bad3eb42bba98471d154c954e36a6f30a0279d. Digital text and annotations CC BY-SA 4.0. Includes Esther (with Greek Additions A–F in their Swete positions), 1 Esdras, Judith, Tobit, 1–4 Maccabees, Odes (including the Prayer of Manasseh), Wisdom of Solomon, Sirach, Psalms of Solomon, Psalm 151, Baruch, Letter of Jeremiah, Susanna, Old Greek Daniel, and Bel and the Dragon. The pinned transcription omits Odes 4 and Wisdom 15; these chapter numbers are not fabricated or silently renumbered. Letter of Jeremiah's source chapter 0 is mapped to one reader chapter while retaining its verse divisions. Source: https://github.com/nathans/lxx-swete ; licence: https://creativecommons.org/licenses/by-sa/4.0/ .",
             USFM_TRANSLATIONS["LXXSUP"]["notice"],
-            "John Gill and Matthew Henry: public-domain commentary texts.",
+            "John Gill and Matthew Henry: chapters retrieved from the Free Use Bible API. The API commentary catalogue identifies both resources with the Creative Commons Public Domain Mark 1.0 (https://creativecommons.org/publicdomain/mark/1.0/). The API terms permit caching and redistribution subject to each resource’s own notice. No CCEL-hosted HTML or CCEL-specific converted text is included.",
             "OYCB: " + USFM_TRANSLATIONS["OYCB"]["notice"],
             "IBO: " + USFM_TRANSLATIONS["IBO"]["notice"],
             "LSG: " + USFM_TRANSLATIONS["LSG"]["notice"],
