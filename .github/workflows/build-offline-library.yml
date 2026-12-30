@@ -1,5 +1,9 @@
 name: Build bundled offline Bible library
 
+concurrency:
+  group: pwa-offline-library-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: false
+
 on:
   push:
     branches:
