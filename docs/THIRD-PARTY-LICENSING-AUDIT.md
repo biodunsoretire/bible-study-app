@@ -97,3 +97,17 @@ The PWA's external integrations were inspected in `index.html`. API.Bible's FUMS
 GoatCounter's `count.js` is externally loaded; its integration script is ISC-licensed, while the hosted analytics service is governed separately. Source licence: https://github.com/arp242/goatcounter/blob/main/LICENSE.
 
 The optional core-reference cache uses Wikisource Easton's Bible Dictionary extracts and dictionaryapi.dev entries. The latter's server code being GPL-3.0 does not license the API's returned data; per-entry attribution/licence metadata can be supplied with the response but is not currently retained in the cached record. This is an outstanding attribution/cache compliance item. Do not add the returned definitions to any bundled release. Retain source-page attribution for Easton's extracts.
+
+
+### API.Bible compliance conditions requiring written confirmation
+
+The current API.Bible Terms and Conditions were updated 15 December 2026. They impose several conditions beyond the non-commercial/no-ads rule:
+- Section 4 prohibits altering or modifying the structure/content of API content and prohibits sublicensing/distribution without written approval.
+- Third-party IP content may require a direct end-user licence with the relevant IP Holder; API access alone is not a blanket licence for each translation.
+- Section 7 requires translation-specific copyright and source citations in context and a linked copyright page.
+- Section 9.10's express ephemeral in-app TTS permission lists Good News Translation and CEV from American Bible Society, plus NLT and The Message from Tyndale. AMP is not listed. NLT/MSG TTS is limited to one chapter at a time, no recording/storage of the resulting audio, and no download/distribution outside the app.
+- Section 11 requires offline-cached API content to be checked and updated at least every 30 days and to be no more than 30 days out of date.
+- Section 12 requires security/DRM measures that restrict copying/distribution, printing beyond 100 verses, territory and device use. The DW365 verse-copy feature and lack of dedicated API-content DRM require written clarification or remediation.
+- FUMS is required for web and hybrid WebView apps; the JavaScript tracker must receive a view event each time content is displayed, including from cache.
+
+The PWA currently loads the FUMS v3 script, stores the FUMS token with each cached chapter, reports it for fresh and cached chapter views, and uses 14-day freshness / 30-day maximum cache age. The Hybrid WebView now loads and initializes the FUMS queue and persists/reports the token for fresh and cached chapter views; its cache uses 14-day freshness / 30-day maximum age. Both code paths still parse API content into the app's verse structure and provide user copy controls. Obtain written API.Bible/IP Holder confirmation that this transformation, cache, copy behavior, territory and any audio workflow are permitted under the current application agreement before merging. The app's no-ad/no-subscription/no-paid-feature model matches the published non-commercial agreement, but that alone does not clear the content.
