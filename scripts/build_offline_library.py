@@ -176,7 +176,11 @@ def validate_commentary_rights():
     rows = data.get("commentaries", []) if isinstance(data, dict) else []
     by_id = {str(row.get("id")): row for row in rows if isinstance(row, dict)}
     required = "https://creativecommons.org/publicdomain/mark/1.0/"
-    for slug in ("john-gill", "matthew-henry"):
+    expected_hashes = {
+        "john-gill": "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c",
+        "matthew-henry": "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967",
+    }
+    for slug, expected_hash in expected_hashes.items():
         row = by_id.get(slug)
         if not row:
             raise RuntimeError(f"Commentary metadata is missing for {slug}")
@@ -184,6 +188,11 @@ def validate_commentary_rights():
             raise RuntimeError(
                 f"{slug} no longer has the expected Public Domain Mark metadata; "
                 "do not package it until its individual rights are reviewed."
+            )
+        if row.get("sha256") != expected_hash:
+            raise RuntimeError(
+                f"{slug} commentary content hash changed; review the new source "
+                "and rights metadata before packaging it."
             )
     print("John Gill and Matthew Henry metadata validated as Public Domain Mark 1.0.", flush=True)
 
