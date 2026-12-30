@@ -14,6 +14,7 @@ on:
       - .github/workflows/build-offline-library.yml
       - scripts/build_offline_library.py
       - offline-library/RESOURCE-NOTICES.md
+      - offline-library/commentary-source-lock.json
       - docs/COUNSEL-REVIEW-BRIEF.md
       - docs/THIRD-PARTY-LICENSING-AUDIT.md
   pull_request:
@@ -23,6 +24,7 @@ on:
       - .github/workflows/build-offline-library.yml
       - scripts/build_offline_library.py
       - offline-library/RESOURCE-NOTICES.md
+      - offline-library/commentary-source-lock.json
       - docs/COUNSEL-REVIEW-BRIEF.md
       - docs/THIRD-PARTY-LICENSING-AUDIT.md
   workflow_dispatch:
