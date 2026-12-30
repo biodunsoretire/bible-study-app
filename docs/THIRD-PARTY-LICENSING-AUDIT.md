@@ -4,18 +4,20 @@
 
 The detailed source register is [BIBLE_TRANSLATION_CATALOG.md](../BIBLE_TRANSLATION_CATALOG.md). It records individual editions and known restrictions. It must be refreshed against the exact files shipped by the PWA and its offline packs before each release.
 
-## Known content boundaries
+## Repository inspection findings
 
-- KJV and other identified public-domain editions: retain exact edition/source evidence; do not assume all translations or apparatus are public domain.
-- OYCB: CC BY-SA 4.0; preserve Biblica attribution and trademark notices, identify adaptations and comply with ShareAlike.
-- NLT, AMP and MSG: API.Bible/publisher governed. API access and chapter caching do not grant a blanket right to bundle full text or redistribute offline packs.
-- Existing YOR Bíbélì: source and redistribution rights remain separately unresolved in the catalogue; do not infer permission from OYCB.
-- Other CC BY and CC BY-SA editions: keep resources separately identifiable and preserve attribution, modification notices and ShareAlike obligations.
-- Dictionaries, commentaries, Strong's/lexicon data, fonts, icons, audio, images, media and third-party scripts/libraries require separate provenance and licence evidence.
+- The inspected PWA is a static web application with no root package manifest, npm lockfile or vendored node_modules directory in the main-branch tree. Its workflows and generated offline resources still need review for copied source code and build-time dependencies.
+- The PWA contains large offline Scripture packs and study-resource datasets. These are not covered by the DW365 software GPL notice merely because they are stored in the same repository.
+- dictionaries/README.md identifies Smith's Bible Dictionary parsed data as CC BY 4.0; Webster 1828 as CC BY-SA 4.0; and Strong's Hebrew/Greek lexicon text as public domain, digitised by Open Scriptures. Preserve the stated attribution and ShareAlike terms, and verify that the actual bundled files match these sources.
+- isbe.json.gz and isbe-headings.json are present, but the inspected repository documentation did not establish their source edition, transcription source or redistribution licence. Treat ISBE assets as **unverified** until provenance and rights are documented.
+- The existing YOR Bíbélì Mímọ́ edition remains separately unresolved in the translation catalogue. Do not infer permission from OYCB.
+- OYCB is identified as CC BY-SA 4.0; retain Biblica attribution and trademark notices, identify adaptations and comply with ShareAlike.
+- NLT, AMP and MSG remain API.Bible/publisher governed. API access and chapter caching do not grant a blanket right to bundle full text or redistribute offline packs.
+- Other CC BY and CC BY-SA editions retain their own attribution, modification notices and ShareAlike obligations.
 
 ## Software dependency and asset audit
 
-A complete audit of embedded JavaScript libraries, copied vendor code, web fonts, images, audio, build tooling and generated assets has not yet been completed. Review source files, lockfiles where present, vendor bundles and resource directories; record each component's exact licence and distribution conditions.
+No root npm dependency manifest or lockfile was found in the inspected tree. This does not prove that all source files are free of third-party code. Review HTML script/style references, service worker imports, workflow actions, copied snippets, web fonts, icons, images, audio and generated assets; record each component's exact licence and distribution conditions.
 
 ## Required release evidence
 
