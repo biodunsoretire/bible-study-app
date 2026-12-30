@@ -11,6 +11,7 @@ on:
       - BIBLE_TRANSLATION_CATALOG.md
       - docs/THIRD-PARTY-LICENSING-AUDIT.md
       - docs/AUTHORSHIP-REVIEW.md
+      - docs/COUNSEL-REVIEW-BRIEF.md
       - dictionaries/README.md
       - offline-library/manifest.json
       - offline-library/RESOURCE-NOTICES.md
@@ -24,6 +25,7 @@ on:
       - BIBLE_TRANSLATION_CATALOG.md
       - docs/THIRD-PARTY-LICENSING-AUDIT.md
       - docs/AUTHORSHIP-REVIEW.md
+      - docs/COUNSEL-REVIEW-BRIEF.md
       - dictionaries/README.md
       - offline-library/manifest.json
       - offline-library/RESOURCE-NOTICES.md
