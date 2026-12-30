@@ -21,8 +21,9 @@
 7. **Commentaries and dictionaries:** Review John Gill and Matthew Henry based on Free Use Bible API Public Domain Mark metadata and pinned hashes; distinguish those texts from CCEL's separate digital editions. Review Smith's parsed dataset (CC BY 4.0), Webster 1828 (CC BY-SA 4.0) and Strong's text/digitisation provenance.
 8. **Other assets and software dependencies:** Review app icons (`icon.svg`, `icon-192.png`, `icon-512.png`), fonts/media if any, npm lockfile, Maven/Gradle runtime and build dependencies, GitHub Actions and licences/notices of bundled libraries.
 9. **Branding:** Review separate trademark protection for Daily Word 365 name, logo and official identity, and the proposed rules for modified builds and redistribution.
-10. **Territory and duration:** Confirm Nigerian copyright term, foreign-work treatment, applicable treaty obligations and any territorial limits in source permissions.
-11. **Notices and user information:** Review in-app copyright/licence notices, third-party resource notices, source-code access, modified-version marking, warranty disclaimer and release/download pages.
+10. **External services and online data:** Review API.Bible's non-commercial agreement, FUMS reporting and per-translation publisher terms; GoatCounter's ISC client script and hosted analytics terms; dictionaryapi.dev's returned per-entry data licences and cached-reference attribution; and Wikisource/Easton's source-page attribution.
+11. **Territory and duration:** Confirm Nigerian copyright term, foreign-work treatment, applicable treaty obligations and any territorial limits in source permissions.
+12. **Notices and user information:** Review in-app copyright/licence notices, third-party resource notices, source-code access, modified-version marking, warranty disclaimer and release/download pages.
 
 ## Known technical evidence
 
