@@ -1,7 +1,13 @@
-const CACHE_NAME = "daily-word-365-v73";
+const CACHE_NAME = "daily-word-365-v74";
 const ASSETS = [
   "./",
   "./index.html",
+  "./LICENSE",
+  "./COPYRIGHT.md",
+  "./TRADEMARKS.md",
+  "./BIBLE_TRANSLATION_CATALOG.md",
+  "./dictionaries/README.md",
+  "./dictionaries/WEBSTER-1828-LICENSE.txt",
   "./dictionaries/strongs.json",
   "./dictionaries/webster1828-01.csv",
   "./dictionaries/webster1828-02.csv",
