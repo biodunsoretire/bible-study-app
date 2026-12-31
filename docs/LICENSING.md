@@ -8,6 +8,10 @@ The original Daily Word 365 PWA software authored by Abiodun Soretire in this re
 
 This software licence applies only to original project software and other original material for which the project has the necessary rights. It does not relicense third-party content or components.
 
+## Commentary resources
+
+See [COMMENTARY-NOTICES.md](../COMMENTARY-NOTICES.md) for the separate John Gill and Matthew Henry source record and the Matthew Henry Song of Solomon rights hold.
+
 ## Third-party resources remain separate
 
 Bible translations, commentaries, dictionaries, lexicons, fonts, artwork, icons, media, libraries, APIs and datasets retain their own copyright notices, permissions and licence terms. In particular:
