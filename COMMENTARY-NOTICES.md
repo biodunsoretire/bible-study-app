@@ -14,9 +14,9 @@ The current PWA `main` branch has diverged from the source revision pinned by th
 
 ## Matthew Henry — Song of Solomon
 
-The current PWA repository contains a Matthew Henry `SNG.json.gz` file. The Hybrid rights review identifies the Song of Solomon pack as a separate CCEL-derived digital edition and excludes it from the Hybrid distributable pack.
+The public PWA source contained a Matthew Henry `SNG.json.gz` file. This proposal removes that separate CCEL-derived digital edition from the PWA asset inventory and blocks both bundled and online fallback loading for Matthew Henry's Song of Solomon chapter. It also removes previously cached Henry SNG chapters from the local commentary store on app startup.
 
-Do not assume that the HelloAO Public Domain Mark record for the previously verified Matthew Henry pack clears this separate CCEL-derived file. Do not redistribute or transfer this file into another edition unless its exact source, edition and redistribution rights are independently established or written permission is obtained. The Hybrid pack excludes it; this notice records that the PWA source still requires a separate decision.
+The remaining 65-book Matthew Henry pack is not a substitute for the held Song of Solomon edition. Do not reintroduce or replace the SNG file unless its exact source, edition and redistribution rights are independently established or written permission is obtained.
 
 ## Required handling
 

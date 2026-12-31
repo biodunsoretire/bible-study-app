@@ -2910,7 +2910,7 @@ body.reader-workspace-active { overflow:hidden!important; }
         <div class="offline-resource" data-resource-id="OST"><div class="offline-resource-copy"><span class="offline-resource-name">OST · Ostervald (French)</span><span class="offline-resource-note">Complete French Bible · Public Domain.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('OST',()=>downloadFullOpenBibleOffline('OST'))">Download full Bible</button></div>
         <div class="offline-resource" data-resource-id="BLI"><div class="offline-resource-copy"><span class="offline-resource-name">BLI · Bíblia Livre (Portuguese)</span><span class="offline-resource-note">Complete Portuguese Bible · CC BY 3.0 Brazil.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('BLI',()=>downloadFullOpenBibleOffline('BLI'))">Download full Bible</button></div>
         <div class="offline-group-title">Commentaries</div>
-        <div class="offline-resource" data-resource-id="MH"><div class="offline-resource-copy"><span class="offline-resource-name">Matthew Henry's Commentary</span><span class="offline-resource-note">Complete 66-book commentary.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('MH',()=>downloadCommentaryOffline(true,'matthew-henry'))">Download complete</button></div>
+        <div class="offline-resource" data-resource-id="MH"><div class="offline-resource-copy"><span class="offline-resource-name">Matthew Henry's Commentary</span><span class="offline-resource-note">65-book commentary; Song of Solomon is temporarily unavailable pending source and rights review.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('MH',()=>downloadCommentaryOffline(true,'matthew-henry'))">Download complete</button></div>
         <div class="offline-resource" data-resource-id="JG"><div class="offline-resource-copy"><span class="offline-resource-name">John Gill's Commentary</span><span class="offline-resource-note">Complete 66-book commentary.</span><span class="offline-resource-state">Checking device storage…</span></div><button class="offline-resource-action" onclick="runOfflineDownload('JG',()=>downloadCommentaryOffline(true,'john-gill'))">Download complete</button></div>
 <div class="tool-entry" style="margin-top:8px;">
           <strong style="font-size:.84rem;">Download a single commentary book</strong>
@@ -3595,6 +3595,10 @@ async function openCommentaryFromDeepStudy(source = "matthew-henry") {
   modal.style.display="flex";
   try {
     const meta=getBookMeta(entry.book), usfm=meta[3];
+    if (isHenry && usfm === "SNG") {
+      body.innerHTML = "<p>Matthew Henry’s Song of Solomon commentary is temporarily unavailable pending source and redistribution-rights verification.</p>";
+      return;
+    }
     const sections=await fetchCommentaryChapter(source,usfm,entry.chap,2);
     if(!sections||!sections.length){body.innerHTML="<p>No "+sourceName+" commentary is available for this chapter.</p>";return;}
     body.innerHTML=sections.map(section=>{
@@ -4797,6 +4801,24 @@ function playToolsAudio() {
 }
 
 let cachedDbInstance = null;
+async function purgeHeldHenrySongCache() {
+  try {
+    const db = await openOfflineDB();
+    await new Promise(resolve => {
+      const tx = db.transaction("commentaries", "readwrite");
+      const request = tx.objectStore("commentaries").openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        if (String(cursor.key).startsWith("comm_v2_matthew-henry_SNG_")) cursor.delete();
+        cursor.continue();
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = resolve;
+      tx.onabort = resolve;
+    });
+  } catch { /* Rights-held commentary cache cleanup must not block app startup. */ }
+}
 function openOfflineDB() {
   if (cachedDbInstance) return Promise.resolve(cachedDbInstance);
   return new Promise((resolve, reject) => {
@@ -4815,6 +4837,7 @@ function openOfflineDB() {
     } catch (err) { if (!settled) { settled = true; clearTimeout(guard); reject(err); } }
   });
 }
+void purgeHeldHenrySongCache();
 async function idbGet(storeName, key) {
   try {
     const db = await openOfflineDB();
@@ -5150,6 +5173,7 @@ async function downloadExtendedSeptuagintOffline() {
   }
 }
 async function loadBundledCommentaryChapter(slug, usfm, chapNum) {
+  if (slug === "matthew-henry" && usfm === "SNG") return null;
   const pack = await loadBundledGzipJson(`commentaries/${slug}/${usfm}`);
   return pack?.[String(chapNum)] || null;
 }
@@ -5610,6 +5634,8 @@ async function fetchChapter(bookName, chapNum, ver = getVersion(), options = {})
 }
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 async function fetchCommentaryChapter(slug, usfm, chapNum, retries = 2) {
+  // The separate CCEL-derived Henry Song of Solomon file is held pending rights verification.
+  if (slug === "matthew-henry" && usfm === "SNG") return [];
   // v2 stores explicit verse anchors so Deep Study can link commentary precisely.
   const cKey = `comm_v2_${slug}_${usfm}_${chapNum}`;
   const cached = await idbGet("commentaries", cKey);
@@ -5681,7 +5707,8 @@ async function isOfflineResourceComplete(id) {
     }).filter(Boolean));
     return yorChapters.size >= 1189;
   }
-  if (id === "MH" || id === "JG") return countPrefix(`comm_v2_${id === "MH" ? "matthew-henry" : "john-gill"}_`) >= 1189;
+  if (id === "MH") return countPrefix("comm_v2_matthew-henry_") >= 1181;
+  if (id === "JG") return countPrefix("comm_v2_john-gill_") >= 1189;
   if (id === "STRONGS") { const data = await idbGet("meta","strongs_dict"); return !!data && Object.keys(data).length > 1000; }
   if (id === "ISBE") { const data = await idbGet("meta","isbe_articles_1915"); return Array.isArray(data) && data.length > 9000; }
   if (id === "WEBSTER") return "abcdefghijklmnopqrstuvwxyz".split("").every(letter => keys.includes(`webster_1828_${letter}`));
@@ -5838,11 +5865,17 @@ async function downloadCommentaryOffline(allBooks, slugOverride = null) {
   const slug = slugOverride || document.getElementById("offlineCommSource").value;
   const labelName = slug === "matthew-henry" ? "Matthew Henry" : "John Gill";
   const selectedBook = document.getElementById("offlineCommBook").value;
-  const targetBooks = allBooks ? BOOKS : BOOKS.filter(b => b[1] === selectedBook);
+  const targetBooks = (allBooks ? BOOKS : BOOKS.filter(b => b[1] === selectedBook))
+    .filter(book => !(slug === "matthew-henry" && book[3] === "SNG"));
   const totalChaps = targetBooks.reduce((sum, b) => sum + b[2], 0);
   let done = 0;
   const pBox = document.getElementById("offlineProgressBox"), pTxt = document.getElementById("offlineProgressText"), pFill = document.getElementById("offlineProgressFill");
   pBox.style.display = "block";
+  if (!targetBooks.length) {
+    pFill.style.width = "0%";
+    pTxt.textContent = "Matthew Henry’s Song of Solomon commentary is temporarily unavailable pending source and redistribution-rights verification.";
+    return;
+  }
   try {
     for (const [, bookName, count, usfm] of targetBooks) {
       for (let start = 1; start <= count; start += 3) {
@@ -6287,6 +6320,10 @@ async function openStudyVerseCommentary(verseNum, preferredSource = "jg") {
   body.textContent = `Loading ${sourceName} commentary...`;
   try {
     const [, , , usfm] = getBookMeta(entry.book);
+    if (isHenry && usfm === "SNG") {
+      body.textContent = "Matthew Henry’s Song of Solomon commentary is temporarily unavailable pending source and redistribution-rights verification.";
+      return;
+    }
     const sections = await fetchCommentaryChapter(slug, usfm, entry.chap, 2);
     const section = sections.find(x => Number(x.startVerse) === Number(verseNum));
     if (!section) {
@@ -7592,6 +7629,11 @@ async function loadCurrentTool(jumpToEnd = false) {
   if (currentTool === "mh" || currentTool === "jg") {
     const b = document.getElementById("toolBook").value, c = document.getElementById("toolChap").value, [, , , usfm] = getBookMeta(b);
     const slug = currentTool === "mh" ? "matthew-henry" : "john-gill", title = currentTool === "mh" ? "Matthew Henry's Complete Commentary" : "John Gill's Exposition of the Entire Bible";
+    if (slug === "matthew-henry" && usfm === "SNG") {
+      header.textContent = "Matthew Henry’s Commentary — Song of Solomon";
+      box.innerHTML = "<p>Temporarily unavailable pending source and redistribution-rights verification.</p>";
+      return;
+    }
     header.textContent = `${title} — ${b} ${c} (Swipe L/R to continue)`;
     box.innerHTML = "<p style='color:var(--text-muted);'>Loading commentary...</p>";
     document.getElementById("toolCommFilter").value = "";
