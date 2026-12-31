@@ -4801,23 +4801,28 @@ function playToolsAudio() {
 }
 
 let cachedDbInstance = null;
-async function purgeHeldHenrySongCache() {
-  try {
-    const db = await openOfflineDB();
-    await new Promise(resolve => {
-      const tx = db.transaction("commentaries", "readwrite");
-      const request = tx.objectStore("commentaries").openCursor();
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (!cursor) return;
-        if (String(cursor.key).startsWith("comm_v2_matthew-henry_SNG_")) cursor.delete();
-        cursor.continue();
-      };
-      tx.oncomplete = resolve;
-      tx.onerror = resolve;
-      tx.onabort = resolve;
-    });
-  } catch { /* Rights-held commentary cache cleanup must not block app startup. */ }
+let heldHenrySongCachePurgePromise = null;
+function purgeHeldHenrySongCache() {
+  if (heldHenrySongCachePurgePromise) return heldHenrySongCachePurgePromise;
+  heldHenrySongCachePurgePromise = (async () => {
+    try {
+      const db = await openOfflineDB();
+      await new Promise(resolve => {
+        const tx = db.transaction("commentaries", "readwrite");
+        const request = tx.objectStore("commentaries").openCursor();
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (!cursor) return;
+          if (String(cursor.key).startsWith("comm_v2_matthew-henry_SNG_")) cursor.delete();
+          cursor.continue();
+        };
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+        tx.onabort = resolve;
+      });
+    } catch { /* Rights-held commentary cache cleanup must not block app startup. */ }
+  })();
+  return heldHenrySongCachePurgePromise;
 }
 function openOfflineDB() {
   if (cachedDbInstance) return Promise.resolve(cachedDbInstance);
@@ -5694,6 +5699,7 @@ async function idbGetAllKeys(storeName) {
   } catch (e) { return []; }
 }
 async function isOfflineResourceComplete(id) {
+  if (id === "MH") await purgeHeldHenrySongCache();
   const keys = await idbGetAllKeys(id === "MH" || id === "JG" ? "commentaries" : ["KJV","BSB","WEY","LXX","LXXEXT","YOR","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"].includes(id) ? "chapters" : "meta");
   const countPrefix = prefix => keys.filter(key => String(key).startsWith(prefix)).length;
   if (id === "KJV" || id === "BSB") return countPrefix(`ch_${id}_`) >= 1189;
